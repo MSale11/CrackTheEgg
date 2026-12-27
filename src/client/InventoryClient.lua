@@ -17,6 +17,8 @@ local summaryLabel = nil
 local statusLabel = nil
 local list = nil
 local unlockButton = nil
+local autoEquipButton = nil
+local autoEquipInFlight = false
 local initialized = false
 local refreshInventory = nil
 
@@ -32,6 +34,8 @@ local reasonMessages = {
 	MilestoneRequired = "Noch nicht genug Hatches",
 	RebirthRequired = "Die nötige Rebirth-Stufe fehlt",
 	ProgressionRequired = "Diese Freischaltung ist derzeit nicht verfügbar",
+	NoUnlockedSlots = "Schalte zuerst einen Pet-Sockel frei",
+	NoPets = "Du hast noch keine gültigen Pets",
 	Unavailable = "Aktion vorübergehend nicht verfügbar",
 }
 
@@ -87,6 +91,45 @@ local function sendUnlockSlot()
 			return
 		end
 		setStatus(string.format("Slot %d ist jetzt freigeschaltet.", slotIndex))
+		if refreshInventory then
+			task.spawn(refreshInventory)
+		end
+	end)
+end
+
+local function sendAutoEquipBest()
+	if autoEquipInFlight then
+		return
+	end
+	autoEquipInFlight = true
+	if autoEquipButton then
+		autoEquipButton.Active = false
+		autoEquipButton.Selectable = false
+		autoEquipButton.AutoButtonColor = false
+		autoEquipButton.Text = "OPTIMIERE ..."
+	end
+	setStatus("Beste Pets werden nach DPS und Element-Bonus sortiert ...")
+	task.spawn(function()
+		local ok, response = pcall(function()
+			return Remotes.waitFor("AutoEquipBest"):InvokeServer({})
+		end)
+		autoEquipInFlight = false
+		if autoEquipButton then
+			autoEquipButton.Active = true
+			autoEquipButton.Selectable = true
+			autoEquipButton.AutoButtonColor = true
+			autoEquipButton.Text = "AUTO-EQUIP BEST"
+		end
+		if not ok then
+			setStatus("Verbindungsfehler: " .. tostring(response))
+			return
+		end
+		if not response or not response.ok then
+			local reason = response and response.reason or "Unavailable"
+			setStatus(reasonMessages[reason] or tostring(reason))
+			return
+		end
+		setStatus(string.format("%d beste Pets ausgerüstet · Ziel: %s", response.equippedCount or 0, tostring(response.targetElement or "Neutral")))
 		if refreshInventory then
 			task.spawn(refreshInventory)
 		end
@@ -213,6 +256,7 @@ local function renderInventory()
 	if not inventory then
 		summaryLabel.Text = "Inventar wird geladen ..."
 		unlockButton.Visible = false
+		autoEquipButton.Visible = false
 		return
 	end
 	local freeSlots = math.max(0, inventory.unlockedSlots - inventory.equippedCount)
@@ -226,6 +270,7 @@ local function renderInventory()
 		inventory.maxSlots
 	)
 	updateUnlockButton()
+	autoEquipButton.Visible = #inventory.pets > 0 and inventory.unlockedSlots > 0
 	local firstAction = nil
 	if #inventory.pets == 0 then
 		local empty = Instance.new("TextLabel")
@@ -391,7 +436,7 @@ local function createInterface()
 	list = Instance.new("ScrollingFrame")
 	list.Name = "PetList"
 	list.Position = UDim2.new(0, 16, 0, 110)
-	list.Size = UDim2.new(1, -32, 1, -190)
+	list.Size = UDim2.new(1, -32, 1, -230)
 	list.BackgroundColor3 = Color3.fromRGB(2, 6, 23)
 	list.BackgroundTransparency = 0.25
 	list.BorderSizePixel = 0
@@ -403,6 +448,34 @@ local function createInterface()
 	layout.Padding = UDim.new(0, 8)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = list
+
+	autoEquipButton = Instance.new("TextButton")
+	autoEquipButton.Name = "AutoEquipBest"
+	autoEquipButton.AnchorPoint = Vector2.new(0, 1)
+	autoEquipButton.Position = UDim2.new(0, 16, 1, -84)
+	autoEquipButton.Size = UDim2.new(1, -32, 0, 32)
+	autoEquipButton.BackgroundColor3 = Color3.fromRGB(79, 70, 229)
+	autoEquipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	autoEquipButton.Font = Enum.Font.GothamBold
+	autoEquipButton.TextSize = 13
+	autoEquipButton.Text = "AUTO-EQUIP BEST"
+	autoEquipButton.Visible = false
+	autoEquipButton.Parent = panel
+	local autoEquipCorner = Instance.new("UICorner")
+	autoEquipCorner.CornerRadius = UDim.new(0, 8)
+	autoEquipCorner.Parent = autoEquipButton
+	local autoEquipStroke = Instance.new("UIStroke")
+	autoEquipStroke.Color = Color3.fromRGB(39, 229, 242)
+	autoEquipStroke.Transparency = 0.35
+	autoEquipStroke.Parent = autoEquipButton
+	local autoEquipGradient = Instance.new("UIGradient")
+	autoEquipGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(139, 92, 246)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 23, 42)),
+	})
+	autoEquipGradient.Rotation = 90
+	autoEquipGradient.Parent = autoEquipButton
+	autoEquipButton.Activated:Connect(sendAutoEquipBest)
 
 	unlockButton = Instance.new("TextButton")
 	unlockButton.Name = "UnlockSlot"
@@ -437,7 +510,7 @@ local function createInterface()
 	footer.TextSize = 12
 	footer.TextColor3 = Color3.fromRGB(148, 163, 184)
 	footer.TextXAlignment = Enum.TextXAlignment.Left
-	footer.Text = "Ablegen entfernt das Pet nur vom Podest; es bleibt im Inventar erhalten."
+	footer.Text = "Auto-Equip nutzt DPS + aktuellen Element-Bonus. Ablegen entfernt nur die Podest-Zuordnung."
 	footer.Parent = panel
 end
 

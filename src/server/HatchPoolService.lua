@@ -489,6 +489,13 @@ function HatchPoolService.startCycle()
 	broadcastState()
 end
 
+function HatchPoolService.autoEquipBest(player, payload)
+	if not Remotes.validate(payload, Remotes.getDefinition("AutoEquipBest")) then
+		return { ok = false, reason = "InvalidPayload" }
+	end
+	return TeamService.autoEquipBest(player, getTargetInfo())
+end
+
 function HatchPoolService.submitEgg(player, payload)
 	if not Remotes.validate(payload, Remotes.getDefinition("SubmitEgg")) then
 		return { ok = false, reason = "InvalidPayload" }
@@ -568,7 +575,16 @@ function HatchPoolService.init()
 	remotes.LayerBroken = Remotes.get("LayerBroken")
 	remotes.HatchResult = Remotes.get("HatchResult")
 	remotes.SubmitEgg = Remotes.get("SubmitEgg")
+	remotes.AutoEquipBest = Remotes.get("AutoEquipBest")
 	remotes.RequestState = Remotes.get("RequestState")
+	remotes.AutoEquipBest.OnServerInvoke = function(player, payload)
+		local ok, result = pcall(HatchPoolService.autoEquipBest, player, payload)
+		if ok then
+			return result
+		end
+		warn("[HatchPool] Auto-equip rejected: " .. tostring(result))
+		return { ok = false, reason = "Unavailable" }
+	end
 	remotes.SubmitEgg.OnServerInvoke = function(player, payload)
 		local ok, result = pcall(HatchPoolService.submitEgg, player, payload)
 		if ok then

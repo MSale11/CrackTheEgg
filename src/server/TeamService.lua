@@ -5,6 +5,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local TurretMath = require(Shared.TurretMath)
+local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
@@ -659,6 +660,68 @@ function TeamService.unequipPet(player, payload)
 	task.spawn(DataManager.savePlayer, player)
 	formationChanged(player)
 	return { ok = true }
+end
+
+function TeamService.autoEquipBest(player, targetInfo)
+	local data = DataManager.getData(player)
+	local initialUnlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
+	if initialUnlocked <= 0 then
+		return { ok = false, reason = "NoUnlockedSlots" }
+	end
+	if type(data.pets) ~= "table" or #data.pets == 0 then
+		return { ok = false, reason = "NoPets" }
+	end
+	local targetElement = targetInfo and targetInfo.element or "Neutral"
+	local station = TeamService.createStation(player)
+	local assigned = nil
+	local result = nil
+	DataManager.updatePlayer(player, function(current)
+		local equipped, ranked, unlocked = PetCombatMath.buildBestEquipment(
+			current,
+			EggTiers.Pets,
+			GameConfig,
+			targetElement,
+			BossMath.elementMultiplier
+		)
+		if unlocked <= 0 then
+			result = { ok = false, reason = "NoUnlockedSlots" }
+			return
+		end
+		if #ranked == 0 then
+			result = { ok = false, reason = "NoPets" }
+			return
+		end
+		current.slots.unlocked = unlocked
+		current.slots.equipped = equipped
+		assigned = equipped
+		result = {
+			ok = true,
+			equippedCount = math.min(unlocked, #ranked),
+			targetElement = targetElement,
+		}
+	end)
+	if not result.ok then
+		return result
+	end
+	local visuals = {}
+	for _, descendant in ipairs(station.model:GetDescendants()) do
+		if descendant:GetAttribute("PetUid") ~= nil then
+			table.insert(visuals, descendant)
+		end
+	end
+	for _, visual in ipairs(visuals) do
+		visual:Destroy()
+	end
+	local currentData = DataManager.getData(player)
+	for slotIndex, petUid in pairs(assigned) do
+		local pet = PetCombatMath.findPet(currentData, petUid)
+		if pet then
+			spawnPetVisual(station, slotIndex, pet)
+		end
+	end
+	task.spawn(DataManager.savePlayer, player)
+	formationChanged(player)
+	return result
 end
 
 function TeamService.unlockSlot(player, payload)
