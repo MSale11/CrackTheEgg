@@ -1,3 +1,3 @@
-local SliceDebugClient = require(script.Parent.SliceDebugClient)
+local SliceDebugClient = require(script.SliceDebugClient)
 
 SliceDebugClient.init()

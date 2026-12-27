@@ -10,8 +10,8 @@ local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local HatchMath = require(Shared.HatchMath)
 local BossMath = require(Shared.BossMath)
-local HatchMathSpec = require(script.Parent:WaitForChild("HatchMath.spec"))
-local BossMathSpec = require(script.Parent:WaitForChild("BossMath.spec"))
+local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
+local BossMathSpec = require(script:WaitForChild("BossMath.spec"))
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
