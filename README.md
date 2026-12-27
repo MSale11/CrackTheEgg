@@ -18,6 +18,10 @@ rojo build -o build/ColossusHatch.rbxlx
 
 Danach in Studio mit **F5** starten. Fehlende 3D-Assets werden durch anchored Platzhalter ersetzt; es sind keine externen Assets erforderlich.
 
+## Optionales Blender-Starterpack
+
+Unter [`assets/generated/`](assets/generated/README.md) liegt ein originales P0-Paket mit **14 Low-Poly-Assets**: Kanone, drei Ei-Schalen, sechs Pets und vier Stationsmodelle. FBX-, Blend-Datei, Vorschau und Validierung sind enthalten. Die Dateien werden nicht automatisch geladen; der Import in Roblox Studio und die Anker-Prüfung sind weiterhin erforderlich.
+
 ## Debug-Steuerung
 
 `SliceDebugClient` erzeugt ein kleines Debug-Fenster:
