@@ -25,10 +25,11 @@ local lastAimUpdate = 0
 local noticeUntil = 0
 local wasSeated = false
 local initialized = false
-local mouseRestoreUntil = 0
-local mouseRestoreBound = false
-local MOUSE_RESTORE_BIND = "ColossusHatchCursorRestore"
-local MOUSE_RESTORE_DURATION = 0.5
+local cameraTransitionUntil = 0
+local cameraTransitionBound = false
+local dismountInFlight = false
+local CAMERA_TRANSITION_BIND = "ColossusHatchSeatCamera"
+local CAMERA_TRANSITION_DURATION = 0.5
 
 local function setCrosshairColor(color)
 	for _, part in ipairs(crosshairParts) do
@@ -48,29 +49,37 @@ local function setHudVisible(visible)
 	end
 end
 
-local function restoreCursorAndCamera()
+local function applySeatMouseMode(seated)
+	if seated then
+		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+		UserInputService.MouseIconEnabled = false
+	else
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		UserInputService.MouseIconEnabled = true
+	end
+end
+
+local function configureCameraForSeat(seated)
 	local camera = workspace.CurrentCamera
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	player.CameraMode = Enum.CameraMode.Classic
+	player.CameraMode = if seated then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
 	if camera then
 		camera.CameraType = Enum.CameraType.Custom
 		camera.CameraSubject = humanoid or root or camera.CameraSubject
 	end
-	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-	UserInputService.MouseIconEnabled = true
-	mouseRestoreUntil = os.clock() + MOUSE_RESTORE_DURATION
-	if mouseRestoreBound then
+	applySeatMouseMode(seated)
+	cameraTransitionUntil = os.clock() + CAMERA_TRANSITION_DURATION
+	if cameraTransitionBound then
 		return
 	end
-	mouseRestoreBound = true
-	RunService:BindToRenderStep(MOUSE_RESTORE_BIND, Enum.RenderPriority.Camera.Value + 1, function()
-		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-		UserInputService.MouseIconEnabled = true
-		if os.clock() >= mouseRestoreUntil then
-			RunService:UnbindFromRenderStep(MOUSE_RESTORE_BIND)
-			mouseRestoreBound = false
+	cameraTransitionBound = true
+	RunService:BindToRenderStep(CAMERA_TRANSITION_BIND, Enum.RenderPriority.Camera.Value + 1, function()
+		applySeatMouseMode(latestState ~= nil and latestState.seated == true)
+		if os.clock() >= cameraTransitionUntil then
+			RunService:UnbindFromRenderStep(CAMERA_TRANSITION_BIND)
+			cameraTransitionBound = false
 		end
 	end)
 end
@@ -89,7 +98,7 @@ local function renderState(state)
 	local seated = state.seated == true
 	setHudVisible(seated)
 	if seated ~= wasSeated then
-		restoreCursorAndCamera()
+		configureCameraForSeat(seated)
 		if seated then
 			snapCameraToTarget()
 		elseif GuiService.SelectedObject == fireButton then
@@ -106,6 +115,26 @@ local function refresh()
 	if ok and state then
 		renderState(state)
 	end
+end
+
+local function dismountTurret()
+	if dismountInFlight or not latestState or not latestState.seated then
+		return
+	end
+	dismountInFlight = true
+	local ok, result = pcall(function()
+		return Remotes.waitFor("ToggleTurretSeat"):InvokeServer({})
+	end)
+	if ok and result and result.ok then
+		refresh()
+		dismountInFlight = false
+		return
+	end
+	dismountInFlight = false
+	local reason = if ok and result then result.reason else result
+	targetLabel.Text = "Absteigen fehlgeschlagen: " .. tostring(reason or "Unavailable")
+	noticeUntil = os.clock() + 2
+	setCrosshairColor(Color3.fromRGB(248, 113, 113))
 end
 
 local function getAim()
@@ -251,7 +280,7 @@ local function createInterface()
 	hintLabel.Font = Enum.Font.Gotham
 	hintLabel.TextSize = 15
 	hintLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-	hintLabel.Text = if UserInputService.GamepadEnabled then "R2 = feuern" elseif UserInputService.TouchEnabled then "FEUER tippen oder halten" else "Linksklick oder F = feuern"
+	hintLabel.Text = if UserInputService.GamepadEnabled then "R2 = feuern" elseif UserInputService.TouchEnabled then "FEUER tippen oder halten" else "E = absteigen  |  Linksklick oder F = feuern"
 	hintLabel.Visible = false
 	hintLabel.Parent = gui
 
@@ -299,6 +328,12 @@ function TurretClient.init()
 		setCrosshairColor(Color3.fromRGB(248, 113, 113))
 	end)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Enum.KeyCode.E then
+			if latestState and latestState.seated then
+				task.spawn(dismountTurret)
+			end
+			return
+		end
 		if gameProcessed then
 			return
 		end

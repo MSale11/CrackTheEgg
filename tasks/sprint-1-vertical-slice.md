@@ -101,12 +101,20 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 ### CH-010 — Regression: Mauszeiger und Slot-Tooltips
 
-- [x] Jeder Sitzwechsel stellt Classic-Kamera, Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true` wieder her.
-- [x] Ein Render-Bind nach `Enum.RenderPriority.Camera` wiederholt die Maus-Wiederherstellung für 0,5 Sekunden und hebt sich danach selbst auf; keine dauerhafte Default-Überschreibung der Rechtsklick-Kamera.
+- [x] Das Absteigen stellt Classic-Kamera, Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true` wieder her.
+- [x] Ein Render-Bind nach `Enum.RenderPriority.Camera` wendet den aktuellen Sitz-Mausmodus für 0,5 Sekunden an und hebt sich danach selbst auf; keine dauerhafte Default-Überschreibung der Rechtsklick-Kamera.
 - [x] Slot-Modelle replizieren `SlotModel`, `Unlocked` und `UnlockText`; Hatch, Equip, Unequip und Unlock aktualisieren die Attribute serverseitig.
 - [x] Eigene leere, besetzte und gesperrte Slots zeigen Slotnummer, Status und die implementierte Freischaltbedingung; besetzte Slots behalten alle Pet-Informationen und der tatsächliche DPS.
 - [x] Die Freischalttexte für alle zehn Slots und ungültige Indizes sind unit-getestet; Hatch-Meilensteine werden korrekt als Gesamtzähler bezeichnet.
 - [ ] Studio-Regressionstest: Nach dem Absteigen ist der Mauszeiger beweglich und UI bedienbar, WASD und Rechtsklick-Kamera funktionieren; leere, besetzte und gesperrte Slot-Tooltips zeigen die richtigen Werte.
+
+### CH-011 — First-Person-Turret und E-Absteig
+
+- [x] Beim Aufsetzen wechseln `LockFirstPerson`, `CameraType.Custom` und Humanoid/Root als `CameraSubject` in die First-Person-Perspektive; das Fadenkreuz bleibt nur im Sitz sichtbar.
+- [x] Sitzend verwenden `MouseBehavior.LockCenter` und `MouseIconEnabled = false` die zentrierte Maus ohne sichtbaren Cursor; beim Absteigen folgen Classic, Default und sichtbarer Cursor.
+- [x] **E** löst den Absteig über den vorhandenen server-seitig geprüften `ToggleTurretSeat`-Remote aus; eine In-Flight-Sperre reicht bis nach der Statusaktualisierung.
+- [x] Der E-`ProximityPrompt` setzt weiterhin auf und ist während der Sitzbelegung deaktiviert, damit Prompt und Client-Eingabe nicht doppelt togglen.
+- [ ] Studio-Playtest: E sitzt und steigt wieder ab, First-Person und Fadenkreuz erscheinen, Maus zielt, Linksklick feuert und nach dem Absteigen funktionieren Cursor, UI, WASD und Rechtsklick-Kamera.
 
 ## Verifikation und Restrisiken
 

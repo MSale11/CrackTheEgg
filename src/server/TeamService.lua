@@ -238,7 +238,9 @@ local function onSeatOccupantChanged(userId)
 	if not station then
 		return
 	end
-	station.prompt.ActionText = if station.seat.Occupant then "Aufstehen" else "Auf Turret setzen"
+	local occupied = station.seat.Occupant ~= nil
+	station.prompt.Enabled = not occupied
+	station.prompt.ActionText = if occupied then "Aufstehen" else "Auf Turret setzen"
 	local player = Players:GetPlayerByUserId(userId)
 	if player then
 		TeamService.SeatingChanged:Fire(player)
@@ -356,6 +358,8 @@ function TeamService.createStation(player)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Auf Turret setzen"
 	prompt.ObjectText = "Kanone"
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.Enabled = true
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = GameConfig.Turret.SeatDistance
 	prompt.RequiresLineOfSight = false

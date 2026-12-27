@@ -21,7 +21,7 @@ local function renderState(state)
 	end
 	seatButton.Text = if state.seated then "Vom Turret aufstehen" else "Auf Turret setzen"
 	stateLabel.Text = string.format(
-		"Cycle %d | Tier %d | Layer %d/%d\nHP %.0f/%.0f | Gesamt %.0f | HP-Pets %d\nAvg %.2f | Eff %d | Coins %d | Shards %d\nPity %d | Hatches %d | Caliber %d | FireRate %d\nTurret: %s | E sitzen | LMB/R2/F feuern",
+		"Cycle %d | Tier %d | Layer %d/%d\nHP %.0f/%.0f | Gesamt %.0f | HP-Pets %d\nAvg %.2f | Eff %d | Coins %d | Shards %d\nPity %d | Hatches %d | Caliber %d | FireRate %d\nTurret: %s | E sitzen/absteigen | LMB/R2/F feuern",
 		state.cycleId,
 		state.tier,
 		state.layer,

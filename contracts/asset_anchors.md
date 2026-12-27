@@ -17,7 +17,7 @@
 | `CannonPad_<userId>` | Model | Wurzel der persönlichen Spieler-Station |
 | `Cannon_Pivot` | BasePart | Drehpunkt der Kanone; Server-Referenz für Ausrichtung |
 | `Cannon_Muzzle` | BasePart | Server-eigener Startpunkt für Distanz- und Sichtlinienprüfung |
-| `TurretSeat` | Seat | Echter Roblox-Sitz mit `ProximityPrompt`; Voraussetzung für das Feuern |
+| `TurretSeat` | Seat | Echter Roblox-Sitz mit E-`ProximityPrompt` zum Aufsetzen; Voraussetzung für First-Person und Feuern |
 | `PetFormation` | Folder | Container der zehn Pet-Sockel |
 | `Slot_01` … `Slot_10` | Model | Sockelmodelle; führende Null ist verbindlich |
 | `PetAnchor` | BasePart | Equip-Position innerhalb jedes Slot-Modells |
@@ -42,7 +42,7 @@ Jedes Slot-Modell repliziert `SlotModel = true`, `SlotIndex`, `OwnerUserId`, `Vi
 
 ## Turret-Zielung
 
-`TurretClient` zeigt das Fadenkreuz nur während eines gültigen Sitzes. Ein zentrierter Kamera-Raycast akzeptiert direkte Treffer auf Nachkommen des aktiven `EggBoss`; der eigene Charakter und alle `CannonPad_<userId>`-Modelle sind ausgeschlossen. Als Fallback projiziert `TurretMath.getProjectionDistance` den replizierten Schichtmittelpunkt auf denselben Strahl und prüft das Ergebnis gegen `layerSize`. Linksklick, R2, F und der mobile FEUER-Button senden denselben `FireCannon`-Trefferpunkt. Die serverseitige Ellipsoid-, Distanz- und Sichtlinienprüfung ist in `contracts/remotes_and_schemas.md` verbindlich beschrieben. Bei jedem Sitzwechsel setzt der Client `CameraMode.Classic`, `CameraType.Custom`, ein Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true`. Für 0,5 Sekunden wiederholt ein Render-Bind nach `Enum.RenderPriority.Camera` die Maus-Wiederherstellung und hebt sich danach selbst auf; die normale Rechtsklick-Kamera wird nicht dauerhaft überschrieben. Der FEUER-Button ist nicht selektierbar; die Inventar-Navigation wird beim Schließen deaktiviert und `GuiService.SelectedObject` geleert, damit WASD und Gamepad-Steuerung nicht im UI-Fokus bleiben.
+`TurretClient` zeigt das Fadenkreuz nur während eines gültigen Sitzes. Ein zentrierter Kamera-Raycast akzeptiert direkte Treffer auf Nachkommen des aktiven `EggBoss`; der eigene Charakter und alle `CannonPad_<userId>`-Modelle sind ausgeschlossen. Als Fallback projiziert `TurretMath.getProjectionDistance` den replizierten Schichtmittelpunkt auf denselben Strahl und prüft das Ergebnis gegen `layerSize`. Linksklick, R2, F und der mobile FEUER-Button senden denselben `FireCannon`-Trefferpunkt. Die serverseitige Ellipsoid-, Distanz- und Sichtlinienprüfung ist in `contracts/remotes_and_schemas.md` verbindlich beschrieben. Beim Aufsetzen setzt der Client `CameraMode.LockFirstPerson`, `CameraType.Custom`, ein Humanoid/Root als `CameraSubject`, `MouseBehavior.LockCenter` und `MouseIconEnabled = false`. **E** löst den entprellten Absteig über `ToggleTurretSeat` aus; der Prompt verwendet ebenfalls E zum Aufsetzen und ist während der Sitzbelegung deaktiviert, damit kein doppelter Toggle entsteht. Beim Absteigen werden `CameraMode.Classic`, `MouseBehavior.Default` und `MouseIconEnabled = true` wiederhergestellt. Für 0,5 Sekunden wendet ein Render-Bind nach `Enum.RenderPriority.Camera` den aktuellen Sitz-Mausmodus an und hebt sich danach selbst auf; die normale Rechtsklick-Kamera wird nicht dauerhaft überschrieben. Der FEUER-Button ist nicht selektierbar; die Inventar-Navigation wird beim Schließen deaktiviert und `GuiService.SelectedObject` geleert, damit WASD und Gamepad-Steuerung nicht im UI-Fokus bleiben.
 
 ## Pet-Tooltip
 
