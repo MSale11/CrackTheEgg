@@ -2,6 +2,15 @@
   "name": "ColossusHatch",
   "tree": {
     "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "ColossusHatch-World": {
+        "$className": "Folder",
+        "StarterPlatform": {
+          "$path": "assets/runtime/StarterPlatform.model.json"
+        }
+      }
+    },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Shared": {

@@ -83,17 +83,17 @@ end
 function AssetFactory.createCannon()
 	local model = Instance.new("Model")
 	model.Name = "Cannon"
-	cylinder(model, "Base", Vector3.new(2.9, 0.7, 2.9), CFrame.new(0, 0.35, 0), C.Navy, Enum.Material.Metal, 0, false)
+	cylinder(model, "Base", Vector3.new(0.7, 2.9, 2.9), CFrame.new(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal, 0, false)
 	block(model, "Carriage", Vector3.new(2.3, 0.75, 2.5), Vector3.new(0, 0.95, 0.25), C.Blue, Enum.Material.Metal)
 	for _, side in ipairs({ -1, 1 }) do
-		cylinder(model, "Wheel", Vector3.new(1.24, 0.32, 1.24), CFrame.new(side * 1.35, 0.75, 0.45) * CFrame.Angles(0, 0, math.pi / 2), C.Gold, Enum.Material.Metal)
-		cylinder(model, "WheelHub", Vector3.new(0.44, 0.08, 0.44), CFrame.new(side * 1.54, 0.75, 0.45) * CFrame.Angles(0, 0, math.pi / 2), C.Cyan, Enum.Material.Neon)
+		cylinder(model, "Wheel", Vector3.new(0.32, 1.24, 1.24), CFrame.new(side * 1.35, 0.75, 0.45), C.Gold, Enum.Material.Metal)
+		cylinder(model, "WheelHub", Vector3.new(0.08, 0.44, 0.44), CFrame.new(side * 1.54, 0.75, 0.45), C.Cyan, Enum.Material.Neon)
 	end
 	local pivot = anchor(model, "Cannon_Pivot", Vector3.new(0, 1.5, 0))
-	cylinder(model, "Barrel", Vector3.new(0.84, 3.1, 0.84), CFrame.new(0, 1.75, -1.0) * CFrame.Angles(math.pi / 2, 0, 0), C.Blue, Enum.Material.Metal)
+	cylinder(model, "Barrel", Vector3.new(3.1, 0.84, 0.84), CFrame.new(0, 1.75, -1.0) * CFrame.Angles(0, math.pi / 2, 0), C.Blue, Enum.Material.Metal)
 	block(model, "BarrelShroud", Vector3.new(0.95, 0.9, 2.0), Vector3.new(0, 1.75, -0.75), C.Navy, Enum.Material.Metal)
-	cylinder(model, "MuzzleBrake", Vector3.new(1.12, 0.5, 1.12), CFrame.new(0, 1.75, -2.65) * CFrame.Angles(math.pi / 2, 0, 0), C.Gold, Enum.Material.Metal)
-	cylinder(model, "MuzzleGlow", Vector3.new(0.68, 0.08, 0.68), CFrame.new(0, 1.75, -2.93) * CFrame.Angles(math.pi / 2, 0, 0), C.Cyan, Enum.Material.Neon)
+	cylinder(model, "MuzzleBrake", Vector3.new(0.5, 1.12, 1.12), CFrame.new(0, 1.75, -2.65) * CFrame.Angles(0, math.pi / 2, 0), C.Gold, Enum.Material.Metal)
+	cylinder(model, "MuzzleGlow", Vector3.new(0.08, 0.68, 0.68), CFrame.new(0, 1.75, -2.93) * CFrame.Angles(0, math.pi / 2, 0), C.Cyan, Enum.Material.Neon)
 	for _, side in ipairs({ -1, 1 }) do
 		block(model, "EnergyStrip", Vector3.new(0.08, 0.18, 1.35), Vector3.new(side * 0.5, 1.78, -0.75), C.Cyan, Enum.Material.Neon)
 	end
@@ -194,7 +194,7 @@ function AssetFactory.createPet(petId, scale)
 		block(model, "BoltC", Vector3.new(0.18, 0.40, 0.08), Vector3.new(0.18, 1.52, -1.50), C.Yellow, Enum.Material.Neon)
 		ball(model, "TailSpark", Vector3.new(0.40, 0.40, 0.40), Vector3.new(0.52, 1.78, 1.42), C.Yellow, Enum.Material.Neon)
 	elseif style.Kind == "Crown" then
-		cylinder(model, "CrownBase", Vector3.new(0.80, 0.18, 0.80), CFrame.new(0, 2.12, -0.90), C.Gold, Enum.Material.Metal)
+		cylinder(model, "CrownBase", Vector3.new(0.18, 0.80, 0.80), CFrame.new(0, 2.12, -0.90) * CFrame.Angles(0, 0, math.pi / 2), C.Gold, Enum.Material.Metal)
 		for index = 0, 4 do
 			local angle = index * math.pi * 2 / 5
 			wedge(model, "CrownPoint", Vector3.new(0.20, 0.42, 0.20), CFrame.new(math.cos(angle) * 0.30, 2.38, -0.90 + math.sin(angle) * 0.30), C.Gold, Enum.Material.Metal)
@@ -217,7 +217,7 @@ end
 function AssetFactory.createCannonPad()
 	local model = Instance.new("Model")
 	model.Name = "CannonPad"
-	local base = cylinder(model, "PadBase", Vector3.new(6, 0.5, 6), CFrame.new(0, 0.25, 0), C.Navy, Enum.Material.Metal)
+	local base = cylinder(model, "PadBase", Vector3.new(0.5, 6, 6), CFrame.new(0, 0.25, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal)
 	ring(model, 2.55, 0.54, 16, 0.14, C.Cyan)
 	for index = 0, 3 do
 		local angle = index * math.pi * 2 / 4
@@ -231,7 +231,7 @@ end
 function AssetFactory.createPetSlot()
 	local model = Instance.new("Model")
 	model.Name = "Slot_01"
-	local base = cylinder(model, "SlotBase", Vector3.new(1.64, 0.3, 1.64), CFrame.new(0, 0.15, 0), C.Navy, Enum.Material.Metal)
+	local base = cylinder(model, "SlotBase", Vector3.new(0.3, 1.64, 1.64), CFrame.new(0, 0.15, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal)
 	ring(model, 0.64, 0.34, 10, 0.10, C.Purple)
 	ball(model, "SlotHologram", Vector3.new(0.44, 0.64, 0.44), Vector3.new(0, 0.85, 0), C.Cyan, Enum.Material.Neon, 0.35)
 	anchor(model, "PetAnchor", Vector3.new(0, 0.45, 0))
@@ -256,14 +256,14 @@ function AssetFactory.createStarterPlatform(radius)
 	local thickness = 2
 	local model = Instance.new("Model")
 	model.Name = "StarterPlatform"
-	model:SetAttribute("PlatformVersion", 2)
+	model:SetAttribute("PlatformVersion", 3)
 	model:SetAttribute("PlatformRadius", radius)
 	model:SetAttribute("PlatformTopY", 0)
-	local top = cylinder(model, "PlatformTop", Vector3.new(radius * 2, thickness, radius * 2), CFrame.new(0, -thickness / 2, 0), C.Grass, Enum.Material.Grass, 0, true)
+	local top = cylinder(model, "PlatformTop", Vector3.new(thickness, radius * 2, radius * 2), CFrame.new(0, -thickness / 2, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Grass, Enum.Material.Grass, 0, true)
 	top.TopSurface = Enum.SurfaceType.Smooth
 	top.BottomSurface = Enum.SurfaceType.Smooth
-	cylinder(model, "FloatingRock", Vector3.new(radius * 1.6, 10, radius * 1.6), CFrame.new(0, -7, 0), C.Rock, Enum.Material.Rock)
-	cylinder(model, "RockTip", Vector3.new(radius * 0.5, 12, radius * 0.5), CFrame.new(0, -17, 0), C.Rock, Enum.Material.Rock)
+	cylinder(model, "FloatingRock", Vector3.new(10, radius * 1.6, radius * 1.6), CFrame.new(0, -7, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Rock, Enum.Material.Rock)
+	cylinder(model, "RockTip", Vector3.new(12, radius * 0.5, radius * 0.5), CFrame.new(0, -17, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Rock, Enum.Material.Rock)
 	ring(model, radius * 0.9, 0.15, 48, 0.35, C.Cyan)
 	for index = 0, 15 do
 		local angle = index * math.pi * 2 / 16

@@ -16,7 +16,7 @@ In Studio das Rojo-Plugin öffnen und mit dem laufenden Server verbinden. Altern
 rojo build -o build/ColossusHatch.rbxlx
 ```
 
-Danach in Studio mit **F5** starten. Die nativen Modelle werden beim Start erzeugt; externe Assets oder ein manueller FBX-Import sind nicht erforderlich.
+Danach die **neu erzeugte** `build/ColossusHatch.rbxlx` in Studio öffnen und mit **F5** starten. Die runde `StarterPlatform` mit `PlatformTop` und `StarterSpawn` liegt statisch unter `Workspace/ColossusHatch-World` und ist bereits **vor dem Start** im Explorer sichtbar. Nach jeder Änderung am Projekt zuerst neu bauen und die neue Place-Datei öffnen; eine ältere Place-Datei enthält die Korrektur nicht. Die übrigen nativen Modelle werden beim Start erzeugt; externe Assets oder ein manueller FBX-Import sind nicht erforderlich.
 
 ## Blender-Starterpack und native Integration
 

@@ -44,10 +44,6 @@ local function ensureWorld()
 		world.Parent = workspace
 	end
 	local existing = world:FindFirstChild("StarterPlatform")
-	if existing and existing:GetAttribute("PlatformVersion") ~= 2 then
-		existing:Destroy()
-		existing = nil
-	end
 	if not existing then
 		local platform = AssetFactory.createStarterPlatform(100)
 		platform.Parent = world
