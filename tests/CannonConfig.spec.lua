@@ -61,6 +61,13 @@ function CannonConfigSpec.run(CannonConfig)
 		assertNear(upgraded.Cooldown, 0.95)
 	end
 
+	function tests.autoFirePausesWhileSeatedAndResumesAfterDismount()
+		assertEqual(CannonConfig.shouldAutoFire(1, true), false)
+		assertEqual(CannonConfig.shouldAutoFire(1, false), true)
+		assertEqual(CannonConfig.shouldAutoFire(0, false), false)
+		assertEqual(CannonConfig.shouldAutoFire(nil, false), false)
+	end
+
 	return tests
 end
 

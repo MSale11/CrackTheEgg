@@ -120,10 +120,24 @@ local function createDebugGui()
 
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.new(0, 260, 0, 300)
-	frame.Position = UDim2.new(0, 16, 0, 16)
+	frame.Position = UDim2.new(0, 16, 1, -316)
 	frame.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
 	frame.BackgroundTransparency = 0.15
 	frame.Parent = gui
+	local frameCorner = Instance.new("UICorner")
+	frameCorner.CornerRadius = UDim.new(0, 10)
+	frameCorner.Parent = frame
+	local frameStroke = Instance.new("UIStroke")
+	frameStroke.Color = Color3.fromRGB(139, 92, 246)
+	frameStroke.Transparency = 0.35
+	frameStroke.Parent = frame
+	local frameGradient = Instance.new("UIGradient")
+	frameGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 41, 59)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 10, 24)),
+	})
+	frameGradient.Rotation = 90
+	frameGradient.Parent = frame
 
 	stateLabel = Instance.new("TextLabel")
 	stateLabel.Name = "State"

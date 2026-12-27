@@ -4,9 +4,14 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CannonConfig = require(Shared.CannonConfig)
+local GameConfig = require(Shared.GameConfig)
+local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
+local TurretClient = require(script.Parent.TurretClient)
 
-local MarketplaceClient = {}
+local MarketplaceClient = {
+	PurchaseCompleted = Instance.new("BindableEvent"),
+}
 local player = Players.LocalPlayer
 local panel = nil
 local list = nil
@@ -17,12 +22,15 @@ local initialized = false
 local purchaseInFlight = false
 local refreshMarketplace = nil
 local renderMarketplace = nil
+local tabButtons = {}
+local activeTab = "Turret"
+local interfaceState = nil
 
 local upgradeDefinitions = {
 	{ id = "Caliber", stateKey = "caliber", displayName = "Kaliber", description = "Erhöht den Schaden pro Schuss." },
 	{ id = "FireRate", stateKey = "fireRate", displayName = "Feuerrate", description = "Verringert den Cooldown pro Schuss." },
 	{ id = "ShellBreaker", stateKey = "shellBreaker", displayName = "Schalenbrecher", description = "Mehr Schaden gegen ShellLayer 1 und 2." },
-	{ id = "AutoFire", stateKey = "autoFire", displayName = "Auto-Turret", description = "80 % Schaden/Tempo, kein Weakspot." },
+	{ id = "AutoFire", stateKey = "autoFire", displayName = "Auto-Turret", description = "80 % Schaden/Tempo · pausiert im Sitz." },
 }
 
 local reasonMessages = {
@@ -30,6 +38,10 @@ local reasonMessages = {
 	UnknownUpgrade = "Unbekanntes Upgrade",
 	MaxLevel = "Diese Maximalstufe ist bereits erreicht",
 	NotEnoughCoins = "Nicht genug Coins für dieses Upgrade",
+	InvalidSlot = "Schalte die Pet-Sockel der Reihe nach frei",
+	MilestoneRequired = "Noch nicht genug Hatches für diesen Sockel",
+	RebirthRequired = "Die nötige Rebirth-Stufe fehlt",
+	ProgressionRequired = "Für diesen Sockel fehlt noch ein Fortschritt",
 	Unavailable = "Der Kauf ist vorübergehend nicht verfügbar",
 }
 
@@ -102,28 +114,35 @@ local function formatUpgradeValue(definition, currentValue, nextValue)
 	return text
 end
 
-local function purchaseUpgrade(upgradeId)
+local function performPurchase(remoteName, payload, pendingMessage, successMessage)
 	if purchaseInFlight then
 		return
 	end
 	purchaseInFlight = true
-	setStatus("Upgrade wird gekauft ...")
+	setStatus(pendingMessage)
 	task.spawn(function()
 		local ok, response = pcall(function()
-			return Remotes.waitFor("UpgradeCannon"):InvokeServer({ upgrade = upgradeId })
+			return Remotes.waitFor(remoteName):InvokeServer(payload)
 		end)
 		if not ok then
 			purchaseInFlight = false
 			setStatus("Verbindungsfehler: " .. tostring(response))
+			if renderMarketplace then
+				renderMarketplace()
+			end
 			return
 		end
 		if not response or not response.ok then
 			purchaseInFlight = false
 			local reason = response and response.reason or "Unavailable"
 			setStatus(reasonMessages[reason] or tostring(reason))
+			if renderMarketplace then
+				renderMarketplace()
+			end
 			return
 		end
-		setStatus("Upgrade erfolgreich gekauft.")
+		setStatus(successMessage)
+		MarketplaceClient.PurchaseCompleted:Fire(response)
 		if refreshMarketplace then
 			refreshMarketplace()
 		end
@@ -132,6 +151,19 @@ local function purchaseUpgrade(upgradeId)
 			renderMarketplace()
 		end
 	end)
+end
+
+local function purchaseUpgrade(upgradeId)
+	performPurchase("UpgradeCannon", { upgrade = upgradeId }, "Upgrade wird gekauft ...", "Upgrade erfolgreich gekauft.")
+end
+
+local function unlockPetSlot(slotIndex)
+	performPurchase(
+		"UnlockSlot",
+		{ slotIndex = slotIndex },
+		"Pet-Sockel wird freigeschaltet ...",
+		string.format("Pet-Sockel %d erfolgreich freigeschaltet.", slotIndex)
+	)
 end
 
 local function createTextLabel(parent, name, text, position, size, textSize, font, color)
@@ -159,14 +191,25 @@ local function createUpgradeRow(parent, definition, index)
 	local row = Instance.new("Frame")
 	row.Name = "Upgrade_" .. definition.id
 	row.Size = UDim2.new(1, -8, 0, 112)
-	row.BackgroundColor3 = if index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
+	row.BackgroundColor3 = if definition.id == "AutoFire" then Color3.fromRGB(55, 35, 90) elseif index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
 	row.BackgroundTransparency = 0.1
 	row.BorderSizePixel = 0
 	row.LayoutOrder = index
 	row.Parent = parent
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 6)
+	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = row
+	local rowStroke = Instance.new("UIStroke")
+	rowStroke.Color = if definition.id == "AutoFire" then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246)
+	rowStroke.Transparency = 0.45
+	rowStroke.Parent = row
+	local rowGradient = Instance.new("UIGradient")
+	rowGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, if definition.id == "AutoFire" then Color3.fromRGB(91, 51, 140) else Color3.fromRGB(30, 41, 59)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 10, 24)),
+	})
+	rowGradient.Rotation = 90
+	rowGradient.Parent = row
 
 	createTextLabel(
 		row,
@@ -223,9 +266,183 @@ local function createUpgradeRow(parent, definition, index)
 	button.Selectable = canBuy
 	button.AutoButtonColor = canBuy
 	button.Parent = row
+	local buttonCorner = Instance.new("UICorner")
+	buttonCorner.CornerRadius = UDim.new(0, 8)
+	buttonCorner.Parent = button
+	local buttonStroke = Instance.new("UIStroke")
+	buttonStroke.Color = if canBuy then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(100, 116, 139)
+	buttonStroke.Transparency = 0.35
+	buttonStroke.Parent = button
+	local buttonGradient = Instance.new("UIGradient")
+	buttonGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, if canBuy then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(100, 116, 139)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 23, 42)),
+	})
+	buttonGradient.Rotation = 90
+	buttonGradient.Parent = button
 	button.Activated:Connect(function()
 		if canBuy then
 			purchaseUpgrade(definition.id)
+		end
+	end)
+end
+
+local function updateTabButtons()
+	for tab, button in pairs(tabButtons) do
+		local selected = tab == activeTab
+		button.BackgroundColor3 = if selected then Color3.fromRGB(29, 78, 216) else Color3.fromRGB(30, 41, 59)
+		button.TextColor3 = if selected then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(148, 163, 184)
+		local stroke = button:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Color = if selected then Color3.fromRGB(39, 229, 242) else Color3.fromRGB(100, 116, 139)
+		end
+	end
+end
+
+local function setActiveTab(tab)
+	if not tabButtons[tab] or activeTab == tab then
+		return
+	end
+	activeTab = tab
+	list.CanvasPosition = Vector2.zero
+	setStatus(if tab == "PetSlots" then "Sockel 2/3 mit Coins freischalten · Reihenfolge beachten." else "Wähle ein Turret-Upgrade.")
+	updateTabButtons()
+	if renderMarketplace then
+		renderMarketplace()
+	end
+end
+
+local function createTabButton(parent, tab, text, position)
+	local button = Instance.new("TextButton")
+	button.Name = "Tab_" .. tab
+	button.Position = position
+	button.Size = UDim2.new(0.5, -24, 0, 34)
+	button.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
+	button.BorderSizePixel = 0
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 13
+	button.Text = text
+	button.TextColor3 = Color3.fromRGB(148, 163, 184)
+	button.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = button
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(100, 116, 139)
+	stroke.Transparency = 0.35
+	stroke.Parent = button
+	tabButtons[tab] = button
+	button.Activated:Connect(function()
+		setActiveTab(tab)
+	end)
+	return button
+end
+
+local function createPetSlotRow(parent, slotIndex, index)
+	local unlockedSlots = math.clamp(math.floor(tonumber(latestState.unlockedSlots) or 0), 0, GameConfig.Slots.MaxSlots)
+	local unlocked = slotIndex <= unlockedSlots
+	local evaluation = PetCombatMath.evaluateSlotUnlock({
+		coins = latestState.coins,
+		totalHatches = latestState.totalHatches,
+		rebirths = latestState.rebirths,
+		slots = { unlocked = unlockedSlots },
+	}, slotIndex, GameConfig)
+	local cost = GameConfig.Slots.UnlockCosts[slotIndex]
+	local canBuy = evaluation.ok and not purchaseInFlight
+	local accent = if unlocked then Color3.fromRGB(52, 211, 153) elseif evaluation.ok then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246)
+	local statusText = nil
+	if unlocked then
+		statusText = "Status: Freigeschaltet und bereit für ein Pet"
+	elseif evaluation.ok then
+		statusText = "Status: Nächster Sockel · jetzt freischaltbar"
+	elseif evaluation.reason == "NotEnoughCoins" then
+		statusText = string.format("Es fehlen %d Coins", math.max(0, (cost or 0) - (tonumber(latestState.coins) or 0)))
+	elseif evaluation.reason == "InvalidSlot" then
+		statusText = string.format("Zuerst Sockel %02d freischalten", math.min(unlockedSlots + 1, GameConfig.Slots.MaxSlots))
+	else
+		statusText = reasonMessages[evaluation.reason] or "Freischaltung derzeit nicht verfügbar"
+	end
+	local buttonText = if unlocked then "AKTIV" elseif evaluation.ok then "FREISCHALTEN" elseif evaluation.reason == "NotEnoughCoins" then "ZU TEUER" elseif evaluation.reason == "InvalidSlot" then "GESPERRT" else "FORTSCHRITT"
+
+	local row = Instance.new("Frame")
+	row.Name = string.format("PetSlot_%02d", slotIndex)
+	row.Size = UDim2.new(1, -8, 0, 112)
+	row.BackgroundColor3 = if unlocked then Color3.fromRGB(20, 83, 45) elseif index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
+	row.BackgroundTransparency = 0.1
+	row.BorderSizePixel = 0
+	row.LayoutOrder = index
+	row.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = row
+	local rowStroke = Instance.new("UIStroke")
+	rowStroke.Color = accent
+	rowStroke.Transparency = 0.45
+	rowStroke.Parent = row
+	local rowGradient = Instance.new("UIGradient")
+	rowGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 41, 59)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 10, 24)),
+	})
+	rowGradient.Rotation = 90
+	rowGradient.Parent = row
+
+	createTextLabel(
+		row,
+		"Name",
+		string.format("PET-SOCKEL %02d  |  %s", slotIndex, if unlocked then "FREI" else "GESPERRT"),
+		UDim2.new(0, 12, 0, 7),
+		UDim2.new(1, -160, 0, 25),
+		17,
+		Enum.Font.GothamBold,
+		Color3.fromRGB(255, 255, 255)
+	)
+	createTextLabel(
+		row,
+		"Description",
+		"Zusätzlicher Platz für ein Pet mit automatischem Feuer.",
+		UDim2.new(0, 12, 0, 34),
+		UDim2.new(1, -160, 0, 22),
+		13,
+		Enum.Font.Gotham,
+		Color3.fromRGB(203, 213, 225)
+	)
+	createTextLabel(row, "Value", statusText, UDim2.new(0, 12, 0, 59), UDim2.new(1, -160, 0, 23), 14, Enum.Font.GothamBold, accent)
+	createTextLabel(
+		row,
+		"Cost",
+		if unlocked then "Pet im Inventar auf diesen Sockel setzen" elseif cost then string.format("Kosten: %d Coins", cost) else "Fortschritt erforderlich",
+		UDim2.new(0, 12, 0, 85),
+		UDim2.new(1, -160, 0, 20),
+		12,
+		Enum.Font.Gotham,
+		Color3.fromRGB(247, 200, 67)
+	)
+
+	local button = Instance.new("TextButton")
+	button.Name = string.format("Unlock_PetSlot_%02d", slotIndex)
+	button.AnchorPoint = Vector2.new(1, 0.5)
+	button.Position = UDim2.new(1, -12, 0.5, 0)
+	button.Size = UDim2.new(0, 128, 0, 42)
+	button.BackgroundColor3 = if canBuy then Color3.fromRGB(34, 197, 94) elseif unlocked then Color3.fromRGB(21, 128, 61) else Color3.fromRGB(100, 116, 139)
+	button.TextColor3 = Color3.fromRGB(255, 255, 255)
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 12
+	button.Text = buttonText
+	button.Active = canBuy
+	button.Selectable = canBuy
+	button.AutoButtonColor = canBuy
+	button.Parent = row
+	local buttonCorner = Instance.new("UICorner")
+	buttonCorner.CornerRadius = UDim.new(0, 8)
+	buttonCorner.Parent = button
+	local buttonStroke = Instance.new("UIStroke")
+	buttonStroke.Color = accent
+	buttonStroke.Transparency = 0.35
+	buttonStroke.Parent = button
+	button.Activated:Connect(function()
+		if canBuy then
+			unlockPetSlot(slotIndex)
 		end
 	end)
 end
@@ -235,13 +452,25 @@ renderMarketplace = function()
 		return
 	end
 	clearList()
+	updateTabButtons()
 	if not latestState then
 		coinsLabel.Text = "Coins: ..."
 		return
 	end
 	coinsLabel.Text = string.format("Coins: %d", latestState.coins)
-	for index, definition in ipairs(upgradeDefinitions) do
-		createUpgradeRow(list, definition, index)
+	if activeTab == "PetSlots" then
+		local unlockedSlots = math.clamp(math.floor(tonumber(latestState.unlockedSlots) or 0), 0, GameConfig.Slots.MaxSlots)
+		local hintText = if unlockedSlots < 1 then "Sockel 1 kommt nach dem ersten Hatch. Danach kannst du Sockel 2 und 3 hier mit Coins freischalten." else string.format("%d/%d Sockel frei · Sockel 2/3 werden der Reihe nach freigeschaltet.", unlockedSlots, GameConfig.Slots.MaxSlots)
+		local hint = createTextLabel(list, "SlotHint", hintText, UDim2.new(), UDim2.new(1, -8, 0, 38), 13, Enum.Font.Gotham, Color3.fromRGB(148, 163, 184))
+		hint.LayoutOrder = 0
+		hint.TextYAlignment = Enum.TextYAlignment.Center
+		for index, slotIndex in ipairs({ 2, 3 }) do
+			createPetSlotRow(list, slotIndex, index)
+		end
+	else
+		for index, definition in ipairs(upgradeDefinitions) do
+			createUpgradeRow(list, definition, index)
+		end
 	end
 end
 
@@ -259,17 +488,90 @@ refreshMarketplace = function()
 	end
 end
 
-local function setOpen(open)
-	panel.Visible = open
-	if not open then
-		return
+local function getInterfaceCameraContext()
+	local camera = workspace.CurrentCamera
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return camera, humanoid, root
+end
+
+local function captureInterfaceState()
+	local camera = workspace.CurrentCamera
+	interfaceState = {
+		CameraMode = player.CameraMode,
+		CameraType = camera and camera.CameraType or nil,
+		CameraSubject = camera and camera.CameraSubject or nil,
+		MouseBehavior = UserInputService.MouseBehavior,
+		MouseIconEnabled = UserInputService.MouseIconEnabled,
+	}
+end
+
+local function releaseInterfaceInput()
+	TurretClient.setInterfaceProtectionSuspended(true)
+	player.CameraMode = Enum.CameraMode.Classic
+	local camera, humanoid, root = getInterfaceCameraContext()
+	if camera then
+		camera.CameraType = Enum.CameraType.Custom
+		camera.CameraSubject = humanoid or root or camera.CameraSubject
 	end
 	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 	UserInputService.MouseIconEnabled = true
-	setStatus("Wähle ein Kanonen-Upgrade.")
+end
+
+local function restoreInterfaceInput()
+	local state = interfaceState
+	if state then
+		local camera, humanoid, root = getInterfaceCameraContext()
+		if state.CameraMode then
+			player.CameraMode = state.CameraMode
+		end
+		if camera then
+			if state.CameraType then
+				camera.CameraType = state.CameraType
+			end
+			local subject = state.CameraSubject
+			if subject and subject.Parent then
+				camera.CameraSubject = subject
+			else
+				camera.CameraSubject = humanoid or root or camera.CameraSubject
+			end
+		end
+		if state.MouseBehavior then
+			UserInputService.MouseBehavior = state.MouseBehavior
+		end
+		if state.MouseIconEnabled ~= nil then
+			UserInputService.MouseIconEnabled = state.MouseIconEnabled
+		end
+	end
+	interfaceState = nil
+	TurretClient.setInterfaceProtectionSuspended(false)
+end
+
+local function setOpen(open)
+	local wasOpen = panel.Visible
+	if open then
+		if not wasOpen then
+			captureInterfaceState()
+		end
+		releaseInterfaceInput()
+	else
+		panel.Visible = false
+		if wasOpen or interfaceState then
+			restoreInterfaceInput()
+		end
+		return
+	end
+	panel.Visible = true
+	setStatus(if activeTab == "PetSlots" then "Sockel 2/3 mit Coins freischalten · Reihenfolge beachten." else "Wähle ein Turret-Upgrade.")
 	coinsLabel.Text = "Coins: ..."
 	clearList()
+	updateTabButtons()
 	task.spawn(refreshMarketplace)
+end
+
+function MarketplaceClient.setOpen(open)
+	setOpen(open)
 end
 
 local function createInterface()
@@ -297,11 +599,19 @@ local function createInterface()
 	stroke.Color = Color3.fromRGB(247, 200, 67)
 	stroke.Thickness = 2
 	stroke.Parent = panel
+	local panelGradient = Instance.new("UIGradient")
+	panelGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 41, 59)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 10, 24)),
+	})
+	panelGradient.Rotation = 90
+	panelGradient.Parent = panel
 	local sizeConstraint = Instance.new("UISizeConstraint")
 	sizeConstraint.MaxSize = Vector2.new(720, 520)
 	sizeConstraint.Parent = panel
 
-	createTextLabel(panel, "Title", "Marktplatz", UDim2.new(0, 16, 0, 12), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold)
+	local title = createTextLabel(panel, "Title", "UPGRADE MARKT", UDim2.new(0, 16, 0, 12), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold)
+	title.TextColor3 = Color3.fromRGB(247, 200, 67)
 	local closeButton = Instance.new("TextButton")
 	closeButton.Name = "Close"
 	closeButton.AnchorPoint = Vector2.new(1, 0)
@@ -318,12 +628,15 @@ local function createInterface()
 	end)
 
 	coinsLabel = createTextLabel(panel, "Coins", "Coins: ...", UDim2.new(0, 16, 0, 50), UDim2.new(1, -32, 0, 24), 15, Enum.Font.GothamBold, Color3.fromRGB(247, 200, 67))
-	statusLabel = createTextLabel(panel, "Status", "Wähle ein Kanonen-Upgrade.", UDim2.new(0, 16, 0, 78), UDim2.new(1, -32, 0, 32), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
+	statusLabel = createTextLabel(panel, "Status", "Wähle ein Turret-Upgrade.", UDim2.new(0, 16, 0, 78), UDim2.new(1, -32, 0, 32), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
+	createTabButton(panel, "Turret", "TURRET-UPGRADES", UDim2.new(0, 16, 0, 114))
+	createTabButton(panel, "PetSlots", "PET-SOCKEL", UDim2.new(0.5, 8, 0, 114))
+	updateTabButtons()
 
 	list = Instance.new("ScrollingFrame")
 	list.Name = "UpgradeList"
-	list.Position = UDim2.new(0, 16, 0, 116)
-	list.Size = UDim2.new(1, -32, 1, -146)
+	list.Position = UDim2.new(0, 16, 0, 156)
+	list.Size = UDim2.new(1, -32, 1, -192)
 	list.BackgroundColor3 = Color3.fromRGB(2, 6, 23)
 	list.BackgroundTransparency = 0.25
 	list.BorderSizePixel = 0
@@ -339,7 +652,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"Käufe werden serverseitig gegen Coins und Maximallevel geprüft.",
+		"Käufe und Freischaltungen prüft der Server gegen Coins, Reihenfolge und Fortschritt.",
 		UDim2.new(0, 16, 1, -12),
 		UDim2.new(1, -32, 0, 24),
 		12,
@@ -357,6 +670,18 @@ function MarketplaceClient.init()
 	createInterface()
 	Remotes.waitFor("MarketplaceOpened").OnClientEvent:Connect(function()
 		setOpen(true)
+	end)
+	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(function(inventory)
+		if type(inventory) ~= "table" or not latestState then
+			return
+		end
+		latestState.coins = inventory.coins
+		latestState.totalHatches = inventory.totalHatches
+		latestState.rebirths = inventory.rebirths
+		latestState.unlockedSlots = inventory.unlockedSlots
+		if panel.Visible then
+			renderMarketplace()
+		end
 	end)
 end
 

@@ -35,7 +35,7 @@ Das Ei muss zum Inventar gehören oder der konfigurierte freie Common-Egg-Fallba
 { ok = boolean, reason = string?, level = number?, cost = number? }
 ```
 
-Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet. `AutoFire` wechselt `cannon.autoFire` einmalig von `0` auf `1` und kostet für Testzwecke `0` Coins. Danach feuert ein serverseitiger Heartbeat unabhängig vom Sitz mit 80 % Schaden und Feuerrate auf die aktive Ei-Schicht. Im Sitz läuft die Automatik mit 80 % weiter; manuelle Schüsse kommen mit vollen Stats, eigenem Cooldown und Weakspot-Treffern zusätzlich hinzu.
+Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet. `AutoFire` wechselt `cannon.autoFire` einmalig von `0` auf `1` und kostet für Testzwecke `0` Coins. Danach feuert ein serverseitiger Heartbeat mit 80 % Schaden und Feuerrate auf die aktive Ei-Schicht, aber nur solange `TeamService.isPlayerSeated(player)` `false` ist. `CannonConfig.shouldAutoFire` wird im Heartbeat und im eigentlichen Schussweg geprüft; während der Sitzbelegung pausiert die Automatik und nach dem Absteigen setzt sie wieder ein. Manuelle Schüsse behalten im Sitz volle Stats, eigenen Cooldown und Weakspot-Treffer ohne gleichzeitige Automatikschüsse.
 
 ### `ToggleTurretSeat` — RemoteFunction
 
@@ -78,7 +78,7 @@ Entfernt ausschließlich die Slot-Zuordnung und das 3D-Pet-Modell. Das Pet bleib
 { ok = boolean, slotIndex = number?, cost = number?, reason = string?, required = number? }
 ```
 
-Es darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCosts`, Slots 4–6 ihre `HatchMilestones`, Slots 7–10 ihre `RebirthRequirements`. Coins und Fortschritte werden ausschließlich serverseitig geprüft und verändert. Alternative Layer-Break-, Gruppen- und Quest-Wege bleiben offen.
+Es darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCosts`, Slots 4–6 ihre `HatchMilestones`, Slots 7–10 ihre `RebirthRequirements`. `PetCombatMath.evaluateSlotUnlock` liefert dieselbe Prüfung für die Client-Anzeige und den Server. `TeamService.unlockSlot` wertet innerhalb der Datenmutation erneut aus, bevor Coins abgezogen oder der Sockel gesetzt wird; gleichzeitige Anfragen können daher nicht doppelt abbuchen. Der Marktplatz-Tab **PET-SOCKEL** bietet vorerst Sockel 2/3 an. Alternative Layer-Break-, Gruppen- und Quest-Wege bleiben offen.
 
 ### `RequestInventory` — RemoteFunction
 
@@ -121,6 +121,8 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
     shards = number,
     pity = number,
     totalHatches = number,
+    rebirths = number,
+    unlockedSlots = number,
     caliber = number,
     fireRate = number,
     shellBreaker = number,
@@ -132,7 +134,7 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
 }
 ```
 
-State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets.
+State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets. `GameHudClient` verwendet sie für Coin-Anzeige, Boss-HP und Auto-Turret-Status; `MarketplaceClient` nutzt dieselben Daten für Turret-Upgrades sowie Coins, Fortschritt und `unlockedSlots` im Pet-Sockel-Tab. Kauf- und Belohnungsänderungen bleiben serverseitig verbindlich.
 
 ### `MarketplaceOpened` — RemoteEvent
 
@@ -140,7 +142,7 @@ State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsre
 -- Keine Payload
 ```
 
-Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Upgrade-Menü und lädt Coins sowie `caliber`, `fireRate`, `shellBreaker` und `autoFire` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Die Buttons verwenden den vorhandenen `UpgradeCannon`-Remote; Level, Kosten und Coin-Abzug werden serverseitig geprüft.
+Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Menü mit den Tabs **TURRET-UPGRADES** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt sowie `unlockedSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; Sockel 2/3 verwenden `UnlockSlot`. Level, Kosten, Reihenfolge, Fortschritt und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` aktualisiert die offene Sockel-Anzeige nach einer Freischaltung. Das Öffnen sichert zusätzlich den Kamera-/Maus-Snapshot, suspendiert die Turret-Property-Korrektur und erzwingt Classic/Custom mit freiem Cursor; das Schließen stellt den Snapshot wieder her.
 
 ### `InventoryChanged` — RemoteEvent
 

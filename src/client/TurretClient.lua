@@ -27,6 +27,7 @@ local wasSeated = false
 local initialized = false
 local dismountInFlight = false
 local outsideSeatState = nil
+local interfaceProtectionSuspended = false
 
 local function setCrosshairColor(color)
 	for _, part in ipairs(crosshairParts) do
@@ -125,6 +126,9 @@ local function configureCameraForSeat(seated)
 end
 
 local function protectOutsideSeatState()
+	if interfaceProtectionSuspended then
+		return
+	end
 	if latestState and latestState.seated then
 		return
 	end
@@ -376,6 +380,14 @@ local function createInterface()
 		end
 	end)
 	fireButton.Activated:Connect(attemptFire)
+end
+
+function TurretClient.setInterfaceProtectionSuspended(suspended)
+	interfaceProtectionSuspended = suspended == true
+	if interfaceProtectionSuspended then
+		fireHeld = false
+		mobileHeld = false
+	end
 end
 
 function TurretClient.init()

@@ -76,7 +76,7 @@ local function fire(player, payload, automatic)
 		return
 	end
 	local data = DataManager.getData(player)
-	if automatic and (tonumber(data.cannon.autoFire) or 0) <= 0 then
+	if automatic and not CannonConfig.shouldAutoFire(data.cannon.autoFire, seated) then
 		return
 	end
 	local now = os.clock()
@@ -151,7 +151,7 @@ local function fireAutomaticPlayers()
 	end
 	for _, player in ipairs(Players:GetPlayers()) do
 		local ok, data = pcall(DataManager.getData, player)
-		if ok and (tonumber(data.cannon.autoFire) or 0) > 0 then
+		if ok and CannonConfig.shouldAutoFire(data.cannon.autoFire, TeamService.isPlayerSeated(player)) then
 			local shotOk, err = pcall(fire, player, { aimPosition = target.layerPosition }, true)
 			if not shotOk then
 				warn("[Cannon] Automatic shot rejected: " .. tostring(err))

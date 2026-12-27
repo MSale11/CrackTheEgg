@@ -82,6 +82,52 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers)
 		assertEqual(PetCombatMath.getSlotUnlockText(11, GameConfig), "Ungültiger Slot")
 	end
 
+	function tests.slotUnlockEvaluationChecksSequenceAndCoins()
+		local data = {
+			coins = 250,
+			totalHatches = 0,
+			rebirths = 0,
+			slots = { unlocked = 1 },
+		}
+		local unlock = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
+		assertEqual(unlock.ok, true)
+		assertEqual(unlock.slotIndex, 2)
+		assertEqual(unlock.cost, 250)
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).reason, "InvalidSlot")
+		data.coins = 249
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig).reason, "NotEnoughCoins")
+		data.slots.unlocked = 2
+		data.coins = 750
+		local unlockThree = PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig)
+		assertEqual(unlockThree.ok, true)
+		assertEqual(unlockThree.cost, 750)
+		data.coins = 749
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).reason, "NotEnoughCoins")
+		data.slots.unlocked = 0
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig).reason, "InvalidSlot")
+	end
+
+	function tests.slotUnlockEvaluationChecksProgressRequirements()
+		local data = {
+			coins = 0,
+			totalHatches = 9,
+			rebirths = 0,
+			slots = { unlocked = 3 },
+		}
+		local milestone = PetCombatMath.evaluateSlotUnlock(data, 4, GameConfig)
+		assertEqual(milestone.reason, "MilestoneRequired")
+		assertEqual(milestone.required, 10)
+		data.totalHatches = 10
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 4, GameConfig).ok, true)
+		data.slots.unlocked = 6
+		data.rebirths = 1
+		local rebirth = PetCombatMath.evaluateSlotUnlock(data, 7, GameConfig)
+		assertEqual(rebirth.reason, "RebirthRequired")
+		assertEqual(rebirth.required, 2)
+		data.rebirths = 2
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 7, GameConfig).ok, true)
+	end
+
 	function tests.equippedPetCountHonorsUnlocksAndUniqueUid()
 		local data = {
 			pets = { { uid = "a" }, { uid = "b" }, { uid = "c" } },

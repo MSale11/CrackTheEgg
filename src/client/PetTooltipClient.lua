@@ -11,6 +11,7 @@ local player = Players.LocalPlayer
 local panel = nil
 local content = nil
 local lastUpdate = 0
+local enabled = true
 
 local function findAncestorWithAttribute(instance, attribute)
 	local current = instance
@@ -92,6 +93,10 @@ local function renderTooltip(target, slot)
 end
 
 local function updateTooltip()
+	if not enabled then
+		hideTooltip()
+		return
+	end
 	local camera = workspace.CurrentCamera
 	if not camera then
 		hideTooltip()
@@ -141,10 +146,17 @@ local function createInterface()
 	corner.Parent = panel
 
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromRGB(129, 140, 248)
+	stroke.Color = Color3.fromRGB(39, 229, 242)
 	stroke.Transparency = 0.25
 	stroke.Thickness = 2
 	stroke.Parent = panel
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 41, 59)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 10, 24)),
+	})
+	gradient.Rotation = 90
+	gradient.Parent = panel
 
 	content = Instance.new("TextLabel")
 	content.Name = "Content"
@@ -158,6 +170,13 @@ local function createInterface()
 	content.TextYAlignment = Enum.TextYAlignment.Top
 	content.TextWrapped = true
 	content.Parent = panel
+end
+
+function PetTooltipClient.setEnabled(value)
+	enabled = value == true
+	if not enabled then
+		hideTooltip()
+	end
 end
 
 function PetTooltipClient.init()
