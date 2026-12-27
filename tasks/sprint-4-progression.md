@@ -49,7 +49,16 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] `InitGuard.runOptional` enthält Require- und Init-Fehler per `pcall`, meldet Modulname und Originalfehler über `warn` und gibt einen Fehlerstatus zurück, statt den Core-Start abzubrechen.
 - [x] Der `FusePets`-Handler wird erst nach erfolgreicher Stations- und Prompt-Initialisierung registriert, damit ein fehlgeschlagener optionaler Start keine teilaktive Fusion hinterlässt.
 - [x] Zwei Unit-Tests decken erfolgreichen optionalen Start sowie enthaltenen Fehler mit anschließender Core-Initialisierung ab.
-- [ ] Studio-Regressionstest: Main-HUD, Inventar, Marktplatz, Turret-Sitz, First-Person, Fadenkreuz und Feuern starten wieder; zusätzlich Output auf eine etwaige Fusionswarnung prüfen.
+- [x] Vom Owner im Studio bestätigt: Core-UI, Marktplatz und Turret funktionieren nach dem Hotfix wieder.
+
+### CH-026 — Fusionsfenster öffnen und Drag-and-drop-Vorschau
+
+- [x] Die Fusionsstation wird vor `PivotTo` geparentet; `FusionPrompt` unterstützt **E**, **Gamepad X** und `ClickablePrompt` für Touch.
+- [x] `FusionClient` besitzt einen zusätzlichen Reichweiten-Öffnungsweg für **E** an einer sichtbaren Station; ein Duplicate-Open-Guard verhindert doppelte Kamera-/Maus-Snapshots durch Prompt und Fallback.
+- [x] Das Fenster zeigt links `InventoryPane` und rechts `FusionDropZone` mit drei `PreviewSlot`-Plätzen sowie `ResultPreview` für nächste Variante, Multiplikator, höchstes Tier und höchste Rarity.
+- [x] Ein eigener `FusionDragGhost` mit gefilterten globalen Maus-/Touch-Events überträgt Pets in die Drop-Zone; `UIListLayout` überschreibt dabei keine Drag-Positionen.
+- [x] Normaler Klick und Gamepad-Auswahl bleiben erhalten; ausgerüstete Pets, gemischte Pet-ID/Variante, `Void` und eine vierte Auswahl werden weiterhin abgelehnt und serverseitig erneut geprüft.
+- [ ] Studio-Test: Fenster über Prompt und Fallback öffnen, drei Pets ziehen und alternativ klicken, Ergebnisvorschau prüfen, fusionieren sowie Cursor/Kamera nach dem Schließen kontrollieren.
 
 ## Verifikation CH-021
 
@@ -67,4 +76,12 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] Rojo-7.8.1-Build nach `/tmp/ColossusHatch-fusion.rbxlx`.
 - [x] 98 Requires in der gebauten Place auflösbar, davon 41 skriptrelative Requires; 7 Client-Module.
 - [x] Statische Prüfung bestätigt Core-vor-Fusion auf Server und Client sowie die Entkopplung von `ensureWorld` und `ensureFusionStation`.
-- [ ] Roblox-Studio-Laufzeittest für die gemeldete UI-/Turret-Regression; in der Linux-Sandbox nicht verfügbar.
+- [x] Owner-Rückmeldung bestätigt die Core-Reparatur im Studio; ein eigener Studio-Test war in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-026
+
+- [x] 56 Standalone-Tests und Luau-Syntaxcheck für 36 Source-/Testdateien weiterhin erfolgreich.
+- [x] Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx`.
+- [x] 98 Requires davon 41 skriptrelativ auflösbar; 7 Client-Module.
+- [x] Statische Prüfung von Parent-vor-Pivot, E/X/Touch-Prompt, Reichweiten-Fallback, Duplicate-Open-Guard, Inventar-/Drop-Zone, drei Vorschau-Plätzen, Ergebnisanzeige und eigenem Drag-Ghost.
+- [ ] Roblox-Studio-Interaktionstest für Öffnen, Ziehen, Klicken, Fusion und Cursor-Rückgabe; in der Linux-Sandbox nicht verfügbar.

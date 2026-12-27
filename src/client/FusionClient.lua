@@ -12,6 +12,10 @@ local FusionClient = {}
 local player = Players.LocalPlayer
 local panel = nil
 local list = nil
+local dropZone = nil
+local previewSlots = {}
+local previewSlotLabels = {}
+local resultLabel = nil
 local statusLabel = nil
 local selectionLabel = nil
 local fuseButton = nil
@@ -22,6 +26,9 @@ local selectedLookup = {}
 local interfaceState = nil
 local initialized = false
 local fusionInFlight = false
+local activeDrag = nil
+local dragGhost = nil
+local suppressClickUntil = 0
 local renderFusion = nil
 local refreshInventory = nil
 
@@ -63,10 +70,13 @@ end
 local function getRequiredCount()
 	local first = findPet(selectedUids[1])
 	local fusion = GameConfig.Hatch.Fusion
-	if first and first.variant == "Normal" then
-		return fusion.NormalToShinyCount
-	elseif first and first.variant == "Shiny" then
-		return fusion.ShinyToVoidCount
+	if first then
+		local variant = first.variant or "Normal"
+		if variant == "Normal" then
+			return fusion.NormalToShinyCount
+		elseif variant == "Shiny" then
+			return fusion.ShinyToVoidCount
+		end
 	end
 	return math.max(fusion.NormalToShinyCount, fusion.ShinyToVoidCount)
 end
@@ -110,13 +120,14 @@ local function updateSelectionSummary()
 	local required = getRequiredCount()
 	local first = findPet(selectedUids[1])
 	if first then
+		local variant = first.variant or "Normal"
 		selectionLabel.Text = string.format(
 			"%d/%d ausgewählt  |  %s  |  %s → %s",
 			#selectedUids,
 			required,
 			first.displayName or first.petId,
-			first.variant,
-			getNextVariant(first.variant)
+			variant,
+			getNextVariant(variant)
 		)
 	else
 		selectionLabel.Text = string.format("0/%d ausgewählt  |  Gleiche Pet-ID und Variante", required)
@@ -129,16 +140,224 @@ local function updateSelectionSummary()
 	fuseButton.Text = if fusionInFlight then "FUSION LÄUFT ..." elseif ready then "3 PETS FUSIONIEREN" else string.format("%d/%d AUSGEWÄHLT", #selectedUids, required)
 end
 
+local function findSelectedIndex(uid)
+	for index, selectedUid in ipairs(selectedUids) do
+		if selectedUid == uid then
+			return index
+		end
+	end
+	return nil
+end
+
+local function selectPet(uid, onlyAdd)
+	if fusionInFlight then
+		return
+	end
+	local pet = findPet(uid)
+	if not pet then
+		setStatus(reasonMessages.UnknownPet)
+		renderFusion()
+		return
+	end
+	local selectedIndex = findSelectedIndex(uid)
+	if selectedIndex then
+		if onlyAdd then
+			setStatus("Dieses Pet liegt bereits in der Fusionsvorschau.")
+		else
+			table.remove(selectedUids, selectedIndex)
+			selectedLookup[uid] = nil
+			setStatus("Pet aus der Fusionsvorschau entfernt.")
+		end
+		renderFusion()
+		return
+	end
+	local variant = pet.variant or "Normal"
+	if pet.slotIndex then
+		setStatus(reasonMessages.PetEquipped)
+	elseif variant ~= "Normal" and variant ~= "Shiny" then
+		setStatus(reasonMessages.MaxVariant)
+	else
+		local first = findPet(selectedUids[1])
+		local firstVariant = first and first.variant or "Normal"
+		if first and (first.petId ~= pet.petId or firstVariant ~= variant) then
+			setStatus(reasonMessages.MixedPets)
+		elseif #selectedUids >= getRequiredCount() then
+			setStatus(reasonMessages.InvalidCount)
+		else
+			table.insert(selectedUids, uid)
+			selectedLookup[uid] = true
+			setStatus("Pet in der Vorschau platziert. Der Server prüft die Fusion endgültig.")
+		end
+	end
+	renderFusion()
+end
+
+local function renderPreview()
+	for index, slot in ipairs(previewSlots) do
+		local uid = selectedUids[index]
+		local pet = uid and findPet(uid) or nil
+		local label = previewSlotLabels[index]
+		if label then
+			if pet then
+				label.Text = string.format(
+					"%d  %s\n%s · Tier %d\n%s",
+					index,
+					pet.displayName or pet.petId,
+					pet.variant,
+					pet.tier,
+					pet.rarity
+				)
+			else
+				label.Text = string.format("%d\nLEER", index)
+			end
+		end
+		slot.BackgroundColor3 = if pet then Color3.fromRGB(76, 29, 149) else Color3.fromRGB(15, 23, 42)
+		local stroke = slot:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Color = if pet then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246)
+		end
+	end
+	if not resultLabel then
+		return
+	end
+	local first = findPet(selectedUids[1])
+	if not first then
+		resultLabel.Text = "ERGEBNIS\nPets in die Vorschau ziehen"
+		resultLabel.TextColor3 = Color3.fromRGB(148, 163, 184)
+		return
+	end
+	local variant = first.variant or "Normal"
+	local nextVariant = getNextVariant(variant)
+	local multiplier = if variant == "Shiny" then GameConfig.Hatch.Fusion.VoidMultiplier else GameConfig.Hatch.Fusion.ShinyMultiplier
+	local highestTier = 0
+	local highestRarity = first.rarity or "Common"
+	local highestRank = 0
+	for _, uid in ipairs(selectedUids) do
+		local pet = findPet(uid)
+		if pet then
+			highestTier = math.max(highestTier, tonumber(pet.tier) or 1)
+			local rank = EggTiers.getRarityRank(pet.rarity)
+			if rank > highestRank then
+				highestRank = rank
+				highestRarity = pet.rarity
+			end
+		end
+	end
+	local missing = getRequiredCount() - #selectedUids
+	if missing > 0 then
+		resultLabel.Text = string.format(
+			"ERGEBNIS: %s ×%.1f\nNoch %d Pets · Tier %d · %s",
+			nextVariant,
+			multiplier,
+			missing,
+			highestTier,
+			highestRarity
+		)
+		resultLabel.TextColor3 = Color3.fromRGB(39, 229, 242)
+	else
+		resultLabel.Text = string.format(
+			"BEREIT: %s ×%.1f\n%s · Tier %d · %s",
+			nextVariant,
+			multiplier,
+			first.displayName or first.petId,
+			highestTier,
+			highestRarity
+		)
+		resultLabel.TextColor3 = Color3.fromRGB(247, 200, 67)
+	end
+end
+
+local function setDropZoneActive(active)
+	if not dropZone then
+		return
+	end
+	dropZone.BackgroundColor3 = if active then Color3.fromRGB(76, 29, 149) else Color3.fromRGB(15, 23, 42)
+	local stroke = dropZone:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = if active then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246)
+	end
+end
+
+local function isPositionInside(position, gui)
+	if not position or not gui then
+		return false
+	end
+	local minimum = gui.AbsolutePosition
+	local maximum = minimum + gui.AbsoluteSize
+	return position.X >= minimum.X and position.X <= maximum.X and position.Y >= minimum.Y and position.Y <= maximum.Y
+end
+
+local function beginPetDrag(pet, input)
+	if fusionInFlight or pet.slotIndex or not input.Position then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		activeDrag = {
+			uid = pet.uid,
+			startPosition = input.Position,
+			moved = false,
+		}
+	end
+end
+
+local function updatePetDrag(input)
+	if not activeDrag or not input.Position then
+		return
+	end
+	if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then
+		return
+	end
+	if not activeDrag.moved and (input.Position - activeDrag.startPosition).Magnitude >= 8 then
+		activeDrag.moved = true
+	end
+	if not activeDrag.moved then
+		return
+	end
+	local pet = findPet(activeDrag.uid)
+	if dragGhost then
+		dragGhost.Visible = true
+		dragGhost.Text = pet and string.format("%s · %s", pet.displayName or pet.petId, pet.variant) or activeDrag.uid
+		dragGhost.Position = UDim2.fromOffset(input.Position.X + 14, input.Position.Y + 14)
+	end
+	setDropZoneActive(isPositionInside(input.Position, dropZone))
+end
+
+local function endPetDrag(input)
+	if not activeDrag then
+		return
+	end
+	if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+		return
+	end
+	local drag = activeDrag
+	activeDrag = nil
+	if dragGhost then
+		dragGhost.Visible = false
+	end
+	setDropZoneActive(false)
+	if not drag.moved then
+		return
+	end
+	suppressClickUntil = os.clock() + 0.25
+	if input.Position and panel.Visible and isPositionInside(input.Position, dropZone) then
+		selectPet(drag.uid, true)
+	end
+end
+
 local function createPetRow(parent, pet, index)
 	local selected = selectedLookup[pet.uid] == true
 	local equipped = pet.slotIndex ~= nil
-	local row = Instance.new("Frame")
+	local row = Instance.new("TextButton")
 	row.Name = "Pet_" .. pet.uid
+	row.Text = ""
+	row.AutoButtonColor = false
 	row.Size = UDim2.new(1, -8, 0, 76)
 	row.BackgroundColor3 = if selected then Color3.fromRGB(76, 29, 149) elseif index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
 	row.BackgroundTransparency = 0.08
 	row.BorderSizePixel = 0
 	row.LayoutOrder = index
+	row.Active = not equipped and not fusionInFlight
+	row.Selectable = row.Active
 	row.Parent = parent
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
@@ -154,8 +373,8 @@ local function createPetRow(parent, pet, index)
 		"Name",
 		string.format("%s  |  %s  |  Tier %d", pet.displayName or pet.petId, pet.rarity, pet.tier),
 		UDim2.new(0, 12, 0, 7),
-		UDim2.new(1, -158, 0, 24),
-		16,
+		UDim2.new(1, -116, 0, 24),
+		15,
 		Enum.Font.GothamBold
 	)
 	createTextLabel(
@@ -171,65 +390,34 @@ local function createPetRow(parent, pet, index)
 			pet.attackInterval or 0
 		),
 		UDim2.new(0, 12, 0, 33),
-		UDim2.new(1, -158, 0, 38),
-		12,
+		UDim2.new(1, -116, 0, 38),
+		11,
 		Enum.Font.Gotham,
 		Color3.fromRGB(203, 213, 225)
 	)
-
-	local button = Instance.new("TextButton")
-	button.Name = "Select"
-	button.AnchorPoint = Vector2.new(1, 0.5)
-	button.Position = UDim2.new(1, -12, 0.5, 0)
-	button.Size = UDim2.new(0, 126, 0, 38)
-	button.BackgroundColor3 = if equipped then Color3.fromRGB(71, 85, 105) elseif selected then Color3.fromRGB(190, 55, 85) else Color3.fromRGB(79, 70, 229)
-	button.TextColor3 = Color3.fromRGB(255, 255, 255)
-	button.Font = Enum.Font.GothamBold
-	button.TextSize = 12
-	button.Text = if equipped then "AUSGERÜSTET" elseif selected then "ENTFERNEN" else "AUSWÄHLEN"
-	button.Active = not equipped and not fusionInFlight
-	button.Selectable = button.Active
-	button.AutoButtonColor = button.Active
-	button.Parent = row
-	local buttonCorner = Instance.new("UICorner")
-	buttonCorner.CornerRadius = UDim.new(0, 8)
-	buttonCorner.Parent = button
-	button.Activated:Connect(function()
-		if not equipped and not fusionInFlight then
-			local currentPet = findPet(pet.uid)
-			if currentPet then
-				local selectedIndex = nil
-				for selectedIndexValue, uid in ipairs(selectedUids) do
-					if uid == currentPet.uid then
-						selectedIndex = selectedIndexValue
-						break
-					end
-				end
-				if selectedIndex then
-					table.remove(selectedUids, selectedIndex)
-					selectedLookup[currentPet.uid] = nil
-					setStatus("Pet aus der Fusion entfernt.")
-				elseif currentPet.slotIndex then
-					setStatus(reasonMessages.PetEquipped)
-				elseif currentPet.variant ~= "Normal" and currentPet.variant ~= "Shiny" then
-					setStatus(reasonMessages.MaxVariant)
-				else
-					local first = findPet(selectedUids[1])
-					if first and (first.petId ~= currentPet.petId or first.variant ~= currentPet.variant) then
-						setStatus(reasonMessages.MixedPets)
-					elseif #selectedUids >= getRequiredCount() then
-						setStatus(reasonMessages.InvalidCount)
-					else
-						table.insert(selectedUids, currentPet.uid)
-						selectedLookup[currentPet.uid] = true
-						setStatus("Pet ausgewählt. Die endgültige Prüfung erfolgt auf dem Server.")
-					end
-				end
-				renderFusion()
-			end
+	local action = createTextLabel(
+		row,
+		"Action",
+		if equipped then "AUSGERÜSTET" elseif selected then "KLICK = ENTFERNEN" else "ZIEHEN / KLICK",
+		UDim2.new(1, -8, 0, 8),
+		UDim2.new(0, 104, 0, 20),
+		10,
+		Enum.Font.GothamBold,
+		if selected then Color3.fromRGB(247, 200, 67) elseif equipped then Color3.fromRGB(148, 163, 184) else Color3.fromRGB(39, 229, 242)
+	)
+	action.AnchorPoint = Vector2.new(1, 0)
+	action.TextXAlignment = Enum.TextXAlignment.Right
+	row.InputBegan:Connect(function(input)
+		if row.Active then
+			beginPetDrag(pet, input)
 		end
 	end)
-	return button
+	row.Activated:Connect(function()
+		if row.Active and os.clock() >= suppressClickUntil then
+			selectPet(pet.uid, false)
+		end
+	end)
+	return row
 end
 
 renderFusion = function()
@@ -238,6 +426,7 @@ renderFusion = function()
 	end
 	clearList()
 	updateSelectionSummary()
+	renderPreview()
 	local firstAction = nil
 	if not latestInventory then
 		local loading = createTextLabel(list, "Loading", "Inventar wird geladen ...", UDim2.new(0, 12, 0, 12), UDim2.new(1, -24, 0, 40), 16, Enum.Font.Gotham)
@@ -392,23 +581,39 @@ local function restoreInterfaceInput()
 	TurretClient.setInterfaceProtectionSuspended(false)
 end
 
+local function isNearFusionStation()
+	local world = workspace:FindFirstChild("ColossusHatch-World")
+	local station = world and world:FindFirstChild("FusionStation") or nil
+	local console = station and station:FindFirstChild("FusionConsole", true) or station and station.PrimaryPart or nil
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return root ~= nil and console ~= nil and (root.Position - console.Position).Magnitude <= GameConfig.FusionStation.PromptDistance
+end
+
 local function setOpen(open)
 	local wasOpen = panel.Visible
+	if open and wasOpen then
+		return
+	end
 	if open then
-		if not wasOpen then
-			captureInterfaceState()
-			selectedUids = {}
-			selectedLookup = {}
-		end
+		captureInterfaceState()
+		selectedUids = {}
+		selectedLookup = {}
 		releaseInterfaceInput()
 		panel.Visible = true
 		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
 		GuiService.SelectedObject = closeButton
-		setStatus("Wähle drei nicht ausgerüstete Pets mit gleicher Pet-ID und Variante.")
+		setStatus("Ziehe drei passende Pets in die Vorschau oder klicke sie an.")
 		renderFusion()
 		task.spawn(refreshInventory)
 		return
 	end
+	activeDrag = nil
+	suppressClickUntil = 0
+	if dragGhost then
+		dragGhost.Visible = false
+	end
+	setDropZoneActive(false)
 	panel.Visible = false
 	GuiService.AutoSelectGuiEnabled = false
 	GuiService.SelectedObject = nil
@@ -483,21 +688,165 @@ local function createInterface()
 	statusLabel = createTextLabel(panel, "Status", "Wähle drei Pets.", UDim2.new(0, 18, 0, 76), UDim2.new(1, -36, 0, 34), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
 	selectionLabel = createTextLabel(panel, "Selection", "0/3 ausgewählt", UDim2.new(0, 18, 0, 114), UDim2.new(1, -36, 0, 28), 15, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
 
+	previewSlots = {}
+	previewSlotLabels = {}
+	local inventoryPane = Instance.new("Frame")
+	inventoryPane.Name = "InventoryPane"
+	inventoryPane.Position = UDim2.new(0, 18, 0, 150)
+	inventoryPane.Size = UDim2.new(0.48, -24, 1, -238)
+	inventoryPane.BackgroundTransparency = 1
+	inventoryPane.BorderSizePixel = 0
+	inventoryPane.Parent = panel
+	local inventoryHeader = createTextLabel(
+		inventoryPane,
+		"Header",
+		"INVENTAR · ZIEHEN ODER KLICKEN",
+		UDim2.new(0, 4, 0, 4),
+		UDim2.new(1, -8, 0, 24),
+		13,
+		Enum.Font.GothamBold,
+		Color3.fromRGB(39, 229, 242)
+	)
+	inventoryHeader.TextXAlignment = Enum.TextXAlignment.Center
+
 	list = Instance.new("ScrollingFrame")
 	list.Name = "FusionPetList"
-	list.Position = UDim2.new(0, 18, 0, 150)
-	list.Size = UDim2.new(1, -36, 1, -238)
+	list.Position = UDim2.new(0, 0, 0, 34)
+	list.Size = UDim2.new(1, 0, 1, -34)
 	list.BackgroundColor3 = Color3.fromRGB(2, 6, 23)
 	list.BackgroundTransparency = 0.25
 	list.BorderSizePixel = 0
 	list.ScrollBarThickness = 6
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.CanvasSize = UDim2.new()
-	list.Parent = panel
+	list.Parent = inventoryPane
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 8)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = list
+
+	dropZone = Instance.new("Frame")
+	dropZone.Name = "FusionDropZone"
+	dropZone.Position = UDim2.new(0.52, 6, 0, 150)
+	dropZone.Size = UDim2.new(0.48, -24, 1, -238)
+	dropZone.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
+	dropZone.BackgroundTransparency = 0.05
+	dropZone.BorderSizePixel = 0
+	dropZone.Parent = panel
+	local dropCorner = Instance.new("UICorner")
+	dropCorner.CornerRadius = UDim.new(0, 10)
+	dropCorner.Parent = dropZone
+	local dropStroke = Instance.new("UIStroke")
+	dropStroke.Name = "DropStroke"
+	dropStroke.Color = Color3.fromRGB(139, 92, 246)
+	dropStroke.Thickness = 2
+	dropStroke.Parent = dropZone
+	local dropHeader = createTextLabel(
+		dropZone,
+		"Header",
+		"FUSIONS-VORSCHAU · HIER ABLEGEN",
+		UDim2.new(0, 8, 0, 10),
+		UDim2.new(1, -16, 0, 26),
+		13,
+		Enum.Font.GothamBold,
+		Color3.fromRGB(196, 181, 253)
+	)
+	dropHeader.TextXAlignment = Enum.TextXAlignment.Center
+
+	local slotContainer = Instance.new("Frame")
+	slotContainer.Name = "PreviewSlots"
+	slotContainer.Position = UDim2.new(0, 12, 0, 46)
+	slotContainer.Size = UDim2.new(1, -24, 0, 112)
+	slotContainer.BackgroundTransparency = 1
+	slotContainer.BorderSizePixel = 0
+	slotContainer.Parent = dropZone
+	local slotLayout = Instance.new("UIListLayout")
+	slotLayout.FillDirection = Enum.FillDirection.Horizontal
+	slotLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	slotLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	slotLayout.Padding = UDim.new(0, 8)
+	slotLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	slotLayout.Parent = slotContainer
+	local previewCount = math.max(GameConfig.Hatch.Fusion.NormalToShinyCount, GameConfig.Hatch.Fusion.ShinyToVoidCount)
+	for index = 1, previewCount do
+		local slot = Instance.new("Frame")
+		slot.Name = "PreviewSlot_" .. tostring(index)
+		slot.Size = UDim2.new(0.3, -8, 1, 0)
+		slot.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
+		slot.BorderSizePixel = 0
+		slot.LayoutOrder = index
+		slot.Parent = slotContainer
+		local slotCorner = Instance.new("UICorner")
+		slotCorner.CornerRadius = UDim.new(0, 8)
+		slotCorner.Parent = slot
+		local slotStroke = Instance.new("UIStroke")
+		slotStroke.Color = Color3.fromRGB(139, 92, 246)
+		slotStroke.Transparency = 0.25
+		slotStroke.Parent = slot
+		local label = Instance.new("TextLabel")
+		label.Name = "PetLabel"
+		label.BackgroundTransparency = 1
+		label.Size = UDim2.new(1, -8, 1, -8)
+		label.Position = UDim2.new(0, 4, 0, 4)
+		label.Font = Enum.Font.GothamBold
+		label.TextSize = 12
+		label.TextColor3 = Color3.fromRGB(255, 255, 255)
+		label.TextWrapped = true
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		label.TextYAlignment = Enum.TextYAlignment.Center
+		label.Text = string.format("%d\nLEER", index)
+		label.Parent = slot
+		table.insert(previewSlots, slot)
+		table.insert(previewSlotLabels, label)
+	end
+
+	resultLabel = createTextLabel(
+		dropZone,
+		"ResultPreview",
+		"ERGEBNIS\nPets in die Vorschau ziehen",
+		UDim2.new(0, 12, 0, 172),
+		UDim2.new(1, -24, 0, 74),
+		14,
+		Enum.Font.GothamBold,
+		Color3.fromRGB(148, 163, 184)
+	)
+	resultLabel.TextXAlignment = Enum.TextXAlignment.Center
+	resultLabel.TextYAlignment = Enum.TextYAlignment.Center
+	local dropHint = createTextLabel(
+		dropZone,
+		"DropHint",
+		"Pets hier ablegen\nGleiche Pet-ID + Variante",
+		UDim2.new(0, 12, 1, -58),
+		UDim2.new(1, -24, 0, 44),
+		12,
+		Enum.Font.Gotham,
+		Color3.fromRGB(148, 163, 184)
+	)
+	dropHint.AnchorPoint = Vector2.new(0, 1)
+	dropHint.TextXAlignment = Enum.TextXAlignment.Center
+
+	dragGhost = Instance.new("TextLabel")
+	dragGhost.Name = "FusionDragGhost"
+	dragGhost.Size = UDim2.new(0, 190, 0, 46)
+	dragGhost.BackgroundColor3 = Color3.fromRGB(124, 58, 237)
+	dragGhost.BackgroundTransparency = 0.05
+	dragGhost.BorderSizePixel = 0
+	dragGhost.Font = Enum.Font.GothamBold
+	dragGhost.TextSize = 14
+	dragGhost.TextColor3 = Color3.fromRGB(255, 255, 255)
+	dragGhost.TextWrapped = true
+	dragGhost.TextXAlignment = Enum.TextXAlignment.Center
+	dragGhost.TextYAlignment = Enum.TextYAlignment.Center
+	dragGhost.Text = ""
+	dragGhost.Visible = false
+	dragGhost.ZIndex = 100
+	dragGhost.Parent = gui
+	local ghostCorner = Instance.new("UICorner")
+	ghostCorner.CornerRadius = UDim.new(0, 9)
+	ghostCorner.Parent = dragGhost
+	local ghostStroke = Instance.new("UIStroke")
+	ghostStroke.Color = Color3.fromRGB(247, 200, 67)
+	ghostStroke.Parent = dragGhost
 
 	fuseButton = Instance.new("TextButton")
 	fuseButton.Name = "FusePets"
@@ -520,7 +869,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"Das Ergebnis erhält das höchste Tier und die höchste Seltenheit der Eingangspets. X / Esc / B: schließen.",
+		"Ziehen oder klicken · höchstes Tier und höchste Seltenheit · X / Esc / B: schließen.",
 		UDim2.new(0, 18, 1, -12),
 		UDim2.new(1, -36, 0, 22),
 		11,
@@ -534,17 +883,26 @@ function FusionClient.init()
 	if initialized then
 		return
 	end
-	initialized = true
 	createInterface()
 	Remotes.waitFor("FusionStationOpened").OnClientEvent:Connect(function()
 		setOpen(true)
 	end)
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(applyInventory)
-	UserInputService.InputBegan:Connect(function(input)
-		if panel.Visible and (input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB) then
-			setOpen(false)
+	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if panel.Visible then
+			if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then
+				setOpen(false)
+			end
+			return
+		end
+		if not gameProcessed and input.KeyCode == Enum.KeyCode.E and isNearFusionStation() then
+			setOpen(true)
 		end
 	end)
+	UserInputService.InputChanged:Connect(updatePetDrag)
+	UserInputService.InputEnded:Connect(endPetDrag)
+	initialized = true
+	print("[ColossusHatch] FusionClient initialized")
 end
 
 return FusionClient

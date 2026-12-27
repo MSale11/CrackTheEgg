@@ -104,8 +104,8 @@ local function ensureFusionStation()
 		fusionStation = AssetFactory.createFusionStation()
 		local position = GameConfig.FusionStation.Position
 		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
-		fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
 		fusionStation.Parent = root
+		fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
 	end
 	local fusionPrompt = fusionStation:FindFirstChild("FusionPrompt", true)
 	if not fusionPrompt then
@@ -114,6 +114,8 @@ local function ensureFusionStation()
 		fusionPrompt.ActionText = "Fusion öffnen"
 		fusionPrompt.ObjectText = "3 Pets fusionieren"
 		fusionPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		fusionPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		fusionPrompt.ClickablePrompt = true
 		fusionPrompt.HoldDuration = 0
 		fusionPrompt.MaxActivationDistance = GameConfig.FusionStation.PromptDistance
 		fusionPrompt.RequiresLineOfSight = false
