@@ -1,0 +1,19 @@
+# Third-Party-Hinweise
+
+## UIverse Main HUD Kit (Free)
+
+- **Asset:** [UIverse Main HUD Kit (Free)](https://create.roblox.com/store/asset/111515176976335/UIverse-Main-HUD-Kit-Free)
+- **Asset-ID:** `111515176976335`
+- **Ersteller laut Roblox-Seite:** `@BeePlayz000` / UIverse
+- **Rechtehinweis auf der Asset-Seite:** Public Domain; „Free to use, credit appreciated“.
+- **Öffentliche Beschreibung:** animiertes Main-HUD mit linkem Menü, Angeboten, Coin-Anzeige, Shop, Einstellungen und Toasts.
+
+### Verwendung in diesem Projekt
+
+`src/client/GameHudClient.lua` ist eine **eigenständige Luau-Umsetzung**, die von der öffentlichen Produktbeschreibung und dem gewünschten dunklen, animierten HUD-Stil inspiriert ist. Es wurden **keine Originaldateien, Modelle, Texturen oder Skripte des Kits kopiert oder importiert**. Die sieben im Asset genannten Skripte, `HUDConfig`, Produkt-/Game-Pass-IDs und die fremde automatische Datenspeicherung werden nicht verwendet.
+
+Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, Navigationsmenü, Vorteilskarten, Shop-Darstellung, Einstellungen, Animationen und Toasts. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung.
+
+Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhandenen server-autoritären Remotes und DataManager-Logik dieses Repositories abgesichert.
+
+**Credit:** UIverse Main HUD Kit (Free) by **BeePlayz000 / UIverse**. Das HUD-Design ist inspiriert vom genannten Kit; die Implementierung in diesem Repository ist eigenständig.

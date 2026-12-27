@@ -16,6 +16,12 @@ Die FBX-/Blend-Dateien sind Quellen und werden **nicht automatisch durch Rojo sy
 
 `blender/create_runtime_platform.py` erzeugt reproduzierbar `runtime/StarterPlatform.model.json` und `runtime/BossPlatform.model.json`. Rojo mappt beide Modelle in `Workspace/ColossusHatch-World`, sodass sie bereits vor dem Play-Test sichtbar sind. Die Hauptplattform hat 360 Studs Durchmesser und einen neutralen Spawn; die separate Bossplattform hat 180 Studs Durchmesser und liegt bei Z = −330. Nach Änderungen am Generator beide JSON-Dateien neu erzeugen und anschließend den Rojo-Build wiederholen.
 
+## UIverse-inspiriertes HUD
+
+`src/client/GameHudClient.lua` enthält eine eigenständige Luau-Umsetzung eines dunklen, animierten Main-HUDs mit Coins, Boss-HP, Navigation, Vorteilskarten, Einstellungen und Toasts. Inventar, Marktplatz und Pet-Tooltips verwenden dasselbe Design. Es wurden keine Originaldateien oder Skripte des Kits importiert.
+
+Quelle und Credit: [UIverse Main HUD Kit (Free) by BeePlayz000](../docs/THIRD_PARTY_NOTICES.md). Details zu Umfang und nicht übernommenen Fremd-Systemen stehen in der Third-Party-Notiz.
+
 ## Integrationsregeln
 
 1. Namen und Hierarchie aus `contracts/asset_anchors.md` exakt übernehmen.
@@ -24,4 +30,4 @@ Die FBX-/Blend-Dateien sind Quellen und werden **nicht automatisch durch Rojo sy
 4. Fehlende optionale VFX/SFX nicht durch Fehler im Core Loop ersetzen; der Fail-Safe bleibt aktiv.
 5. Bei externen Assets zuerst Lizenz, kommerzielle Nutzung und Weitergaberechte prüfen. Originaldateien nicht ungeprüft in ein öffentliches Repository committen.
 
-Finale UI-, VFX- und Audio-Assets sowie Rigging und Animationen sind für spätere Asset-Polish-Sprints vorgesehen.
+Weitere finale VFX- und Audio-Assets sowie Rigging und Animationen sind für spätere Asset-Polish-Sprints vorgesehen. Das grundlegende UIverse-inspirierte HUD ist bereits in `src/client/` integriert.

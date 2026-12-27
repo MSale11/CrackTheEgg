@@ -6,7 +6,9 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CannonConfig = require(Shared.CannonConfig)
 local Remotes = require(Shared.Remotes)
 
-local MarketplaceClient = {}
+local MarketplaceClient = {
+	PurchaseCompleted = Instance.new("BindableEvent"),
+}
 local player = Players.LocalPlayer
 local panel = nil
 local list = nil
@@ -124,6 +126,7 @@ local function purchaseUpgrade(upgradeId)
 			return
 		end
 		setStatus("Upgrade erfolgreich gekauft.")
+		MarketplaceClient.PurchaseCompleted:Fire(response)
 		if refreshMarketplace then
 			refreshMarketplace()
 		end
@@ -159,14 +162,25 @@ local function createUpgradeRow(parent, definition, index)
 	local row = Instance.new("Frame")
 	row.Name = "Upgrade_" .. definition.id
 	row.Size = UDim2.new(1, -8, 0, 112)
-	row.BackgroundColor3 = if index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
+	row.BackgroundColor3 = if definition.id == "AutoFire" then Color3.fromRGB(55, 35, 90) elseif index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
 	row.BackgroundTransparency = 0.1
 	row.BorderSizePixel = 0
 	row.LayoutOrder = index
 	row.Parent = parent
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 6)
+	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = row
+	local rowStroke = Instance.new("UIStroke")
+	rowStroke.Color = if definition.id == "AutoFire" then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246)
+	rowStroke.Transparency = 0.45
+	rowStroke.Parent = row
+	local rowGradient = Instance.new("UIGradient")
+	rowGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, if definition.id == "AutoFire" then Color3.fromRGB(91, 51, 140) else Color3.fromRGB(30, 41, 59)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 10, 24)),
+	})
+	rowGradient.Rotation = 90
+	rowGradient.Parent = row
 
 	createTextLabel(
 		row,
@@ -223,6 +237,20 @@ local function createUpgradeRow(parent, definition, index)
 	button.Selectable = canBuy
 	button.AutoButtonColor = canBuy
 	button.Parent = row
+	local buttonCorner = Instance.new("UICorner")
+	buttonCorner.CornerRadius = UDim.new(0, 8)
+	buttonCorner.Parent = button
+	local buttonStroke = Instance.new("UIStroke")
+	buttonStroke.Color = if canBuy then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(100, 116, 139)
+	buttonStroke.Transparency = 0.35
+	buttonStroke.Parent = button
+	local buttonGradient = Instance.new("UIGradient")
+	buttonGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, if canBuy then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(100, 116, 139)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 23, 42)),
+	})
+	buttonGradient.Rotation = 90
+	buttonGradient.Parent = button
 	button.Activated:Connect(function()
 		if canBuy then
 			purchaseUpgrade(definition.id)
@@ -272,6 +300,10 @@ local function setOpen(open)
 	task.spawn(refreshMarketplace)
 end
 
+function MarketplaceClient.setOpen(open)
+	setOpen(open)
+end
+
 local function createInterface()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "UpgradeMarketplace"
@@ -297,11 +329,19 @@ local function createInterface()
 	stroke.Color = Color3.fromRGB(247, 200, 67)
 	stroke.Thickness = 2
 	stroke.Parent = panel
+	local panelGradient = Instance.new("UIGradient")
+	panelGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 41, 59)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 10, 24)),
+	})
+	panelGradient.Rotation = 90
+	panelGradient.Parent = panel
 	local sizeConstraint = Instance.new("UISizeConstraint")
 	sizeConstraint.MaxSize = Vector2.new(720, 520)
 	sizeConstraint.Parent = panel
 
-	createTextLabel(panel, "Title", "Marktplatz", UDim2.new(0, 16, 0, 12), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold)
+	local title = createTextLabel(panel, "Title", "UPGRADE MARKT", UDim2.new(0, 16, 0, 12), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold)
+	title.TextColor3 = Color3.fromRGB(247, 200, 67)
 	local closeButton = Instance.new("TextButton")
 	closeButton.Name = "Close"
 	closeButton.AnchorPoint = Vector2.new(1, 0)

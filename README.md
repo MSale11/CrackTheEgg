@@ -34,6 +34,18 @@ Unter [`assets/generated/`](assets/generated/README.md) liegen die originalen P0
 
 Die acht Stationen stehen in einem 2×4-Raster. Die zehn Slots pro Station sind 5,5× skaliert und in zwei Reihen mit fünf Slots sowie vergrößerten Abständen angeordnet; die Pet-Darstellung skaliert proportional mit.
 
+## Main-HUD im UIverse-Stil
+
+`GameHudClient` ergänzt eine eigenständige, animierte HUD-Ebene im dunklen Neon-Design:
+
+- **Oben:** COLOSSUS-HATCH-Branding, Coin-Zähler sowie Boss-HP mit Tier, Schicht, aktueller Schicht-HP und Gesamt-HP.
+- **Links:** Navigation für Inventar, Marktplatz, Einstellungen und Steuerungshilfe. Der Marktplatz-Button öffnet das Menü in Stand-Nähe; andernfalls zeigt er den Weg zu **Z = 70 / E**.
+- **Rechts:** Vorteilskarten für Auto-Turret (80 %) und manuelle Voll-Stats mit Weakspot im Sitz.
+- **Einstellungen:** HUD-Animationen, Pet-Tooltips und kompaktes HUD sowie Kamera-Hinweis und Quellencredit.
+- **Toasts:** Server-Notices, Schicht-Breaks, Hatch-Ergebnisse und erfolgreiche Upgrade-Käufe erscheinen animiert unten rechts über dem HUD.
+
+Inventar und Marktplatz verwenden dieselbe Optik. Käufe und Inventar-Änderungen aktualisieren auch den Coin-Zähler. Die Umsetzung enthält **keine Originaldateien oder Skripte** des Kits; Quelle und Credit stehen in [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md): **UIverse Main HUD Kit (Free) by BeePlayz000**.
+
 ## Pet-Kampf und Balancing
 
 Jedes ausgerüstete Pet feuert nach seinem eigenen Angriffsintervall ein sichtbares, elementfarbiges Projektil. Basis-DPS, Tier, Seltenheit und Variante bestimmen DPS und Schaden pro Projektil; die genauen Formeln stehen in `docs/gdd_extract_v1.md`. Beim Aufprall prüft der Server erneut Zyklus, Schicht, Besitz, Slot und aktuelle Stats. Ein abgelegtes Pet oder ein veralteter Zyklus erzeugt keinen Schaden mehr.

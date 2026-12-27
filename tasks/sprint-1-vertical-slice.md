@@ -134,12 +134,21 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] Die vierte Marktplatz-Kachel zeigt `Automatik: Aus → An`, 0 Coins und `AKTIVIEREN`; ein neuer Unit-Test prüft Freischaltung und 80-%-Stats.
 - [ ] Studio-Playtest: Der individuelle Kamera-/Maus-Zustand vor dem Sitzen kehrt nach dem Absteigen zurück, Auto-Turret kostet 0 Coins, feuert unabhängig vom Sitz mit 80 % und manuelle Schüsse kommen im Sitz mit vollen Stats und Weakspot-Treffern zusätzlich hinzu.
 
+### CH-014 — UIverse-inspiriertes Main-HUD
+
+- [x] `GameHudClient` ergänzt Branding, animierte Coin-Anzeige, Boss-HP mit Tier/Schicht/Gesamt-HP, Navigation und Auto-/Manuell-Vorteilskarten.
+- [x] Inventar und Marktplatz verwenden dasselbe dunkle Neon-Design; die Navigation nutzt `InventoryClient.toggle` und `MarketplaceClient.setOpen` mit Stand-Näheprüfung, der E-Prompt bleibt erhalten.
+- [x] `Notice`, `LayerBroken`, `HatchResult` und `MarketplaceClient.PurchaseCompleted` erzeugen Toasts beziehungsweise aktualisieren Coins und Boss-Daten.
+- [x] Einstellungen für HUD-Animationen, Pet-Tooltips und kompaktes HUD sind sessionlokal; Kamera-Hinweis und UIverse-Credit sind im Panel sichtbar.
+- [x] Eigene Luau-Umsetzung ohne Originaldateien oder die sieben Fremd-Skripte; Quelle, Public-Domain-Hinweis und Credit sind in `docs/THIRD_PARTY_NOTICES.md` dokumentiert. Lucky Wheel, Daily Rewards und Gifting sind nicht enthalten.
+- [ ] Studio-Playtest: HUD überlagert Fadenkreuz/Menüs nicht, Boss-HP und Coins aktualisieren sich, Navigation und Einstellungen funktionieren und Toasts verschwinden sauber.
+
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 42 Standalone-Tests und Luau-Syntaxcheck für 29 Source-/Testdateien ausführen.
-- [x] 70 Requires in der gebauten Place auflösen, davon 29 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
-- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Marktplatz-, Auto-Turret-, Kamera-Snapshot-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
+- [x] 42 Standalone-Tests und Luau-Syntaxcheck für 30 Source-/Testdateien ausführen.
+- [x] 76 Requires in der gebauten Place auflösen, davon 33 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
+- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Marktplatz-, Main-HUD-, Auto-Turret-, Kamera-Snapshot-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.
 - [ ] Echtes DataStore-/Receipt-Testing außerhalb des In-Memory-Studio-Modus.

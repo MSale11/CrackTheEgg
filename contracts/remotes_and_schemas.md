@@ -132,7 +132,7 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
 }
 ```
 
-State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets.
+State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets. `GameHudClient` verwendet sie für Coin-Anzeige, Boss-HP und Auto-Turret-Status; `MarketplaceClient` nutzt dieselben Daten für die Upgrade-Übersicht. Kauf- und Belohnungsänderungen bleiben serverseitig verbindlich.
 
 ### `MarketplaceOpened` — RemoteEvent
 

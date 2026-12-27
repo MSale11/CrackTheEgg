@@ -111,7 +111,7 @@ local function createPetRow(parent, pet, index)
 	row.LayoutOrder = index
 	row.Parent = parent
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 6)
+	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = row
 
 	local slotText = if pet.slotIndex then string.format("  |  Slot %d", pet.slotIndex) else "  |  Inventar"
@@ -158,6 +158,20 @@ local function createPetRow(parent, pet, index)
 	actionButton.TextSize = 14
 	actionButton.Text = if pet.slotIndex then "Ablegen" else "Ausrüsten"
 	actionButton.Parent = row
+	local actionCorner = Instance.new("UICorner")
+	actionCorner.CornerRadius = UDim.new(0, 8)
+	actionCorner.Parent = actionButton
+	local actionStroke = Instance.new("UIStroke")
+	actionStroke.Color = if pet.slotIndex then Color3.fromRGB(148, 163, 184) else Color3.fromRGB(39, 229, 242)
+	actionStroke.Transparency = 0.35
+	actionStroke.Parent = actionButton
+	local actionGradient = Instance.new("UIGradient")
+	actionGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, if pet.slotIndex then Color3.fromRGB(100, 116, 139) else Color3.fromRGB(139, 92, 246)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 23, 42)),
+	})
+	actionGradient.Rotation = 90
+	actionGradient.Parent = actionButton
 	actionButton.Activated:Connect(function()
 		sendPetAction(pet)
 	end)
@@ -272,6 +286,10 @@ local function setOpen(open)
 	end
 end
 
+function InventoryClient.toggle()
+	setOpen(not panel.Visible)
+end
+
 local function createInterface()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "PetInventory"
@@ -294,6 +312,7 @@ local function createInterface()
 	toggleButton.Activated:Connect(function()
 		setOpen(not panel.Visible)
 	end)
+	toggleButton.Visible = false
 
 	panel = Instance.new("Frame")
 	panel.Name = "InventoryPanel"
@@ -309,9 +328,16 @@ local function createInterface()
 	panelCorner.CornerRadius = UDim.new(0, 10)
 	panelCorner.Parent = panel
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromRGB(129, 140, 248)
+	stroke.Color = Color3.fromRGB(39, 229, 242)
 	stroke.Thickness = 2
 	stroke.Parent = panel
+	local panelGradient = Instance.new("UIGradient")
+	panelGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 41, 59)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 10, 24)),
+	})
+	panelGradient.Rotation = 90
+	panelGradient.Parent = panel
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
@@ -319,9 +345,9 @@ local function createInterface()
 	title.Size = UDim2.new(1, -90, 0, 32)
 	title.Font = Enum.Font.GothamBold
 	title.TextSize = 20
-	title.TextColor3 = Color3.fromRGB(255, 255, 255)
+	title.TextColor3 = Color3.fromRGB(39, 229, 242)
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Text = "Pet-Inventar"
+	title.Text = "PET-INVENTAR"
 	title.Parent = panel
 
 	closeButton = Instance.new("TextButton")
@@ -390,6 +416,16 @@ local function createInterface()
 	unlockButton.Text = "Nächsten Slot freischalten"
 	unlockButton.Visible = false
 	unlockButton.Parent = panel
+	local unlockCorner = Instance.new("UICorner")
+	unlockCorner.CornerRadius = UDim.new(0, 8)
+	unlockCorner.Parent = unlockButton
+	local unlockGradient = Instance.new("UIGradient")
+	unlockGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(247, 200, 67)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 83, 9)),
+	})
+	unlockGradient.Rotation = 90
+	unlockGradient.Parent = unlockButton
 	unlockButton.Activated:Connect(sendUnlockSlot)
 
 	local footer = Instance.new("TextLabel")
