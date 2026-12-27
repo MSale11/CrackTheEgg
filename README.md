@@ -1,0 +1,53 @@
+# COLOSSUS HATCH
+
+Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine debug steuerbare Kanone, ein Common Egg mit drei Schalen, Solo-Hatch, Pet-Vergabe an `Slot_01`, Co-op-Pool-Mathematik und eine versionierte Datenbasis.
+
+## Start mit Roblox Studio
+
+Voraussetzungen: Roblox Studio und [Rojo](https://rojo.space/) 7.
+
+```bash
+rojo serve
+```
+
+In Studio das Rojo-Plugin öffnen und mit dem laufenden Server verbinden. Alternativ eine Platzhalter-Place-Datei erzeugen:
+
+```bash
+rojo build -o build/ColossusHatch.rbxlx
+```
+
+Danach in Studio mit **F5** starten. Fehlende 3D-Assets werden durch anchored Platzhalter ersetzt; es sind keine externen Assets erforderlich.
+
+## Debug-Steuerung
+
+`SliceDebugClient` erzeugt ein kleines Debug-Fenster:
+
+- **Fire Weakspot**: sendet einen Schuss auf die serverseitig bekannte Weakspot-Position.
+- **Submit Common Egg**: legt ein Common Egg für den nächsten Zyklus ein.
+- **Upgrade Caliber**: kauft das nächste Caliber-Level, sofern genug Coins vorhanden sind.
+- **Refresh**: fragt einen neuen State-Snapshot an.
+
+Der Client darf weder Schaden noch Cooldowns oder Belohnungen festlegen. Ziel, Distanz, Sichtlinie, Cooldown, Schaden und Hatch-Ergebnis werden auf dem Server geprüft bzw. berechnet.
+
+## Tests
+
+Unter Studio startet `ServerScriptService/Tests` die Specs für `HatchMath` und `BossMath` automatisch; Ergebnisse erscheinen im Output. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+
+```bash
+luau scripts/standalone-tests.lua
+```
+
+## Daten und Konfiguration
+
+- `docs/GDD.md` ist die Single Source of Truth.
+- `docs/gdd_extract_v1.md` trennt verbindliche GDD-Werte von Slice-Defaults.
+- `contracts/` definiert Asset-Anker, Remotes und das DataStore-Schema v1.
+- `src/shared/` enthält seiteneffektfreie Konfiguration und Berechnungsmodule.
+- `src/server/` enthält die server-autoritären Services.
+- `src/client/` enthält ausschließlich Debug-Hooks und Präsentation.
+
+In Studio wird standardmäßig ein flüchtiger In-Memory-DataStore verwendet. Für einen Live-Server ist `GameConfig.DataStore.EnabledInStudio` bzw. die produktive DataStore-Konfiguration zu prüfen. Vor produktiver Verwendung müssen Session-Lock, Retry-Verhalten und `BindToClose` mit echten DataStores getestet werden.
+
+## Aktueller Scope
+
+Nicht Teil dieses Slices: finale Pet-/Kanonen-Assets, vollständiges HUD, Fusion-Station, Traits, Rebirths, Game Passes und Produkt-IDs, Auto-Equip-Best sowie vollständiges Pet-Feuerverhalten. Diese Punkte bleiben in `tasks/sprint-1-vertical-slice.md` explizit offen.
