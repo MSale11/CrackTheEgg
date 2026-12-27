@@ -290,8 +290,9 @@ local function updateOffers(state)
 		return
 	end
 	local active = (tonumber(state.autoFire) or 0) > 0
-	autoStatusLabel.Text = if active then "AUTO-TURRET · AKTIV\n80 % Schaden/Tempo · kein Weakspot" else "AUTO-TURRET · INAKTIV\nFür 0 Coins im Marktplatz aktivieren"
-	autoStatusLabel.TextColor3 = if active then C.Green else C.Gold
+	local paused = active and state.seated == true
+	autoStatusLabel.Text = if paused then "AUTO-TURRET · PAUSIERT\nDu sitzt auf dem Turret · manuell aktiv" elseif active then "AUTO-TURRET · AKTIV\n80 % Schaden/Tempo · pausiert im Sitz" else "AUTO-TURRET · INAKTIV\nFür 0 Coins im Marktplatz aktivieren"
+	autoStatusLabel.TextColor3 = if active and not paused then C.Green else C.Gold
 end
 
 local function applyState(state)
@@ -379,7 +380,7 @@ local function createMainInterface()
 	makeLabel(offersPanel, "Title", "DEINE VORTEILE", UDim2.new(0, 14, 0, 10), UDim2.new(1, -28, 0, 22), 13, Enum.Font.GothamBold, C.Muted)
 	autoStatusLabel = makeLabel(offersPanel, "AutoStatus", "AUTO-TURRET · INAKTIV", UDim2.new(0, 14, 0, 40), UDim2.new(1, -28, 0, 46), 13, Enum.Font.GothamBold, C.Gold)
 	autoStatusLabel.TextYAlignment = Enum.TextYAlignment.Top
-	local manualLabel = makeLabel(offersPanel, "Manual", "MANUELL IM SITZ\n100 % Stats + Weakspot · eigener Cooldown", UDim2.new(0, 14, 0, 92), UDim2.new(1, -28, 0, 46), 12, Enum.Font.Gotham, C.Muted)
+	local manualLabel = makeLabel(offersPanel, "Manual", "MANUELL IM SITZ\n100 % Stats + Weakspot · Auto pausiert", UDim2.new(0, 14, 0, 92), UDim2.new(1, -28, 0, 46), 12, Enum.Font.Gotham, C.Muted)
 	manualLabel.TextYAlignment = Enum.TextYAlignment.Top
 	local offerButton = makeButton(offersPanel, "OpenMarket", "MARKT ÖFFNEN", UDim2.new(0, 14, 0, 152), UDim2.new(1, -28, 0, 38), C.Green)
 	offerButton.Activated:Connect(openMarketplace)

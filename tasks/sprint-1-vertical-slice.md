@@ -129,10 +129,11 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 - [x] `outsideSeatState` speichert vor jedem Sitzen Kamera-Modus/-Typ/-Subject sowie Maus-Verhalten/-Icon und wird beim Absteigen exakt wiederhergestellt; ungültige Subjects fallen auf aktuelles Humanoid/Root zurück.
 - [x] `cannon.autoFire = 0/1` ist persistent und im State-Snapshot enthalten; `AutoFire` ist ein einmaliges Upgrade für 0 Coins mit Maximallevel 1.
-- [x] Ein serverseitiger Heartbeat feuert für freigeschaltete Spieler unabhängig vom Sitz auf die aktive Ei-Schicht und verwendet dieselben Ellipsoid-, Distanz- und Sichtlinienprüfungen wie manuelle Schüsse.
-- [x] Automatikschüsse verwenden 80 % Grundschaden und Feuerrate, 1,25× Cooldown, einen eigenen `lastAutoShots`-Verlauf und keinen Weakspot-Bonus; im Sitz laufen sie mit 80 % weiter und manuelle Schüsse kommen mit vollen Stats zusätzlich hinzu.
-- [x] Die vierte Marktplatz-Kachel zeigt `Automatik: Aus → An`, 0 Coins und `AKTIVIEREN`; ein neuer Unit-Test prüft Freischaltung und 80-%-Stats.
-- [ ] Studio-Playtest: Der individuelle Kamera-/Maus-Zustand vor dem Sitzen kehrt nach dem Absteigen zurück, Auto-Turret kostet 0 Coins, feuert unabhängig vom Sitz mit 80 % und manuelle Schüsse kommen im Sitz mit vollen Stats und Weakspot-Treffern zusätzlich hinzu.
+- [x] `CannonConfig.shouldAutoFire(autoFire, seated)` erlaubt Automatikschüsse nur bei gekauftem Upgrade und nicht sitzendem Spieler; Heartbeat und `fire` prüfen beide über `TeamService.isPlayerSeated(player)`, sodass die Automatik im Sitz pausiert und nach dem Absteigen wieder einsetzt.
+- [x] Automatikschüsse verwenden weiterhin 80 % Grundschaden und Feuerrate, 1,25× Cooldown, einen eigenen `lastAutoShots`-Verlauf und keinen Weakspot-Bonus; manuelle Schüsse im Sitz behalten volle Stats und Weakspot-Treffer ohne gleichzeitige Automatikschüsse.
+- [x] Die vierte Marktplatz-Kachel zeigt `Automatik: Aus → An`, 0 Coins, `AKTIVIEREN` und den Hinweis **pausiert im Sitz**; Unit-Tests prüfen Freischaltung, 80-%-Stats sowie Sitzpause und Fortsetzung nach dem Absteigen.
+- [x] Das HUD zeigt bei gekauftem Upgrade und Sitzbelegung **AUTO-TURRET · PAUSIERT**, außerhalb des Sitzes **AKTIV**.
+- [ ] Studio-Playtest: Der individuelle Kamera-/Maus-Zustand vor dem Sitzen kehrt nach dem Absteigen zurück, Auto-Turret kostet 0 Coins, feuert außerhalb des Sitzes mit 80 %, pausiert während des Sitzes und manuelle Schüsse bleiben mit vollen Stats und Weakspot-Treffern möglich.
 
 ### CH-014 — UIverse-inspiriertes Main-HUD
 
@@ -163,7 +164,7 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 44 Standalone-Tests und Luau-Syntaxcheck für 30 Source-/Testdateien ausführen.
+- [x] 45 Standalone-Tests und Luau-Syntaxcheck für 30 Source-/Testdateien ausführen.
 - [x] 79 Requires in der gebauten Place auflösen, davon 34 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
 - [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Marktplatz-, Main-HUD-, Auto-Turret-, Kamera-Snapshot-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.

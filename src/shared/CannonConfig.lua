@@ -56,6 +56,10 @@ function CannonConfig.getAutoFireStats(caliberLevel, fireRateLevel, statMultipli
 	}
 end
 
+function CannonConfig.shouldAutoFire(autoFire, seated)
+	return (tonumber(autoFire) or 0) > 0 and seated ~= true
+end
+
 function CannonConfig.getUpgradeCost(upgrade, currentLevel)
 	local maxLevel = CannonConfig.MaxLevels[upgrade]
 	local costConfig = CannonConfig.UpgradeCosts[upgrade]

@@ -35,7 +35,7 @@ Das Ei muss zum Inventar gehören oder der konfigurierte freie Common-Egg-Fallba
 { ok = boolean, reason = string?, level = number?, cost = number? }
 ```
 
-Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet. `AutoFire` wechselt `cannon.autoFire` einmalig von `0` auf `1` und kostet für Testzwecke `0` Coins. Danach feuert ein serverseitiger Heartbeat unabhängig vom Sitz mit 80 % Schaden und Feuerrate auf die aktive Ei-Schicht. Im Sitz läuft die Automatik mit 80 % weiter; manuelle Schüsse kommen mit vollen Stats, eigenem Cooldown und Weakspot-Treffern zusätzlich hinzu.
+Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet. `AutoFire` wechselt `cannon.autoFire` einmalig von `0` auf `1` und kostet für Testzwecke `0` Coins. Danach feuert ein serverseitiger Heartbeat mit 80 % Schaden und Feuerrate auf die aktive Ei-Schicht, aber nur solange `TeamService.isPlayerSeated(player)` `false` ist. `CannonConfig.shouldAutoFire` wird im Heartbeat und im eigentlichen Schussweg geprüft; während der Sitzbelegung pausiert die Automatik und nach dem Absteigen setzt sie wieder ein. Manuelle Schüsse behalten im Sitz volle Stats, eigenen Cooldown und Weakspot-Treffer ohne gleichzeitige Automatikschüsse.
 
 ### `ToggleTurretSeat` — RemoteFunction
 

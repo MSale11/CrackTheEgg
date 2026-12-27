@@ -30,7 +30,7 @@ local upgradeDefinitions = {
 	{ id = "Caliber", stateKey = "caliber", displayName = "Kaliber", description = "Erhöht den Schaden pro Schuss." },
 	{ id = "FireRate", stateKey = "fireRate", displayName = "Feuerrate", description = "Verringert den Cooldown pro Schuss." },
 	{ id = "ShellBreaker", stateKey = "shellBreaker", displayName = "Schalenbrecher", description = "Mehr Schaden gegen ShellLayer 1 und 2." },
-	{ id = "AutoFire", stateKey = "autoFire", displayName = "Auto-Turret", description = "80 % Schaden/Tempo, kein Weakspot." },
+	{ id = "AutoFire", stateKey = "autoFire", displayName = "Auto-Turret", description = "80 % Schaden/Tempo · pausiert im Sitz." },
 }
 
 local reasonMessages = {
