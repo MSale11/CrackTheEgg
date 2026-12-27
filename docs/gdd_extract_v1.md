@@ -64,13 +64,21 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 
 ## Slice-Defaults (keine zusätzlichen GDD-Festlegungen)
 
-Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `EggTiers.lua` und `CannonConfig.lua` zentral änderbar:
+Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `EggTiers.lua`, `CannonConfig.lua` und `PetCombatMath.lua` zentral änderbar:
 
 - Common Egg: Tier 1, 240 Basis-HP, drei Schichtgewichte 0.25 / 0.35 / 0.40.
 - Tier-Basis-HP: 240 / 600 / 1500 / 3600 / 8000; Schichtanzahl 3 / 3 / 4 / 5 / 5.
+- Slice-HP-Overlay bei Zyklusstart: `round(BaseHP × (1 + 0.18 × max(0, N−1)) × 10 × (1 + 0.25 × min(Pets, 80)))`. `Pets` zählt eindeutige, gültige Pets in freigeschalteten Slots aller Teilnehmer. Solo Common Egg: 2.400 HP ohne Pets, 4.800 HP mit vier Pets. Equip-Änderungen während des Zyklus verändern seine HP-Schwelle erst beim nächsten Zyklus.
 - Kanone Level 1: 10 Schaden und 0.8 s Cooldown; Weakspot-Faktor 2.0×.
 - Caliber-Wachstum: 1.18^(Level-1); FireRate-Reduktion: 0.04 s pro Level, Minimum 0.25 s.
-- Aim-Toleranz: 10 Studs; Weakspot-Radius: 5 Studs; maximale Zieldistanz: 500 Studs.
+- Aim-Toleranz: 10 Studs; Weakspot-Radius: 5 Studs; maximale Zieldistanz: 500 Studs. Die Aim-Position wird gegen die aktive Schicht-Ellipsoid plus Toleranz geprüft; Kamera-Raycast, Maus, R2, F und Touch verwenden denselben Server-Remote.
+- Pet-Tier-Multiplikator: `1 + 0.15 × (Tier−1)`.
+- Pet-Rarity-Multiplikatoren: Common 1.0 / Rare 1.15 / Epic 1.35 / Legendary 1.6 / Mythic 2.0 / Godly 2.5.
+- Pet-Varianten: Normal 1.0 / Shiny 1.6 / Void 2.8.
+- Pet-DPS: `BaseDPS × Tier-Multiplikator × Rarity-Multiplikator × Varianten-Multiplikator`. Schaden pro Projektil: `DPS × AttackInterval`; die petspezifischen Intervalle von 0.65 bis 1.5 Sekunden stehen in `EggTiers.Pets`.
+- Pet-Projektile: 180 Studs/Sekunde, Elementfarbe und größenabhängige Neon-Darstellung. Der Aufprall wendet zusätzlich Element-, Armor-Crack- und aktive Weakspot-Team-Mark-Multiplikatoren an; die Team-Markierung gibt im Slice deterministisch +15 % Pet-Schaden.
+- Inventar: Neue Pets werden automatisch in den ersten freien Slot gesetzt; weitere Pets bleiben dauerhaft im Inventar. Manuelles Equip wählt ebenfalls den ersten freien Slot, Unequip entfernt nur die Slot-Zuordnung.
+- Implementierte Slot-Wege: Slots 2/3 über 250/750 Coins, Slots 4–6 über 10/35/75 Hatches, Slots 7/8 über Rebirth 2 sowie Slots 9/10 über Rebirth 4/6. Alternative Layer-Break-, Rebirth-1-, Gruppen-, Quest- und Game-Pass-Wege sind nicht Teil dieses Slice.
 - Down-Average-Ausgleich: 5 Shards pro fehlendem Tier und +1 Pity pro betroffenem Hatch.
 - Zero-Damage-Pool: Damage Shares werden gleich verteilt, damit die Gewichte endlich und normiert bleiben.
 - Hard Pity: Auswahl nur noch aus Legendary, Mythic und Godly mit ihren relativen Basisgewichten.
@@ -79,4 +87,4 @@ Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `Egg
 
 ## Bewusst nicht im Vertical Slice
 
-Finale Assets, vollständige Cross-Platform-UI, Pet-Auto-Fire, Fusion, Traits, Rebirths, Index, Leaderboards, monetarisierte Products/Passes und produktive Live-Ops-Konfiguration.
+Finale Assets, vollständiges HUD, Fusion, Traits, ein Rebirth-System, alternative Layer-Break-/Gruppen-/Quest-/Game-Pass-Freischaltungen, Auto-Equip-Best, Index, Leaderboards, monetarisierte Products/Passes und produktive Live-Ops-Konfiguration. Grundlegende Cross-Platform-Eingaben, Inventar und automatisches Pet-Feuer sind bereits enthalten.

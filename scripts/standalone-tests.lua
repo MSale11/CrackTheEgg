@@ -3,14 +3,17 @@ local EggTiers = require("../src/shared/EggTiers")
 local HatchMath = require("../src/shared/HatchMath")
 local BossMath = require("../src/shared/BossMath")
 local TurretMath = require("../src/shared/TurretMath")
+local PetCombatMath = require("../src/shared/PetCombatMath")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local TurretMathSpec = require("../tests/TurretMath.spec")
+local PetCombatMathSpec = require("../tests/PetCombatMath.spec")
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },
+	{ name = "PetCombatMath", tests = PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers) },
 }
 
 local total = 0

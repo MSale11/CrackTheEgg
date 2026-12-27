@@ -8,6 +8,7 @@ local EggTiers = require(Shared.EggTiers)
 local CannonConfig = require(Shared.CannonConfig)
 local HatchMath = require(Shared.HatchMath)
 local BossMath = require(Shared.BossMath)
+local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -40,6 +41,12 @@ local function setLayerVisible(layerModel, visible)
 	for _, descendant in ipairs(layerModel:GetDescendants()) do
 		if descendant:IsA("BasePart") then
 			descendant.Transparency = if visible then descendant:GetAttribute("BaseTransparency") or 0 else 1
+			if visible then
+				local baseCanQuery = descendant:GetAttribute("BaseCanQuery")
+				descendant.CanQuery = if baseCanQuery == nil then true else baseCanQuery
+			else
+				descendant.CanQuery = false
+			end
 		end
 	end
 end
@@ -164,9 +171,12 @@ local function getTargetInfo()
 	end
 	return {
 		model = model,
+		cycleId = boss.cycleId,
 		layerIndex = boss.currentLayer,
 		layerName = layer.name,
 		layerPosition = layerPart.Position,
+		layerSize = layerPart.Size,
+		element = layer.element or "Neutral",
 		weakspotPosition = weakspot.Position,
 	}
 end
@@ -188,6 +198,8 @@ local function getStateForPlayer(player)
 		layerCount = boss and #boss.layers or 0,
 		hp = layer and layer.hp or 0,
 		maxHP = layer and layer.maxHP or 0,
+		totalHP = boss and boss.totalHP or 0,
+		petCount = boss and boss.petCount or 0,
 		averageTier = poolResult.averageTier,
 		effectiveTier = poolResult.effectiveTier,
 		aimPosition = target and target.layerPosition or nil,
@@ -213,6 +225,18 @@ local function broadcastState()
 			remotes.StateChanged:FireClient(player, state)
 		end
 	end
+end
+
+local broadcastQueued = false
+local function queueBroadcast()
+	if broadcastQueued then
+		return
+	end
+	broadcastQueued = true
+	task.delay(0.1, function()
+		broadcastQueued = false
+		broadcastState()
+	end)
 end
 
 local function grantReward(player, reward)
@@ -363,8 +387,67 @@ function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier,
 	return true, dealt
 end
 
+function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, layerIndex)
+	if not boss or not boss.active or boss.cycleId ~= cycleId or boss.currentLayer ~= layerIndex then
+		return false, 0
+	end
+	local entry = pool[player.UserId]
+	if not entry or not entry.connected then
+		return false, 0
+	end
+	local ok, data = pcall(DataManager.getData, player)
+	if not ok then
+		return false, 0
+	end
+	local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+	if
+		not index
+		or index > (tonumber(data.slots.unlocked) or 0)
+		or not PetCombatMath.isPetEquipped(data, index, petUid, GameConfig.Slots.MaxSlots)
+	then
+		return false, 0
+	end
+	local pet = PetCombatMath.findPet(data, petUid)
+	local definition = pet and EggTiers.Pets[pet.petId] or nil
+	local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig) or nil
+	if not stats or not definition then
+		return false, 0
+	end
+	local layer = boss.layers[layerIndex]
+	local now = os.clock()
+	local damage = stats.DamagePerProjectile
+	damage *= BossMath.elementMultiplier(definition.Element, layer.element or "Neutral", GameConfig.Hatch.Elements)
+	damage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
+	if now < boss.weakspotMarkUntil then
+		damage *= 1 + GameConfig.Boss.WeakspotTeamCritBonus
+	end
+	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
+	layer.hp = remaining
+	entry.damage = (entry.damage or 0) + dealt
+	if broken then
+		handleLayerBreak(player)
+	else
+		queueBroadcast()
+	end
+	return true, dealt
+end
+
 function HatchPoolService.applyReceiptDamage(player, amount)
 	return HatchPoolService.recordShot(player, amount, 1, false)
+end
+
+local function countCyclePets(entries)
+	local count = 0
+	for _, entry in ipairs(entries) do
+		local player = entry.player or Players:GetPlayerByUserId(tonumber(entry.userId) or 0)
+		if player then
+			local ok, data = pcall(DataManager.getData, player)
+			if ok then
+				count += PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots)
+			end
+		end
+	end
+	return count
 end
 
 function HatchPoolService.startCycle()
@@ -378,7 +461,11 @@ function HatchPoolService.startCycle()
 	consumeEntries(entries)
 	local poolResult = HatchMath.calculatePool(entries, GameConfig.Coop)
 	local tierConfig = EggTiers.getTier(poolResult.effectiveTier)
-	local layers, totalHP = BossMath.createLayers(tierConfig.BaseHP, tierConfig.LayerWeights, #entries, GameConfig.Boss)
+	local petCount = countCyclePets(entries)
+	local layers, totalHP = BossMath.createLayers(tierConfig.BaseHP, tierConfig.LayerWeights, #entries, GameConfig.Boss, petCount)
+	for index, layer in ipairs(layers) do
+		layer.element = GameConfig.Boss.LayerElements[index] or "Neutral"
+	end
 	cycleCounter += 1
 	boss = {
 		cycleId = cycleCounter,
@@ -387,6 +474,7 @@ function HatchPoolService.startCycle()
 		layers = layers,
 		layerModels = {},
 		totalHP = totalHP,
+		petCount = petCount,
 		currentLayer = 1,
 		participants = entries,
 		armorCrackUntil = 0,
@@ -494,6 +582,9 @@ function HatchPoolService.init()
 		return nil
 	end
 	TeamService.SeatingChanged.Event:Connect(function()
+		broadcastState()
+	end)
+	TeamService.FormationChanged.Event:Connect(function()
 		broadcastState()
 	end)
 	Players.PlayerAdded:Connect(function(player)

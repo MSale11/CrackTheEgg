@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local PetCombatMath = require(Shared.PetCombatMath)
 
 local DataManager = {}
 local sessions = {}
@@ -75,6 +76,7 @@ local function migrateData(oldData)
 		defaults.eggs = {}
 	end
 	fillMissing(data, defaults)
+	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots)
 	data.version = GameConfig.Version
 	return data
 end

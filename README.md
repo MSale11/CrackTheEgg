@@ -1,6 +1,6 @@
 # COLOSSUS HATCH
 
-Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine debug steuerbare Kanone, ein Common Egg mit drei Schalen, Solo-Hatch, Pet-Vergabe an `Slot_01`, Co-op-Pool-Mathematik und eine versionierte Datenbasis. Die Präsentation nutzt eine separate Bossbühne, einen 10× skalierten Boss und 5,5× größere Pet-Slots mit automatischen Tooltips.
+Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine fadenkreuzgesteuerte Kanone, ein Common Egg mit drei Schalen, Solo-Hatch, Pet-Inventar und Equip/Unequip, automatische Pet-Projektile, Co-op-Pool-Mathematik und eine versionierte Datenbasis. Die Präsentation nutzt eine separate Bossbühne, einen 10× skalierten Boss und 5,5× größere Pet-Slots mit automatischen Tooltips.
 
 ## Start mit Roblox Studio
 
@@ -22,24 +22,26 @@ Danach die **neu erzeugte** `build/ColossusHatch.rbxlx` in Studio öffnen und mi
 
 Unter [`assets/generated/`](assets/generated/README.md) liegen die originalen P0-Quellen mit **14 Low-Poly-Assets**. Der Slice verwendet ihre nativen Roblox-Part-Umsetzungen aus `src/server/AssetFactory.lua` für Kanone, Ei-Schalen, Pets und Stationen. So startet das Spiel ohne manuellen FBX-Import oder aktivierte Mesh-/Image-APIs. Die FBX-/Blend-Dateien bleiben als höher aufgelöste Quellen erhalten und werden nicht automatisch geladen.
 
-## Debug-Steuerung
+## Steuerung und Inventar
 
-`SliceDebugClient` erzeugt ein kleines Debug-Fenster:
-
-- **Auf Turret setzen**: setzt den Charakter auf den eigenen Turret oder lässt ihn aufstehen. Alternativ **E** am `TurretSeat` verwenden.
-- **Fire Weakspot / F**: feuert nur im Sitzen auf die serverseitig bekannte Weakspot-Position und richtet die Kanone vorher aus.
-- **Submit Common Egg**: legt ein Common Egg für den nächsten Zyklus ein.
-- **Upgrade Caliber**: kauft das nächste Caliber-Level, sofern genug Coins vorhanden sind.
-- **Refresh**: fragt einen neuen State-Snapshot an.
-- **Pet-Tooltip**: Ein besetztes Pet oder seinen Slot in der Bildmitte ansehen. Bis 120 Studs Entfernung erscheinen Name, Seltenheit, Tier, Variante, Element, Basis-DPS und Slot automatisch. Leere Slots und verdeckte Pets zeigen keinen Tooltip.
+- **Turret setzen**: **E** am `TurretSeat` oder den Button im Debug-Fenster verwenden. Im Sitz erscheint ein Fadenkreuz und die Kamera wird zunächst auf das Ei ausgerichtet.
+- **Feuern**: Das Ei mit der Bildmitte treffen und **linke Maustaste** drücken oder halten. Alternativen sind **R2** am Gamepad, **F** auf der Tastatur und der mobile **FEUER**-Button. Der Server prüft jeden Treffer gegen die aktive Ei-Schicht.
+- **Inventar**: **I** oder den Button **Inventar** öffnen. Nicht ausgerüstete Pets bleiben hier erhalten. **Ausrüsten** wählt den ersten freien freigeschalteten Slot; **Ablegen** entfernt das Pet nur vom Podest. Der Button unter der Liste schaltet den nächsten Slot nach Coins, Hatch-Meilenstein oder Rebirth-Anforderung frei.
+- **Pet-Tooltip**: Ein besetztes Pet oder seinen Slot in der Bildmitte ansehen. Bis 120 Studs Entfernung erscheinen Name, Seltenheit, Tier, Variante, Element, tatsächlicher DPS und Slot. Leere Slots und verdeckte Pets zeigen keinen Tooltip.
 
 Die acht Stationen stehen in einem 2×4-Raster. Die zehn Slots pro Station sind 5,5× skaliert und in zwei Reihen mit fünf Slots sowie vergrößerten Abständen angeordnet; die Pet-Darstellung skaliert proportional mit.
 
-Der Client darf weder Schaden noch Cooldowns oder Belohnungen festlegen. Ziel, Distanz, Sichtlinie, Cooldown, Schaden und Hatch-Ergebnis werden auf dem Server geprüft bzw. berechnet.
+## Pet-Kampf und Balancing
+
+Jedes ausgerüstete Pet feuert nach seinem eigenen Angriffsintervall ein sichtbares, elementfarbiges Projektil. Basis-DPS, Tier, Seltenheit und Variante bestimmen DPS und Schaden pro Projektil; die genauen Formeln stehen in `docs/gdd_extract_v1.md`. Beim Aufprall prüft der Server erneut Zyklus, Schicht, Besitz, Slot und aktuelle Stats. Ein abgelegtes Pet oder ein veralteter Zyklus erzeugt keinen Schaden mehr.
+
+Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Faktor von **10** und **+25 % pro gültigem ausgerüstetem Pet** berechnet (maximal 80 Pets). Ein Solo-Common-Egg hat damit 2.400 HP ohne Pets und 4.800 HP mit vier Pets. Ausrüstungsänderungen während eines laufenden Zyklus verändern dessen HP-Schwelle erst im nächsten Zyklus.
+
+`SliceDebugClient` behält die Buttons für Sitz, **Submit Common Egg**, **Upgrade Caliber** und **Refresh**. Der Client darf weder Schaden noch Cooldowns, Freischaltungen oder Belohnungen festlegen. Ziel, Distanz, Sichtlinie, Cooldown, Pet-Stats, Slot-Rechte, Schaden und Hatch-Ergebnis werden auf dem Server geprüft bzw. berechnet.
 
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath` und `TurretMath` automatisch; Ergebnisse erscheinen im Output. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath`, `TurretMath` und `PetCombatMath` automatisch; Ergebnisse erscheinen im Output. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua
@@ -58,4 +60,4 @@ In Studio wird standardmäßig ein flüchtiger In-Memory-DataStore verwendet. F�
 
 ## Aktueller Scope
 
-Nicht Teil dieses Slices: finale Pet-/Kanonen-Assets, vollständiges HUD, Fusion-Station, Traits, Rebirths, Game Passes und Produkt-IDs, Auto-Equip-Best sowie vollständiges Pet-Feuerverhalten. Diese Punkte bleiben in `tasks/sprint-1-vertical-slice.md` explizit offen.
+Nicht Teil dieses Slices: finale Pet-/Kanonen-Assets, vollständiges HUD, Fusion-Station, Traits, ein Rebirth-System, Game Passes und Produkt-IDs, Auto-Equip-Best, alternative Gruppen-/Quest-Freischaltungen sowie Produktiv-Testing. Die grundlegenden Cross-Platform-Eingaben, das Inventar und das automatische Pet-Feuer sind dagegen bereits enthalten. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md`.

@@ -35,6 +35,7 @@ local function part(parent, name, shape, size, cframe, color, material, transpar
 	instance.CanQuery = true
 	instance.CanTouch = true
 	instance:SetAttribute("BaseTransparency", instance.Transparency)
+	instance:SetAttribute("BaseCanQuery", instance.CanQuery)
 	instance.Parent = parent
 	return instance
 end
@@ -61,7 +62,10 @@ local function wedge(parent, name, size, cframe, color, material, transparency)
 	instance.Transparency = transparency or 0
 	instance.Anchored = true
 	instance.CanCollide = false
+	instance.CanQuery = true
+	instance.CanTouch = true
 	instance:SetAttribute("BaseTransparency", instance.Transparency)
+	instance:SetAttribute("BaseCanQuery", instance.CanQuery)
 	instance.Parent = parent
 	return instance
 end
@@ -70,6 +74,7 @@ local function anchor(parent, name, position)
 	local instance = block(parent, name, Vector3.new(0.25, 0.25, 0.25), position, C.White, Enum.Material.SmoothPlastic, 1, false)
 	instance.CanQuery = false
 	instance.CanTouch = false
+	instance:SetAttribute("BaseCanQuery", false)
 	return instance
 end
 

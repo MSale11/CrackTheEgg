@@ -9,8 +9,14 @@ function BossMath.scaleHP(baseHP, playerCount, config)
 	return baseHP * (1 + config.PlayerScale * math.max(0, count - 1))
 end
 
-function BossMath.createLayers(baseHP, layerWeights, playerCount, config)
-	local totalHP = round(BossMath.scaleHP(baseHP, playerCount, config))
+function BossMath.scaleHPWithPets(baseHP, playerCount, petCount, config)
+	local pets = math.clamp(math.floor(tonumber(petCount) or 0), 0, config.MaxPetCount)
+	local petMultiplier = 1 + config.PetHPScale * pets
+	return BossMath.scaleHP(baseHP, playerCount, config) * config.HPMultiplier * petMultiplier
+end
+
+function BossMath.createLayers(baseHP, layerWeights, playerCount, config, petCount)
+	local totalHP = round(BossMath.scaleHPWithPets(baseHP, playerCount, petCount, config))
 	assert(totalHP >= #layerWeights, "Base HP must provide at least 1 HP per layer")
 	local layers = {}
 	local assignedHP = 0
@@ -30,6 +36,39 @@ function BossMath.createLayers(baseHP, layerWeights, playerCount, config)
 	end
 
 	return layers, totalHP
+end
+
+local function isFiniteNumber(value)
+	local number = tonumber(value)
+	return number ~= nil and number == number and math.abs(number) < math.huge
+end
+
+function BossMath.isFiniteVector(value)
+	if value == nil then
+		return false
+	end
+	local ok, result = pcall(function()
+		return isFiniteNumber(value.X) and isFiniteNumber(value.Y) and isFiniteNumber(value.Z)
+	end)
+	return ok and result == true
+end
+
+function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance)
+	if
+		not BossMath.isFiniteVector(aimPosition)
+		or not BossMath.isFiniteVector(layerPosition)
+		or not BossMath.isFiniteVector(layerSize)
+	then
+		return false
+	end
+	local extra = math.max(0, tonumber(tolerance) or 0)
+	local radiusX = math.max(0.01, math.abs(layerSize.X) / 2 + extra)
+	local radiusY = math.max(0.01, math.abs(layerSize.Y) / 2 + extra)
+	local radiusZ = math.max(0.01, math.abs(layerSize.Z) / 2 + extra)
+	local x = (aimPosition.X - layerPosition.X) / radiusX
+	local y = (aimPosition.Y - layerPosition.Y) / radiusY
+	local z = (aimPosition.Z - layerPosition.Z) / radiusZ
+	return x * x + y * y + z * z <= 1
 end
 
 function BossMath.damageLayer(hp, amount)

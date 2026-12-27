@@ -3,15 +3,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local EggTiers = require(Shared.EggTiers)
 local TurretMath = require(Shared.TurretMath)
+local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local AssetFactory = require(script.Parent.AssetFactory)
 
 local TeamService = {
 	SeatingChanged = Instance.new("BindableEvent"),
+	FormationChanged = Instance.new("BindableEvent"),
 }
 local stations = {}
+local remotes = {}
 local world = nil
 local stationCount = 0
 
@@ -89,9 +93,97 @@ local function teleportToStation(player, station)
 	end
 end
 
+local function findEquippedSlot(data, petUid)
+	for slotIndex, equippedUid in pairs(data.slots.equipped) do
+		if equippedUid == petUid then
+			return PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+		end
+	end
+	return nil
+end
+
+local function getPetStats(pet)
+	return PetCombatMath.calculateStats(pet, EggTiers.Pets[pet.petId], GameConfig)
+end
+
+local function getInventorySnapshot(player)
+	local data = DataManager.getData(player)
+	local pets = {}
+	local equippedCount = 0
+	for _, pet in ipairs(data.pets) do
+		local definition = EggTiers.Pets[pet.petId]
+		if definition then
+			local slotIndex = findEquippedSlot(data, pet.uid)
+			local stats = getPetStats(pet)
+			if slotIndex then
+				equippedCount += 1
+			end
+			table.insert(pets, {
+				uid = pet.uid,
+				petId = pet.petId,
+				displayName = definition.DisplayName,
+				element = definition.Element,
+				rarity = pet.rarity or "Common",
+				tier = pet.tier or 1,
+				variant = pet.variant or "Normal",
+				acquiredAt = pet.acquiredAt or 0,
+				slotIndex = slotIndex,
+				dps = stats.DPS,
+				damage = stats.DamagePerProjectile,
+				attackInterval = stats.AttackInterval,
+			})
+		end
+	end
+	table.sort(pets, function(left, right)
+		if left.acquiredAt == right.acquiredAt then
+			return left.uid < right.uid
+		end
+		return left.acquiredAt < right.acquiredAt
+	end)
+	local unlockedSlots = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
+	return {
+		pets = pets,
+		unlockedSlots = unlockedSlots,
+		maxSlots = GameConfig.Slots.MaxSlots,
+		equippedCount = equippedCount,
+		inventoryCount = #pets - equippedCount,
+		coins = data.coins,
+		totalHatches = data.totalHatches,
+		rebirths = data.rebirths,
+	}
+end
+
+function TeamService.getInventorySnapshot(player)
+	return getInventorySnapshot(player)
+end
+
+local function broadcastInventory(player)
+	if remotes.InventoryChanged then
+		remotes.InventoryChanged:FireClient(player, getInventorySnapshot(player))
+	end
+end
+
+local function formationChanged(player)
+	TeamService.FormationChanged:Fire(player)
+	broadcastInventory(player)
+end
+
+local function removePetVisual(station, petUid)
+	if not station then
+		return
+	end
+	local visual = station.model:FindFirstChild("PetVisual_" .. petUid, true)
+	if visual then
+		visual:Destroy()
+	end
+end
+
 local function spawnPetVisual(station, slotIndex, pet)
+	if not station then
+		return nil
+	end
 	local anchor = station.slots[slotIndex]
-	if not anchor then
+	if not anchor or not EggTiers.Pets[pet.petId] then
 		return nil
 	end
 	local visualName = "PetVisual_" .. pet.uid
@@ -108,6 +200,10 @@ local function spawnPetVisual(station, slotIndex, pet)
 	visual:SetAttribute("PetVariant", pet.variant or "Normal")
 	visual:SetAttribute("SlotIndex", slotIndex)
 	visual:SetAttribute("OwnerUserId", station.model:GetAttribute("OwnerUserId"))
+	local stats = getPetStats(pet)
+	visual:SetAttribute("PetDPS", stats.DPS)
+	visual:SetAttribute("PetDamage", stats.DamagePerProjectile)
+	visual:SetAttribute("PetAttackInterval", stats.AttackInterval)
 	visual.Parent = anchor
 	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, 1.15 * GameConfig.Slots.VisualScale, 0))
 	return visual
@@ -116,11 +212,10 @@ end
 local function restorePetVisuals(player, station)
 	local data = DataManager.getData(player)
 	for slotIndex, petUid in pairs(data.slots.equipped) do
-		for _, pet in ipairs(data.pets) do
-			if pet.uid == petUid then
-				spawnPetVisual(station, slotIndex, pet)
-				break
-			end
+		local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+		local pet = PetCombatMath.findPet(data, petUid)
+		if index and index <= (tonumber(data.slots.unlocked) or 0) and pet then
+			spawnPetVisual(station, index, pet)
 		end
 	end
 end
@@ -282,6 +377,20 @@ function TeamService.getSlotAnchor(player, slotIndex)
 	return TeamService.createStation(player).slots[slotIndex]
 end
 
+function TeamService.getPetProjectilePosition(player, slotIndex, petUid)
+	local station = stations[player.UserId]
+	local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+	local anchor = station and index and station.slots[index] or nil
+	if not anchor then
+		return nil
+	end
+	local visual = station.model:FindFirstChild("PetVisual_" .. petUid, true)
+	if visual and visual.PrimaryPart then
+		return visual.PrimaryPart.Position
+	end
+	return anchor.Position + Vector3.new(0, 1.15 * GameConfig.Slots.VisualScale, 0)
+end
+
 function TeamService.aimCannon(player, targetPosition)
 	local station = TeamService.createStation(player)
 	station.cannonModel:PivotTo(CFrame.lookAt(station.pivot.Position, targetPosition))
@@ -333,38 +442,175 @@ function TeamService.toggleSeat(player)
 end
 
 function TeamService.addPet(player, pet)
+	local data = DataManager.getData(player)
+	if PetCombatMath.findPet(data, pet.uid) then
+		return findEquippedSlot(data, pet.uid)
+	end
 	local assignedSlot = nil
-	DataManager.updatePlayer(player, function(data)
-		table.insert(data.pets, pet)
-		if data.slots.unlocked < 1 then
-			data.slots.unlocked = 1
+	DataManager.updatePlayer(player, function(current)
+		table.insert(current.pets, pet)
+		local unlocked = math.clamp(math.floor(tonumber(current.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
+		if unlocked < 1 then
+			unlocked = 1
 		end
-		for slotIndex = 1, math.min(data.slots.unlocked, GameConfig.Slots.MaxSlots) do
-			if not data.slots.equipped[slotIndex] then
-				data.slots.equipped[slotIndex] = pet.uid
+		current.slots.unlocked = unlocked
+		for slotIndex = 1, unlocked do
+			if not current.slots.equipped[slotIndex] then
+				current.slots.equipped[slotIndex] = pet.uid
 				assignedSlot = slotIndex
 				break
 			end
 		end
 	end)
+	local station = stations[player.UserId] or TeamService.createStation(player)
 	if assignedSlot then
-		spawnPetVisual(stations[player.UserId], assignedSlot, pet)
+		spawnPetVisual(station, assignedSlot, pet)
 	end
+	formationChanged(player)
 	return assignedSlot
 end
 
+function TeamService.equipPet(player, payload)
+	local data = DataManager.getData(player)
+	local pet = PetCombatMath.findPet(data, payload.petUid)
+	if not pet or not EggTiers.Pets[pet.petId] then
+		return { ok = false, reason = "UnknownPet" }
+	end
+	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
+	local currentSlot = findEquippedSlot(data, pet.uid)
+	local targetSlot = nil
+	if payload.slotIndex ~= nil then
+		targetSlot = PetCombatMath.normalizeSlotIndex(payload.slotIndex, GameConfig.Slots.MaxSlots)
+		if not targetSlot then
+			return { ok = false, reason = "InvalidSlot" }
+		end
+	elseif currentSlot then
+		return { ok = true, slotIndex = currentSlot }
+	else
+		for slotIndex = 1, unlocked do
+			if not data.slots.equipped[slotIndex] then
+				targetSlot = slotIndex
+				break
+			end
+		end
+	end
+	if not targetSlot then
+		return { ok = false, reason = "NoFreeSlot" }
+	end
+	if targetSlot > unlocked then
+		return { ok = false, reason = "SlotLocked" }
+	end
+	if data.slots.equipped[targetSlot] and data.slots.equipped[targetSlot] ~= pet.uid then
+		return { ok = false, reason = "SlotOccupied" }
+	end
+	if currentSlot == targetSlot then
+		return { ok = true, slotIndex = targetSlot }
+	end
+	local station = TeamService.createStation(player)
+	DataManager.updatePlayer(player, function(current)
+		if currentSlot then
+			current.slots.equipped[currentSlot] = nil
+		end
+		current.slots.equipped[targetSlot] = pet.uid
+	end)
+	if currentSlot then
+		removePetVisual(station, pet.uid)
+	end
+	spawnPetVisual(station, targetSlot, pet)
+	task.spawn(DataManager.savePlayer, player)
+	formationChanged(player)
+	return { ok = true, slotIndex = targetSlot }
+end
+
+function TeamService.unequipPet(player, payload)
+	local data = DataManager.getData(player)
+	local pet = PetCombatMath.findPet(data, payload.petUid)
+	if not pet then
+		return { ok = false, reason = "UnknownPet" }
+	end
+	local currentSlot = findEquippedSlot(data, pet.uid)
+	if not currentSlot then
+		return { ok = false, reason = "NotEquipped" }
+	end
+	local station = TeamService.createStation(player)
+	DataManager.updatePlayer(player, function(current)
+		current.slots.equipped[currentSlot] = nil
+	end)
+	removePetVisual(station, pet.uid)
+	task.spawn(DataManager.savePlayer, player)
+	formationChanged(player)
+	return { ok = true }
+end
+
+function TeamService.unlockSlot(player, payload)
+	local data = DataManager.getData(player)
+	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
+	local targetSlot = PetCombatMath.normalizeSlotIndex(payload.slotIndex, GameConfig.Slots.MaxSlots)
+	if not targetSlot or targetSlot ~= unlocked + 1 then
+		return { ok = false, reason = "InvalidSlot" }
+	end
+	local cost = GameConfig.Slots.UnlockCosts[targetSlot]
+	local milestone = GameConfig.Slots.HatchMilestones[targetSlot]
+	local rebirthRequirement = GameConfig.Slots.RebirthRequirements[targetSlot]
+	if cost and data.coins < cost then
+		return { ok = false, reason = "NotEnoughCoins", cost = cost }
+	end
+	if milestone and data.totalHatches < milestone then
+		return { ok = false, reason = "MilestoneRequired", required = milestone }
+	end
+	if rebirthRequirement and data.rebirths < rebirthRequirement then
+		return { ok = false, reason = "RebirthRequired", required = rebirthRequirement }
+	end
+	if not cost and not milestone and not rebirthRequirement then
+		return { ok = false, reason = "ProgressionRequired" }
+	end
+	DataManager.updatePlayer(player, function(current)
+		if cost then
+			current.coins -= cost
+		end
+		current.slots.unlocked = targetSlot
+	end)
+	task.spawn(DataManager.savePlayer, player)
+	formationChanged(player)
+	return { ok = true, slotIndex = targetSlot, cost = cost or 0 }
+end
+
 function TeamService.init()
-	local remote = Remotes.get("ToggleTurretSeat")
-	remote.OnServerInvoke = function(player, payload)
-		if not Remotes.validate(payload, Remotes.getDefinition("ToggleTurretSeat")) then
+	remotes.ToggleTurretSeat = Remotes.get("ToggleTurretSeat")
+	remotes.EquipPet = Remotes.get("EquipPet")
+	remotes.UnequipPet = Remotes.get("UnequipPet")
+	remotes.UnlockSlot = Remotes.get("UnlockSlot")
+	remotes.RequestInventory = Remotes.get("RequestInventory")
+	remotes.InventoryChanged = Remotes.get("InventoryChanged")
+
+	local function invoke(player, payload, name, callback)
+		if not Remotes.validate(payload, Remotes.getDefinition(name)) then
 			return { ok = false, reason = "InvalidPayload" }
 		end
-		local ok, result = pcall(TeamService.toggleSeat, player)
+		local ok, result = pcall(callback, player, payload)
 		if ok then
 			return result
 		end
-		warn("[Team] Seat toggle rejected: " .. tostring(result))
+		warn("[Team] " .. name .. " rejected: " .. tostring(result))
 		return { ok = false, reason = "Unavailable" }
+	end
+
+	remotes.ToggleTurretSeat.OnServerInvoke = function(player, payload)
+		return invoke(player, payload, "ToggleTurretSeat", TeamService.toggleSeat)
+	end
+	remotes.EquipPet.OnServerInvoke = function(player, payload)
+		return invoke(player, payload, "EquipPet", TeamService.equipPet)
+	end
+	remotes.UnequipPet.OnServerInvoke = function(player, payload)
+		return invoke(player, payload, "UnequipPet", TeamService.unequipPet)
+	end
+	remotes.UnlockSlot.OnServerInvoke = function(player, payload)
+		return invoke(player, payload, "UnlockSlot", TeamService.unlockSlot)
+	end
+	remotes.RequestInventory.OnServerInvoke = function(player, payload)
+		return invoke(player, payload, "RequestInventory", function(requestingPlayer)
+			return { ok = true, inventory = getInventorySnapshot(requestingPlayer) }
+		end)
 	end
 end
 

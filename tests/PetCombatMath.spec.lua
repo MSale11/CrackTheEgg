@@ -1,0 +1,111 @@
+local PetCombatMathSpec = {}
+
+local function assertEqual(actual, expected, message)
+	if actual ~= expected then
+		error((message or "Values differ") .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual), 2)
+	end
+end
+
+local function assertNear(actual, expected, tolerance, message)
+	if math.abs(actual - expected) > (tolerance or 0.0001) then
+		error((message or "Values differ") .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual), 2)
+	end
+end
+
+function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers)
+	local tests = {}
+
+	function tests.commonNormalUsesBaseDPS()
+		local stats = PetCombatMath.calculateStats(
+			{ tier = 1, rarity = "Common", variant = "Normal" },
+			EggTiers.Pets.StarterPup,
+			GameConfig
+		)
+		assertNear(stats.DPS, 2)
+		assertNear(stats.DamagePerProjectile, 2)
+		assertNear(stats.AttackInterval, 1)
+	end
+
+	function tests.tierRarityAndVariantMultiplyDPS()
+		local stats = PetCombatMath.calculateStats(
+			{ tier = 3, rarity = "Rare", variant = "Shiny" },
+			EggTiers.Pets.EmberPup,
+			GameConfig
+		)
+		assertNear(stats.TierMultiplier, 1.3)
+		assertNear(stats.RarityMultiplier, 1.15)
+		assertNear(stats.VariantMultiplier, 1.6)
+		assertNear(stats.DPS, 7.176)
+		assertNear(stats.DamagePerProjectile, 6.4584)
+	end
+
+	function tests.voidGodlyScalesDamageAndProjectileSize()
+		local stats = PetCombatMath.calculateStats(
+			{ tier = 5, rarity = "Godly", variant = "Void" },
+			EggTiers.Pets.ColossusWhelp,
+			GameConfig
+		)
+		assertNear(stats.DPS, 560)
+		assertNear(stats.DamagePerProjectile, 560)
+		assertNear(stats.ProjectileSize, 0.35 + math.sqrt(560) * 0.025)
+		assert(stats.ProjectileSize < GameConfig.PetCombat.MaxProjectileSize)
+	end
+
+	function tests.unknownMultipliersFallBackToOne()
+		local stats = PetCombatMath.calculateStats(
+			{ tier = 1, rarity = "Unknown", variant = "Unknown" },
+			EggTiers.Pets.StarterPup,
+			GameConfig
+		)
+		assertNear(stats.DPS, 2)
+		assertEqual(PetCombatMath.calculateStats(nil, EggTiers.Pets.StarterPup, GameConfig), nil)
+	end
+
+	function tests.slotNormalizationRejectsInvalidValues()
+		assertEqual(PetCombatMath.normalizeSlotIndex("2", 10), 2)
+		assertEqual(PetCombatMath.normalizeSlotIndex(1.5, 10), nil)
+		assertEqual(PetCombatMath.normalizeSlotIndex(0, 10), nil)
+		assertEqual(PetCombatMath.normalizeSlotIndex(11, 10), nil)
+	end
+
+	function tests.equippedPetCountHonorsUnlocksAndUniqueUid()
+		local data = {
+			pets = { { uid = "a" }, { uid = "b" }, { uid = "c" } },
+			slots = {
+				unlocked = 3,
+				equipped = { [1] = "a", [2] = "b", [3] = "a", [4] = "c", [5] = "missing" },
+			},
+		}
+		assertEqual(PetCombatMath.countEquippedPets(data, 10), 2)
+		data.slots.unlocked = 4
+		assertEqual(PetCombatMath.countEquippedPets(data, 10), 3)
+	end
+
+	function tests.equippedCheckNormalizesSlotKeys()
+		local data = { slots = { equipped = { ["2"] = "a" } } }
+		assertEqual(PetCombatMath.isPetEquipped(data, 2, "a", 10), true)
+		assertEqual(PetCombatMath.isPetEquipped(data, 1, "a", 10), false)
+		assertEqual(PetCombatMath.isPetEquipped(data, 2, "b", 10), false)
+	end
+
+	function tests.normalizeEquipmentCleansPersistentSlotData()
+		local data = {
+			pets = { { uid = "a" }, { uid = "b" } },
+			slots = {
+				unlocked = "4",
+				equipped = { ["1"] = "a", [2] = "a", [3] = "missing", [4] = "b", [5] = "b" },
+			},
+		}
+		PetCombatMath.normalizeEquipment(data, 10)
+		assertEqual(data.slots.unlocked, 4)
+		assertEqual(data.slots.equipped[1], "a")
+		assertEqual(data.slots.equipped[2], nil)
+		assertEqual(data.slots.equipped[3], nil)
+		assertEqual(data.slots.equipped[4], "b")
+		assertEqual(data.slots.equipped[5], nil)
+	end
+
+	return tests
+end
+
+return PetCombatMathSpec

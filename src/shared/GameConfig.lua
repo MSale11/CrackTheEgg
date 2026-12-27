@@ -11,6 +11,10 @@ local GameConfig = {
 	Boss = {
 		PlayerScale = 0.18,
 		MaxPlayerCount = 8,
+		HPMultiplier = 10,
+		PetHPScale = 0.25,
+		MaxPetCount = 80,
+		LayerElements = { "Neutral", "Cryo", "Volt", "Pyro", "Void" },
 		ArmorCrackMultiplier = 1.25,
 		ArmorCrackDuration = 4,
 		WeakspotMarkDuration = 3,
@@ -36,6 +40,25 @@ local GameConfig = {
 	Turret = {
 		SeatDistance = 8,
 		RequireSeatToFire = true,
+		AimRayDistance = 1000,
+		ClientFireInterval = 0.1,
+	},
+
+	PetCombat = {
+		TierDamageStep = 0.15,
+		TickInterval = 0.1,
+		ProjectileSpeed = 180,
+		ProjectileBaseSize = 0.35,
+		ProjectileDPSScale = 0.025,
+		MaxProjectileSize = 1.4,
+		RarityMultipliers = {
+			Common = 1,
+			Rare = 1.15,
+			Epic = 1.35,
+			Legendary = 1.6,
+			Mythic = 2,
+			Godly = 2.5,
+		},
 	},
 
 	Coop = {
@@ -84,6 +107,12 @@ local GameConfig = {
 			[4] = 10,
 			[5] = 35,
 			[6] = 75,
+		},
+		RebirthRequirements = {
+			[7] = 2,
+			[8] = 2,
+			[9] = 4,
+			[10] = 6,
 		},
 	},
 

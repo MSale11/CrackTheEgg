@@ -31,12 +31,12 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.layerHPAddsUpToScaledTotal()
-		local layers, totalHP = BossMath.createLayers(240, { 0.25, 0.35, 0.40 }, 1, GameConfig.Boss)
-		assertEqual(totalHP, 240)
+		local layers, totalHP = BossMath.createLayers(240, { 0.25, 0.35, 0.40 }, 1, GameConfig.Boss, 0)
+		assertEqual(totalHP, 2400)
 		assertEqual(#layers, 3)
-		assertEqual(layers[1].hp, 60)
-		assertEqual(layers[2].hp, 84)
-		assertEqual(layers[3].hp, 96)
+		assertEqual(layers[1].hp, 600)
+		assertEqual(layers[2].hp, 840)
+		assertEqual(layers[3].hp, 960)
 		assertEqual(layers[1].name, "ShellLayer_1")
 		local sum = 0
 		for _, layer in ipairs(layers) do
@@ -46,14 +46,36 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.roundedMultiplayerLayersPreserveTotal()
-		local layers, totalHP = BossMath.createLayers(240, { 0.25, 0.35, 0.40 }, 2, GameConfig.Boss)
+		local layers, totalHP = BossMath.createLayers(240, { 0.25, 0.35, 0.40 }, 2, GameConfig.Boss, 0)
 		local sum = 0
 		for _, layer in ipairs(layers) do
 			assert(layer.hp > 0)
 			sum += layer.hp
 		end
-		assertEqual(totalHP, 283)
+		assertEqual(totalHP, 2832)
 		assertEqual(sum, totalHP)
+	end
+
+	function tests.petCountScalesHPAndCapsAtConfiguredMaximum()
+		assertNear(BossMath.scaleHPWithPets(240, 1, 4, GameConfig.Boss), 4800)
+		local capped = BossMath.scaleHPWithPets(240, 1, GameConfig.Boss.MaxPetCount, GameConfig.Boss)
+		local overhead = BossMath.scaleHPWithPets(240, 1, 999, GameConfig.Boss)
+		assertNear(overhead, capped)
+	end
+
+	function tests.aimEllipsoidAcceptsVisibleShellAndTolerance()
+		local center = { X = 0, Y = 0, Z = 0 }
+		local size = { X = 10, Y = 20, Z = 30 }
+		assertEqual(BossMath.isAimOnLayer({ X = 5, Y = 0, Z = 0 }, center, size, 0), true)
+		assertEqual(BossMath.isAimOnLayer({ X = 5.1, Y = 0, Z = 0 }, center, size, 0), false)
+		assertEqual(BossMath.isAimOnLayer({ X = 5.1, Y = 0, Z = 0 }, center, size, 1), true)
+		assertEqual(BossMath.isAimOnLayer({ X = 50, Y = 0, Z = 0 }, center, size, 0), false)
+	end
+
+	function tests.nonFiniteAimIsRejected()
+		local nan = 0 / 0
+		assertEqual(BossMath.isFiniteVector({ X = nan, Y = 0, Z = 0 }), false)
+		assertEqual(BossMath.isFiniteVector({ X = 0, Y = 0, Z = 0 }), true)
 	end
 
 	function tests.damageCannotExceedRemainingHP()

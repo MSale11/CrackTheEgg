@@ -1,13 +1,11 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
 
 local SliceDebugClient = {}
 local player = Players.LocalPlayer
-local latestState = nil
 local stateLabel = nil
 local seatButton = nil
 
@@ -18,19 +16,20 @@ local function setMessage(message)
 end
 
 local function renderState(state)
-	latestState = state
 	if not stateLabel then
 		return
 	end
 	seatButton.Text = if state.seated then "Vom Turret aufstehen" else "Auf Turret setzen"
 	stateLabel.Text = string.format(
-		"Cycle %d | Tier %d | Layer %d/%d\nHP %.0f/%.0f | Avg %.2f | Eff %d\nCoins %d | Shards %d | Pity %d\nHatches %d | Caliber %d | FireRate %d\nTurret besetzt: %s | E sitzen | F feuern",
+		"Cycle %d | Tier %d | Layer %d/%d\nHP %.0f/%.0f | Gesamt %.0f | HP-Pets %d\nAvg %.2f | Eff %d | Coins %d | Shards %d\nPity %d | Hatches %d | Caliber %d | FireRate %d\nTurret: %s | E sitzen | LMB/R2/F feuern",
 		state.cycleId,
 		state.tier,
 		state.layer,
 		state.layerCount,
 		state.hp,
 		state.maxHP,
+		state.totalHP or 0,
+		state.petCount or 0,
 		state.averageTier,
 		state.effectiveTier,
 		state.coins,
@@ -51,21 +50,6 @@ local function refresh()
 		renderState(state)
 	end
 	return ok, state
-end
-
-local function fireWeakspot()
-	if not latestState or not latestState.seated then
-		setMessage("SeatRequired: Setze dich zuerst auf den Turret (E oder Debug-Button)")
-		return
-	end
-	if not latestState.active or not latestState.weakspotPosition then
-		return
-	end
-	Remotes.waitFor("FireCannon"):FireServer({
-		aimPosition = latestState.weakspotPosition,
-		clientShotId = "debug-weakspot",
-	})
-	task.delay(0.1, refresh)
 end
 
 local function toggleSeat()
@@ -134,7 +118,7 @@ local function createDebugGui()
 	gui.Parent = playerGui
 
 	local frame = Instance.new("Frame")
-	frame.Size = UDim2.new(0, 260, 0, 340)
+	frame.Size = UDim2.new(0, 260, 0, 300)
 	frame.Position = UDim2.new(0, 16, 0, 16)
 	frame.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
 	frame.BackgroundTransparency = 0.15
@@ -154,21 +138,15 @@ local function createDebugGui()
 	stateLabel.Parent = frame
 
 	seatButton = button(frame, "Seat", "Auf Turret setzen", UDim2.new(0, 20, 0, 110), toggleSeat)
-	button(frame, "Fire", "Fire Weakspot (F)", UDim2.new(0, 20, 0, 150), fireWeakspot)
-	button(frame, "Submit", "Submit Common Egg", UDim2.new(0, 20, 0, 190), submitCommonEgg)
-	button(frame, "Upgrade", "Upgrade Caliber", UDim2.new(0, 20, 0, 230), upgradeCaliber)
-	button(frame, "Refresh", "Refresh", UDim2.new(0, 20, 0, 270), refresh)
+	button(frame, "Submit", "Submit Common Egg", UDim2.new(0, 20, 0, 150), submitCommonEgg)
+	button(frame, "Upgrade", "Upgrade Caliber", UDim2.new(0, 20, 0, 190), upgradeCaliber)
+	button(frame, "Refresh", "Refresh", UDim2.new(0, 20, 0, 230), refresh)
 
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(renderState)
 	Remotes.waitFor("Notice").OnClientEvent:Connect(function(notice)
 		setMessage(notice.code .. ": " .. notice.message)
 	end)
-	UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if not gameProcessed and input.KeyCode == Enum.KeyCode.F then
-			fireWeakspot()
-		end
-	end)
-	refresh()
+	task.spawn(refresh)
 end
 
 function SliceDebugClient.init()

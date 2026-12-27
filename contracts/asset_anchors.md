@@ -23,7 +23,7 @@
 | `PetAnchor` | BasePart | Equip-Position innerhalb jedes Slot-Modells |
 | `HatchConsole` | Model | Brütslot-Konsole mit `SubmittedEggAnchor` |
 
-Jedes Slot-Modell repliziert `SlotIndex`, `OwnerUserId` und `VisualScale`. Ein besetztes Pet-Modell heißt `PetVisual_<petUid>` und repliziert zusätzlich `PetUid`, `PetId`, `PetRarity`, `PetTier`, `PetVariant`, `SlotIndex` und `OwnerUserId`. Der Client nutzt diese Attribute für sein lokales Tooltip; dafür ist kein zusätzlicher Remote erforderlich. Leere Slots haben kein `PetVisual` und lösen daher keinen Tooltip aus.
+Jedes Slot-Modell repliziert `SlotIndex`, `OwnerUserId` und `VisualScale`. Ein besetztes Pet-Modell heißt `PetVisual_<petUid>` und repliziert zusätzlich `PetUid`, `PetId`, `PetRarity`, `PetTier`, `PetVariant`, `SlotIndex`, `OwnerUserId`, `PetDPS`, `PetDamage` und `PetAttackInterval`. Der Client nutzt diese Attribute für sein lokales Tooltip; dafür ist kein zusätzlicher Remote erforderlich. Leere Slots haben kein `PetVisual` und lösen daher keinen Tooltip aus. Equip und Unequip erzeugen beziehungsweise entfernen das Modell serverseitig.
 
 ## Boss-Arena
 
@@ -38,11 +38,15 @@ Jedes Slot-Modell repliziert `SlotIndex`, `OwnerUserId` und `VisualScale`. Ein b
 
 ## Native Slice-Modelle
 
-`TeamService` erzeugt CannonPad, Kanone, TurretSeat, HatchConsole und zehn Slot-Modelle sowie fehlende Plattform-Fallbacks. `HatchPoolService` erzeugt `EggBoss` mit den konfigurierten Ei-Layern sowie Weakspot-/Core-Ankern. Der Boss-Layer-Maßstab wird mit `GameConfig.Boss.VisualMultiplier = 10` multipliziert; jede Schicht wird mit ihrer Unterkante auf der Bossbühne ausgerichtet. `TeamService.addPet` erstellt die Pet-Modelle an den Slot-Ankern und stellt gespeicherte Pets beim Rejoin wieder her. Alle Weltmodelle liegen unter `Workspace.ColossusHatch-World`.
+`TeamService` erzeugt CannonPad, Kanone, TurretSeat, HatchConsole und zehn Slot-Modelle sowie fehlende Plattform-Fallbacks. `HatchPoolService` erzeugt `EggBoss` mit den konfigurierten Ei-Layern sowie Weakspot-/Core-Ankern. Der Boss-Layer-Maßstab wird mit `GameConfig.Boss.VisualMultiplier = 10` multipliziert; jede Schicht wird mit ihrer Unterkante auf der Bossbühne ausgerichtet. Nur die aktive Schicht ist für Raycasts abfragbar; unsichtbare Schichten setzen `CanQuery = false`. `TeamService.addPet`, `equipPet` und `unequipPet` verwalten die Pet-Modelle an den Slot-Ankern und stellen gespeicherte Pets beim Rejoin wieder her. `PetCombatService` erzeugt temporäre `PetProjectile`-Parts mit `OwnerUserId`, `PetUid`, `SlotIndex`, `CycleId` und `LayerIndex`; sie sind nicht kollidierend und nicht abfragbar. Alle Weltmodelle liegen unter `Workspace.ColossusHatch-World`.
+
+## Turret-Zielung
+
+`TurretClient` zeigt das Fadenkreuz nur während eines gültigen Sitzes. Ein zentrierter Kamera-Raycast akzeptiert ausschließlich Treffer auf Nachkommen des aktiven `EggBoss`; der eigene Charakter und alle `CannonPad_<userId>`-Modelle sind ausgeschlossen. Linksklick, R2, F und der mobile FEUER-Button senden denselben `FireCannon`-Trefferpunkt. Die serverseitige Ellipsoid-, Distanz- und Sichtlinienprüfung ist in `contracts/remotes_and_schemas.md` verbindlich beschrieben.
 
 ## Pet-Tooltip
 
-`PetTooltipClient` wirft höchstens alle 50 ms einen Raycast von der Kamera in Blickrichtung aus. Die Reichweite ist `GameConfig.Slots.TooltipDistance = 120`; der eigene Charakter ist ausgeschlossen. Ein Treffer wird nur akzeptiert, wenn er zu einem Pet mit `PetUid` oder zu einem Slot mit einem passenden besetzten Pet gehört. Andere Weltgeometrie verdeckt den Tooltip. Name, Element und Basis-DPS kommen aus `EggTiers.Pets`; die übrigen Werte kommen aus den replizierten Attributen. Die Anzeige ist ausschließlich clientseitig und verändert keine Serverdaten.
+`PetTooltipClient` wirft höchstens alle 50 ms einen Raycast von der Kamera in Blickrichtung aus. Die Reichweite ist `GameConfig.Slots.TooltipDistance = 120`; der eigene Charakter ist ausgeschlossen. Ein Treffer wird nur akzeptiert, wenn er zu einem Pet mit `PetUid` oder zu einem Slot mit einem passenden besetzten Pet gehört. Andere Weltgeometrie verdeckt den Tooltip. Name und Element kommen aus `EggTiers.Pets`; Seltenheit, Tier, Variante, Slot und tatsächlicher DPS kommen aus den replizierten Attributen. Die Anzeige ist ausschließlich clientseitig und verändert keine Serverdaten.
 
 ## Weitere Welt-Anker
 

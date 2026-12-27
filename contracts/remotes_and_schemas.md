@@ -13,7 +13,7 @@ Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload
 }
 ```
 
-Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, aktiver Turret-Sitz, aktiver Zyklus, Cooldown, maximale Distanz, Aim-Toleranz und eine Raycast-Sichtlinie. Vor dem Schuss richtet der Server die Kanone auf das Ziel aus. Ein Weakspot-Treffer wird ausschließlich aus der Distanz zum server-eigenen `Boss_WeakspotAnchor` bestimmt.
+Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, endliche Vektorwerte, aktiver Turret-Sitz, aktiver Zyklus, Cooldown, maximale Distanz und eine Raycast-Sichtlinie. `aimPosition` muss innerhalb der aktiven Schicht-Ellipsoid einschließlich `AimTolerance` liegen; dadurch zählen sichtbare Treffer auf der gesamten großen Schale und nicht nur in der Mitte. Vor dem Schuss richtet der Server die Kanone auf diesen Punkt aus. Ein Weakspot-Treffer wird ausschließlich aus der Distanz zum server-eigenen `Boss_WeakspotAnchor` bestimmt. Der Client verwendet für Maus, Gamepad, Tastatur und Touch denselben Remote.
 
 ### `SubmitEgg` — RemoteFunction
 
@@ -47,6 +47,49 @@ Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Da
 
 Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Das eigentliche Sitzen erfolgt über `Seat:Sit`; Aufstehen über `Humanoid.Sit = false` und Springen. Roblox-eigene Sitz-Cooldowns können eine erneute Aktivierung kurzzeitig ablehnen (`SeatCooldown`).
 
+### `EquipPet` — RemoteFunction
+
+```lua
+-- Request
+{ petUid = string, slotIndex = number? }
+-- Response
+{ ok = boolean, slotIndex = number?, reason = string? }
+```
+
+Ohne `slotIndex` wählt der Server den ersten freien freigeschalteten Slot. Mit `slotIndex` ist ein Umzug von einem anderen leeren Slot möglich. Geprüft werden Pet-Besitz, bekannte Pet-ID, ganzzahliger Slot, Freischaltung und Belegung. Ein bereits ausgerüstetes Pet ohne Zielslot bleibt unverändert.
+
+### `UnequipPet` — RemoteFunction
+
+```lua
+-- Request
+{ petUid = string }
+-- Response
+{ ok = boolean, reason = string? }
+```
+
+Entfernt ausschließlich die Slot-Zuordnung und das 3D-Pet-Modell. Das Pet bleibt in `data.pets` und erscheint im Inventar.
+
+### `UnlockSlot` — RemoteFunction
+
+```lua
+-- Request
+{ slotIndex = number }
+-- Response
+{ ok = boolean, slotIndex = number?, cost = number?, reason = string?, required = number? }
+```
+
+Es darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCosts`, Slots 4–6 ihre `HatchMilestones`, Slots 7–10 ihre `RebirthRequirements`. Coins und Fortschritte werden ausschließlich serverseitig geprüft und verändert. Alternative Layer-Break-, Gruppen- und Quest-Wege bleiben offen.
+
+### `RequestInventory` — RemoteFunction
+
+```lua
+-- Request: {}
+-- Response
+{ ok = boolean, inventory = InventorySnapshot?, reason = string? }
+```
+
+Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich abgeleiteter Kampfwerte.
+
 ### `RequestState` — RemoteFunction
 
 ```lua
@@ -67,6 +110,8 @@ Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Da
     layerCount = number,
     hp = number,
     maxHP = number,
+    totalHP = number,
+    petCount = number, -- HP-skalierende Pets bei Zyklusstart
     averageTier = number,
     effectiveTier = number,
     aimPosition = Vector3?,
@@ -77,11 +122,47 @@ Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Da
     totalHatches = number,
     caliber = number,
     fireRate = number,
+    shellBreaker = number,
+    submittedEggId = string,
     seated = boolean,
+    armorCrackActive = boolean,
+    weakspotMarkActive = boolean,
 }
 ```
 
-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets.
+State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets.
+
+### `InventoryChanged` — RemoteEvent
+
+```lua
+{
+    pets = {
+        {
+            uid = string,
+            petId = string,
+            displayName = string,
+            element = string,
+            rarity = string,
+            tier = number,
+            variant = "Normal" | "Shiny" | "Void",
+            acquiredAt = number,
+            slotIndex = number?,
+            dps = number,
+            damage = number,
+            attackInterval = number,
+        },
+    },
+    unlockedSlots = number,
+    maxSlots = number,
+    equippedCount = number,
+    inventoryCount = number,
+    coins = number,
+    totalHatches = number,
+    rebirths = number,
+}
+```
+
+Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip und Slot-Freischaltung gesendet. `damage` ist der Schaden pro Projektil vor Element-, Armor-Crack- und Team-Mark-Multiplikatoren.
 
 ### `LayerBroken` — RemoteEvent
 
@@ -112,6 +193,10 @@ Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevant
 ```lua
 { code = string, message = string }
 ```
+
+## Serverseitiges Pet-Feuer
+
+Für Pet-Projektile existiert bewusst kein Client-Remote. `PetCombatService` liest serverseitig die gültigen Equipments, erzeugt die sichtbaren Projektile und plant den Aufprall nach `Distanz / ProjectileSpeed`. `HatchPoolService.recordPetShot` prüft beim Aufprall erneut Zyklus, Schicht, verbundenen Spieler, Pet-Besitz, freigeschalteten Slot und aktuelle Equip-Zuordnung. Erst danach werden Stats, Element, Armor Crack und Weakspot-Team-Markierung angewendet. Bei vielen Treffern werden State-Broadcasts auf 100 ms gebündelt.
 
 ## Receipt-Verarbeitung
 
@@ -164,6 +249,8 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
     },
 }
 ```
+
+Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip- und Unlock-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
 
 `session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v1. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 

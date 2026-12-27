@@ -46,17 +46,17 @@ local EggTiers = {
 	},
 
 	Pets = {
-		StarterPup = { DisplayName = "Starter Pup", Element = "Neutral", BaseDPS = 2, MinTier = 1 },
-		EmberPup = { DisplayName = "Ember Pup", Element = "Pyro", BaseDPS = 3, MinTier = 1 },
-		FrostPup = { DisplayName = "Frost Pup", Element = "Cryo", BaseDPS = 3, MinTier = 1 },
-		VoltPup = { DisplayName = "Volt Pup", Element = "Volt", BaseDPS = 3, MinTier = 1 },
-		ShellGuard = { DisplayName = "Shell Guard", Element = "Neutral", BaseDPS = 6, MinTier = 2 },
-		StormFox = { DisplayName = "Storm Fox", Element = "Volt", BaseDPS = 10, MinTier = 3 },
-		ObsidianTortoise = { DisplayName = "Obsidian Tortoise", Element = "Void", BaseDPS = 16, MinTier = 4 },
-		CrownPup = { DisplayName = "Crown Pup", Element = "Neutral", BaseDPS = 8, MinTier = 1 },
-		VoidPup = { DisplayName = "Void Pup", Element = "Void", BaseDPS = 12, MinTier = 1 },
-		AstralDragon = { DisplayName = "Astral Dragon", Element = "Pyro", BaseDPS = 28, MinTier = 4 },
-		ColossusWhelp = { DisplayName = "Colossus Whelp", Element = "Void", BaseDPS = 50, MinTier = 5 },
+		StarterPup = { DisplayName = "Starter Pup", Element = "Neutral", BaseDPS = 2, AttackInterval = 1.0, MinTier = 1 },
+		EmberPup = { DisplayName = "Ember Pup", Element = "Pyro", BaseDPS = 3, AttackInterval = 0.9, MinTier = 1 },
+		FrostPup = { DisplayName = "Frost Pup", Element = "Cryo", BaseDPS = 3, AttackInterval = 1.1, MinTier = 1 },
+		VoltPup = { DisplayName = "Volt Pup", Element = "Volt", BaseDPS = 3, AttackInterval = 0.75, MinTier = 1 },
+		ShellGuard = { DisplayName = "Shell Guard", Element = "Neutral", BaseDPS = 6, AttackInterval = 1.4, MinTier = 2 },
+		StormFox = { DisplayName = "Storm Fox", Element = "Volt", BaseDPS = 10, AttackInterval = 0.65, MinTier = 3 },
+		ObsidianTortoise = { DisplayName = "Obsidian Tortoise", Element = "Void", BaseDPS = 16, AttackInterval = 1.5, MinTier = 4 },
+		CrownPup = { DisplayName = "Crown Pup", Element = "Neutral", BaseDPS = 8, AttackInterval = 1.0, MinTier = 1 },
+		VoidPup = { DisplayName = "Void Pup", Element = "Void", BaseDPS = 12, AttackInterval = 0.9, MinTier = 1 },
+		AstralDragon = { DisplayName = "Astral Dragon", Element = "Pyro", BaseDPS = 28, AttackInterval = 0.8, MinTier = 4 },
+		ColossusWhelp = { DisplayName = "Colossus Whelp", Element = "Void", BaseDPS = 50, AttackInterval = 1.0, MinTier = 5 },
 	},
 
 	Rarities = {

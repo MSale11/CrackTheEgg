@@ -5,6 +5,7 @@ local Debris = game:GetService("Debris")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local CannonConfig = require(Shared.CannonConfig)
+local BossMath = require(Shared.BossMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -35,17 +36,17 @@ local function spawnTracer(startPosition, endPosition, isWeakspot)
 	Debris:AddItem(tracer, 0.15)
 end
 
-local function hasLineOfSight(player, startPosition, target)
+local function hasLineOfSight(player, startPosition, targetPosition, targetModel)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { target.model }
+	params.FilterDescendantsInstances = { targetModel }
 	for _, stationModel in ipairs(TeamService.getStationModels()) do
 		table.insert(params.FilterDescendantsInstances, stationModel)
 	end
 	if player.Character then
 		table.insert(params.FilterDescendantsInstances, player.Character)
 	end
-	local hit = workspace:Raycast(startPosition, target.layerPosition - startPosition, params)
+	local hit = workspace:Raycast(startPosition, targetPosition - startPosition, params)
 	return hit == nil
 end
 
@@ -68,17 +69,19 @@ local function fire(player, payload)
 		return
 	end
 
-	TeamService.aimCannon(player, target.layerPosition)
-	local muzzle = TeamService.getMuzzlePosition(player)
-	if (target.layerPosition - muzzle).Magnitude > GameConfig.Boss.MaxAimDistance then
+	if not BossMath.isFiniteVector(payload.aimPosition) then
 		return
 	end
-	local layerDistance = (payload.aimPosition - target.layerPosition).Magnitude
 	local weakspotDistance = (payload.aimPosition - target.weakspotPosition).Magnitude
-	if layerDistance > GameConfig.Boss.AimTolerance and weakspotDistance > GameConfig.Boss.AimTolerance then
+	if not BossMath.isAimOnLayer(payload.aimPosition, target.layerPosition, target.layerSize, GameConfig.Boss.AimTolerance) then
 		return
 	end
-	if not hasLineOfSight(player, muzzle, target) then
+	TeamService.aimCannon(player, payload.aimPosition)
+	local muzzle = TeamService.getMuzzlePosition(player)
+	if (payload.aimPosition - muzzle).Magnitude > GameConfig.Boss.MaxAimDistance then
+		return
+	end
+	if not hasLineOfSight(player, muzzle, payload.aimPosition, target.model) then
 		remotes.Notice:FireClient(player, { code = "Blocked", message = "Line of sight blocked" })
 		return
 	end

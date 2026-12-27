@@ -24,7 +24,7 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 ### CH-003 — Server-autoritäre Kanone
 
 - [x] Client sendet nur Aim-Position und optionale Debug-ID.
-- [x] Server prüft Schema, Cooldown, Distanz, Aim-Toleranz und Sichtlinie.
+- [x] Server prüft Schema, endliche Aim-Vektoren, Cooldown, Distanz, Schicht-Ellipsoid mit Aim-Toleranz und Sichtlinie.
 - [x] Caliber, FireRate, ShellBreaker, Weakspot und Armor Crack werden serverseitig berechnet.
 - [x] Caliber-/FireRate-/ShellBreaker-Upgrades validieren Level und Coins.
 
@@ -32,7 +32,7 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 ### CH-004 — Ei-Boss und Solo-Hatch
 
-- [x] Common Egg besitzt drei Schichten und skalierte HP.
+- [x] Common Egg besitzt drei Schichten und skalierte HP; Slice-Overlay: 10× Basis sowie +25 % pro Pet bei Zyklusstart.
 - [x] Layer-Break vergibt Coins und aktiviert Armor Crack.
 - [x] Letzter Layer-Break löst persönlichen Rarity-Roll, Pity und Pet-Reveal aus.
 - [x] Erster Hatch schaltet `Slot_01` frei und equippt das Pet.
@@ -65,7 +65,7 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] Gespeicherte Pets werden beim Rejoin wieder als Modelle dargestellt.
 - [x] `TurretSeat` besitzt einen Proximity Prompt und einen abgesicherten Toggle-Remote.
 - [x] Feuern setzt einen gültigen Sitz voraus; die Kanone richtet sich vor dem Schuss aus.
-- [x] Debug-Client zeigt Sitzzustand und bietet Sitz-, Feuer- und Refresh-Buttons sowie **F** zum Feuern.
+- [x] Debug-Client zeigt Sitzzustand sowie Sitz-, Ei-, Upgrade- und Refresh-Buttons; das Feuern läuft über den separaten Fadenkreuz-Client.
 - [x] Statische Starterplattform mit 360 Studs Durchmesser, 2 Studs Dicke und Kollisionsoberfläche bei Y = 0; neutraler Spawn bei Y = 0,5.
 - [x] Separate statische Bossplattform mit 180 Studs Durchmesser bei Z = −330; Boss-Layer mit 10× bisherigem Maßstab und aufliegender Unterkante.
 - [x] Acht Stationen in einem 2×4-Raster; zehn Slots pro Station mit 5,5× Skalierung, zwei Reihen und vergrößerten Abständen.
@@ -74,14 +74,29 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 **DoD:** Ein Spieler kann ohne manuelle FBX-Imports starten, sich an seinen Turret setzen und damit den Loop bis zum Hatch spielen.
 
+### CH-008 — Inventar, Cross-Platform-Zielung und Pet-Kampf
+
+- [x] Fadenkreuz und anfängliche Kameraausrichtung erscheinen nur im Turret-Sitz.
+- [x] Linksklick, R2, F und mobiler FEUER-Button verwenden denselben serverseitig geprüften Schussweg; Halten wird unterstützt.
+- [x] Der Server akzeptiert sichtbare Treffer auf der aktiven Schicht-Ellipsoid statt nur auf Zentrum oder Weakspot.
+- [x] Persistentes Inventar für nicht ausgerüstete Pets mit serverseitigem Equip, Unequip und Slot-Umzug.
+- [x] Inventar-UI zeigt tatsächliche DPS-/Projektilwerte und unterstützt Maus, Touch und Gamepad-Selektion.
+- [x] Slots 2/3 über Coins, 4–6 über Hatch-Meilensteine und 7–10 über Rebirth-Anforderungen freischaltbar.
+- [x] Ausgerüstete Pets feuern elementfarbene Projektile mit statsabhängigem Schaden und eigenem Intervall.
+- [x] Aufprall validiert Zyklus, Schicht, Besitzer, Slot und aktuelle Stats erneut; State-Broadcasts werden gebündelt.
+- [x] Boss-HP skalieren beim Zyklusstart mit 10× Basis und +25 % pro gültigem Pet, gedeckelt bei 80 Pets.
+- [ ] Studio-Playtest für Kamera/Fadenkreuz, Maus/R2/Touch, Inventar, Slot-Käufe, Projektilflug, Aufprall und Balance.
+
+**DoD:** Ein Spieler kann Pets zwischen Inventar und Podesten wechseln, mit den verfügbaren Eingaben auf sichtbare Ei-Bereiche feuern und den langsameren Pet-plus-Turret-Loop spielen.
+
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 21 Standalone-Tests und Luau-Syntaxcheck für 22 Source-/Testdateien ausführen.
-- [x] 20 skriptrelative Requires in der gebauten Place auflösen und Sitz-Remote sowie AssetFactory prüfen.
-- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und die gebaute Platz-Hierarchie, Plattformkollision, Layout-Reichweite und Tooltip-Verdrahtung strukturell prüfen.
+- [x] 32 Standalone-Tests und Luau-Syntaxcheck für 27 Source-/Testdateien ausführen.
+- [x] 63 Requires in der gebauten Place auflösen, davon 27 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
+- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.
 - [ ] Echtes DataStore-/Receipt-Testing außerhalb des In-Memory-Studio-Modus.
 
-Finale Assets, Pet-Auto-Fire, Fusion, Traits, Rebirths und vollständige UI sind nicht Teil dieses Slices.
+Finale Assets, Fusion, Traits, ein Rebirth-System, Auto-Equip-Best, alternative Freischaltwege und vollständige UI sind nicht Teil dieses Slices. Grundlegendes Pet-Auto-Fire, Inventar und Cross-Platform-Eingaben sind bereits enthalten.

@@ -58,14 +58,15 @@ local function renderTooltip(target)
 	local tier = tonumber(target:GetAttribute("PetTier")) or 1
 	local variant = target:GetAttribute("PetVariant") or "Normal"
 	local slotIndex = tonumber(target:GetAttribute("SlotIndex")) or 0
+	local dps = tonumber(target:GetAttribute("PetDPS")) or definition.BaseDPS
 	content.Text = string.format(
-		"%s\n%s  |  Tier %d  |  %s\n%s  |  Basis-DPS %.0f  |  Slot %d",
+		"%s\n%s  |  Tier %d  |  %s\n%s  |  DPS %.1f  |  Slot %d",
 		definition.DisplayName,
 		rarity,
 		tier,
 		variant,
 		definition.Element,
-		definition.BaseDPS,
+		dps,
 		slotIndex
 	)
 	panel.Visible = true
