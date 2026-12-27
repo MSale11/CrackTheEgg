@@ -1,0 +1,90 @@
+local GameConfig = {
+	Version = 1,
+	MaxPlayers = 8,
+	StarterEggId = "CommonEgg",
+	FreeFallbackEggId = "CommonEgg",
+	StartingEggs = 3,
+
+	Boss = {
+		PlayerScale = 0.18,
+		MaxPlayerCount = 8,
+		ArmorCrackMultiplier = 1.25,
+		ArmorCrackDuration = 4,
+		WeakspotMarkDuration = 3,
+		WeakspotTeamCritBonus = 0.15,
+		HatchCelebrationDuration = 3,
+		AimTolerance = 10,
+		WeakspotRadius = 5,
+		MaxAimDistance = 500,
+		Position = { X = 0, Y = 12, Z = -70 },
+	},
+
+	Coop = {
+		DamageWeight = 0.7,
+		ParticipationWeight = 0.3,
+		MinTier = 1,
+		MaxTier = 5,
+		DownAverageShardsPerTier = 5,
+		DownAveragePity = 1,
+	},
+
+	Hatch = {
+		SoftPityStart = 50,
+		SoftPityLuckPerRoll = 0.02,
+		HardPity = 150,
+		HardPityRarity = "Legendary",
+		Fusion = {
+			NormalToShinyCount = 3,
+			ShinyToVoidCount = 3,
+			ShinyMultiplier = 1.6,
+			VoidMultiplier = 2.8,
+		},
+		Elements = {
+			AdvantageMultiplier = 1.35,
+			StrongAgainst = {
+				Pyro = "Cryo",
+				Cryo = "Volt",
+				Volt = "Pyro",
+			},
+		},
+	},
+
+	Slots = {
+		MaxSlots = 10,
+		UnlockCosts = {
+			[2] = 250,
+			[3] = 750,
+		},
+		HatchMilestones = {
+			[4] = 10,
+			[5] = 35,
+			[6] = 75,
+		},
+	},
+
+	DataStore = {
+		Name = "ColossusHatch.PlayerData",
+		KeyPrefix = "Player_",
+		EnabledInStudio = false,
+		SaveInterval = 30,
+		MaxRetries = 3,
+		RetryBaseDelay = 2,
+		SessionTimeout = 300,
+		BindToCloseTimeout = 20,
+	},
+
+	Products = {
+		TierShield = 0,
+		PityCharm = 0,
+		ServerLuckBoost = 0,
+		InstantCoreCrack = 0,
+	},
+
+	ProductEffects = {
+		PityCharmPity = 25,
+		ServerLuckDuration = 900,
+		InstantCoreCrackDamage = 1000000,
+	},
+}
+
+return GameConfig
