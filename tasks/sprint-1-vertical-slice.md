@@ -143,11 +143,20 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] Eigene Luau-Umsetzung ohne Originaldateien oder die sieben Fremd-Skripte; Quelle, Public-Domain-Hinweis und Credit sind in `docs/THIRD_PARTY_NOTICES.md` dokumentiert. Lucky Wheel, Daily Rewards und Gifting sind nicht enthalten.
 - [ ] Studio-Playtest: HUD überlagert Fadenkreuz/Menüs nicht, Boss-HP und Coins aktualisieren sich, Navigation und Einstellungen funktionieren und Toasts verschwinden sauber.
 
+### CH-015 — Marktplatz-Tabs und Pet-Sockel 2/3
+
+- [x] Der Marktplatz besitzt die Tabs **TURRET-UPGRADES** und **PET-SOCKEL**; die vier vorhandenen Turret-Upgrades bleiben im ersten Tab erhalten.
+- [x] Der Pet-Tab zeigt Sockel 2 für 250 Coins und Sockel 3 für 750 Coins mit Status, fehlenden Coins, Reihenfolge-Hinweis und den Buttons **FREISCHALTEN**, **ZU TEUER**, **GESPERRT** bzw. **AKTIV**.
+- [x] Sockel-Käufe verwenden den vorhandenen `UnlockSlot`-Remote; `unlockedSlots` und `rebirths` sind im State-Snapshot enthalten und `InventoryChanged` aktualisiert die offene Anzeige.
+- [x] `PetCombatMath.evaluateSlotUnlock` teilt die Prüfungslogik zwischen Client und Server; die Servermutation validiert erneut, bevor Coins abgezogen und der Sockel freigeschaltet werden. Zwei neue Unit-Tests decken Coins, Reihenfolge, Hatch- und Rebirth-Anforderungen ab.
+- [x] Erfolgreiche Sockel-Käufe erzeugen einen eigenen HUD-Toast und aktualisieren Inventar, Slot-Attribute und Coins.
+- [ ] Studio-Playtest: Nach dem ersten Hatch Sockel 2 und danach Sockel 3 mit ausreichenden Coins kaufen, mehrere Pets aus dem Inventar einsetzen und deren gleichzeitiges automatisches Feuern prüfen.
+
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 42 Standalone-Tests und Luau-Syntaxcheck für 30 Source-/Testdateien ausführen.
-- [x] 76 Requires in der gebauten Place auflösen, davon 33 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
+- [x] 44 Standalone-Tests und Luau-Syntaxcheck für 30 Source-/Testdateien ausführen.
+- [x] 78 Requires in der gebauten Place auflösen, davon 33 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
 - [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Marktplatz-, Main-HUD-, Auto-Turret-, Kamera-Snapshot-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.

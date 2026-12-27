@@ -43,6 +43,33 @@ function PetCombatMath.getSlotUnlockText(slotIndex, config)
 	return "Fortschritt erforderlich"
 end
 
+function PetCombatMath.evaluateSlotUnlock(data, slotIndex, config)
+	local index = PetCombatMath.normalizeSlotIndex(slotIndex, config.Slots.MaxSlots)
+	if not index or type(data) ~= "table" or type(data.slots) ~= "table" then
+		return { ok = false, reason = "InvalidSlot" }
+	end
+	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, config.Slots.MaxSlots)
+	if index ~= unlocked + 1 then
+		return { ok = false, reason = "InvalidSlot" }
+	end
+	local cost = config.Slots.UnlockCosts[index]
+	local milestone = config.Slots.HatchMilestones[index]
+	local rebirthRequirement = config.Slots.RebirthRequirements[index]
+	if cost and (tonumber(data.coins) or 0) < cost then
+		return { ok = false, reason = "NotEnoughCoins", cost = cost }
+	end
+	if milestone and (tonumber(data.totalHatches) or 0) < milestone then
+		return { ok = false, reason = "MilestoneRequired", required = milestone }
+	end
+	if rebirthRequirement and (tonumber(data.rebirths) or 0) < rebirthRequirement then
+		return { ok = false, reason = "RebirthRequired", required = rebirthRequirement }
+	end
+	if not cost and not milestone and not rebirthRequirement then
+		return { ok = false, reason = "ProgressionRequired" }
+	end
+	return { ok = true, slotIndex = index, cost = cost or 0 }
+end
+
 function PetCombatMath.isPetEquipped(data, slotIndex, petUid, maxSlots)
 	local index = PetCombatMath.normalizeSlotIndex(slotIndex, maxSlots)
 	if not index or type(data) ~= "table" or type(data.slots) ~= "table" or type(data.slots.equipped) ~= "table" then

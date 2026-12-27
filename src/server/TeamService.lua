@@ -662,36 +662,24 @@ function TeamService.unequipPet(player, payload)
 end
 
 function TeamService.unlockSlot(player, payload)
-	local data = DataManager.getData(player)
-	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
-	local targetSlot = PetCombatMath.normalizeSlotIndex(payload.slotIndex, GameConfig.Slots.MaxSlots)
-	if not targetSlot or targetSlot ~= unlocked + 1 then
-		return { ok = false, reason = "InvalidSlot" }
-	end
-	local cost = GameConfig.Slots.UnlockCosts[targetSlot]
-	local milestone = GameConfig.Slots.HatchMilestones[targetSlot]
-	local rebirthRequirement = GameConfig.Slots.RebirthRequirements[targetSlot]
-	if cost and data.coins < cost then
-		return { ok = false, reason = "NotEnoughCoins", cost = cost }
-	end
-	if milestone and data.totalHatches < milestone then
-		return { ok = false, reason = "MilestoneRequired", required = milestone }
-	end
-	if rebirthRequirement and data.rebirths < rebirthRequirement then
-		return { ok = false, reason = "RebirthRequired", required = rebirthRequirement }
-	end
-	if not cost and not milestone and not rebirthRequirement then
-		return { ok = false, reason = "ProgressionRequired" }
-	end
+	local result = nil
 	DataManager.updatePlayer(player, function(current)
+		result = PetCombatMath.evaluateSlotUnlock(current, payload.slotIndex, GameConfig)
+		if not result.ok then
+			return
+		end
+		local cost = GameConfig.Slots.UnlockCosts[result.slotIndex]
 		if cost then
 			current.coins -= cost
 		end
-		current.slots.unlocked = targetSlot
+		current.slots.unlocked = result.slotIndex
 	end)
+	if not result.ok then
+		return result
+	end
 	task.spawn(DataManager.savePlayer, player)
 	formationChanged(player)
-	return { ok = true, slotIndex = targetSlot, cost = cost or 0 }
+	return result
 end
 
 function TeamService.init()

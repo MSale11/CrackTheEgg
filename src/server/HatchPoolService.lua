@@ -209,6 +209,8 @@ local function getStateForPlayer(player)
 		shards = data.shards,
 		pity = data.pity,
 		totalHatches = data.totalHatches,
+		rebirths = data.rebirths,
+		unlockedSlots = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots),
 		caliber = data.cannon.caliber,
 		fireRate = data.cannon.fireRate,
 		shellBreaker = data.cannon.shellBreaker,
