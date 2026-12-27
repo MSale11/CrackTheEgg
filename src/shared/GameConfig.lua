@@ -44,6 +44,11 @@ local GameConfig = {
 		ClientFireInterval = 0.1,
 	},
 
+	Marketplace = {
+		Position = { X = 0, Y = 0, Z = 70 },
+		PromptDistance = 8,
+	},
+
 	PetCombat = {
 		TierDamageStep = 0.15,
 		TickInterval = 0.1,

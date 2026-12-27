@@ -17,6 +17,7 @@ local Remotes = {
 		{ Name = "UnlockSlot", Kind = "RemoteFunction", Schema = { slotIndex = "number" } },
 		{ Name = "RequestInventory", Kind = "RemoteFunction", Schema = {} },
 		{ Name = "RequestState", Kind = "RemoteFunction", Schema = {} },
+		{ Name = "MarketplaceOpened", Kind = "RemoteEvent" },
 		{ Name = "InventoryChanged", Kind = "RemoteEvent" },
 		{ Name = "StateChanged", Kind = "RemoteEvent" },
 		{ Name = "LayerBroken", Kind = "RemoteEvent" },

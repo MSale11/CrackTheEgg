@@ -258,6 +258,38 @@ function AssetFactory.createHatchConsole()
 	return model
 end
 
+function AssetFactory.createMarketplace()
+	local model = Instance.new("Model")
+	model.Name = "Marketplace"
+	local base = block(model, "MarketplaceBase", Vector3.new(10, 0.5, 7), Vector3.new(0, 0.25, 0), C.Navy, Enum.Material.Metal, 0, true)
+	block(model, "MarketplaceCounter", Vector3.new(8, 1.4, 1.8), Vector3.new(0, 1.2, -2.2), C.Purple, Enum.Material.Metal, 0, true)
+	block(model, "MarketplaceCounterTop", Vector3.new(8.6, 0.25, 2.2), Vector3.new(0, 2.025, -2.2), C.Gold, Enum.Material.Metal, 0, true)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "MarketplacePost", Vector3.new(0.35, 5.5, 0.35), Vector3.new(side * 4.5, 3, 2.4), C.Blue, Enum.Material.Metal, 0, true)
+	end
+	block(model, "MarketplaceRoof", Vector3.new(10, 0.45, 7), Vector3.new(0, 5.75, 0), C.Purple, Enum.Material.Metal)
+	local sign = block(model, "MarketplaceSign", Vector3.new(7, 1.2, 0.3), Vector3.new(0, 4.6, -2.8), C.Navy, Enum.Material.Metal)
+	local signGui = Instance.new("SurfaceGui")
+	signGui.Name = "MarketplaceSignText"
+	signGui.Face = Enum.NormalId.Front
+	signGui.Parent = sign
+	local signLabel = Instance.new("TextLabel")
+	signLabel.BackgroundTransparency = 1
+	signLabel.Size = UDim2.new(1, 0, 1, 0)
+	signLabel.Font = Enum.Font.GothamBold
+	signLabel.TextScaled = true
+	signLabel.TextColor3 = C.Gold
+	signLabel.Text = "MARKTPLATZ"
+	signLabel.Parent = signGui
+	block(model, "MarketplaceSignGlow", Vector3.new(6.4, 0.18, 0.12), Vector3.new(0, 4.6, -3), C.Cyan, Enum.Material.Neon)
+	for index = -2, 2 do
+		block(model, "MarketplaceCoin", Vector3.new(0.55, 0.55, 0.18), Vector3.new(index * 1.1, 3.55, -2.95), C.Gold, Enum.Material.Neon)
+	end
+	anchor(model, "MarketplaceAnchor", Vector3.new(0, 2.5, -3.2))
+	model.PrimaryPart = base
+	return model
+end
+
 local function createPlatform(name, radius, topColor, accentColor, material, withSpawn)
 	local thickness = 2
 	local model = Instance.new("Model")

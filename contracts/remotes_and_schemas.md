@@ -45,7 +45,7 @@ Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Da
 { ok = boolean, seated = boolean?, reason = string? }
 ```
 
-Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Das eigentliche Sitzen erfolgt über `Seat:Sit` und wird bis zu zwei Sekunden auf `SeatPart` und `Occupant` verifiziert. Beim Absteigen werden gezielt `SeatWeld`-Instanzen zerstört; erst wenn `TurretMath.isDismountComplete` sowohl `SeatPart = nil` als auch `Occupant = nil` bestätigt, werden Root-Physik, Position und Humanoid-State wiederhergestellt. Erst dann gilt der Toggle als erfolgreich. Timeouts liefern `SeatCooldown` beziehungsweise `DismountFailed`. `Humanoid.Seated` löst zusätzlich eine Statusaktualisierung aus. Der E-Prompt setzt auf den Sitz; während der Belegung ist er deaktiviert und **E** ruft denselben Remote entprellt zum Absteigen auf. Sitzend verwendet der Client `LockFirstPerson`, `LockCenter`, ausgeblendeten Mauszeiger und das Fadenkreuz. Nach dem Absteigen stellt er Classic-Kamera, Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true` wieder her; ein sich nach 0,5 Sekunden selbst aufhebender Render-Bind nach der Kamera wendet den aktuellen Sitz-Mausmodus an.
+Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Das eigentliche Sitzen erfolgt über `Seat:Sit` und wird bis zu zwei Sekunden auf `SeatPart` und `Occupant` verifiziert. Beim Absteigen werden gezielt `SeatWeld`-Instanzen zerstört; erst wenn `TurretMath.isDismountComplete` sowohl `SeatPart = nil` als auch `Occupant = nil` bestätigt, werden Root-Physik, Position und Humanoid-State wiederhergestellt. Erst dann gilt der Toggle als erfolgreich. Timeouts liefern `SeatCooldown` beziehungsweise `DismountFailed`. `Humanoid.Seated` löst zusätzlich eine Statusaktualisierung aus. Der E-Prompt setzt auf den Sitz; während der Belegung ist er deaktiviert und **E** ruft denselben Remote entprellt zum Absteigen auf. Sitzend verwendet der Client `LockFirstPerson`, `LockCenter`, ausgeblendeten Mauszeiger und das Fadenkreuz. Nach dem Absteigen stellt er Classic-Kamera, Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true` wieder her; Property-Listener auf `CameraMode` und `MouseBehavior` verhindern anschließend ein erneutes `LockFirstPerson`/`LockCenter`; nur `LockCenter` wird zu `Default` korrigiert, `LockCurrentPosition` bleibt für die Rechtsklick-Kamera erhalten.
 
 ### `EquipPet` — RemoteFunction
 
@@ -132,6 +132,14 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
 ```
 
 State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets.
+
+### `MarketplaceOpened` — RemoteEvent
+
+```lua
+-- Keine Payload
+```
+
+Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Upgrade-Menü und lädt Coins sowie `caliber`, `fireRate` und `shellBreaker` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Die Buttons verwenden den vorhandenen `UpgradeCannon`-Remote; Level, Kosten und Coin-Abzug werden serverseitig geprüft.
 
 ### `InventoryChanged` — RemoteEvent
 

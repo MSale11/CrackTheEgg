@@ -128,6 +128,7 @@ function CannonService.init()
 	remotes.FireCannon = Remotes.get("FireCannon")
 	remotes.UpgradeCannon = Remotes.get("UpgradeCannon")
 	remotes.Notice = Remotes.get("Notice")
+	remotes.MarketplaceOpened = Remotes.get("MarketplaceOpened")
 	remotes.FireCannon.OnServerEvent:Connect(function(player, payload)
 		local ok, err = pcall(fire, player, payload)
 		if not ok then
@@ -143,6 +144,10 @@ function CannonService.init()
 		warn("[Cannon] Upgrade rejected: " .. tostring(result))
 		return { ok = false, reason = "Unavailable" }
 	end
+	local marketplacePrompt = assert(TeamService.getMarketplacePrompt(), "Marketplace prompt is missing")
+	marketplacePrompt.Triggered:Connect(function(player)
+		remotes.MarketplaceOpened:FireClient(player)
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastShots[player.UserId] = nil
 	end)

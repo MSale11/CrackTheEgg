@@ -102,7 +102,7 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 ### CH-010 — Regression: Mauszeiger und Slot-Tooltips
 
 - [x] Das Absteigen stellt Classic-Kamera, Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true` wieder her.
-- [x] Ein Render-Bind nach `Enum.RenderPriority.Camera` wendet den aktuellen Sitz-Mausmodus für 0,5 Sekunden an und hebt sich danach selbst auf; keine dauerhafte Default-Überschreibung der Rechtsklick-Kamera.
+- [x] Property-Listener auf `CameraMode` und `MouseBehavior` korrigieren ein späteres `LockFirstPerson`/`LockCenter` außerhalb des Sitzes ohne Timer; nur `LockCenter` wird zu `Default` geändert, `LockCurrentPosition` bleibt für die Rechtsklick-Kamera erhalten.
 - [x] Slot-Modelle replizieren `SlotModel`, `Unlocked` und `UnlockText`; Hatch, Equip, Unequip und Unlock aktualisieren die Attribute serverseitig.
 - [x] Eigene leere, besetzte und gesperrte Slots zeigen Slotnummer, Status und die implementierte Freischaltbedingung; besetzte Slots behalten alle Pet-Informationen und der tatsächliche DPS.
 - [x] Die Freischalttexte für alle zehn Slots und ungültige Indizes sind unit-getestet; Hatch-Meilensteine werden korrekt als Gesamtzähler bezeichnet.
@@ -116,12 +116,21 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] Der E-`ProximityPrompt` setzt weiterhin auf und ist während der Sitzbelegung deaktiviert, damit Prompt und Client-Eingabe nicht doppelt togglen.
 - [ ] Studio-Playtest: E sitzt und steigt wieder ab, First-Person und Fadenkreuz erscheinen, Maus zielt, Linksklick feuert und nach dem Absteigen funktionieren Cursor, UI, WASD und Rechtsklick-Kamera.
 
+### CH-012 — Marktplatz und Maus-Regression
+
+- [x] Der bisherige 0,5-Sekunden-Timer ist entfernt; `CameraMode`- und `MouseBehavior`-Property-Listener verhindern eine spätere erneute Zentrierung, ohne `LockCurrentPosition` zu überschreiben.
+- [x] Nativer beschilderter `Marketplace`-Stand bei Z = 70 mit Counter, Dach, Anker und E-`MarketplacePrompt` über 8 Studs.
+- [x] `MarketplaceOpened` geht nur an den auslösenden Spieler; `MarketplaceClient` lädt frische State-Daten und zeigt Coins, Level, Maximallevel, Kosten und aktuelle/nächste Wirkung für alle drei Kanonen-Upgrades.
+- [x] Kauf-Buttons sind entprellt, verwenden `UpgradeCannon` und aktualisieren die Übersicht nach dem Kauf; Coins und Maximallevel bleiben serverseitig verbindlich.
+- [x] Fünf neue `CannonConfig`-Tests decken Startwerte, Kostenkurve, Cooldown-Minimum, ShellBreaker-Layer und Maximallevel ab.
+- [ ] Studio-Playtest: Cursor bleibt länger als 0,5 Sekunden nach dem Absteigen frei, Rechtsklick-Kamera funktioniert, E öffnet den Marktplatz und erfolgreiche/abgelehnte Käufe aktualisieren Coins, Level und Wirkungswerte korrekt.
+
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 36 Standalone-Tests und Luau-Syntaxcheck für 27 Source-/Testdateien ausführen.
-- [x] 65 Requires in der gebauten Place auflösen, davon 27 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
-- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
+- [x] 41 Standalone-Tests und Luau-Syntaxcheck für 29 Source-/Testdateien ausführen.
+- [x] 70 Requires in der gebauten Place auflösen, davon 29 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
+- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Marktplatz-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.
 - [ ] Echtes DataStore-/Receipt-Testing außerhalb des In-Memory-Studio-Modus.

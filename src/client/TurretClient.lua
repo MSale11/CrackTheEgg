@@ -25,11 +25,7 @@ local lastAimUpdate = 0
 local noticeUntil = 0
 local wasSeated = false
 local initialized = false
-local cameraTransitionUntil = 0
-local cameraTransitionBound = false
 local dismountInFlight = false
-local CAMERA_TRANSITION_BIND = "ColossusHatchSeatCamera"
-local CAMERA_TRANSITION_DURATION = 0.5
 
 local function setCrosshairColor(color)
 	for _, part in ipairs(crosshairParts) do
@@ -70,18 +66,19 @@ local function configureCameraForSeat(seated)
 		camera.CameraSubject = humanoid or root or camera.CameraSubject
 	end
 	applySeatMouseMode(seated)
-	cameraTransitionUntil = os.clock() + CAMERA_TRANSITION_DURATION
-	if cameraTransitionBound then
+end
+
+local function protectClassicControls()
+	if latestState and latestState.seated then
 		return
 	end
-	cameraTransitionBound = true
-	RunService:BindToRenderStep(CAMERA_TRANSITION_BIND, Enum.RenderPriority.Camera.Value + 1, function()
-		applySeatMouseMode(latestState ~= nil and latestState.seated == true)
-		if os.clock() >= cameraTransitionUntil then
-			RunService:UnbindFromRenderStep(CAMERA_TRANSITION_BIND)
-			cameraTransitionBound = false
-		end
-	end)
+	if player.CameraMode ~= Enum.CameraMode.Classic then
+		player.CameraMode = Enum.CameraMode.Classic
+	end
+	if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	end
+	UserInputService.MouseIconEnabled = true
 end
 
 local function snapCameraToTarget()
@@ -321,6 +318,8 @@ function TurretClient.init()
 	end
 	initialized = true
 	createInterface()
+	player:GetPropertyChangedSignal("CameraMode"):Connect(protectClassicControls)
+	UserInputService:GetPropertyChangedSignal("MouseBehavior"):Connect(protectClassicControls)
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(renderState)
 	Remotes.waitFor("Notice").OnClientEvent:Connect(function(notice)
 		noticeUntil = os.clock() + 2

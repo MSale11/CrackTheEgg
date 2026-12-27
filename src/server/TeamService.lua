@@ -67,11 +67,33 @@ local function ensureWorld()
 		local position = GameConfig.Boss.PlatformPosition
 		movePrimaryPartTo(bossPlatform, Vector3.new(position.X, position.Y - 1, position.Z))
 	end
+	local marketplace = world:FindFirstChild("Marketplace")
+	if not marketplace then
+		marketplace = AssetFactory.createMarketplace()
+		local position = GameConfig.Marketplace.Position
+		movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25, position.Z))
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "MarketplacePrompt"
+		prompt.ActionText = "Marktplatz öffnen"
+		prompt.ObjectText = "Kanonen-Upgrades"
+		prompt.KeyboardKeyCode = Enum.KeyCode.E
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = GameConfig.Marketplace.PromptDistance
+		prompt.RequiresLineOfSight = false
+		prompt.Enabled = true
+		prompt.Parent = marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart
+		marketplace.Parent = world
+	end
 	return world
 end
 
 function TeamService.getWorld()
 	return ensureWorld()
+end
+
+function TeamService.getMarketplacePrompt()
+	local marketplace = ensureWorld():FindFirstChild("Marketplace")
+	return marketplace and marketplace:FindFirstChild("MarketplacePrompt", true) or nil
 end
 
 function TeamService.getStationModels()
