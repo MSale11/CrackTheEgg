@@ -26,6 +26,7 @@ local noticeUntil = 0
 local wasSeated = false
 local initialized = false
 local dismountInFlight = false
+local outsideSeatState = nil
 
 local function setCrosshairColor(color)
 	for _, part in ipairs(crosshairParts) do
@@ -45,6 +46,25 @@ local function setHudVisible(visible)
 	end
 end
 
+local function getCameraContext()
+	local camera = workspace.CurrentCamera
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return camera, humanoid, root
+end
+
+local function captureOutsideSeatState()
+	local camera = workspace.CurrentCamera
+	outsideSeatState = {
+		CameraMode = player.CameraMode,
+		CameraType = camera and camera.CameraType or nil,
+		CameraSubject = camera and camera.CameraSubject or nil,
+		MouseBehavior = UserInputService.MouseBehavior,
+		MouseIconEnabled = UserInputService.MouseIconEnabled,
+	}
+end
+
 local function applySeatMouseMode(seated)
 	if seated then
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
@@ -55,30 +75,76 @@ local function applySeatMouseMode(seated)
 	end
 end
 
+local function restoreOutsideSeatState()
+	local camera, humanoid, root = getCameraContext()
+	local state = outsideSeatState
+	if not state then
+		player.CameraMode = Enum.CameraMode.Classic
+		if camera then
+			camera.CameraType = Enum.CameraType.Custom
+			camera.CameraSubject = humanoid or root or camera.CameraSubject
+		end
+		applySeatMouseMode(false)
+		return
+	end
+	if state.CameraMode then
+		player.CameraMode = state.CameraMode
+	end
+	if camera then
+		if state.CameraType then
+			camera.CameraType = state.CameraType
+		end
+		local subject = state.CameraSubject
+		if subject and subject.Parent then
+			camera.CameraSubject = subject
+		else
+			camera.CameraSubject = humanoid or root or camera.CameraSubject
+		end
+	end
+	if state.MouseBehavior then
+		UserInputService.MouseBehavior = state.MouseBehavior
+	end
+	if state.MouseIconEnabled ~= nil then
+		UserInputService.MouseIconEnabled = state.MouseIconEnabled
+	end
+end
+
 local function configureCameraForSeat(seated)
-	local camera = workspace.CurrentCamera
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	player.CameraMode = if seated then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
+	if not seated then
+		restoreOutsideSeatState()
+		return
+	end
+	captureOutsideSeatState()
+	local camera, humanoid, root = getCameraContext()
+	player.CameraMode = Enum.CameraMode.LockFirstPerson
 	if camera then
 		camera.CameraType = Enum.CameraType.Custom
 		camera.CameraSubject = humanoid or root or camera.CameraSubject
 	end
-	applySeatMouseMode(seated)
+	applySeatMouseMode(true)
 end
 
-local function protectClassicControls()
+local function protectOutsideSeatState()
 	if latestState and latestState.seated then
 		return
 	end
-	if player.CameraMode ~= Enum.CameraMode.Classic then
-		player.CameraMode = Enum.CameraMode.Classic
+	local state = outsideSeatState
+	if not state then
+		return
 	end
-	if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
-		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	if state.CameraMode and player.CameraMode ~= state.CameraMode then
+		player.CameraMode = state.CameraMode
 	end
-	UserInputService.MouseIconEnabled = true
+	if
+		state.MouseBehavior
+		and UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
+		and state.MouseBehavior ~= Enum.MouseBehavior.LockCenter
+	then
+		UserInputService.MouseBehavior = state.MouseBehavior
+		if state.MouseIconEnabled ~= nil then
+			UserInputService.MouseIconEnabled = state.MouseIconEnabled
+		end
+	end
 end
 
 local function snapCameraToTarget()
@@ -318,8 +384,9 @@ function TurretClient.init()
 	end
 	initialized = true
 	createInterface()
-	player:GetPropertyChangedSignal("CameraMode"):Connect(protectClassicControls)
-	UserInputService:GetPropertyChangedSignal("MouseBehavior"):Connect(protectClassicControls)
+	captureOutsideSeatState()
+	player:GetPropertyChangedSignal("CameraMode"):Connect(protectOutsideSeatState)
+	UserInputService:GetPropertyChangedSignal("MouseBehavior"):Connect(protectOutsideSeatState)
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(renderState)
 	Remotes.waitFor("Notice").OnClientEvent:Connect(function(notice)
 		noticeUntil = os.clock() + 2

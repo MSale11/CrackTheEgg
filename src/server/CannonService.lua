@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
@@ -13,12 +14,15 @@ local HatchPoolService = require(script.Parent.HatchPoolService)
 
 local CannonService = {}
 local lastShots = {}
+local lastAutoShots = {}
+local lastAutoTick = 0
 local remotes = {}
 
 local upgradeKeys = {
 	Caliber = "caliber",
 	FireRate = "fireRate",
 	ShellBreaker = "shellBreaker",
+	AutoFire = "autoFire",
 }
 
 local function spawnTracer(startPosition, endPosition, isWeakspot)
@@ -50,50 +54,66 @@ local function hasLineOfSight(player, startPosition, targetPosition, targetModel
 	return hit == nil
 end
 
-local function fire(player, payload)
+local function fire(player, payload, automatic)
+	automatic = automatic == true
+	local function reject(code, message)
+		if not automatic then
+			remotes.Notice:FireClient(player, { code = code, message = message })
+		end
+	end
 	if not Remotes.validate(payload, Remotes.getDefinition("FireCannon")) then
-		remotes.Notice:FireClient(player, { code = "InvalidPayload", message = "Ungültige Schussanfrage" })
+		reject("InvalidPayload", "Ungültige Schussanfrage")
 		return
 	end
-	if GameConfig.Turret.RequireSeatToFire and not TeamService.isPlayerSeated(player) then
-		remotes.Notice:FireClient(player, { code = "SeatRequired", message = "Setze dich zuerst auf den Turret (E oder Debug-Button)" })
+	local seated = TeamService.isPlayerSeated(player)
+	if not automatic and GameConfig.Turret.RequireSeatToFire and not seated then
+		reject("SeatRequired", "Setze dich zuerst auf den Turret (E oder Debug-Button)")
 		return
 	end
 	local target = HatchPoolService.getTargetInfo()
 	if not target then
-		remotes.Notice:FireClient(player, { code = "NoActiveBoss", message = "Kein aktives Ei" })
+		reject("NoActiveBoss", "Kein aktives Ei")
 		return
 	end
 	local data = DataManager.getData(player)
+	if automatic and (tonumber(data.cannon.autoFire) or 0) <= 0 then
+		return
+	end
 	local now = os.clock()
-	local cooldown = CannonConfig.getCooldown(data.cannon.fireRate)
-	if lastShots[player.UserId] and now - lastShots[player.UserId] < cooldown then
+	local automaticStats = if automatic then CannonConfig.getAutoFireStats(
+		data.cannon.caliber,
+		data.cannon.fireRate,
+		GameConfig.Turret.AutoFireStatMultiplier
+	) else nil
+	local cooldown = if automaticStats then automaticStats.Cooldown else CannonConfig.getCooldown(data.cannon.fireRate)
+	local shotHistory = if automatic then lastAutoShots else lastShots
+	if shotHistory[player.UserId] and now - shotHistory[player.UserId] < cooldown then
 		return
 	end
 
 	if not BossMath.isFiniteVector(payload.aimPosition) then
-		remotes.Notice:FireClient(player, { code = "InvalidAim", message = "Ungültige Zielposition" })
+		reject("InvalidAim", "Ungültige Zielposition")
 		return
 	end
 	local weakspotDistance = (payload.aimPosition - target.weakspotPosition).Magnitude
 	if not BossMath.isAimOnLayer(payload.aimPosition, target.layerPosition, target.layerSize, GameConfig.Boss.AimTolerance) then
-		remotes.Notice:FireClient(player, { code = "InvalidAim", message = "Das Fadenkreuz trifft das aktive Ei nicht" })
+		reject("InvalidAim", "Das Fadenkreuz trifft das aktive Ei nicht")
 		return
 	end
 	TeamService.aimCannon(player, payload.aimPosition)
 	local muzzle = TeamService.getMuzzlePosition(player)
 	if (payload.aimPosition - muzzle).Magnitude > GameConfig.Boss.MaxAimDistance then
-		remotes.Notice:FireClient(player, { code = "OutOfRange", message = "Ziel außer Reichweite" })
+		reject("OutOfRange", "Ziel außer Reichweite")
 		return
 	end
 	if not hasLineOfSight(player, muzzle, payload.aimPosition, target.model) then
-		remotes.Notice:FireClient(player, { code = "Blocked", message = "Sichtlinie zum Ei blockiert" })
+		reject("Blocked", "Sichtlinie zum Ei blockiert")
 		return
 	end
 
-	lastShots[player.UserId] = now
-	local isWeakspot = weakspotDistance <= GameConfig.Boss.WeakspotRadius
-	local baseDamage = CannonConfig.getDamage(data.cannon.caliber)
+	shotHistory[player.UserId] = now
+	local isWeakspot = not automatic and weakspotDistance <= GameConfig.Boss.WeakspotRadius
+	local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
 	local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
 	spawnTracer(muzzle, payload.aimPosition, isWeakspot)
 	HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot)
@@ -124,6 +144,22 @@ local function upgrade(player, payload)
 	return { ok = true, level = data.cannon[key], cost = cost }
 end
 
+local function fireAutomaticPlayers()
+	local target = HatchPoolService.getTargetInfo()
+	if not target then
+		return
+	end
+	for _, player in ipairs(Players:GetPlayers()) do
+		local ok, data = pcall(DataManager.getData, player)
+		if ok and (tonumber(data.cannon.autoFire) or 0) > 0 then
+			local shotOk, err = pcall(fire, player, { aimPosition = target.layerPosition }, true)
+			if not shotOk then
+				warn("[Cannon] Automatic shot rejected: " .. tostring(err))
+			end
+		end
+	end
+end
+
 function CannonService.init()
 	remotes.FireCannon = Remotes.get("FireCannon")
 	remotes.UpgradeCannon = Remotes.get("UpgradeCannon")
@@ -148,8 +184,17 @@ function CannonService.init()
 	marketplacePrompt.Triggered:Connect(function(player)
 		remotes.MarketplaceOpened:FireClient(player)
 	end)
+	RunService.Heartbeat:Connect(function()
+		local now = os.clock()
+		if now - lastAutoTick < GameConfig.Turret.AutoFireTickInterval then
+			return
+		end
+		lastAutoTick = now
+		fireAutomaticPlayers()
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastShots[player.UserId] = nil
+		lastAutoShots[player.UserId] = nil
 	end)
 end
 

@@ -42,6 +42,8 @@ local GameConfig = {
 		RequireSeatToFire = true,
 		AimRayDistance = 1000,
 		ClientFireInterval = 0.1,
+		AutoFireStatMultiplier = 0.8,
+		AutoFireTickInterval = 0.1,
 	},
 
 	Marketplace = {

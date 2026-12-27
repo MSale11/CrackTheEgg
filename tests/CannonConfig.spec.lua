@@ -49,6 +49,18 @@ function CannonConfigSpec.run(CannonConfig)
 		assertEqual(CannonConfig.getUpgradeCost("Unknown", 1), nil)
 	end
 
+	function tests.autoFireUnlockAndStats()
+		assertEqual(CannonConfig.MaxLevels.AutoFire, 1)
+		assertEqual(CannonConfig.getUpgradeCost("AutoFire", 0), 0)
+		assertEqual(CannonConfig.getUpgradeCost("AutoFire", 1), nil)
+		local stats = CannonConfig.getAutoFireStats(1, 1, 0.8)
+		assertNear(stats.Damage, 8)
+		assertNear(stats.Cooldown, 1.0)
+		local upgraded = CannonConfig.getAutoFireStats(2, 2, 0.8)
+		assertNear(upgraded.Damage, 9.44)
+		assertNear(upgraded.Cooldown, 0.95)
+	end
+
 	return tests
 end
 

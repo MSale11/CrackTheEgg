@@ -34,6 +34,7 @@ local function defaultData()
 			caliber = 1,
 			fireRate = 1,
 			shellBreaker = 1,
+			autoFire = 0,
 		},
 		eggs = {
 			[GameConfig.StarterEggId] = GameConfig.StartingEggs,

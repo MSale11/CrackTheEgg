@@ -11,12 +11,14 @@ local CannonConfig = {
 		Caliber = 15,
 		FireRate = 15,
 		ShellBreaker = 5,
+		AutoFire = 1,
 	},
 
 	UpgradeCosts = {
 		Caliber = { Base = 100, Exponent = 1.35 },
 		FireRate = { Base = 150, Exponent = 1.35 },
 		ShellBreaker = { Base = 200, Exponent = 1.45 },
+		AutoFire = { Base = 0, Exponent = 1.35 },
 	},
 }
 
@@ -43,6 +45,15 @@ function CannonConfig.getShellBreakerMultiplier(level, layerIndex)
 		return 1
 	end
 	return 1 + (safeLevel - 1) * CannonConfig.ShellBreakerBonusPerLevel
+end
+
+function CannonConfig.getAutoFireStats(caliberLevel, fireRateLevel, statMultiplier)
+	local multiplier = tonumber(statMultiplier) or 1
+	assert(multiplier > 0, "AutoFire stat multiplier must be positive")
+	return {
+		Damage = CannonConfig.getDamage(caliberLevel) * multiplier,
+		Cooldown = CannonConfig.getCooldown(fireRateLevel) / multiplier,
+	}
 end
 
 function CannonConfig.getUpgradeCost(upgrade, currentLevel)

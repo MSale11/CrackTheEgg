@@ -101,8 +101,8 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 ### CH-010 — Regression: Mauszeiger und Slot-Tooltips
 
-- [x] Das Absteigen stellt Classic-Kamera, Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true` wieder her.
-- [x] Property-Listener auf `CameraMode` und `MouseBehavior` korrigieren ein späteres `LockFirstPerson`/`LockCenter` außerhalb des Sitzes ohne Timer; nur `LockCenter` wird zu `Default` geändert, `LockCurrentPosition` bleibt für die Rechtsklick-Kamera erhalten.
+- [x] Vor jedem Aufsetzen werden `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled` gespeichert; das Absteigen stellt genau diesen Snapshot wieder her.
+- [x] Property-Listener auf `CameraMode` und `MouseBehavior` verwenden denselben Snapshot ohne Timer; nur unerwartetes `LockCenter` bei einem Snapshot ohne `LockCenter` wird korrigiert, `LockCurrentPosition` bleibt dynamisch.
 - [x] Slot-Modelle replizieren `SlotModel`, `Unlocked` und `UnlockText`; Hatch, Equip, Unequip und Unlock aktualisieren die Attribute serverseitig.
 - [x] Eigene leere, besetzte und gesperrte Slots zeigen Slotnummer, Status und die implementierte Freischaltbedingung; besetzte Slots behalten alle Pet-Informationen und der tatsächliche DPS.
 - [x] Die Freischalttexte für alle zehn Slots und ungültige Indizes sind unit-getestet; Hatch-Meilensteine werden korrekt als Gesamtzähler bezeichnet.
@@ -118,19 +118,28 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 ### CH-012 — Marktplatz und Maus-Regression
 
-- [x] Der bisherige 0,5-Sekunden-Timer ist entfernt; `CameraMode`- und `MouseBehavior`-Property-Listener verhindern eine spätere erneute Zentrierung, ohne `LockCurrentPosition` zu überschreiben.
+- [x] Der bisherige 0,5-Sekunden-Timer ist entfernt; `CameraMode`- und `MouseBehavior`-Property-Listener verwenden den gespeicherten Vorher-Zustand, ohne `LockCurrentPosition` zu überschreiben.
 - [x] Nativer beschilderter `Marketplace`-Stand bei Z = 70 mit Counter, Dach, Anker und E-`MarketplacePrompt` über 8 Studs.
-- [x] `MarketplaceOpened` geht nur an den auslösenden Spieler; `MarketplaceClient` lädt frische State-Daten und zeigt Coins, Level, Maximallevel, Kosten und aktuelle/nächste Wirkung für alle drei Kanonen-Upgrades.
+- [x] `MarketplaceOpened` geht nur an den auslösenden Spieler; `MarketplaceClient` lädt frische State-Daten und zeigt Coins, Level, Maximallevel, Kosten und aktuelle/nächste Wirkung für alle vier Kanonen-Upgrades einschließlich Auto-Turret.
 - [x] Kauf-Buttons sind entprellt, verwenden `UpgradeCannon` und aktualisieren die Übersicht nach dem Kauf; Coins und Maximallevel bleiben serverseitig verbindlich.
-- [x] Fünf neue `CannonConfig`-Tests decken Startwerte, Kostenkurve, Cooldown-Minimum, ShellBreaker-Layer und Maximallevel ab.
+- [x] `CannonConfig`-Tests decken Startwerte, Kostenkurve, Cooldown-Minimum, ShellBreaker-Layer, Maximallevel und Auto-Turret-Stats ab.
 - [ ] Studio-Playtest: Cursor bleibt länger als 0,5 Sekunden nach dem Absteigen frei, Rechtsklick-Kamera funktioniert, E öffnet den Marktplatz und erfolgreiche/abgelehnte Käufe aktualisieren Coins, Level und Wirkungswerte korrekt.
+
+### CH-013 — Vorheriger Kamera-State und Auto-Turret
+
+- [x] `outsideSeatState` speichert vor jedem Sitzen Kamera-Modus/-Typ/-Subject sowie Maus-Verhalten/-Icon und wird beim Absteigen exakt wiederhergestellt; ungültige Subjects fallen auf aktuelles Humanoid/Root zurück.
+- [x] `cannon.autoFire = 0/1` ist persistent und im State-Snapshot enthalten; `AutoFire` ist ein einmaliges Upgrade für 0 Coins mit Maximallevel 1.
+- [x] Ein serverseitiger Heartbeat feuert für freigeschaltete Spieler unabhängig vom Sitz auf die aktive Ei-Schicht und verwendet dieselben Ellipsoid-, Distanz- und Sichtlinienprüfungen wie manuelle Schüsse.
+- [x] Automatikschüsse verwenden 80 % Grundschaden und Feuerrate, 1,25× Cooldown, einen eigenen `lastAutoShots`-Verlauf und keinen Weakspot-Bonus; im Sitz laufen sie mit 80 % weiter und manuelle Schüsse kommen mit vollen Stats zusätzlich hinzu.
+- [x] Die vierte Marktplatz-Kachel zeigt `Automatik: Aus → An`, 0 Coins und `AKTIVIEREN`; ein neuer Unit-Test prüft Freischaltung und 80-%-Stats.
+- [ ] Studio-Playtest: Der individuelle Kamera-/Maus-Zustand vor dem Sitzen kehrt nach dem Absteigen zurück, Auto-Turret kostet 0 Coins, feuert unabhängig vom Sitz mit 80 % und manuelle Schüsse kommen im Sitz mit vollen Stats und Weakspot-Treffern zusätzlich hinzu.
 
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 41 Standalone-Tests und Luau-Syntaxcheck für 29 Source-/Testdateien ausführen.
+- [x] 42 Standalone-Tests und Luau-Syntaxcheck für 29 Source-/Testdateien ausführen.
 - [x] 70 Requires in der gebauten Place auflösen, davon 29 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
-- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Marktplatz-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
+- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Marktplatz-, Auto-Turret-, Kamera-Snapshot-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.
 - [ ] Echtes DataStore-/Receipt-Testing außerhalb des In-Memory-Studio-Modus.

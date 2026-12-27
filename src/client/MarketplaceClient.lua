@@ -22,6 +22,7 @@ local upgradeDefinitions = {
 	{ id = "Caliber", stateKey = "caliber", displayName = "Kaliber", description = "Erhöht den Schaden pro Schuss." },
 	{ id = "FireRate", stateKey = "fireRate", displayName = "Feuerrate", description = "Verringert den Cooldown pro Schuss." },
 	{ id = "ShellBreaker", stateKey = "shellBreaker", displayName = "Schalenbrecher", description = "Mehr Schaden gegen ShellLayer 1 und 2." },
+	{ id = "AutoFire", stateKey = "autoFire", displayName = "Auto-Turret", description = "80 % Schaden/Tempo, kein Weakspot." },
 }
 
 local reasonMessages = {
@@ -61,10 +62,15 @@ local function getUpgradeValues(definition)
 		if cost then
 			nextValue = CannonConfig.getCooldown(level + 1)
 		end
-	else
+	elseif definition.id == "ShellBreaker" then
 		currentValue = CannonConfig.getShellBreakerMultiplier(level, 1)
 		if cost then
 			nextValue = CannonConfig.getShellBreakerMultiplier(level + 1, 1)
+		end
+	else
+		currentValue = level
+		if cost then
+			nextValue = level + 1
 		end
 	end
 	return level, cost, currentValue, nextValue
@@ -82,10 +88,15 @@ local function formatUpgradeValue(definition, currentValue, nextValue)
 		if nextValue then
 			text = text .. string.format("  →  %.2fs", nextValue)
 		end
-	else
+	elseif definition.id == "ShellBreaker" then
 		text = string.format("ShellLayer 1/2: ×%.2f", currentValue)
 		if nextValue then
 			text = text .. string.format("  →  ×%.2f", nextValue)
+		end
+	else
+		text = "Automatik: " .. (if currentValue > 0 then "An" else "Aus")
+		if nextValue then
+			text = text .. (if nextValue > 0 then "  →  An" else "  →  Aus")
 		end
 	end
 	return text
@@ -207,7 +218,7 @@ local function createUpgradeRow(parent, definition, index)
 	button.TextColor3 = Color3.fromRGB(255, 255, 255)
 	button.Font = Enum.Font.GothamBold
 	button.TextSize = 14
-	button.Text = if not cost then "MAX" elseif latestState.coins < cost then "ZU TEUER" else "KAUFEN"
+	button.Text = if not cost then "MAX" elseif definition.id == "AutoFire" then "AKTIVIEREN" elseif latestState.coins < cost then "ZU TEUER" else "KAUFEN"
 	button.Active = canBuy
 	button.Selectable = canBuy
 	button.AutoButtonColor = canBuy

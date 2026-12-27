@@ -212,6 +212,7 @@ local function getStateForPlayer(player)
 		caliber = data.cannon.caliber,
 		fireRate = data.cannon.fireRate,
 		shellBreaker = data.cannon.shellBreaker,
+		autoFire = data.cannon.autoFire,
 		submittedEggId = data.submittedEggId,
 		seated = TeamService.isPlayerSeated(player),
 		armorCrackActive = boss ~= nil and os.clock() < boss.armorCrackUntil,

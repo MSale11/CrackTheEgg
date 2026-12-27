@@ -30,12 +30,12 @@ Das Ei muss zum Inventar gehören oder der konfigurierte freie Common-Egg-Fallba
 
 ```lua
 -- Request
-{ upgrade = "Caliber" | "FireRate" | "ShellBreaker" }
+{ upgrade = "Caliber" | "FireRate" | "ShellBreaker" | "AutoFire" }
 -- Response
-{ ok = boolean, reason = string?, level = number? }
+{ ok = boolean, reason = string?, level = number?, cost = number? }
 ```
 
-Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet.
+Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet. `AutoFire` wechselt `cannon.autoFire` einmalig von `0` auf `1` und kostet für Testzwecke `0` Coins. Danach feuert ein serverseitiger Heartbeat unabhängig vom Sitz mit 80 % Schaden und Feuerrate auf die aktive Ei-Schicht. Im Sitz läuft die Automatik mit 80 % weiter; manuelle Schüsse kommen mit vollen Stats, eigenem Cooldown und Weakspot-Treffern zusätzlich hinzu.
 
 ### `ToggleTurretSeat` — RemoteFunction
 
@@ -45,7 +45,7 @@ Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Da
 { ok = boolean, seated = boolean?, reason = string? }
 ```
 
-Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Das eigentliche Sitzen erfolgt über `Seat:Sit` und wird bis zu zwei Sekunden auf `SeatPart` und `Occupant` verifiziert. Beim Absteigen werden gezielt `SeatWeld`-Instanzen zerstört; erst wenn `TurretMath.isDismountComplete` sowohl `SeatPart = nil` als auch `Occupant = nil` bestätigt, werden Root-Physik, Position und Humanoid-State wiederhergestellt. Erst dann gilt der Toggle als erfolgreich. Timeouts liefern `SeatCooldown` beziehungsweise `DismountFailed`. `Humanoid.Seated` löst zusätzlich eine Statusaktualisierung aus. Der E-Prompt setzt auf den Sitz; während der Belegung ist er deaktiviert und **E** ruft denselben Remote entprellt zum Absteigen auf. Sitzend verwendet der Client `LockFirstPerson`, `LockCenter`, ausgeblendeten Mauszeiger und das Fadenkreuz. Nach dem Absteigen stellt er Classic-Kamera, Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true` wieder her; Property-Listener auf `CameraMode` und `MouseBehavior` verhindern anschließend ein erneutes `LockFirstPerson`/`LockCenter`; nur `LockCenter` wird zu `Default` korrigiert, `LockCurrentPosition` bleibt für die Rechtsklick-Kamera erhalten.
+Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Das eigentliche Sitzen erfolgt über `Seat:Sit` und wird bis zu zwei Sekunden auf `SeatPart` und `Occupant` verifiziert. Beim Absteigen werden gezielt `SeatWeld`-Instanzen zerstört; erst wenn `TurretMath.isDismountComplete` sowohl `SeatPart = nil` als auch `Occupant = nil` bestätigt, werden Root-Physik, Position und Humanoid-State wiederhergestellt. Erst dann gilt der Toggle als erfolgreich. Timeouts liefern `SeatCooldown` beziehungsweise `DismountFailed`. `Humanoid.Seated` löst zusätzlich eine Statusaktualisierung aus. Der E-Prompt setzt auf den Sitz; während der Belegung ist er deaktiviert und **E** ruft denselben Remote entprellt zum Absteigen auf. Sitzend verwendet der Client `LockFirstPerson`, `LockCenter`, ausgeblendeten Mauszeiger und das Fadenkreuz. Vor dem Aufsetzen speichert er `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled`; nach dem Absteigen stellt er genau diesen Snapshot wieder her. Property-Listener verwenden denselben Snapshot gegen ein späteres Überschreiben durch Roblox. Nur ein unerwartetes `LockCenter` bei einem Snapshot ohne `LockCenter` wird korrigiert, `LockCurrentPosition` bleibt für die Rechtsklick-Kamera erhalten.
 
 ### `EquipPet` — RemoteFunction
 
@@ -124,6 +124,7 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
     caliber = number,
     fireRate = number,
     shellBreaker = number,
+    autoFire = number,
     submittedEggId = string,
     seated = boolean,
     armorCrackActive = boolean,
@@ -139,7 +140,7 @@ State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsre
 -- Keine Payload
 ```
 
-Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Upgrade-Menü und lädt Coins sowie `caliber`, `fireRate` und `shellBreaker` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Die Buttons verwenden den vorhandenen `UpgradeCannon`-Remote; Level, Kosten und Coin-Abzug werden serverseitig geprüft.
+Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Upgrade-Menü und lädt Coins sowie `caliber`, `fireRate`, `shellBreaker` und `autoFire` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Die Buttons verwenden den vorhandenen `UpgradeCannon`-Remote; Level, Kosten und Coin-Abzug werden serverseitig geprüft.
 
 ### `InventoryChanged` — RemoteEvent
 
@@ -225,6 +226,7 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
         caliber = number,
         fireRate = number,
         shellBreaker = number,
+        autoFire = number,
     },
     eggs = { [eggId] = number },
     pets = {
