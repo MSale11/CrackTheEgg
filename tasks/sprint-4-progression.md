@@ -41,6 +41,16 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [ ] Belohnungen und Meilensteine sowie eine mögliche Wechselwirkung mit Rebirths festlegen.
 - [ ] Erst danach Index-Datenmodell, IndexWall-Anker, UI und Tests implementieren.
 
+### CH-025 — Hotfix: Core-Init ohne optionale Fusion
+
+- [x] Serverseitig initialisieren `HatchPoolService`, `CannonService`, `PetCombatService` und `ReceiptHandler` vor der optionalen Fusion; der Core-Start wird vor dem Fusionsblock protokolliert.
+- [x] Clientseitig initialisieren `GameHudClient` und `SliceDebugClient` vor der optionalen `FusionClient`-Initialisierung.
+- [x] `TeamService.ensureWorld` erzeugt nur die Kernwelt; `ensureFusionStation` kapselt Stationsmodell und Prompt ausschließlich für die Fusion.
+- [x] `InitGuard.runOptional` enthält Require- und Init-Fehler per `pcall`, meldet Modulname und Originalfehler über `warn` und gibt einen Fehlerstatus zurück, statt den Core-Start abzubrechen.
+- [x] Der `FusePets`-Handler wird erst nach erfolgreicher Stations- und Prompt-Initialisierung registriert, damit ein fehlgeschlagener optionaler Start keine teilaktive Fusion hinterlässt.
+- [x] Zwei Unit-Tests decken erfolgreichen optionalen Start sowie enthaltenen Fehler mit anschließender Core-Initialisierung ab.
+- [ ] Studio-Regressionstest: Main-HUD, Inventar, Marktplatz, Turret-Sitz, First-Person, Fadenkreuz und Feuern starten wieder; zusätzlich Output auf eine etwaige Fusionswarnung prüfen.
+
 ## Verifikation CH-021
 
 - [x] 54 Standalone-Tests mit der Luau-CLI.
@@ -49,3 +59,12 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] 94 Requires in der gebauten Place auflösbar, davon 40 skriptrelative Requires; 7 Client-Module.
 - [x] Statische Prüfung von Remote-Verdrahtung, atomarer Servermutation, Persistenz, Inventar-Broadcast, Stations-Prompt, Client-Auswahl, Kamera-/Maus-Snapshot und Plattform-Layout.
 - [ ] Roblox-Studio- und echter DataStore-Test; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-025
+
+- [x] 56 Standalone-Tests mit der Luau-CLI, davon zwei neue `InitGuard`-Regressionstests.
+- [x] Luau-Syntaxcheck für 36 Source-/Testdateien.
+- [x] Rojo-7.8.1-Build nach `/tmp/ColossusHatch-fusion.rbxlx`.
+- [x] 98 Requires in der gebauten Place auflösbar, davon 41 skriptrelative Requires; 7 Client-Module.
+- [x] Statische Prüfung bestätigt Core-vor-Fusion auf Server und Client sowie die Entkopplung von `ensureWorld` und `ensureFusionStation`.
+- [ ] Roblox-Studio-Laufzeittest für die gemeldete UI-/Turret-Regression; in der Linux-Sandbox nicht verfügbar.

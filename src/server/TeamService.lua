@@ -85,13 +85,27 @@ local function ensureWorld()
 		prompt.Parent = marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart
 		marketplace.Parent = world
 	end
-	local fusionStation = world:FindFirstChild("FusionStation")
+	return world
+end
+
+function TeamService.getWorld()
+	return ensureWorld()
+end
+
+function TeamService.getMarketplacePrompt()
+	local marketplace = ensureWorld():FindFirstChild("Marketplace")
+	return marketplace and marketplace:FindFirstChild("MarketplacePrompt", true) or nil
+end
+
+local function ensureFusionStation()
+	local root = ensureWorld()
+	local fusionStation = root:FindFirstChild("FusionStation")
 	if not fusionStation then
 		fusionStation = AssetFactory.createFusionStation()
 		local position = GameConfig.FusionStation.Position
 		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
 		fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
-		fusionStation.Parent = world
+		fusionStation.Parent = root
 	end
 	local fusionPrompt = fusionStation:FindFirstChild("FusionPrompt", true)
 	if not fusionPrompt then
@@ -106,21 +120,12 @@ local function ensureWorld()
 		fusionPrompt.Enabled = true
 		fusionPrompt.Parent = fusionStation:FindFirstChild("FusionConsole", true) or fusionStation.PrimaryPart
 	end
-	return world
-end
-
-function TeamService.getWorld()
-	return ensureWorld()
-end
-
-function TeamService.getMarketplacePrompt()
-	local marketplace = ensureWorld():FindFirstChild("Marketplace")
-	return marketplace and marketplace:FindFirstChild("MarketplacePrompt", true) or nil
+	return fusionStation
 end
 
 function TeamService.getFusionPrompt()
-	local fusionStation = ensureWorld():FindFirstChild("FusionStation")
-	return fusionStation and fusionStation:FindFirstChild("FusionPrompt", true) or nil
+	local fusionStation = ensureFusionStation()
+	return fusionStation:FindFirstChild("FusionPrompt", true)
 end
 
 function TeamService.getStationModels()

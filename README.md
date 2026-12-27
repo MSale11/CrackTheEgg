@@ -59,11 +59,15 @@ Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Fa
 
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath` und `FusionMath` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 54 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath`, `FusionMath` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 56 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua
 ```
+
+### Startrobustheit
+
+Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGuard.runOptional` kapselt deren Require- und Init-Aufrufe mit `pcall`; ein Fusionsfehler wird mit Modulname und Originalfehler über `warn` protokolliert, ohne HatchPool, Cannon, PetCombat, Main-HUD oder Turret zu blockieren. `TeamService.ensureWorld` erzeugt die Fusionsstation nicht mehr mit, sondern erst `ensureFusionStation` bei der Fusions-Initialisierung. Die zwei `InitGuard`-Tests sichern Erfolgsfall, Fehlerisolierung und anschließende Core-Initialisierung ab; das ersetzt keinen Studio-Laufzeittest.
 
 ### GitHub Actions
 

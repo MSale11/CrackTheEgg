@@ -63,12 +63,12 @@ local function fusePets(player, payload)
 end
 
 function FusionService.init()
-	Remotes.get("FusePets").OnServerInvoke = fusePets
 	local opened = Remotes.get("FusionStationOpened")
 	local prompt = assert(TeamService.getFusionPrompt(), "Fusion prompt is missing")
 	prompt.Triggered:Connect(function(player)
 		opened:FireClient(player)
 	end)
+	Remotes.get("FusePets").OnServerInvoke = fusePets
 end
 
 return FusionService
