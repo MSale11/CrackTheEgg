@@ -25,6 +25,10 @@ local lastAimUpdate = 0
 local noticeUntil = 0
 local wasSeated = false
 local initialized = false
+local mouseRestoreUntil = 0
+local mouseRestoreBound = false
+local MOUSE_RESTORE_BIND = "ColossusHatchCursorRestore"
+local MOUSE_RESTORE_DURATION = 0.5
 
 local function setCrosshairColor(color)
 	for _, part in ipairs(crosshairParts) do
@@ -44,6 +48,33 @@ local function setHudVisible(visible)
 	end
 end
 
+local function restoreCursorAndCamera()
+	local camera = workspace.CurrentCamera
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	player.CameraMode = Enum.CameraMode.Classic
+	if camera then
+		camera.CameraType = Enum.CameraType.Custom
+		camera.CameraSubject = humanoid or root or camera.CameraSubject
+	end
+	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	UserInputService.MouseIconEnabled = true
+	mouseRestoreUntil = os.clock() + MOUSE_RESTORE_DURATION
+	if mouseRestoreBound then
+		return
+	end
+	mouseRestoreBound = true
+	RunService:BindToRenderStep(MOUSE_RESTORE_BIND, Enum.RenderPriority.Camera.Value + 1, function()
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		UserInputService.MouseIconEnabled = true
+		if os.clock() >= mouseRestoreUntil then
+			RunService:UnbindFromRenderStep(MOUSE_RESTORE_BIND)
+			mouseRestoreBound = false
+		end
+	end)
+end
+
 local function snapCameraToTarget()
 	task.delay(0.12, function()
 		local camera = workspace.CurrentCamera
@@ -57,10 +88,13 @@ local function renderState(state)
 	latestState = state
 	local seated = state.seated == true
 	setHudVisible(seated)
-	if seated and not wasSeated then
-		snapCameraToTarget()
-	elseif not seated and wasSeated and GuiService.SelectedObject == fireButton then
-		GuiService.SelectedObject = nil
+	if seated ~= wasSeated then
+		restoreCursorAndCamera()
+		if seated then
+			snapCameraToTarget()
+		elseif GuiService.SelectedObject == fireButton then
+			GuiService.SelectedObject = nil
+		end
 	end
 	wasSeated = seated
 end

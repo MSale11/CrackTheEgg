@@ -20,6 +20,29 @@ function PetCombatMath.normalizeSlotIndex(value, maxSlots)
 	return index
 end
 
+function PetCombatMath.getSlotUnlockText(slotIndex, config)
+	local index = PetCombatMath.normalizeSlotIndex(slotIndex, config.Slots.MaxSlots)
+	if not index then
+		return "Ungültiger Slot"
+	end
+	if index == 1 then
+		return "Erster Hatch"
+	end
+	local cost = config.Slots.UnlockCosts[index]
+	if cost then
+		return string.format("%d Coins", cost)
+	end
+	local milestone = config.Slots.HatchMilestones[index]
+	if milestone then
+		return string.format("%d Hatches insgesamt", milestone)
+	end
+	local rebirth = config.Slots.RebirthRequirements[index]
+	if rebirth then
+		return string.format("Rebirth %d", rebirth)
+	end
+	return "Fortschritt erforderlich"
+end
+
 function PetCombatMath.isPetEquipped(data, slotIndex, petUid, maxSlots)
 	local index = PetCombatMath.normalizeSlotIndex(slotIndex, maxSlots)
 	if not index or type(data) ~= "table" or type(data.slots) ~= "table" or type(data.slots.equipped) ~= "table" then

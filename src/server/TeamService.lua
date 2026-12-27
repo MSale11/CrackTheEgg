@@ -163,7 +163,20 @@ local function broadcastInventory(player)
 	end
 end
 
+local function updateSlotAttributes(player, station)
+	local data = DataManager.getData(player)
+	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
+	for slotIndex, slotModel in pairs(station.slotModels) do
+		slotModel:SetAttribute("Unlocked", slotIndex <= unlocked)
+		slotModel:SetAttribute("UnlockText", PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
+	end
+end
+
 local function formationChanged(player)
+	local station = stations[player.UserId]
+	if station then
+		updateSlotAttributes(player, station)
+	end
 	TeamService.FormationChanged:Fire(player)
 	broadcastInventory(player)
 end
@@ -306,12 +319,16 @@ function TeamService.createStation(player)
 	formation.Name = "PetFormation"
 	formation.Parent = model
 	local slots = {}
+	local slotModels = {}
 	for slotIndex = 1, GameConfig.Slots.MaxSlots do
 		local slotModel = AssetFactory.createPetSlot(GameConfig.Slots.VisualScale)
 		slotModel.Name = string.format("Slot_%02d", slotIndex)
+		slotModel:SetAttribute("SlotModel", true)
 		slotModel:SetAttribute("SlotIndex", slotIndex)
 		slotModel:SetAttribute("OwnerUserId", userId)
+		slotModel:SetAttribute("UnlockText", PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
 		slotModel.Parent = formation
+		slotModels[slotIndex] = slotModel
 		local slotRow = math.floor((slotIndex - 1) / 5)
 		local slotColumn = (slotIndex - 1) % 5
 		local slotPosition = origin + Vector3.new(
@@ -344,7 +361,6 @@ function TeamService.createStation(player)
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = seat
 
-	model.Parent = world
 	stations[userId] = {
 		model = model,
 		cannonModel = cannon,
@@ -353,11 +369,14 @@ function TeamService.createStation(player)
 		seat = seat,
 		prompt = prompt,
 		slots = slots,
+		slotModels = slotModels,
 		characterConnection = nil,
 		seatConnection = nil,
 		seatedConnection = nil,
 		promptConnection = nil,
 	}
+	updateSlotAttributes(player, stations[userId])
+	model.Parent = world
 	stations[userId].seatConnection = seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 		onSeatOccupantChanged(userId)
 	end)

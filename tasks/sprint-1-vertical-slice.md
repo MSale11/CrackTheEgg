@@ -69,7 +69,7 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] Statische Starterplattform mit 360 Studs Durchmesser, 2 Studs Dicke und Kollisionsoberfläche bei Y = 0; neutraler Spawn bei Y = 0,5.
 - [x] Separate statische Bossplattform mit 180 Studs Durchmesser bei Z = −330; Boss-Layer mit 10× bisherigem Maßstab und aufliegender Unterkante.
 - [x] Acht Stationen in einem 2×4-Raster; zehn Slots pro Station mit 5,5× Skalierung, zwei Reihen und vergrößerten Abständen.
-- [x] Automatischer Client-Tooltip für besetzte Pets in der Bildmitte; leere Slots und verdeckte Pets bleiben ohne Anzeige.
+- [x] Automatischer Client-Tooltip für besetzte Pets und eigene Slots in der Bildmitte; eigene leere/gesperrte Slots zeigen Slotnummer, Status und Freischaltbedingung, fremde leere Slots und verdeckte Ziele bleiben ohne Anzeige.
 - [ ] Studio-Playtest für Plattformkollision, Boss-Darstellung, Slot-Abstände, Tooltips, Sitzen, Aufstehen, Sitz-Cooldown und Schießen.
 
 **DoD:** Ein Spieler kann ohne manuelle FBX-Imports starten, sich an seinen Turret setzen und damit den Loop bis zum Hatch spielen.
@@ -99,10 +99,19 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] FEUER-Button nicht selektierbar; Inventar-Auto-Navigation und GUI-Fokus werden beim Schließen freigegeben, Gamepad-Y öffnet das Inventar.
 - [ ] Studio-Regressionstest: Schuss trifft und HP sinkt, Fehlermeldungen erscheinen, Absteigen stellt WASD/Gamepad-Steuerung zuverlässig wieder her.
 
+### CH-010 — Regression: Mauszeiger und Slot-Tooltips
+
+- [x] Jeder Sitzwechsel stellt Classic-Kamera, Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true` wieder her.
+- [x] Ein Render-Bind nach `Enum.RenderPriority.Camera` wiederholt die Maus-Wiederherstellung für 0,5 Sekunden und hebt sich danach selbst auf; keine dauerhafte Default-Überschreibung der Rechtsklick-Kamera.
+- [x] Slot-Modelle replizieren `SlotModel`, `Unlocked` und `UnlockText`; Hatch, Equip, Unequip und Unlock aktualisieren die Attribute serverseitig.
+- [x] Eigene leere, besetzte und gesperrte Slots zeigen Slotnummer, Status und die implementierte Freischaltbedingung; besetzte Slots behalten alle Pet-Informationen und der tatsächliche DPS.
+- [x] Die Freischalttexte für alle zehn Slots und ungültige Indizes sind unit-getestet; Hatch-Meilensteine werden korrekt als Gesamtzähler bezeichnet.
+- [ ] Studio-Regressionstest: Nach dem Absteigen ist der Mauszeiger beweglich und UI bedienbar, WASD und Rechtsklick-Kamera funktionieren; leere, besetzte und gesperrte Slot-Tooltips zeigen die richtigen Werte.
+
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 35 Standalone-Tests und Luau-Syntaxcheck für 27 Source-/Testdateien ausführen.
+- [x] 36 Standalone-Tests und Luau-Syntaxcheck für 27 Source-/Testdateien ausführen.
 - [x] 65 Requires in der gebauten Place auflösen, davon 27 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
 - [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.

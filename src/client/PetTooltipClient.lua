@@ -23,12 +23,11 @@ local function findAncestorWithAttribute(instance, attribute)
 	return nil
 end
 
-local function findPetVisual(instance)
+local function findPetVisual(instance, slot)
 	local visual = findAncestorWithAttribute(instance, "PetUid")
 	if visual then
 		return visual
 	end
-	local slot = findAncestorWithAttribute(instance, "SlotIndex")
 	if not slot then
 		return nil
 	end
@@ -47,28 +46,48 @@ local function hideTooltip()
 	end
 end
 
-local function renderTooltip(target)
-	local petId = target:GetAttribute("PetId")
+local function renderTooltip(target, slot)
+	local petId = target and target:GetAttribute("PetId") or nil
 	local definition = petId and EggTiers.Pets[petId] or nil
-	if not definition then
+	local slotSource = slot or target
+	local slotIndex = slotSource and tonumber(slotSource:GetAttribute("SlotIndex")) or 0
+	local ownerUserId = slotSource and tonumber(slotSource:GetAttribute("OwnerUserId")) or 0
+	local ownSlot = slot ~= nil and ownerUserId == player.UserId
+	if not definition and not ownSlot then
 		hideTooltip()
 		return
 	end
-	local rarity = target:GetAttribute("PetRarity") or "Common"
-	local tier = tonumber(target:GetAttribute("PetTier")) or 1
-	local variant = target:GetAttribute("PetVariant") or "Normal"
-	local slotIndex = tonumber(target:GetAttribute("SlotIndex")) or 0
-	local dps = tonumber(target:GetAttribute("PetDPS")) or definition.BaseDPS
-	content.Text = string.format(
-		"%s\n%s  |  Tier %d  |  %s\n%s  |  DPS %.1f  |  Slot %d",
-		definition.DisplayName,
-		rarity,
-		tier,
-		variant,
-		definition.Element,
-		dps,
-		slotIndex
-	)
+
+	local lines = {}
+	local unlocked = ownSlot and slot:GetAttribute("Unlocked") == true
+	if ownSlot then
+		local status = if unlocked then "Freigeschaltet" else "Gesperrt"
+		local unlockText = slot:GetAttribute("UnlockText") or "Fortschritt erforderlich"
+		table.insert(lines, string.format("Slot %d  |  %s", slotIndex, status))
+		table.insert(lines, "Freischaltung: " .. unlockText)
+	end
+	if definition then
+		local rarity = target:GetAttribute("PetRarity") or "Common"
+		local tier = tonumber(target:GetAttribute("PetTier")) or 1
+		local variant = target:GetAttribute("PetVariant") or "Normal"
+		local dps = tonumber(target:GetAttribute("PetDPS")) or definition.BaseDPS
+		table.insert(lines, definition.DisplayName)
+		table.insert(lines, string.format("%s  |  Tier %d  |  %s", rarity, tier, variant))
+		local combatLine = string.format("%s  |  DPS %.1f", definition.Element, dps)
+		if not ownSlot then
+			combatLine = combatLine .. string.format("  |  Slot %d", slotIndex)
+		end
+		table.insert(lines, combatLine)
+	elseif ownSlot then
+		if unlocked then
+			table.insert(lines, "Leer – Pet im Inventar einsetzen")
+		else
+			table.insert(lines, "Noch nicht freigeschaltet")
+		end
+	end
+
+	content.Text = table.concat(lines, "\n")
+	panel.Size = UDim2.new(0, 420, 0, math.max(92, 26 + #lines * 24))
 	panel.Visible = true
 end
 
@@ -89,12 +108,13 @@ local function updateTooltip()
 		camera.CFrame.LookVector * GameConfig.Slots.TooltipDistance,
 		params
 	)
-	local target = hit and findPetVisual(hit.Instance) or nil
-	if not target then
+	local slot = hit and findAncestorWithAttribute(hit.Instance, "SlotModel") or nil
+	local target = hit and findPetVisual(hit.Instance, slot) or nil
+	if not slot and not target then
 		hideTooltip()
 		return
 	end
-	renderTooltip(target)
+	renderTooltip(target, slot)
 end
 
 local function createInterface()
@@ -109,7 +129,7 @@ local function createInterface()
 	panel.Name = "Panel"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.new(0.5, 0, 0.82, 0)
-	panel.Size = UDim2.new(0, 380, 0, 92)
+	panel.Size = UDim2.new(0, 420, 0, 92)
 	panel.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
 	panel.BackgroundTransparency = 0.12
 	panel.BorderSizePixel = 0

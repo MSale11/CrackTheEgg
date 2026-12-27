@@ -68,6 +68,20 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers)
 		assertEqual(PetCombatMath.normalizeSlotIndex(11, 10), nil)
 	end
 
+	function tests.slotUnlockTextMatchesImplementedRequirements()
+		assertEqual(PetCombatMath.getSlotUnlockText(1, GameConfig), "Erster Hatch")
+		assertEqual(PetCombatMath.getSlotUnlockText(2, GameConfig), "250 Coins")
+		assertEqual(PetCombatMath.getSlotUnlockText(3, GameConfig), "750 Coins")
+		assertEqual(PetCombatMath.getSlotUnlockText(4, GameConfig), "10 Hatches insgesamt")
+		assertEqual(PetCombatMath.getSlotUnlockText(5, GameConfig), "35 Hatches insgesamt")
+		assertEqual(PetCombatMath.getSlotUnlockText(6, GameConfig), "75 Hatches insgesamt")
+		assertEqual(PetCombatMath.getSlotUnlockText(7, GameConfig), "Rebirth 2")
+		assertEqual(PetCombatMath.getSlotUnlockText(8, GameConfig), "Rebirth 2")
+		assertEqual(PetCombatMath.getSlotUnlockText(9, GameConfig), "Rebirth 4")
+		assertEqual(PetCombatMath.getSlotUnlockText(10, GameConfig), "Rebirth 6")
+		assertEqual(PetCombatMath.getSlotUnlockText(11, GameConfig), "Ungültiger Slot")
+	end
+
 	function tests.equippedPetCountHonorsUnlocksAndUniqueUid()
 		local data = {
 			pets = { { uid = "a" }, { uid = "b" }, { uid = "c" } },
