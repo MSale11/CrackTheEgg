@@ -203,6 +203,7 @@ local function getStateForPlayer(player)
 		averageTier = poolResult.averageTier,
 		effectiveTier = poolResult.effectiveTier,
 		aimPosition = target and target.layerPosition or nil,
+		layerSize = target and target.layerSize or nil,
 		weakspotPosition = target and target.weakspotPosition or nil,
 		coins = data.coins,
 		shards = data.shards,

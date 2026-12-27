@@ -32,6 +32,34 @@ function TurretMathSpec.run(TurretMath)
 		assertEqual(reason, "SeatOccupied")
 	end
 
+	function tests.projectionDistanceNormalizesDirection()
+		local distance = TurretMath.getProjectionDistance(
+			{ X = 0, Y = 0, Z = 0 },
+			{ X = 0, Y = 0, Z = 2 },
+			{ X = 0, Y = 0, Z = 10 },
+			100
+		)
+		assertEqual(distance, 10)
+	end
+
+	function tests.projectionRejectsInvalidGeometry()
+		local origin = { X = 0, Y = 0, Z = 0 }
+		local forward = { X = 0, Y = 0, Z = 1 }
+		assertEqual(TurretMath.getProjectionDistance(origin, forward, { X = 0, Y = 0, Z = -10 }, 100), nil)
+		assertEqual(TurretMath.getProjectionDistance(origin, forward, { X = 0, Y = 0, Z = 1000 }, 100), nil)
+		assertEqual(TurretMath.getProjectionDistance(origin, { X = 0, Y = 0, Z = 0 }, { X = 0, Y = 0, Z = 10 }, 100), nil)
+		assertEqual(TurretMath.getProjectionDistance(origin, forward, { X = 0 / 0, Y = 0, Z = 10 }, 100), nil)
+	end
+
+	function tests.dismountRequiresSeatPartAndOccupantClear()
+		local seat = {}
+		local humanoid = {}
+		assertEqual(TurretMath.isDismountComplete(seat, nil), false)
+		assertEqual(TurretMath.isDismountComplete(nil, humanoid), false)
+		assertEqual(TurretMath.isDismountComplete(seat, humanoid), false)
+		assertEqual(TurretMath.isDismountComplete(nil, nil), true)
+	end
+
 	return tests
 end
 

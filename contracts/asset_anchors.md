@@ -42,7 +42,7 @@ Jedes Slot-Modell repliziert `SlotIndex`, `OwnerUserId` und `VisualScale`. Ein b
 
 ## Turret-Zielung
 
-`TurretClient` zeigt das Fadenkreuz nur während eines gültigen Sitzes. Ein zentrierter Kamera-Raycast akzeptiert ausschließlich Treffer auf Nachkommen des aktiven `EggBoss`; der eigene Charakter und alle `CannonPad_<userId>`-Modelle sind ausgeschlossen. Linksklick, R2, F und der mobile FEUER-Button senden denselben `FireCannon`-Trefferpunkt. Die serverseitige Ellipsoid-, Distanz- und Sichtlinienprüfung ist in `contracts/remotes_and_schemas.md` verbindlich beschrieben.
+`TurretClient` zeigt das Fadenkreuz nur während eines gültigen Sitzes. Ein zentrierter Kamera-Raycast akzeptiert direkte Treffer auf Nachkommen des aktiven `EggBoss`; der eigene Charakter und alle `CannonPad_<userId>`-Modelle sind ausgeschlossen. Als Fallback projiziert `TurretMath.getProjectionDistance` den replizierten Schichtmittelpunkt auf denselben Strahl und prüft das Ergebnis gegen `layerSize`. Linksklick, R2, F und der mobile FEUER-Button senden denselben `FireCannon`-Trefferpunkt. Die serverseitige Ellipsoid-, Distanz- und Sichtlinienprüfung ist in `contracts/remotes_and_schemas.md` verbindlich beschrieben. Der FEUER-Button ist nicht selektierbar; die Inventar-Navigation wird beim Schließen deaktiviert und `GuiService.SelectedObject` geleert, damit WASD und Gamepad-Steuerung nicht im UI-Fokus bleiben.
 
 ## Pet-Tooltip
 

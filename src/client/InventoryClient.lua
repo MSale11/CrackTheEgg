@@ -262,12 +262,13 @@ end
 
 local function setOpen(open)
 	panel.Visible = open
+	GuiService.AutoSelectGuiEnabled = open and UserInputService.GamepadEnabled
 	toggleButton.Text = if open then "Inventar schließen" else string.format("Inventar (%d)", latestInventory and latestInventory.inventoryCount or 0)
 	if open then
 		renderInventory()
 		GuiService.SelectedObject = closeButton
 	else
-		GuiService.SelectedObject = toggleButton
+		GuiService.SelectedObject = nil
 	end
 end
 
@@ -410,12 +411,14 @@ function InventoryClient.init()
 	end
 	initialized = true
 	createInterface()
-	GuiService.AutoSelectGuiEnabled = true
-	if UserInputService.GamepadEnabled then
-		GuiService.SelectedObject = toggleButton
-	end
+	GuiService.AutoSelectGuiEnabled = false
+	GuiService.SelectedObject = nil
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(applyInventory)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if input.KeyCode == Enum.KeyCode.ButtonY and (not gameProcessed or panel.Visible) then
+			setOpen(not panel.Visible)
+			return
+		end
 		if not gameProcessed and input.KeyCode == Enum.KeyCode.I then
 			setOpen(not panel.Visible)
 		end

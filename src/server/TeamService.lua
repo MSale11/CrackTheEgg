@@ -232,13 +232,32 @@ local function onSeatOccupantChanged(userId)
 	end
 end
 
+local function connectSeatedEvent(player, station)
+	if station.seatedConnection then
+		station.seatedConnection:Disconnect()
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		station.seatedConnection = humanoid.Seated:Connect(function()
+			task.defer(function()
+				if stations[player.UserId] == station then
+					TeamService.SeatingChanged:Fire(player)
+				end
+			end)
+		end)
+	end
+end
+
 function TeamService.attachPlayer(player)
 	local station = TeamService.createStation(player)
+	connectSeatedEvent(player, station)
 	teleportToStation(player, station)
 	restorePetVisuals(player, station)
 	if not station.characterConnection then
 		station.characterConnection = player.CharacterAdded:Connect(function()
 			task.defer(function()
+				connectSeatedEvent(player, station)
 				teleportToStation(player, station)
 				restorePetVisuals(player, station)
 			end)
@@ -336,6 +355,7 @@ function TeamService.createStation(player)
 		slots = slots,
 		characterConnection = nil,
 		seatConnection = nil,
+		seatedConnection = nil,
 		promptConnection = nil,
 	}
 	stations[userId].seatConnection = seat:GetPropertyChangedSignal("Occupant"):Connect(function()
@@ -357,6 +377,9 @@ function TeamService.removePlayer(player)
 	end
 	if station.seatConnection then
 		station.seatConnection:Disconnect()
+	end
+	if station.seatedConnection then
+		station.seatedConnection:Disconnect()
 	end
 	if station.promptConnection then
 		station.promptConnection:Disconnect()
@@ -403,6 +426,48 @@ function TeamService.isPlayerSeated(player)
 	return station ~= nil and humanoid ~= nil and humanoid.SeatPart == station.seat and station.seat.Occupant == humanoid
 end
 
+local function waitForSeated(player)
+	for _ = 1, 40 do
+		if TeamService.isPlayerSeated(player) then
+			return true
+		end
+		task.wait(0.05)
+	end
+	return TeamService.isPlayerSeated(player)
+end
+
+local function waitForDismount(humanoid, seat)
+	for _ = 1, 40 do
+		if TurretMath.isDismountComplete(humanoid.SeatPart, seat.Occupant) then
+			return true
+		end
+		task.wait(0.05)
+	end
+	return TurretMath.isDismountComplete(humanoid.SeatPart, seat.Occupant)
+end
+
+local function destroySeatWelds(seat, character)
+	for _, parent in ipairs({ seat, character }) do
+		for _, descendant in ipairs(parent:GetDescendants()) do
+			if descendant.Name == "SeatWeld" and (descendant:IsA("Weld") or descendant:IsA("WeldConstraint")) then
+				descendant:Destroy()
+			end
+		end
+	end
+end
+
+local function restoreAfterDismount(station, humanoid, root)
+	root.Anchored = false
+	local spawnPosition = station.model:GetAttribute("SpawnPosition")
+	if spawnPosition then
+		root.CFrame = CFrame.lookAt(spawnPosition + Vector3.new(0, 2, 0), bossPosition())
+	end
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
+	humanoid.Jump = false
+	humanoid:ChangeState(Enum.HumanoidStateType.Running)
+end
+
 function TeamService.toggleSeat(player)
 	local station = TeamService.createStation(player)
 	local character = player.Character
@@ -419,7 +484,17 @@ function TeamService.toggleSeat(player)
 	)
 	if action == "stand" then
 		humanoid.Sit = false
+		destroySeatWelds(station.seat, character)
+		root.Anchored = false
 		humanoid.Jump = true
+		local standing = waitForDismount(humanoid, station.seat)
+		if not standing then
+			humanoid.Jump = false
+			warn("[Team] Dismount timeout for " .. tostring(player.UserId))
+			TeamService.SeatingChanged:Fire(player)
+			return { ok = false, reason = "DismountFailed" }
+		end
+		restoreAfterDismount(station, humanoid, root)
 		TeamService.SeatingChanged:Fire(player)
 		return { ok = true, seated = false }
 	end
@@ -432,8 +507,7 @@ function TeamService.toggleSeat(player)
 	if not ok then
 		return { ok = false, reason = "SeatRejected", message = tostring(err) }
 	end
-	task.wait(0.1)
-	local seated = TeamService.isPlayerSeated(player)
+	local seated = waitForSeated(player)
 	TeamService.SeatingChanged:Fire(player)
 	if not seated then
 		return { ok = false, reason = "SeatCooldown" }

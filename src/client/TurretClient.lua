@@ -2,9 +2,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local BossMath = require(Shared.BossMath)
+local TurretMath = require(Shared.TurretMath)
 local Remotes = require(Shared.Remotes)
 
 local TurretClient = {}
@@ -19,6 +22,7 @@ local fireHeld = false
 local mobileHeld = false
 local lastAttempt = 0
 local lastAimUpdate = 0
+local noticeUntil = 0
 local wasSeated = false
 local initialized = false
 
@@ -55,6 +59,8 @@ local function renderState(state)
 	setHudVisible(seated)
 	if seated and not wasSeated then
 		snapCameraToTarget()
+	elseif not seated and wasSeated and GuiService.SelectedObject == fireButton then
+		GuiService.SelectedObject = nil
 	end
 	wasSeated = seated
 end
@@ -92,11 +98,28 @@ local function getAim()
 	if hit and boss:IsAncestorOf(hit.Instance) then
 		return hit.Position
 	end
+	local center = latestState.aimPosition
+	local size = latestState.layerSize
+	if not center or not size then
+		return nil
+	end
+	local direction = ray.Direction.Unit
+	local distance = TurretMath.getProjectionDistance(ray.Origin, direction, center, GameConfig.Turret.AimRayDistance)
+	if not distance then
+		return nil
+	end
+	local projected = ray.Origin + direction * distance
+	if BossMath.isAimOnLayer(projected, center, size, GameConfig.Boss.AimTolerance) then
+		return projected
+	end
 	return nil
 end
 
 local function updateCrosshair()
 	if not latestState or not latestState.seated then
+		return
+	end
+	if os.clock() < noticeUntil then
 		return
 	end
 	local aim = getAim()
@@ -120,12 +143,20 @@ local function attemptFire()
 		return false
 	end
 	lastAttempt = now
-	if not latestState or not latestState.seated or not latestState.active then
+	if not latestState or not latestState.seated then
+		targetLabel.Text = "Erst auf den Turret setzen"
+		noticeUntil = now + 1
+		return false
+	end
+	if not latestState.active then
+		targetLabel.Text = "Kein aktives Ei"
+		noticeUntil = now + 1
 		return false
 	end
 	local aim = getAim()
 	if not aim then
-		targetLabel.Text = "Ei anvisieren"
+		targetLabel.Text = "Ei mit dem Fadenkreuz treffen"
+		noticeUntil = now + 0.75
 		return false
 	end
 	Remotes.waitFor("FireCannon"):FireServer({ aimPosition = aim })
@@ -201,6 +232,7 @@ local function createInterface()
 	fireButton.TextSize = 20
 	fireButton.Text = "FEUER"
 	fireButton.Visible = false
+	fireButton.Selectable = false
 	fireButton.Parent = gui
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
@@ -227,6 +259,11 @@ function TurretClient.init()
 	initialized = true
 	createInterface()
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(renderState)
+	Remotes.waitFor("Notice").OnClientEvent:Connect(function(notice)
+		noticeUntil = os.clock() + 2
+		targetLabel.Text = notice.message
+		setCrosshairColor(Color3.fromRGB(248, 113, 113))
+	end)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		if gameProcessed then
 			return

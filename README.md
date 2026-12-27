@@ -24,9 +24,9 @@ Unter [`assets/generated/`](assets/generated/README.md) liegen die originalen P0
 
 ## Steuerung und Inventar
 
-- **Turret setzen**: **E** am `TurretSeat` oder den Button im Debug-Fenster verwenden. Im Sitz erscheint ein Fadenkreuz und die Kamera wird zunächst auf das Ei ausgerichtet.
-- **Feuern**: Das Ei mit der Bildmitte treffen und **linke Maustaste** drücken oder halten. Alternativen sind **R2** am Gamepad, **F** auf der Tastatur und der mobile **FEUER**-Button. Der Server prüft jeden Treffer gegen die aktive Ei-Schicht.
-- **Inventar**: **I** oder den Button **Inventar** öffnen. Nicht ausgerüstete Pets bleiben hier erhalten. **Ausrüsten** wählt den ersten freien freigeschalteten Slot; **Ablegen** entfernt das Pet nur vom Podest. Der Button unter der Liste schaltet den nächsten Slot nach Coins, Hatch-Meilenstein oder Rebirth-Anforderung frei.
+- **Turret setzen**: **E** am `TurretSeat` oder den Button im Debug-Fenster verwenden. Im Sitz erscheint ein Fadenkreuz und die Kamera wird zunächst auf das Ei ausgerichtet. Beim Absteigen werden `SeatWeld`, `SeatPart` und `Occupant` geprüft; erst danach werden Position, Physik und WASD-Steuerung wieder freigegeben.
+- **Feuern**: Das Ei mit der Bildmitte treffen und **linke Maustaste** drücken oder halten. Alternativen sind **R2** am Gamepad, **F** auf der Tastatur und der mobile **FEUER**-Button. Der Server prüft jeden Treffer gegen die aktive Ei-Schicht. Ablehnungen wie „Ei nicht getroffen“, „außer Reichweite“ oder „Sichtlinie blockiert“ erscheinen unter dem Fadenkreuz.
+- **Inventar**: **I**, **Y** am Gamepad oder den Button **Inventar** öffnen. Die GUI-Navigation ist nur bei geöffnetem Inventar aktiv und gibt die Steuerung beim Schließen wieder frei. Nicht ausgerüstete Pets bleiben hier erhalten. **Ausrüsten** wählt den ersten freien freigeschalteten Slot; **Ablegen** entfernt das Pet nur vom Podest. Der Button unter der Liste schaltet den nächsten Slot nach Coins, Hatch-Meilenstein oder Rebirth-Anforderung frei.
 - **Pet-Tooltip**: Ein besetztes Pet oder seinen Slot in der Bildmitte ansehen. Bis 120 Studs Entfernung erscheinen Name, Seltenheit, Tier, Variante, Element, tatsächlicher DPS und Slot. Leere Slots und verdeckte Pets zeigen keinen Tooltip.
 
 Die acht Stationen stehen in einem 2×4-Raster. Die zehn Slots pro Station sind 5,5× skaliert und in zwei Reihen mit fünf Slots sowie vergrößerten Abständen angeordnet; die Pet-Darstellung skaliert proportional mit.

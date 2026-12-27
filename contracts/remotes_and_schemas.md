@@ -13,7 +13,7 @@ Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload
 }
 ```
 
-Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, endliche Vektorwerte, aktiver Turret-Sitz, aktiver Zyklus, Cooldown, maximale Distanz und eine Raycast-Sichtlinie. `aimPosition` muss innerhalb der aktiven Schicht-Ellipsoid einschließlich `AimTolerance` liegen; dadurch zählen sichtbare Treffer auf der gesamten großen Schale und nicht nur in der Mitte. Vor dem Schuss richtet der Server die Kanone auf diesen Punkt aus. Ein Weakspot-Treffer wird ausschließlich aus der Distanz zum server-eigenen `Boss_WeakspotAnchor` bestimmt. Der Client verwendet für Maus, Gamepad, Tastatur und Touch denselben Remote.
+Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, endliche Vektorwerte, aktiver Turret-Sitz, aktiver Zyklus, Cooldown, maximale Distanz und eine Raycast-Sichtlinie. `aimPosition` muss innerhalb der aktiven Schicht-Ellipsoid einschließlich `AimTolerance` liegen; dadurch zählen sichtbare Treffer auf der gesamten großen Schale und nicht nur in der Mitte. Vor dem Schuss richtet der Server die Kanone auf diesen Punkt aus. Ein Weakspot-Treffer wird ausschließlich aus der Distanz zum server-eigenen `Boss_WeakspotAnchor` bestimmt. Der Client verwendet für Maus, Gamepad, Tastatur und Touch denselben Remote. Schlägt der direkte Client-Raycast fehl, projiziert `TurretMath.getProjectionDistance` den Schichtmittelpunkt auf den Kamerastrahl; das Ergebnis wird clientseitig gegen `layerSize` und erneut serverseitig gegen die Ellipsoid geprüft. Ablehnungen werden als `InvalidPayload`, `NoActiveBoss`, `InvalidAim`, `OutOfRange`, `Blocked` oder `ShotError` über `Notice` gemeldet; der normale Cooldown wird nicht als Fehler angezeigt.
 
 ### `SubmitEgg` — RemoteFunction
 
@@ -45,7 +45,7 @@ Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Da
 { ok = boolean, seated = boolean?, reason = string? }
 ```
 
-Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Das eigentliche Sitzen erfolgt über `Seat:Sit`; Aufstehen über `Humanoid.Sit = false` und Springen. Roblox-eigene Sitz-Cooldowns können eine erneute Aktivierung kurzzeitig ablehnen (`SeatCooldown`).
+Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Das eigentliche Sitzen erfolgt über `Seat:Sit` und wird bis zu zwei Sekunden auf `SeatPart` und `Occupant` verifiziert. Beim Absteigen werden gezielt `SeatWeld`-Instanzen zerstört; erst wenn `TurretMath.isDismountComplete` sowohl `SeatPart = nil` als auch `Occupant = nil` bestätigt, werden Root-Physik, Position und Humanoid-State wiederhergestellt. Erst dann gilt der Toggle als erfolgreich. Timeouts liefern `SeatCooldown` beziehungsweise `DismountFailed`. `Humanoid.Seated` löst zusätzlich eine Statusaktualisierung aus.
 
 ### `EquipPet` — RemoteFunction
 
@@ -115,6 +115,7 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
     averageTier = number,
     effectiveTier = number,
     aimPosition = Vector3?,
+    layerSize = Vector3?,
     weakspotPosition = Vector3?,
     coins = number,
     shards = number,

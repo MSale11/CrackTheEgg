@@ -89,11 +89,21 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 **DoD:** Ein Spieler kann Pets zwischen Inventar und Podesten wechseln, mit den verfügbaren Eingaben auf sichtbare Ei-Bereiche feuern und den langsameren Pet-plus-Turret-Loop spielen.
 
+### CH-009 — Regression: Feuern und Absteigen
+
+- [x] Direkter Ei-Raycast mit unit-getesteter Strahlprojektion als Fallback; weiterhin serverseitige Ellipsoid-, Distanz- und Sichtlinienprüfung.
+- [x] Schuss-Ablehnungen als sichtbare Notices für ungültiges Ziel, fehlenden Boss, Reichweite, Blockierung und Laufzeitfehler.
+- [x] Absteigen zerstört gezielt `SeatWeld` und wartet auf `SeatPart = nil` sowie `Occupant = nil`, statt sofort Erfolg zu melden.
+- [x] Root-Physik, sichere Position, Geschwindigkeit und Humanoid-State werden erst nach bestätigtem Absteigen wiederhergestellt.
+- [x] `Humanoid.Seated` aktualisiert den replizierten Sitzstatus auch bei Übergängen und Respawn.
+- [x] FEUER-Button nicht selektierbar; Inventar-Auto-Navigation und GUI-Fokus werden beim Schließen freigegeben, Gamepad-Y öffnet das Inventar.
+- [ ] Studio-Regressionstest: Schuss trifft und HP sinkt, Fehlermeldungen erscheinen, Absteigen stellt WASD/Gamepad-Steuerung zuverlässig wieder her.
+
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 32 Standalone-Tests und Luau-Syntaxcheck für 27 Source-/Testdateien ausführen.
-- [x] 63 Requires in der gebauten Place auflösen, davon 27 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
+- [x] 35 Standalone-Tests und Luau-Syntaxcheck für 27 Source-/Testdateien ausführen.
+- [x] 65 Requires in der gebauten Place auflösen, davon 27 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
 - [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.

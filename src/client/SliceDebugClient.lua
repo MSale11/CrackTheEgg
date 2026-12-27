@@ -60,14 +60,15 @@ local function toggleSeat()
 		setMessage("SeatUnavailable: " .. tostring(result))
 		return
 	end
+	task.spawn(refresh)
 	if result.ok then
-		refresh()
 		return
 	end
 	local messages = {
 		TooFar = "Geh näher an deinen Turret",
 		SeatOccupied = "Der Sitz ist bereits belegt",
 		SeatCooldown = "Roblox-Sitzpause: kurz warten und erneut versuchen",
+		DismountFailed = "Absteigen nicht bestätigt (Details im Server-Output)",
 		NoCharacter = "Dein Charakter ist noch nicht bereit",
 	}
 	setMessage(messages[result.reason] or result.reason or "Sitzen fehlgeschlagen")

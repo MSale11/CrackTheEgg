@@ -52,6 +52,7 @@ end
 
 local function fire(player, payload)
 	if not Remotes.validate(payload, Remotes.getDefinition("FireCannon")) then
+		remotes.Notice:FireClient(player, { code = "InvalidPayload", message = "Ungültige Schussanfrage" })
 		return
 	end
 	if GameConfig.Turret.RequireSeatToFire and not TeamService.isPlayerSeated(player) then
@@ -60,6 +61,7 @@ local function fire(player, payload)
 	end
 	local target = HatchPoolService.getTargetInfo()
 	if not target then
+		remotes.Notice:FireClient(player, { code = "NoActiveBoss", message = "Kein aktives Ei" })
 		return
 	end
 	local data = DataManager.getData(player)
@@ -70,19 +72,22 @@ local function fire(player, payload)
 	end
 
 	if not BossMath.isFiniteVector(payload.aimPosition) then
+		remotes.Notice:FireClient(player, { code = "InvalidAim", message = "Ungültige Zielposition" })
 		return
 	end
 	local weakspotDistance = (payload.aimPosition - target.weakspotPosition).Magnitude
 	if not BossMath.isAimOnLayer(payload.aimPosition, target.layerPosition, target.layerSize, GameConfig.Boss.AimTolerance) then
+		remotes.Notice:FireClient(player, { code = "InvalidAim", message = "Das Fadenkreuz trifft das aktive Ei nicht" })
 		return
 	end
 	TeamService.aimCannon(player, payload.aimPosition)
 	local muzzle = TeamService.getMuzzlePosition(player)
 	if (payload.aimPosition - muzzle).Magnitude > GameConfig.Boss.MaxAimDistance then
+		remotes.Notice:FireClient(player, { code = "OutOfRange", message = "Ziel außer Reichweite" })
 		return
 	end
 	if not hasLineOfSight(player, muzzle, payload.aimPosition, target.model) then
-		remotes.Notice:FireClient(player, { code = "Blocked", message = "Line of sight blocked" })
+		remotes.Notice:FireClient(player, { code = "Blocked", message = "Sichtlinie zum Ei blockiert" })
 		return
 	end
 
@@ -127,6 +132,7 @@ function CannonService.init()
 		local ok, err = pcall(fire, player, payload)
 		if not ok then
 			warn("[Cannon] Shot rejected: " .. tostring(err))
+			remotes.Notice:FireClient(player, { code = "ShotError", message = "Schussfehler (Details im Server-Output)" })
 		end
 	end)
 	remotes.UpgradeCannon.OnServerInvoke = function(player, payload)
