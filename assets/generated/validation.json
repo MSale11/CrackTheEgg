@@ -1,0 +1,217 @@
+{
+  "status": "passed",
+  "assets": [
+    {
+      "name": "Cannon",
+      "meshes": 2,
+      "triangles": 1328,
+      "anchors": [
+        "Cannon",
+        "Cannon_Muzzle",
+        "Cannon_Pivot"
+      ],
+      "dimensions": [
+        3.1599998474121094,
+        4.4700000286102295,
+        2.310000663997698
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "ShellLayer_1",
+      "meshes": 1,
+      "triangles": 1256,
+      "anchors": [
+        "Boss_WeakspotAnchor",
+        "ShellLayer_1"
+      ],
+      "dimensions": [
+        2.4999996423721313,
+        2.500000476837158,
+        4.100000347942114
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "ShellLayer_2",
+      "meshes": 1,
+      "triangles": 1452,
+      "anchors": [
+        "Boss_WeakspotAnchor",
+        "ShellLayer_2"
+      ],
+      "dimensions": [
+        3.378425121307373,
+        3.444717526435852,
+        3.5670004300773144
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "ShellLayer_3",
+      "meshes": 1,
+      "triangles": 1536,
+      "anchors": [
+        "Boss_CorePetAnchor",
+        "Boss_WeakspotAnchor",
+        "ShellLayer_3"
+      ],
+      "dimensions": [
+        3.14504337310791,
+        3.1657400131225586,
+        3.034000415354967
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "StarterPup",
+      "meshes": 1,
+      "triangles": 1864,
+      "anchors": [
+        "StarterPup"
+      ],
+      "dimensions": [
+        1.55973482131958,
+        3.250518560409546,
+        2.316744014620781
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "EmberPup",
+      "meshes": 1,
+      "triangles": 1524,
+      "anchors": [
+        "EmberPup"
+      ],
+      "dimensions": [
+        1.55973482131958,
+        3.3181796073913574,
+        2.4100004993379116
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "FrostPup",
+      "meshes": 1,
+      "triangles": 1606,
+      "anchors": [
+        "FrostPup"
+      ],
+      "dimensions": [
+        1.55973482131958,
+        3.250518560409546,
+        2.316744014620781
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "VoltPup",
+      "meshes": 1,
+      "triangles": 1493,
+      "anchors": [
+        "VoltPup"
+      ],
+      "dimensions": [
+        1.55973482131958,
+        3.318179488182068,
+        2.316744025796652
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "CrownPup",
+      "meshes": 1,
+      "triangles": 1564,
+      "anchors": [
+        "CrownPup"
+      ],
+      "dimensions": [
+        1.55973482131958,
+        3.2505186796188354,
+        2.5400006026029587
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "VoidPup",
+      "meshes": 1,
+      "triangles": 1516,
+      "anchors": [
+        "VoidPup"
+      ],
+      "dimensions": [
+        3.0,
+        3.2505186796188354,
+        2.4541615694761276
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "CannonPad",
+      "meshes": 1,
+      "triangles": 908,
+      "anchors": [
+        "CannonPad",
+        "PadSpawn"
+      ],
+      "dimensions": [
+        6.0,
+        6.000000238418579,
+        0.7750009417572983
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "PetSlot",
+      "meshes": 1,
+      "triangles": 448,
+      "anchors": [
+        "PetAnchor",
+        "Slot_01"
+      ],
+      "dimensions": [
+        1.6399999856948853,
+        1.6400001645088196,
+        1.1700002098888973
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "HatchConsole",
+      "meshes": 1,
+      "triangles": 584,
+      "anchors": [
+        "HatchConsole",
+        "SubmittedEggAnchor"
+      ],
+      "dimensions": [
+        1.7999999523162842,
+        1.5392794013023376,
+        2.270000333389561
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "StarterPlatform",
+      "meshes": 1,
+      "triangles": 1384,
+      "anchors": [
+        "SpawnAnchor",
+        "StarterPlatform"
+      ],
+      "dimensions": [
+        10.0,
+        10.000000953674316,
+        5.850001692771912
+      ],
+      "status": "passed"
+    }
+  ],
+  "master": {
+    "name": "Starterpack_All_Meshes",
+    "meshes": 15,
+    "triangles": 18463,
+    "status": "passed"
+  }
+}

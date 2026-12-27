@@ -3,8 +3,10 @@
 ## Allgemein
 
 - Alle Anker sind eindeutige Nachkommen des jeweiligen Station-/Boss-Modells.
-- Engine-Code sucht Anker rekursiv über `WaitForChild`/`FindFirstChild`; fehlende Slice-Assets werden durch Platzhalter ersetzt.
-- `Cannon_Pivot` und `Cannon_Muzzle` sind `BasePart` bzw. `Attachment`-kompatible Objekte mit eindeutiger Weltposition. Für den Slice werden `BasePart`-Anker verwendet.
+- Engine-Code sucht Anker rekursiv über `WaitForChild`/`FindFirstChild`.
+- `src/server/AssetFactory.lua` erzeugt die nativen Laufzeitmodelle aus dem Blender-P0-Pack. FBX-/Blend-Dateien bleiben Quellen und werden nicht automatisch geladen.
+- `StarterPlatform` und `BossPlatform` werden als Rojo-JSON-Modelle unter `assets/runtime/` erzeugt und sind vor dem Play-Test unter `Workspace/ColossusHatch-World` sichtbar. `TeamService.ensureWorld` erzeugt nur fehlende Modelle als Fallback.
+- `Cannon_Pivot` und `Cannon_Muzzle` sind `BasePart`-Anker mit eindeutiger Weltposition.
 - Schalen und Weakspots dürfen vom Client nicht zerstört oder in ihrer Position verändert werden. Der Server ist Eigentümer aller Boss-Instanzen.
 - Finale Assets müssen dieselben Namen behalten; ein Umbenennen erfordert ein Sprint-Update in `docs/GDD.md` und diesem Vertrag.
 
@@ -12,27 +14,48 @@
 
 | Name | Typ | Pflicht / Bedeutung |
 | --- | --- | --- |
-| `CannonPad_<userId>` | Model | Wurzel der persönlichen Spieler-Station; finale Assets dürfen stattdessen unter `CannonPad` geführt und dem Spieler zugeordnet werden |
+| `CannonPad_<userId>` | Model | Wurzel der persönlichen Spieler-Station |
 | `Cannon_Pivot` | BasePart | Drehpunkt der Kanone; Server-Referenz für Ausrichtung |
 | `Cannon_Muzzle` | BasePart | Server-eigener Startpunkt für Distanz- und Sichtlinienprüfung |
-| `PetFormation` | Model/Folder | Container der zehn Pet-Sockel |
-| `Slot_01` … `Slot_10` | BasePart | Feste Equip-Anker; führende Null ist verbindlich |
-| `HatchConsole` | BasePart/Model | Brütslot-Interaktion und spätere `T_avg`-/`T_eff`-Anzeige |
+| `TurretSeat` | Seat | Echter Roblox-Sitz mit E-`ProximityPrompt` zum Aufsetzen; Voraussetzung für First-Person und Feuern |
+| `PetFormation` | Folder | Container der zehn Pet-Sockel |
+| `Slot_01` … `Slot_10` | Model | Sockelmodelle; führende Null ist verbindlich |
+| `PetAnchor` | BasePart | Equip-Position innerhalb jedes Slot-Modells |
+| `HatchConsole` | Model | Brütslot-Konsole mit `SubmittedEggAnchor` |
+
+Jedes Slot-Modell repliziert `SlotModel = true`, `SlotIndex`, `OwnerUserId`, `VisualScale`, `Unlocked` und `UnlockText`. `Unlocked` wird aus den serverseitig gespeicherten Daten abgeleitet; `UnlockText` kommt aus derselben `GameConfig` wie die Freischaltprüfung. Ein besetztes Pet-Modell heißt `PetVisual_<petUid>` und repliziert zusätzlich `PetUid`, `PetId`, `PetRarity`, `PetTier`, `PetVariant`, `SlotIndex`, `OwnerUserId`, `PetDPS`, `PetDamage` und `PetAttackInterval`. Der Client nutzt diese Attribute für sein lokales Tooltip; dafür ist kein zusätzlicher Remote erforderlich. Eigene leere Slots haben kein `PetVisual`, zeigen aber trotzdem Slotnummer, Status und Freischaltbedingung. Equip, Unequip, Hatch und Unlock aktualisieren die Slot-Attribute beziehungsweise Pet-Modelle serverseitig.
 
 ## Boss-Arena
 
 | Name | Typ | Pflicht / Bedeutung |
 | --- | --- | --- |
-| `EggBoss` | Model | Server-eigene Boss-Wurzel |
-| `ShellLayer_1` … `ShellLayer_5` | BasePart | Sichtbare Schalen; nur tatsächlich konfigurierte Layer werden erzeugt |
-| `Boss_WeakspotAnchor` | BasePart | Server-eigene Weakspot-Position der aktiven Schicht |
+| `BossPlatform` | Model | Separate statische Bossbühne; `PlatformTop` ist anchored und kollisionsfähig |
+| `EggBoss` | Model | Server-eigene Boss-Wurzel auf der Bossbühne |
+| `ShellLayer_1` … `ShellLayer_5` | BasePart | Primärteil der sichtbaren Schale; nur konfigurierte Layer werden erzeugt |
+| `Boss_WeakspotAnchor` | BasePart | Server-eigene Weakspot-Position innerhalb des aktiven Layer-Modells |
 | `Boss_CorePetAnchor` | BasePart | Pet-Projektion und Hatch-Reveal |
 | `Boss_HPAnchor` | BasePart | Optionaler Welt-HP-Anker für späteres HUD |
 
+## Native Slice-Modelle
+
+`TeamService` erzeugt CannonPad, Kanone, TurretSeat, HatchConsole und zehn Slot-Modelle sowie fehlende Plattform-Fallbacks. `HatchPoolService` erzeugt `EggBoss` mit den konfigurierten Ei-Layern sowie Weakspot-/Core-Ankern. Der Boss-Layer-Maßstab wird mit `GameConfig.Boss.VisualMultiplier = 10` multipliziert; jede Schicht wird mit ihrer Unterkante auf der Bossbühne ausgerichtet. Nur die aktive Schicht ist für Raycasts abfragbar; unsichtbare Schichten setzen `CanQuery = false`. `TeamService.addPet`, `equipPet` und `unequipPet` verwalten die Pet-Modelle an den Slot-Ankern und stellen gespeicherte Pets beim Rejoin wieder her. `PetCombatService` erzeugt temporäre `PetProjectile`-Parts mit `OwnerUserId`, `PetUid`, `SlotIndex`, `CycleId` und `LayerIndex`; sie sind nicht kollidierend und nicht abfragbar. Alle Weltmodelle liegen unter `Workspace.ColossusHatch-World`.
+
+## Turret-Zielung
+
+`TurretClient` zeigt das Fadenkreuz nur während eines gültigen Sitzes. Ein zentrierter Kamera-Raycast akzeptiert direkte Treffer auf Nachkommen des aktiven `EggBoss`; der eigene Charakter und alle `CannonPad_<userId>`-Modelle sind ausgeschlossen. Als Fallback projiziert `TurretMath.getProjectionDistance` den replizierten Schichtmittelpunkt auf denselben Strahl und prüft das Ergebnis gegen `layerSize`. Linksklick, R2, F und der mobile FEUER-Button senden denselben `FireCannon`-Trefferpunkt. Die serverseitige Ellipsoid-, Distanz- und Sichtlinienprüfung ist in `contracts/remotes_and_schemas.md` verbindlich beschrieben. Beim Aufsetzen setzt der Client `CameraMode.LockFirstPerson`, `CameraType.Custom`, ein Humanoid/Root als `CameraSubject`, `MouseBehavior.LockCenter` und `MouseIconEnabled = false`. **E** löst den entprellten Absteig über `ToggleTurretSeat` aus; der Prompt verwendet ebenfalls E zum Aufsetzen und ist während der Sitzbelegung deaktiviert, damit kein doppelter Toggle entsteht. Vor jedem Aufsetzen speichert der Client `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled` in `outsideSeatState`. Beim Absteigen werden genau diese Werte wiederhergestellt; ist das gespeicherte Subject nicht mehr gültig, dient das aktuelle Humanoid/Root als Fallback. Property-Listener auf `CameraMode` und `MouseBehavior` verwenden denselben Snapshot, damit Roblox den vorherigen Zustand nicht anschließend überschreibt. Nur ein unerwartetes `LockCenter` bei einem Snapshot ohne `LockCenter` wird korrigiert; `LockCurrentPosition` der Rechtsklick-Kamera bleibt dynamisch unverändert. Der FEUER-Button ist nicht selektierbar; die Inventar-Navigation wird beim Schließen deaktiviert und `GuiService.SelectedObject` geleert, damit WASD und Gamepad-Steuerung nicht im UI-Fokus bleiben.
+
+## Marktplatz
+
+`Marketplace` wird beim Serverstart als natives Modell unter `Workspace.ColossusHatch-World` erzeugt. Die Bodenposition kommt aus `GameConfig.Marketplace.Position = { X = 0, Y = 0, Z = 70 }`; das PrimaryPart `MarketplaceBase` liegt dadurch mit seiner Mitte bei Y = 0,25 auf der Hauptplattform. Pflicht-Anker sind `MarketplaceBase`, `MarketplaceCounter`, `MarketplaceCounterTop`, `MarketplaceRoof`, `MarketplaceSign`, `MarketplaceSignText` und `MarketplaceAnchor`. Am Counter liegt `MarketplacePrompt` mit **E**, `MaxActivationDistance = 8` und `RequiresLineOfSight = false`. `CannonService` sendet bei `Triggered` ausschließlich an den auslösenden Spieler `MarketplaceOpened`. `MarketplaceClient` lädt dann frische `RequestState`-Daten und berechnet die Anzeige mit `CannonConfig`; Käufe laufen über `UpgradeCannon` und werden serverseitig gegen Coins und Maximallevel geprüft.
+
+## Auto-Turret
+
+`GameConfig.Turret.AutoFireStatMultiplier = 0.8` und `AutoFireTickInterval = 0.1` steuern die Automatik. `cannon.autoFire` ist persistent `0` oder `1` und wird als `autoFire` im State-Snapshot repliziert. `CannonConfig.MaxLevels.AutoFire = 1`; der einmalige Kauf über `UpgradeCannon` kostet `0` Coins. Ein serverseitiger `RunService.Heartbeat` lässt freigeschaltete Spieler unabhängig vom Sitz mit `fireAutomaticPlayers` auf `target.layerPosition` feuern. Dabei gelten dieselben Ellipsoid-, Distanz- und Sichtlinienprüfungen wie beim manuellen Schuss. `lastAutoShots` ist vom manuellen Cooldown getrennt; Schaden wird mit `0.8` multipliziert und der Cooldown durch `0.8` geteilt. Automatikschüsse erhalten keinen Weakspot-Bonus und laufen auch im Sitz mit 80 % weiter. Manuelle Schüsse kommen im Sitz mit vollen Stats, eigenem Cooldown und Weakspot-Treffern zusätzlich hinzu.
+
+## Pet-Tooltip
+
+`PetTooltipClient` wirft höchstens alle 50 ms einen Raycast von der Kamera in Blickrichtung aus. Die Reichweite ist `GameConfig.Slots.TooltipDistance = 120`; der eigene Charakter ist ausgeschlossen und andere Weltgeometrie verdeckt den Tooltip. Über `SlotModel` wird das eigentliche Slot-Modell erkannt; ein passendes Pet wird direkt über `PetUid` oder unter seinem `PetAnchor` gefunden. Eigene leere und gesperrte Slots zeigen Slotnummer, `Unlocked`-Status und `UnlockText`; leere freigeschaltete Slots verweisen zusätzlich auf das Inventar. Besetzte eigene Slots zeigen diese Slot-Daten sowie Name, Seltenheit, Tier, Variante, Element und tatsächlichen DPS. Fremde besetzte Pets behalten die Pet-Anzeige mit Slotnummer, fremde leere Slots bleiben ausgeblendet. Name und Element kommen aus `EggTiers.Pets`; die übrigen Pet-Werte kommen aus den replizierten Attributen. Die Panelhöhe folgt der Zeilenzahl. Die Anzeige ist ausschließlich clientseitig und verändert keine Serverdaten.
+
 ## Weitere Welt-Anker
 
-`FusionStation`, `IndexWall`, Damage-/Hatch-Leaderboards und die Ei-Boss-Arena sind im GDD vorgesehen, aber nicht Teil des Vertical Slice. Ihre Platzhalter dürfen erst mit dem jeweiligen Sprint verbindlich werden.
-
-## Slice-Platzhalter
-
-`TeamService` erzeugt `CannonPad_<userId>`, Kanonen-Anker und zehn Slots. `HatchPoolService` erzeugt `EggBoss`, drei Common-Egg-Schalen sowie Weakspot-/Core-Anker. Platzhalter sind anchored, für Projektile nicht kollidierend und eindeutig im Ordner `Workspace.ColossusHatch-World` auffindbar.
+`FusionStation`, `IndexWall`, Damage-/Hatch-Leaderboards und weitere Arena-Deko sind im GDD vorgesehen, aber nicht Teil des Vertical Slice.

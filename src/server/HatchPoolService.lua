@@ -1,0 +1,601 @@
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local GameConfig = require(Shared.GameConfig)
+local EggTiers = require(Shared.EggTiers)
+local CannonConfig = require(Shared.CannonConfig)
+local HatchMath = require(Shared.HatchMath)
+local BossMath = require(Shared.BossMath)
+local PetCombatMath = require(Shared.PetCombatMath)
+local Remotes = require(Shared.Remotes)
+local DataManager = require(script.Parent.DataManager)
+local TeamService = require(script.Parent.TeamService)
+local AssetFactory = require(script.Parent.AssetFactory)
+
+local HatchPoolService = {}
+local pool = {}
+local boss = nil
+local cycleCounter = 0
+local random = Random.new()
+local remotes = {}
+
+local function getWorld()
+	return TeamService.getWorld()
+end
+
+local function bossPosition()
+	local position = GameConfig.Boss.Position
+	return Vector3.new(position.X, position.Y, position.Z)
+end
+
+local function getBossModel()
+	return getWorld():FindFirstChild("EggBoss")
+end
+
+local function setLayerVisible(layerModel, visible)
+	if not layerModel then
+		return
+	end
+	for _, descendant in ipairs(layerModel:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			descendant.Transparency = if visible then descendant:GetAttribute("BaseTransparency") or 0 else 1
+			if visible then
+				local baseCanQuery = descendant:GetAttribute("BaseCanQuery")
+				descendant.CanQuery = if baseCanQuery == nil then true else baseCanQuery
+			else
+				descendant.CanQuery = false
+			end
+		end
+	end
+end
+
+local function updateWeakspotAnchor()
+	if not boss then
+		return
+	end
+	for index, layerModel in pairs(boss.layerModels) do
+		setLayerVisible(layerModel, index == boss.currentLayer)
+	end
+end
+
+local function createBossVisual()
+	local oldModel = getBossModel()
+	if oldModel then
+		oldModel:Destroy()
+	end
+	local model = Instance.new("Model")
+	model.Name = "EggBoss"
+	model:SetAttribute("VisualMultiplier", GameConfig.Boss.VisualMultiplier)
+	boss.layerModels = {}
+	local center = bossPosition()
+	for index in ipairs(boss.layers) do
+		local baseScale = GameConfig.Boss.BaseLayerScale - (index - 1) * GameConfig.Boss.LayerScaleStep
+		local scale = baseScale * GameConfig.Boss.VisualMultiplier
+		local layerModel = AssetFactory.createEggShell(index, scale)
+		layerModel.Parent = model
+		local layerCenter = Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + 2.05 * scale, center.Z)
+		layerModel:PivotTo(CFrame.new(layerCenter))
+		boss.layerModels[index] = layerModel
+	end
+	local core = Instance.new("Part")
+	core.Name = "Boss_CorePetAnchor"
+	core.Size = Vector3.new(0.5, 0.5, 0.5)
+	core.CFrame = CFrame.new(center)
+	core.Transparency = 1
+	core.Anchored = true
+	core.CanCollide = false
+	core.CanQuery = false
+	core.Parent = model
+	model.Parent = getWorld()
+	updateWeakspotAnchor()
+end
+
+local function buildEntries()
+	local entries = {}
+	for userId, entry in pairs(pool) do
+		if entry.connected then
+			local egg = EggTiers.getEgg(entry.eggId)
+			if egg then
+				entry.userId = userId
+				entry.tier = egg.Tier
+				entry.eligible = entry.damage > 0 or entry.eggId ~= nil
+				table.insert(entries, entry)
+			end
+		end
+	end
+	return entries
+end
+
+local function addFallbackEntries(entries)
+	if #entries > 0 then
+		return entries
+	end
+	for _, player in ipairs(Players:GetPlayers()) do
+		local userId = player.UserId
+		local entry = pool[userId]
+		if not entry then
+			entry = { damage = 0 }
+			pool[userId] = entry
+		end
+		entry.userId = userId
+		entry.player = player
+		entry.connected = true
+		entry.eggId = GameConfig.FreeFallbackEggId
+		entry.tier = EggTiers.getEgg(entry.eggId).Tier
+		entry.damage = 0
+		entry.eligible = true
+		entry.free = true
+		table.insert(entries, entry)
+	end
+	return entries
+end
+
+local function consumeEntries(entries)
+	for _, entry in ipairs(entries) do
+		local player = Players:GetPlayerByUserId(entry.userId)
+		if player then
+			DataManager.updatePlayer(player, function(data)
+				local egg = EggTiers.getEgg(entry.eggId)
+				local available = data.eggs[entry.eggId] or 0
+				if available > 0 then
+					entry.free = false
+				end
+				if not entry.free and available <= 0 and not egg.Free then
+					entry.eggId = GameConfig.FreeFallbackEggId
+					entry.free = true
+				end
+				if not entry.free and not egg.Free then
+					data.eggs[entry.eggId] = available - 1
+				end
+				entry.tier = EggTiers.getEgg(entry.eggId).Tier
+				entry.pity = data.pity
+				data.submittedEggId = entry.eggId
+			end)
+		end
+	end
+end
+
+local function getTargetInfo()
+	if not boss or not boss.active then
+		return nil
+	end
+	local model = getBossModel()
+	local layer = boss.layers[boss.currentLayer]
+	local layerModel = boss.layerModels[boss.currentLayer]
+	local layerPart = layerModel and layerModel.PrimaryPart
+	local weakspot = layerModel and layerModel:FindFirstChild("Boss_WeakspotAnchor", true)
+	if not model or not layerPart or not weakspot then
+		return nil
+	end
+	return {
+		model = model,
+		cycleId = boss.cycleId,
+		layerIndex = boss.currentLayer,
+		layerName = layer.name,
+		layerPosition = layerPart.Position,
+		layerSize = layerPart.Size,
+		element = layer.element or "Neutral",
+		weakspotPosition = weakspot.Position,
+	}
+end
+
+function HatchPoolService.getTargetInfo()
+	return getTargetInfo()
+end
+
+local function getStateForPlayer(player)
+	local data = DataManager.getData(player)
+	local target = getTargetInfo()
+	local layer = boss and boss.layers[boss.currentLayer]
+	local poolResult = if boss then HatchMath.calculatePool(boss.participants, GameConfig.Coop) else HatchMath.calculatePool(buildEntries(), GameConfig.Coop)
+	return {
+		cycleId = boss and boss.cycleId or 0,
+		active = boss ~= nil and boss.active,
+		tier = boss and boss.tier or GameConfig.Coop.MinTier,
+		layer = boss and boss.currentLayer or 0,
+		layerCount = boss and #boss.layers or 0,
+		hp = layer and layer.hp or 0,
+		maxHP = layer and layer.maxHP or 0,
+		totalHP = boss and boss.totalHP or 0,
+		petCount = boss and boss.petCount or 0,
+		averageTier = poolResult.averageTier,
+		effectiveTier = poolResult.effectiveTier,
+		aimPosition = target and target.layerPosition or nil,
+		layerSize = target and target.layerSize or nil,
+		weakspotPosition = target and target.weakspotPosition or nil,
+		coins = data.coins,
+		shards = data.shards,
+		pity = data.pity,
+		totalHatches = data.totalHatches,
+		caliber = data.cannon.caliber,
+		fireRate = data.cannon.fireRate,
+		shellBreaker = data.cannon.shellBreaker,
+		autoFire = data.cannon.autoFire,
+		submittedEggId = data.submittedEggId,
+		seated = TeamService.isPlayerSeated(player),
+		armorCrackActive = boss ~= nil and os.clock() < boss.armorCrackUntil,
+		weakspotMarkActive = boss ~= nil and os.clock() < boss.weakspotMarkUntil,
+	}
+end
+
+local function broadcastState()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local ok, state = pcall(getStateForPlayer, player)
+		if ok then
+			remotes.StateChanged:FireClient(player, state)
+		end
+	end
+end
+
+local broadcastQueued = false
+local function queueBroadcast()
+	if broadcastQueued then
+		return
+	end
+	broadcastQueued = true
+	task.delay(0.1, function()
+		broadcastQueued = false
+		broadcastState()
+	end)
+end
+
+local function grantReward(player, reward)
+	DataManager.updatePlayer(player, function(data)
+		data.shards += reward.compensationShards
+		data.pity = reward.pityAfter
+		data.totalHatches += 1
+		data.highestEggTier = math.max(data.highestEggTier, reward.tier)
+	end)
+	local slot = TeamService.addPet(player, {
+		uid = reward.petUid,
+		petId = reward.petId,
+		rarity = reward.rarity,
+		tier = reward.tier,
+		variant = reward.variant,
+		acquiredAt = reward.acquiredAt,
+	})
+	reward.slot = slot
+	remotes.HatchResult:FireClient(player, reward)
+	task.spawn(DataManager.savePlayer, player)
+end
+
+local function claimPendingRewards(player)
+	local rewards = {}
+	DataManager.updatePlayer(player, function(data)
+		rewards = data.pendingRewards
+		data.pendingRewards = {}
+	end)
+	for _, reward in ipairs(rewards) do
+		grantReward(player, reward)
+	end
+end
+
+local function finishHatch()
+	local finished = boss
+	finished.active = false
+	local poolResult = HatchMath.calculatePool(finished.participants, GameConfig.Coop)
+	local tierConfig = EggTiers.getTier(poolResult.effectiveTier)
+
+	for _, entry in ipairs(finished.participants) do
+		entry.eligible = entry.damage > 0 or entry.eggId ~= nil
+		if entry.eligible then
+			local userId = tostring(entry.userId)
+			local player = entry.player
+			local pity = entry.pity or 0
+			local luckBonus = 0
+			if player and entry.connected then
+				local data = DataManager.getData(player)
+				pity = data.pity
+				if data.serverLuckUntil > os.time() then
+					luckBonus = 1
+				end
+			end
+			local compensation = poolResult.compensation[userId] or { shards = 0, pity = 0 }
+			local rarity = HatchMath.rollRarity(random:NextNumber() * 100, pity, luckBonus, EggTiers.Rarities, GameConfig.Hatch)
+			local pityAfter = HatchMath.nextPity(pity, rarity, EggTiers.Rarities, GameConfig.Hatch) + compensation.pity
+			local petId = tierConfig.PetIds[random:NextInteger(1, #tierConfig.PetIds)]
+			local reward = {
+				cycleId = finished.cycleId,
+				petUid = HttpService:GenerateGUID(false),
+				petId = petId,
+				rarity = rarity,
+				tier = poolResult.effectiveTier,
+				variant = "Normal",
+				acquiredAt = os.time(),
+				compensationShards = compensation.shards,
+				compensationPity = compensation.pity,
+				pityAfter = pityAfter,
+			}
+			if player and entry.connected then
+				grantReward(player, reward)
+				DataManager.updatePlayer(player, function(data)
+					if data.autoRefill and (data.eggs[entry.eggId] or 0) > 0 then
+						entry.free = false
+						data.submittedEggId = entry.eggId
+					end
+				end)
+			else
+				DataManager.queueReward(entry.userId, reward)
+			end
+		end
+	end
+
+	broadcastState()
+	task.delay(GameConfig.Boss.HatchCelebrationDuration, function()
+		if boss == finished and not finished.active then
+			HatchPoolService.startCycle()
+		end
+	end)
+end
+
+local function handleLayerBreak(player)
+	local brokenLayer = boss.currentLayer
+	local tierConfig = EggTiers.getTier(boss.tier)
+	local coinsAwarded = tierConfig.LayerCoinReward
+	DataManager.updatePlayer(player, function(data)
+		data.coins += coinsAwarded
+		data.shards += tierConfig.LayerShardReward
+	end)
+	local layerModel = boss.layerModels[brokenLayer]
+	if layerModel then
+		layerModel:Destroy()
+		boss.layerModels[brokenLayer] = nil
+	end
+	remotes.LayerBroken:FireAllClients({
+		cycleId = boss.cycleId,
+		layer = brokenLayer,
+		nextLayer = if brokenLayer < #boss.layers then brokenLayer + 1 else nil,
+		coinsAwarded = coinsAwarded,
+	})
+	task.spawn(DataManager.savePlayer, player)
+
+	if brokenLayer >= #boss.layers then
+		finishHatch()
+		return
+	end
+
+	boss.currentLayer += 1
+	boss.armorCrackUntil = os.clock() + GameConfig.Boss.ArmorCrackDuration
+	updateWeakspotAnchor()
+	broadcastState()
+end
+
+function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier, isWeakspot)
+	if not boss or not boss.active then
+		return false, 0
+	end
+	local entry = pool[player.UserId]
+	if not entry or not entry.connected then
+		return false, 0
+	end
+	local layer = boss.layers[boss.currentLayer]
+	local now = os.clock()
+	local damage = baseDamage * shellBreakerMultiplier
+	damage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
+	if isWeakspot then
+		damage *= CannonConfig.WeakspotMultiplier
+		boss.weakspotMarkUntil = now + GameConfig.Boss.WeakspotMarkDuration
+	end
+	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
+	layer.hp = remaining
+	entry.damage += dealt
+	if broken then
+		handleLayerBreak(player)
+	else
+		broadcastState()
+	end
+	return true, dealt
+end
+
+function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, layerIndex)
+	if not boss or not boss.active or boss.cycleId ~= cycleId or boss.currentLayer ~= layerIndex then
+		return false, 0
+	end
+	local entry = pool[player.UserId]
+	if not entry or not entry.connected then
+		return false, 0
+	end
+	local ok, data = pcall(DataManager.getData, player)
+	if not ok then
+		return false, 0
+	end
+	local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+	if
+		not index
+		or index > (tonumber(data.slots.unlocked) or 0)
+		or not PetCombatMath.isPetEquipped(data, index, petUid, GameConfig.Slots.MaxSlots)
+	then
+		return false, 0
+	end
+	local pet = PetCombatMath.findPet(data, petUid)
+	local definition = pet and EggTiers.Pets[pet.petId] or nil
+	local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig) or nil
+	if not stats or not definition then
+		return false, 0
+	end
+	local layer = boss.layers[layerIndex]
+	local now = os.clock()
+	local damage = stats.DamagePerProjectile
+	damage *= BossMath.elementMultiplier(definition.Element, layer.element or "Neutral", GameConfig.Hatch.Elements)
+	damage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
+	if now < boss.weakspotMarkUntil then
+		damage *= 1 + GameConfig.Boss.WeakspotTeamCritBonus
+	end
+	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
+	layer.hp = remaining
+	entry.damage = (entry.damage or 0) + dealt
+	if broken then
+		handleLayerBreak(player)
+	else
+		queueBroadcast()
+	end
+	return true, dealt
+end
+
+function HatchPoolService.applyReceiptDamage(player, amount)
+	return HatchPoolService.recordShot(player, amount, 1, false)
+end
+
+local function countCyclePets(entries)
+	local count = 0
+	for _, entry in ipairs(entries) do
+		local player = entry.player or Players:GetPlayerByUserId(tonumber(entry.userId) or 0)
+		if player then
+			local ok, data = pcall(DataManager.getData, player)
+			if ok then
+				count += PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots)
+			end
+		end
+	end
+	return count
+end
+
+function HatchPoolService.startCycle()
+	if boss and boss.active then
+		return
+	end
+	local entries = addFallbackEntries(buildEntries())
+	if #entries == 0 then
+		return
+	end
+	consumeEntries(entries)
+	local poolResult = HatchMath.calculatePool(entries, GameConfig.Coop)
+	local tierConfig = EggTiers.getTier(poolResult.effectiveTier)
+	local petCount = countCyclePets(entries)
+	local layers, totalHP = BossMath.createLayers(tierConfig.BaseHP, tierConfig.LayerWeights, #entries, GameConfig.Boss, petCount)
+	for index, layer in ipairs(layers) do
+		layer.element = GameConfig.Boss.LayerElements[index] or "Neutral"
+	end
+	cycleCounter += 1
+	boss = {
+		cycleId = cycleCounter,
+		active = true,
+		tier = poolResult.effectiveTier,
+		layers = layers,
+		layerModels = {},
+		totalHP = totalHP,
+		petCount = petCount,
+		currentLayer = 1,
+		participants = entries,
+		armorCrackUntil = 0,
+		weakspotMarkUntil = 0,
+		startedAt = os.clock(),
+	}
+	createBossVisual()
+	broadcastState()
+end
+
+function HatchPoolService.submitEgg(player, payload)
+	if not Remotes.validate(payload, Remotes.getDefinition("SubmitEgg")) then
+		return { ok = false, reason = "InvalidPayload" }
+	end
+	local egg = EggTiers.getEgg(payload.eggId)
+	if not egg then
+		return { ok = false, reason = "UnknownEgg" }
+	end
+	if boss and boss.active then
+		return { ok = false, reason = "CycleActive" }
+	end
+	local data = DataManager.getData(player)
+	if not egg.Free and (data.eggs[payload.eggId] or 0) <= 0 then
+		return { ok = false, reason = "MissingEgg" }
+	end
+	DataManager.updatePlayer(player, function(current)
+		current.submittedEggId = payload.eggId
+	end)
+	local entry = pool[player.UserId]
+	if entry then
+		entry.eggId = payload.eggId
+		entry.tier = egg.Tier
+		entry.free = false
+		entry.damage = 0
+	end
+	if not boss or not boss.active then
+		HatchPoolService.startCycle()
+	end
+	return { ok = true }
+end
+
+local function handleJoin(player)
+	local data = DataManager.loadPlayer(player)
+	TeamService.attachPlayer(player)
+	local eggId = EggTiers.getEgg(data.submittedEggId) and data.submittedEggId or GameConfig.StarterEggId
+	local entry = pool[player.UserId] or { damage = 0 }
+	entry.userId = player.UserId
+	entry.player = player
+	entry.connected = true
+	entry.eggId = eggId
+	entry.tier = EggTiers.getEgg(eggId).Tier
+	entry.eligible = true
+	entry.pity = data.pity
+	pool[player.UserId] = entry
+	claimPendingRewards(player)
+	if not boss or not boss.active then
+		HatchPoolService.startCycle()
+	else
+		local participating = false
+		for _, participant in ipairs(boss.participants) do
+			if participant.userId == entry.userId then
+				participating = true
+				break
+			end
+		end
+		if not participating then
+			table.insert(boss.participants, entry)
+		end
+		broadcastState()
+	end
+	remotes.StateChanged:FireClient(player, getStateForPlayer(player))
+end
+
+local function handleLeave(player)
+	local entry = pool[player.UserId]
+	if entry then
+		entry.connected = false
+		entry.player = nil
+	end
+	DataManager.releasePlayer(player)
+	TeamService.removePlayer(player)
+	broadcastState()
+end
+
+function HatchPoolService.init()
+	remotes.StateChanged = Remotes.get("StateChanged")
+	remotes.LayerBroken = Remotes.get("LayerBroken")
+	remotes.HatchResult = Remotes.get("HatchResult")
+	remotes.SubmitEgg = Remotes.get("SubmitEgg")
+	remotes.RequestState = Remotes.get("RequestState")
+	remotes.SubmitEgg.OnServerInvoke = function(player, payload)
+		local ok, result = pcall(HatchPoolService.submitEgg, player, payload)
+		if ok then
+			return result
+		end
+		warn("[HatchPool] Submit rejected: " .. tostring(result))
+		return { ok = false, reason = "Unavailable" }
+	end
+	remotes.RequestState.OnServerInvoke = function(player)
+		local ok, result = pcall(getStateForPlayer, player)
+		if ok then
+			return result
+		end
+		warn("[HatchPool] State request rejected: " .. tostring(result))
+		return nil
+	end
+	TeamService.SeatingChanged.Event:Connect(function()
+		broadcastState()
+	end)
+	TeamService.FormationChanged.Event:Connect(function()
+		broadcastState()
+	end)
+	Players.PlayerAdded:Connect(function(player)
+		task.spawn(handleJoin, player)
+	end)
+	Players.PlayerRemoving:Connect(handleLeave)
+	for _, player in ipairs(Players:GetPlayers()) do
+		task.spawn(handleJoin, player)
+	end
+end
+
+return HatchPoolService

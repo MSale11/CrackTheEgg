@@ -1,0 +1,42 @@
+{
+  "name": "ColossusHatch",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "ColossusHatch-World": {
+        "$className": "Folder",
+        "StarterPlatform": {
+          "$path": "assets/runtime/StarterPlatform.model.json"
+        },
+        "BossPlatform": {
+          "$path": "assets/runtime/BossPlatform.model.json"
+        }
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Core": {
+        "$path": "src/server"
+      },
+      "Tests": {
+        "$path": "tests"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "ColossusHatchClient": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}

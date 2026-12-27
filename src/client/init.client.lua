@@ -1,0 +1,11 @@
+local SliceDebugClient = require(script.SliceDebugClient)
+local PetTooltipClient = require(script.PetTooltipClient)
+local TurretClient = require(script.TurretClient)
+local InventoryClient = require(script.InventoryClient)
+local MarketplaceClient = require(script.MarketplaceClient)
+
+PetTooltipClient.init()
+TurretClient.init()
+InventoryClient.init()
+MarketplaceClient.init()
+SliceDebugClient.init()

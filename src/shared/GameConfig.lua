@@ -1,0 +1,151 @@
+local GameConfig = {
+	Version = 1,
+	MaxPlayers = 8,
+	World = {
+		MainPlatformRadius = 180,
+	},
+	StarterEggId = "CommonEgg",
+	FreeFallbackEggId = "CommonEgg",
+	StartingEggs = 3,
+
+	Boss = {
+		PlayerScale = 0.18,
+		MaxPlayerCount = 8,
+		HPMultiplier = 10,
+		PetHPScale = 0.25,
+		MaxPetCount = 80,
+		LayerElements = { "Neutral", "Cryo", "Volt", "Pyro", "Void" },
+		ArmorCrackMultiplier = 1.25,
+		ArmorCrackDuration = 4,
+		WeakspotMarkDuration = 3,
+		WeakspotTeamCritBonus = 0.15,
+		HatchCelebrationDuration = 3,
+		AimTolerance = 10,
+		WeakspotRadius = 5,
+		MaxAimDistance = 500,
+		Position = { X = 0, Y = 62, Z = -330 },
+		PlatformPosition = { X = 0, Y = 0, Z = -330 },
+		PlatformRadius = 90,
+		BaseLayerScale = 3,
+		LayerScaleStep = 0.35,
+		VisualMultiplier = 10,
+	},
+
+	Station = {
+		ColumnSpacing = 110,
+		RowSpacing = 75,
+		CenterZ = -15,
+	},
+
+	Turret = {
+		SeatDistance = 8,
+		RequireSeatToFire = true,
+		AimRayDistance = 1000,
+		ClientFireInterval = 0.1,
+		AutoFireStatMultiplier = 0.8,
+		AutoFireTickInterval = 0.1,
+	},
+
+	Marketplace = {
+		Position = { X = 0, Y = 0, Z = 70 },
+		PromptDistance = 8,
+	},
+
+	PetCombat = {
+		TierDamageStep = 0.15,
+		TickInterval = 0.1,
+		ProjectileSpeed = 180,
+		ProjectileBaseSize = 0.35,
+		ProjectileDPSScale = 0.025,
+		MaxProjectileSize = 1.4,
+		RarityMultipliers = {
+			Common = 1,
+			Rare = 1.15,
+			Epic = 1.35,
+			Legendary = 1.6,
+			Mythic = 2,
+			Godly = 2.5,
+		},
+	},
+
+	Coop = {
+		DamageWeight = 0.7,
+		ParticipationWeight = 0.3,
+		MinTier = 1,
+		MaxTier = 5,
+		DownAverageShardsPerTier = 5,
+		DownAveragePity = 1,
+	},
+
+	Hatch = {
+		SoftPityStart = 50,
+		SoftPityLuckPerRoll = 0.02,
+		HardPity = 150,
+		HardPityRarity = "Legendary",
+		Fusion = {
+			NormalToShinyCount = 3,
+			ShinyToVoidCount = 3,
+			ShinyMultiplier = 1.6,
+			VoidMultiplier = 2.8,
+		},
+		Elements = {
+			AdvantageMultiplier = 1.35,
+			StrongAgainst = {
+				Pyro = "Cryo",
+				Cryo = "Volt",
+				Volt = "Pyro",
+			},
+		},
+	},
+
+	Slots = {
+		MaxSlots = 10,
+		VisualScale = 5.5,
+		PetVisualScale = 0.85 * 5.5,
+		ColumnSpacing = 12,
+		RowSpacing = 18,
+		FormationZOffset = 12,
+		TooltipDistance = 120,
+		UnlockCosts = {
+			[2] = 250,
+			[3] = 750,
+		},
+		HatchMilestones = {
+			[4] = 10,
+			[5] = 35,
+			[6] = 75,
+		},
+		RebirthRequirements = {
+			[7] = 2,
+			[8] = 2,
+			[9] = 4,
+			[10] = 6,
+		},
+	},
+
+	DataStore = {
+		Name = "ColossusHatch.PlayerData",
+		KeyPrefix = "Player_",
+		EnabledInStudio = false,
+		SaveInterval = 30,
+		MaxRetries = 3,
+		RetryBaseDelay = 2,
+		SessionTimeout = 300,
+		BindToCloseTimeout = 20,
+	},
+
+	Products = {
+		TierShield = 0,
+		PityCharm = 0,
+		ServerLuckBoost = 0,
+		InstantCoreCrack = 0,
+	},
+
+	ProductEffects = {
+		PityCharmPity = 25,
+		ServerLuckDuration = 900,
+		InstantCoreCrackDamage = 1000000,
+	},
+}
+
+return GameConfig

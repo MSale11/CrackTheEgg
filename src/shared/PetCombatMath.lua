@@ -1,0 +1,137 @@
+local PetCombatMath = {}
+
+function PetCombatMath.findPet(data, petUid)
+	if type(data) ~= "table" or type(data.pets) ~= "table" or type(petUid) ~= "string" then
+		return nil
+	end
+	for _, pet in ipairs(data.pets) do
+		if type(pet) == "table" and pet.uid == petUid then
+			return pet
+		end
+	end
+	return nil
+end
+
+function PetCombatMath.normalizeSlotIndex(value, maxSlots)
+	local index = tonumber(value)
+	if not index or index % 1 ~= 0 or index < 1 or index > maxSlots then
+		return nil
+	end
+	return index
+end
+
+function PetCombatMath.getSlotUnlockText(slotIndex, config)
+	local index = PetCombatMath.normalizeSlotIndex(slotIndex, config.Slots.MaxSlots)
+	if not index then
+		return "Ungültiger Slot"
+	end
+	if index == 1 then
+		return "Erster Hatch"
+	end
+	local cost = config.Slots.UnlockCosts[index]
+	if cost then
+		return string.format("%d Coins", cost)
+	end
+	local milestone = config.Slots.HatchMilestones[index]
+	if milestone then
+		return string.format("%d Hatches insgesamt", milestone)
+	end
+	local rebirth = config.Slots.RebirthRequirements[index]
+	if rebirth then
+		return string.format("Rebirth %d", rebirth)
+	end
+	return "Fortschritt erforderlich"
+end
+
+function PetCombatMath.isPetEquipped(data, slotIndex, petUid, maxSlots)
+	local index = PetCombatMath.normalizeSlotIndex(slotIndex, maxSlots)
+	if not index or type(data) ~= "table" or type(data.slots) ~= "table" or type(data.slots.equipped) ~= "table" then
+		return false
+	end
+	for equippedSlot, equippedUid in pairs(data.slots.equipped) do
+		if PetCombatMath.normalizeSlotIndex(equippedSlot, maxSlots) == index and equippedUid == petUid then
+			return true
+		end
+	end
+	return false
+end
+
+function PetCombatMath.countEquippedPets(data, maxSlots)
+	if type(data) ~= "table" or type(data.slots) ~= "table" or type(data.slots.equipped) ~= "table" then
+		return 0
+	end
+	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, maxSlots)
+	local counted = {}
+	local count = 0
+	for slotIndex, petUid in pairs(data.slots.equipped) do
+		local index = PetCombatMath.normalizeSlotIndex(slotIndex, unlocked)
+		if index and not counted[petUid] and PetCombatMath.findPet(data, petUid) then
+			counted[petUid] = true
+			count += 1
+		end
+	end
+	return count
+end
+
+function PetCombatMath.normalizeEquipment(data, maxSlots)
+	if type(data) ~= "table" or type(data.pets) ~= "table" or type(data.slots) ~= "table" then
+		return
+	end
+	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, maxSlots)
+	local petUids = {}
+	for _, pet in ipairs(data.pets) do
+		if type(pet) == "table" and type(pet.uid) == "string" then
+			petUids[pet.uid] = true
+		end
+	end
+	local rawEquipped = if type(data.slots.equipped) == "table" then data.slots.equipped else {}
+	local equipped = {}
+	local used = {}
+	for index = 1, unlocked do
+		local petUid = rawEquipped[index]
+		if petUid == nil then
+			petUid = rawEquipped[tostring(index)]
+		end
+		if type(petUid) == "string" and petUids[petUid] and not used[petUid] then
+			equipped[index] = petUid
+			used[petUid] = true
+		end
+	end
+	data.slots.unlocked = unlocked
+	data.slots.equipped = equipped
+end
+
+function PetCombatMath.calculateStats(pet, definition, config)
+	if type(pet) ~= "table" or type(definition) ~= "table" then
+		return nil
+	end
+	local combatConfig = config.PetCombat
+	local tier = math.clamp(math.floor(tonumber(pet.tier) or 1), 1, 5)
+	local tierMultiplier = 1 + (tier - 1) * combatConfig.TierDamageStep
+	local rarityMultiplier = combatConfig.RarityMultipliers[pet.rarity] or 1
+	local variantMultiplier = 1
+	if pet.variant == "Shiny" then
+		variantMultiplier = config.Hatch.Fusion.ShinyMultiplier
+	elseif pet.variant == "Void" then
+		variantMultiplier = config.Hatch.Fusion.VoidMultiplier
+	end
+	local baseDPS = math.max(0, tonumber(definition.BaseDPS) or 0)
+	local dps = baseDPS * tierMultiplier * rarityMultiplier * variantMultiplier
+	local attackInterval = math.max(0.1, tonumber(definition.AttackInterval) or 1)
+	local projectileSize = math.clamp(
+		combatConfig.ProjectileBaseSize + math.sqrt(dps) * combatConfig.ProjectileDPSScale,
+		combatConfig.ProjectileBaseSize,
+		combatConfig.MaxProjectileSize
+	)
+	return {
+		DPS = dps,
+		DamagePerProjectile = dps * attackInterval,
+		AttackInterval = attackInterval,
+		ProjectileSize = projectileSize,
+		TierMultiplier = tierMultiplier,
+		RarityMultiplier = rarityMultiplier,
+		VariantMultiplier = variantMultiplier,
+	}
+end
+
+return PetCombatMath

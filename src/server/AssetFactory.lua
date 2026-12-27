@@ -1,0 +1,339 @@
+local AssetFactory = {}
+
+local C = {
+	Navy = Color3.fromRGB(23, 35, 60),
+	Blue = Color3.fromRGB(51, 74, 120),
+	Cyan = Color3.fromRGB(39, 229, 242),
+	Gold = Color3.fromRGB(247, 200, 67),
+	Orange = Color3.fromRGB(255, 107, 53),
+	Yellow = Color3.fromRGB(255, 228, 92),
+	Cream = Color3.fromRGB(255, 241, 214),
+	White = Color3.fromRGB(255, 255, 255),
+	Black = Color3.fromRGB(16, 21, 34),
+	Purple = Color3.fromRGB(139, 92, 246),
+	Magenta = Color3.fromRGB(244, 114, 208),
+	Ice = Color3.fromRGB(139, 233, 253),
+	IceDark = Color3.fromRGB(88, 199, 243),
+	Green = Color3.fromRGB(112, 214, 165),
+	GreenDark = Color3.fromRGB(46, 139, 120),
+	Red = Color3.fromRGB(232, 74, 95),
+	Rock = Color3.fromRGB(59, 66, 98),
+	Grass = Color3.fromRGB(57, 191, 167),
+}
+
+local function part(parent, name, shape, size, cframe, color, material, transparency, canCollide)
+	local instance = Instance.new("Part")
+	instance.Name = name
+	instance.Shape = shape
+	instance.Size = size
+	instance.CFrame = cframe
+	instance.Color = color
+	instance.Material = material or Enum.Material.SmoothPlastic
+	instance.Transparency = transparency or 0
+	instance.Anchored = true
+	instance.CanCollide = canCollide or false
+	instance.CanQuery = true
+	instance.CanTouch = true
+	instance:SetAttribute("BaseTransparency", instance.Transparency)
+	instance:SetAttribute("BaseCanQuery", instance.CanQuery)
+	instance.Parent = parent
+	return instance
+end
+
+local function block(parent, name, size, position, color, material, transparency, canCollide)
+	return part(parent, name, Enum.PartType.Block, size, CFrame.new(position), color, material, transparency, canCollide)
+end
+
+local function ball(parent, name, size, position, color, material, transparency)
+	return part(parent, name, Enum.PartType.Ball, size, CFrame.new(position), color, material, transparency, false)
+end
+
+local function cylinder(parent, name, size, cframe, color, material, transparency, canCollide)
+	return part(parent, name, Enum.PartType.Cylinder, size, cframe, color, material, transparency, canCollide)
+end
+
+local function wedge(parent, name, size, cframe, color, material, transparency)
+	local instance = Instance.new("WedgePart")
+	instance.Name = name
+	instance.Size = size
+	instance.CFrame = cframe
+	instance.Color = color
+	instance.Material = material or Enum.Material.SmoothPlastic
+	instance.Transparency = transparency or 0
+	instance.Anchored = true
+	instance.CanCollide = false
+	instance.CanQuery = true
+	instance.CanTouch = true
+	instance:SetAttribute("BaseTransparency", instance.Transparency)
+	instance:SetAttribute("BaseCanQuery", instance.CanQuery)
+	instance.Parent = parent
+	return instance
+end
+
+local function anchor(parent, name, position)
+	local instance = block(parent, name, Vector3.new(0.25, 0.25, 0.25), position, C.White, Enum.Material.SmoothPlastic, 1, false)
+	instance.CanQuery = false
+	instance.CanTouch = false
+	instance:SetAttribute("BaseCanQuery", false)
+	return instance
+end
+
+local function ring(parent, radius, y, count, size, color)
+	for index = 0, count - 1 do
+		local angle = index * math.pi * 2 / count
+		block(parent, "EnergyNode", Vector3.new(size, size, size), Vector3.new(math.cos(angle) * radius, y, math.sin(angle) * radius), color, Enum.Material.Neon, 0, false)
+	end
+end
+
+function AssetFactory.createCannon()
+	local model = Instance.new("Model")
+	model.Name = "Cannon"
+	cylinder(model, "Base", Vector3.new(0.7, 2.9, 2.9), CFrame.new(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal, 0, false)
+	block(model, "Carriage", Vector3.new(2.3, 0.75, 2.5), Vector3.new(0, 0.95, 0.25), C.Blue, Enum.Material.Metal)
+	for _, side in ipairs({ -1, 1 }) do
+		cylinder(model, "Wheel", Vector3.new(0.32, 1.24, 1.24), CFrame.new(side * 1.35, 0.75, 0.45), C.Gold, Enum.Material.Metal)
+		cylinder(model, "WheelHub", Vector3.new(0.08, 0.44, 0.44), CFrame.new(side * 1.54, 0.75, 0.45), C.Cyan, Enum.Material.Neon)
+	end
+	local pivot = anchor(model, "Cannon_Pivot", Vector3.new(0, 1.5, 0))
+	cylinder(model, "Barrel", Vector3.new(3.1, 0.84, 0.84), CFrame.new(0, 1.75, -1.0) * CFrame.Angles(0, math.pi / 2, 0), C.Blue, Enum.Material.Metal)
+	block(model, "BarrelShroud", Vector3.new(0.95, 0.9, 2.0), Vector3.new(0, 1.75, -0.75), C.Navy, Enum.Material.Metal)
+	cylinder(model, "MuzzleBrake", Vector3.new(0.5, 1.12, 1.12), CFrame.new(0, 1.75, -2.65) * CFrame.Angles(0, math.pi / 2, 0), C.Gold, Enum.Material.Metal)
+	cylinder(model, "MuzzleGlow", Vector3.new(0.08, 0.68, 0.68), CFrame.new(0, 1.75, -2.93) * CFrame.Angles(0, math.pi / 2, 0), C.Cyan, Enum.Material.Neon)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "EnergyStrip", Vector3.new(0.08, 0.18, 1.35), Vector3.new(side * 0.5, 1.78, -0.75), C.Cyan, Enum.Material.Neon)
+	end
+	anchor(model, "Cannon_Muzzle", Vector3.new(0, 1.75, -3.05))
+	model.PrimaryPart = pivot
+	return model
+end
+
+function AssetFactory.createEggShell(layer, scale)
+	local model = Instance.new("Model")
+	model.Name = "ShellLayer_" .. tostring(layer) .. "_Model"
+	local shellColor = if layer == 1 then C.Gold elseif layer == 2 then C.IceDark else C.Purple
+	local accent = if layer == 1 then C.Orange elseif layer == 2 then C.Cyan else C.Magenta
+	local shell = ball(model, "ShellLayer_" .. tostring(layer), Vector3.new(2.5, 4.1, 2.5), Vector3.zero, shellColor, Enum.Material.Metal, 0.12)
+	ring(model, 1.12, -0.45, 12, 0.18, accent)
+	if layer >= 2 then
+		local cracks = {
+			Vector3.new(-0.65, 0.75, 1.12),
+			Vector3.new(-0.35, 0.15, 1.30),
+			Vector3.new(-0.55, -0.35, 1.35),
+			Vector3.new(-0.10, -0.90, 1.38),
+			Vector3.new(0.25, -1.45, 1.25),
+		}
+		for index, position in ipairs(cracks) do
+			block(model, "Crack_" .. tostring(index), Vector3.new(0.10, 0.42, 0.08), position, C.Navy, Enum.Material.SmoothPlastic)
+		end
+		block(model, "CrackBranchA", Vector3.new(0.55, 0.08, 0.08), Vector3.new(-0.05, 0.05, 1.34), C.Navy, Enum.Material.SmoothPlastic)
+		block(model, "CrackBranchB", Vector3.new(0.45, 0.08, 0.08), Vector3.new(-0.35, -0.75, 1.30), C.Navy, Enum.Material.SmoothPlastic)
+	end
+	if layer == 2 then
+		for index = 0, 4 do
+			local angle = index * math.pi * 2 / 5
+			ball(model, "ShellFragment", Vector3.new(0.44, 0.36, 0.56), Vector3.new(math.cos(angle) * 1.65, -1.35 + 0.2 * (index % 2), math.sin(angle) * 1.65), shellColor, Enum.Material.Metal)
+		end
+	end
+	if layer == 3 then
+		ball(model, "CorePet", Vector3.new(1.3, 1.3, 1.3), Vector3.new(0, -0.55, 0), C.White, Enum.Material.Neon, 0.1)
+		for _, side in ipairs({ -1, 1 }) do
+			ball(model, "CoreEye", Vector3.new(0.16, 0.20, 0.10), Vector3.new(side * 0.22, -0.45, 0.58), C.Black, Enum.Material.SmoothPlastic)
+		end
+		for index = 0, 3 do
+			local angle = index * math.pi * 2 / 4
+			wedge(model, "OpenShellShard", Vector3.new(0.7, 1.1, 0.35), CFrame.new(math.cos(angle) * 1.25, -1.35, math.sin(angle) * 1.25) * CFrame.Angles(0.25 * math.sin(angle), angle, 0.25 * math.cos(angle)), shellColor, Enum.Material.Metal)
+		end
+	end
+	anchor(model, "Boss_WeakspotAnchor", Vector3.new(0, 0, 1.35))
+	model.PrimaryPart = shell
+	model:ScaleTo(scale or 3)
+	return model
+end
+
+local petStyles = {
+	StarterPup = { Body = C.Green, Accent = C.GreenDark, Kind = "Starter" },
+	EmberPup = { Body = C.Orange, Accent = C.Gold, Kind = "Pyro" },
+	FrostPup = { Body = C.IceDark, Accent = C.Ice, Kind = "Cryo" },
+	VoltPup = { Body = C.Gold, Accent = C.Navy, Kind = "Volt" },
+	CrownPup = { Body = C.Cream, Accent = C.Red, Kind = "Crown" },
+	VoidPup = { Body = C.Navy, Accent = C.Purple, Kind = "Void" },
+}
+
+function AssetFactory.createPet(petId, scale)
+	local style = petStyles[petId] or { Body = C.White, Accent = C.Purple, Kind = "Starter" }
+	local model = Instance.new("Model")
+	model.Name = petId
+	local body = ball(model, "Body", Vector3.new(1.64, 1.24, 2.1), Vector3.new(0, 0.95, 0.15), style.Body, Enum.Material.SmoothPlastic)
+	ball(model, "Chest", Vector3.new(1.04, 0.96, 0.84), Vector3.new(0, 1.0, -0.62), style.Accent, Enum.Material.SmoothPlastic)
+	ball(model, "Head", Vector3.new(1.24, 1.16, 1.16), Vector3.new(0, 1.55, -0.90), style.Body, Enum.Material.SmoothPlastic)
+	block(model, "Snout", Vector3.new(0.62, 0.34, 0.45), Vector3.new(0, 1.40, -1.40), C.Cream, Enum.Material.SmoothPlastic)
+	ball(model, "Nose", Vector3.new(0.24, 0.18, 0.16), Vector3.new(0, 1.46, -1.66), C.Black, Enum.Material.SmoothPlastic)
+	local eyeColor = if style.Kind == "Void" then C.Magenta else C.Black
+	for _, side in ipairs({ -1, 1 }) do
+		ball(model, "Eye", Vector3.new(0.18, 0.22, 0.11), Vector3.new(side * 0.24, 1.72, -1.43), eyeColor, Enum.Material.Neon)
+		ball(model, "EyeGlint", Vector3.new(0.05, 0.06, 0.04), Vector3.new(side * 0.24, 1.77, -1.49), C.White, Enum.Material.Neon)
+		wedge(model, "Ear", Vector3.new(0.35, 0.58, 0.35), CFrame.new(side * 0.40, 2.08, -0.88) * CFrame.Angles(0, 0, side * 0.15), style.Accent, Enum.Material.SmoothPlastic)
+		for _, z in ipairs({ -0.52, 0.62 }) do
+			block(model, "Leg", Vector3.new(0.28, 0.65, 0.32), Vector3.new(side * 0.47, 0.43, z), style.Body, Enum.Material.SmoothPlastic)
+			block(model, "Paw", Vector3.new(0.34, 0.22, 0.46), Vector3.new(side * 0.47, 0.16, z - 0.10), style.Accent, Enum.Material.SmoothPlastic)
+		end
+	end
+	ball(model, "TailA", Vector3.new(0.28, 0.28, 0.28), Vector3.new(0, 1.0, 1.0), style.Accent, Enum.Material.SmoothPlastic)
+	ball(model, "TailB", Vector3.new(0.25, 0.25, 0.25), Vector3.new(0.35, 1.25, 1.35), style.Accent, Enum.Material.SmoothPlastic)
+	ball(model, "TailC", Vector3.new(0.22, 0.22, 0.22), Vector3.new(0.52, 1.65, 1.42), style.Accent, Enum.Material.SmoothPlastic)
+	if style.Kind == "Starter" then
+		ring(model, 0.46, 1.22, 10, 0.10, C.Cyan)
+		block(model, "Tag", Vector3.new(0.22, 0.25, 0.10), Vector3.new(0, 1.10, -1.10), C.Gold, Enum.Material.Metal)
+	elseif style.Kind == "Pyro" then
+		for _, position in ipairs({ Vector3.new(0, 2.25, -0.75), Vector3.new(-0.28, 2.12, -0.65), Vector3.new(0.28, 2.12, -0.65) }) do
+			wedge(model, "Flame", Vector3.new(0.35, 0.65, 0.35), CFrame.new(position), C.Orange, Enum.Material.Neon)
+		end
+		ball(model, "TailFlame", Vector3.new(0.40, 0.70, 0.40), Vector3.new(0.52, 1.78, 1.42), C.Yellow, Enum.Material.Neon)
+	elseif style.Kind == "Cryo" then
+		for _, side in ipairs({ -1, 0, 1 }) do
+			wedge(model, "IceCrystal", Vector3.new(0.36, 0.75, 0.36), CFrame.new(side * 0.35, 1.75 + 0.12 * (side == 0 and 1 or 0), 0.35) * CFrame.Angles(0.15 * side, 0, 0.2 * side), C.Ice, Enum.Material.Neon)
+		end
+	elseif style.Kind == "Volt" then
+		block(model, "BoltA", Vector3.new(0.18, 0.45, 0.08), Vector3.new(-0.08, 1.95, -1.50), C.Yellow, Enum.Material.Neon)
+		block(model, "BoltB", Vector3.new(0.32, 0.16, 0.08), Vector3.new(0.05, 1.75, -1.50), C.Yellow, Enum.Material.Neon)
+		block(model, "BoltC", Vector3.new(0.18, 0.40, 0.08), Vector3.new(0.18, 1.52, -1.50), C.Yellow, Enum.Material.Neon)
+		ball(model, "TailSpark", Vector3.new(0.40, 0.40, 0.40), Vector3.new(0.52, 1.78, 1.42), C.Yellow, Enum.Material.Neon)
+	elseif style.Kind == "Crown" then
+		cylinder(model, "CrownBase", Vector3.new(0.18, 0.80, 0.80), CFrame.new(0, 2.12, -0.90) * CFrame.Angles(0, 0, math.pi / 2), C.Gold, Enum.Material.Metal)
+		for index = 0, 4 do
+			local angle = index * math.pi * 2 / 5
+			wedge(model, "CrownPoint", Vector3.new(0.20, 0.42, 0.20), CFrame.new(math.cos(angle) * 0.30, 2.38, -0.90 + math.sin(angle) * 0.30), C.Gold, Enum.Material.Metal)
+		end
+		ball(model, "CrownJewel", Vector3.new(0.22, 0.26, 0.14), Vector3.new(0, 2.15, -1.30), C.Magenta, Enum.Material.Neon)
+	elseif style.Kind == "Void" then
+		for _, side in ipairs({ -1, 1 }) do
+			wedge(model, "VoidHorn", Vector3.new(0.32, 0.72, 0.32), CFrame.new(side * 0.48, 2.18, -0.85) * CFrame.Angles(0, 0, side * 0.45), C.Purple, Enum.Material.Neon)
+			wedge(model, "VoidWing", Vector3.new(0.95, 0.80, 0.25), CFrame.new(side * 0.85, 1.25, 0.25) * CFrame.Angles(0, side * 0.35, side * 0.25), C.Purple, Enum.Material.Neon)
+		end
+		for _, side in ipairs({ -1, 0, 1 }) do
+			wedge(model, "VoidSpike", Vector3.new(0.28, 0.55, 0.28), CFrame.new(side * 0.32, 1.65, 0.45), C.Magenta, Enum.Material.Neon)
+		end
+	end
+	model.PrimaryPart = body
+	model:ScaleTo(scale or 1)
+	return model
+end
+
+function AssetFactory.createCannonPad()
+	local model = Instance.new("Model")
+	model.Name = "CannonPad"
+	local base = cylinder(model, "PadBase", Vector3.new(0.5, 6, 6), CFrame.new(0, 0.25, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal)
+	ring(model, 2.55, 0.54, 16, 0.14, C.Cyan)
+	for index = 0, 3 do
+		local angle = index * math.pi * 2 / 4
+		block(model, "PadLight", Vector3.new(0.35, 0.25, 0.35), Vector3.new(math.cos(angle) * 2.25, 0.65, math.sin(angle) * 2.25), C.Gold, Enum.Material.Metal)
+	end
+	anchor(model, "PadSpawn", Vector3.new(0, 0.8, 0))
+	model.PrimaryPart = base
+	return model
+end
+
+function AssetFactory.createPetSlot(scale)
+	scale = scale or 1
+	local model = Instance.new("Model")
+	model.Name = "Slot_01"
+	model:SetAttribute("VisualScale", scale)
+	local base = cylinder(model, "SlotBase", Vector3.new(0.3 * scale, 1.64 * scale, 1.64 * scale), CFrame.new(0, 0.15 * scale, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal)
+	ring(model, 0.64 * scale, 0.34 * scale, 10, 0.10 * scale, C.Purple)
+	ball(model, "SlotHologram", Vector3.new(0.44 * scale, 0.64 * scale, 0.44 * scale), Vector3.new(0, 0.85 * scale, 0), C.Cyan, Enum.Material.Neon, 0.35)
+	anchor(model, "PetAnchor", Vector3.new(0, 0.45 * scale, 0))
+	model.PrimaryPart = base
+	return model
+end
+
+function AssetFactory.createHatchConsole()
+	local model = Instance.new("Model")
+	model.Name = "HatchConsole"
+	local base = block(model, "ConsoleBase", Vector3.new(1.8, 1.1, 1.4), Vector3.new(0, 0.55, 0), C.Navy, Enum.Material.Metal)
+	block(model, "ConsoleScreen", Vector3.new(1.45, 0.72, 0.14), Vector3.new(0, 1.15, -0.68), C.Cyan, Enum.Material.Neon)
+	ball(model, "HologramEgg", Vector3.new(0.76, 1.04, 0.76), Vector3.new(0, 1.75, 0.05), C.Gold, Enum.Material.Neon, 0.15)
+	ring(model, 0.55, 1.25, 12, 0.08, C.Purple)
+	anchor(model, "SubmittedEggAnchor", Vector3.new(0, 1.45, 0.05))
+	model.PrimaryPart = base
+	return model
+end
+
+function AssetFactory.createMarketplace()
+	local model = Instance.new("Model")
+	model.Name = "Marketplace"
+	local base = block(model, "MarketplaceBase", Vector3.new(10, 0.5, 7), Vector3.new(0, 0.25, 0), C.Navy, Enum.Material.Metal, 0, true)
+	block(model, "MarketplaceCounter", Vector3.new(8, 1.4, 1.8), Vector3.new(0, 1.2, -2.2), C.Purple, Enum.Material.Metal, 0, true)
+	block(model, "MarketplaceCounterTop", Vector3.new(8.6, 0.25, 2.2), Vector3.new(0, 2.025, -2.2), C.Gold, Enum.Material.Metal, 0, true)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "MarketplacePost", Vector3.new(0.35, 5.5, 0.35), Vector3.new(side * 4.5, 3, 2.4), C.Blue, Enum.Material.Metal, 0, true)
+	end
+	block(model, "MarketplaceRoof", Vector3.new(10, 0.45, 7), Vector3.new(0, 5.75, 0), C.Purple, Enum.Material.Metal)
+	local sign = block(model, "MarketplaceSign", Vector3.new(7, 1.2, 0.3), Vector3.new(0, 4.6, -2.8), C.Navy, Enum.Material.Metal)
+	local signGui = Instance.new("SurfaceGui")
+	signGui.Name = "MarketplaceSignText"
+	signGui.Face = Enum.NormalId.Front
+	signGui.Parent = sign
+	local signLabel = Instance.new("TextLabel")
+	signLabel.BackgroundTransparency = 1
+	signLabel.Size = UDim2.new(1, 0, 1, 0)
+	signLabel.Font = Enum.Font.GothamBold
+	signLabel.TextScaled = true
+	signLabel.TextColor3 = C.Gold
+	signLabel.Text = "MARKTPLATZ"
+	signLabel.Parent = signGui
+	block(model, "MarketplaceSignGlow", Vector3.new(6.4, 0.18, 0.12), Vector3.new(0, 4.6, -3), C.Cyan, Enum.Material.Neon)
+	for index = -2, 2 do
+		block(model, "MarketplaceCoin", Vector3.new(0.55, 0.55, 0.18), Vector3.new(index * 1.1, 3.55, -2.95), C.Gold, Enum.Material.Neon)
+	end
+	anchor(model, "MarketplaceAnchor", Vector3.new(0, 2.5, -3.2))
+	model.PrimaryPart = base
+	return model
+end
+
+local function createPlatform(name, radius, topColor, accentColor, material, withSpawn)
+	local thickness = 2
+	local model = Instance.new("Model")
+	model.Name = name
+	model:SetAttribute("PlatformVersion", 3)
+	model:SetAttribute("PlatformRadius", radius)
+	model:SetAttribute("PlatformTopY", 0)
+	local top = cylinder(model, "PlatformTop", Vector3.new(thickness, radius * 2, radius * 2), CFrame.new(0, -thickness / 2, 0) * CFrame.Angles(0, 0, math.pi / 2), topColor, material, 0, true)
+	top.TopSurface = Enum.SurfaceType.Smooth
+	top.BottomSurface = Enum.SurfaceType.Smooth
+	cylinder(model, "FloatingRock", Vector3.new(10, radius * 1.6, radius * 1.6), CFrame.new(0, -7, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Rock, Enum.Material.Rock)
+	cylinder(model, "RockTip", Vector3.new(12, radius * 0.5, radius * 0.5), CFrame.new(0, -17, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Rock, Enum.Material.Rock)
+	ring(model, radius * 0.9, 0.15, 48, 0.35, accentColor)
+	for index = 0, 15 do
+		local angle = index * math.pi * 2 / 16
+		block(model, "RailPost", Vector3.new(0.35, 2.5, 0.35), Vector3.new(math.cos(angle) * radius * 0.88, 1.25, math.sin(angle) * radius * 0.88), C.Gold, Enum.Material.Metal)
+	end
+	if withSpawn then
+		local spawn = Instance.new("SpawnLocation")
+		spawn.Name = "StarterSpawn"
+		spawn.Size = Vector3.new(6, 1, 6)
+		spawn.CFrame = CFrame.new(0, 0.5, 0)
+		spawn.Color = C.Gold
+		spawn.Material = Enum.Material.Metal
+		spawn.Anchored = true
+		spawn.CanCollide = true
+		spawn.CanQuery = true
+		spawn.CanTouch = true
+		spawn.Neutral = true
+		spawn.Enabled = true
+		spawn.Duration = 0
+		spawn.Parent = model
+		anchor(model, "SpawnAnchor", Vector3.new(0, 2, 0))
+	end
+	model.PrimaryPart = top
+	return model
+end
+
+function AssetFactory.createStarterPlatform(radius)
+	return createPlatform("StarterPlatform", radius or 100, C.Grass, C.Cyan, Enum.Material.Grass, true)
+end
+
+function AssetFactory.createBossPlatform(radius)
+	return createPlatform("BossPlatform", radius or 90, C.Purple, C.Magenta, Enum.Material.Metal, false)
+end
+
+return AssetFactory

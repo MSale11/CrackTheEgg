@@ -64,13 +64,25 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 
 ## Slice-Defaults (keine zusätzlichen GDD-Festlegungen)
 
-Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `EggTiers.lua` und `CannonConfig.lua` zentral änderbar:
+Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `EggTiers.lua`, `CannonConfig.lua` und `PetCombatMath.lua` zentral änderbar:
 
 - Common Egg: Tier 1, 240 Basis-HP, drei Schichtgewichte 0.25 / 0.35 / 0.40.
 - Tier-Basis-HP: 240 / 600 / 1500 / 3600 / 8000; Schichtanzahl 3 / 3 / 4 / 5 / 5.
+- Slice-HP-Overlay bei Zyklusstart: `round(BaseHP × (1 + 0.18 × max(0, N−1)) × 10 × (1 + 0.25 × min(Pets, 80)))`. `Pets` zählt eindeutige, gültige Pets in freigeschalteten Slots aller Teilnehmer. Solo Common Egg: 2.400 HP ohne Pets, 4.800 HP mit vier Pets. Equip-Änderungen während des Zyklus verändern seine HP-Schwelle erst beim nächsten Zyklus.
 - Kanone Level 1: 10 Schaden und 0.8 s Cooldown; Weakspot-Faktor 2.0×.
 - Caliber-Wachstum: 1.18^(Level-1); FireRate-Reduktion: 0.04 s pro Level, Minimum 0.25 s.
-- Aim-Toleranz: 10 Studs; Weakspot-Radius: 5 Studs; maximale Zieldistanz: 500 Studs.
+- Aim-Toleranz: 10 Studs; Weakspot-Radius: 5 Studs; maximale Zieldistanz: 500 Studs. Die Aim-Position wird gegen die aktive Schicht-Ellipsoid plus Toleranz geprüft; Direkter Kamera-Raycast oder die unit-getestete Strahlprojektion, Maus, R2, F und Touch verwenden denselben Server-Remote; Ablehnungsgründe erscheinen als Notice.
+- Pet-Tier-Multiplikator: `1 + 0.15 × (Tier−1)`.
+- Pet-Rarity-Multiplikatoren: Common 1.0 / Rare 1.15 / Epic 1.35 / Legendary 1.6 / Mythic 2.0 / Godly 2.5.
+- Pet-Varianten: Normal 1.0 / Shiny 1.6 / Void 2.8.
+- Pet-DPS: `BaseDPS × Tier-Multiplikator × Rarity-Multiplikator × Varianten-Multiplikator`. Schaden pro Projektil: `DPS × AttackInterval`; die petspezifischen Intervalle von 0.65 bis 1.5 Sekunden stehen in `EggTiers.Pets`.
+- Pet-Projektile: 180 Studs/Sekunde, Elementfarbe und größenabhängige Neon-Darstellung. Der Aufprall wendet zusätzlich Element-, Armor-Crack- und aktive Weakspot-Team-Mark-Multiplikatoren an; die Team-Markierung gibt im Slice deterministisch +15 % Pet-Schaden.
+- Inventar: Neue Pets werden automatisch in den ersten freien Slot gesetzt; weitere Pets bleiben dauerhaft im Inventar. Manuelles Equip wählt ebenfalls den ersten freien Slot, Unequip entfernt nur die Slot-Zuordnung. Tasten zum Öffnen sind I, Gamepad-Y oder der UI-Button; GUI-Fokus und Auto-Navigation werden beim Schließen freigegeben.
+- Implementierte Slot-Wege: Slot 1 nach dem ersten Hatch, Slots 2/3 über 250/750 Coins, Slots 4–6 über 10/35/75 Hatches insgesamt, Slots 7/8 über Rebirth 2 sowie Slots 9/10 über Rebirth 4/6. Es darf weiterhin nur der nächste Slot freigeschaltet werden. Alternative Layer-Break-, Rebirth-1-, Gruppen-, Quest- und Game-Pass-Wege sind nicht Teil dieses Slice.
+- Slot-Tooltips: Eigene leere, besetzte und gesperrte Slots zeigen Slotnummer, Status und genau diese implementierte Bedingung über die replizierten Attribute `Unlocked` und `UnlockText`. Besetzte Slots behalten ihre Pet-Statistik; fremde leere Slots bleiben ohne Tooltip. Die Hatch-Bedingung bezieht sich auf `totalHatches`, nicht auf verbrauchbare Inventar-Items.
+- First-Person und Zustandssnapshot am Turret: Vor jedem Aufsetzen werden `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled` gespeichert. Sitzend werden `LockFirstPerson`, `LockCenter`, ausgeblendeter Mauszeiger und Fadenkreuz aktiviert; **E** steigt entprellt über `ToggleTurretSeat` ab. Beim Absteigen wird exakt der Snapshot wiederhergestellt, mit aktuellem Humanoid/Root als Fallback für ein ungültiges Subject. Property-Listener verwenden denselben Snapshot gegen späteres Überschreiben; `LockCurrentPosition` bleibt für die Rechtsklick-Kamera dynamisch.
+- Marktplatz: Ein nativer, beschilderter Stand bei `GameConfig.Marketplace.Position = { X = 0, Y = 0, Z = 70 }` besitzt einen E-Prompt mit 8 Studs Reichweite. `MarketplaceOpened` öffnet nur beim auslösenden Spieler das Menü. Dieses zeigt über frische `RequestState`-Daten und `CannonConfig` Coins, Level, Maximallevel, Kosten sowie aktuelle/nächste Werte für Caliber, FireRate, ShellBreaker und AutoFire. Kauf-Buttons verwenden `UpgradeCannon`; Coins und Maximallevel prüft weiterhin ausschließlich der Server.
+- Auto-Turret: `cannon.autoFire = 0/1` ist persistent und im State enthalten. Die einmalige Testfreischaltung kostet `0` Coins (`MaxLevels.AutoFire = 1`). Ein serverseitiger Heartbeat feuert bei gekauftem Upgrade unabhängig vom Sitz auf `target.layerPosition`, mit denselben Ziel-, Distanz- und Sichtlinienprüfungen wie manuell. `AutoFireStatMultiplier = 0.8` multipliziert Grundschaden und Feuerrate; der Cooldown wird durch `0.8` geteilt. `lastAutoShots` ist vom manuellen Cooldown getrennt und Automatikschüsse haben keinen Weakspot-Bonus. Im Sitz läuft die Automatik mit 80 % weiter; manuelle Schüsse kommen mit vollen Stats, eigenem Cooldown und Weakspot-Treffern zusätzlich hinzu.
 - Down-Average-Ausgleich: 5 Shards pro fehlendem Tier und +1 Pity pro betroffenem Hatch.
 - Zero-Damage-Pool: Damage Shares werden gleich verteilt, damit die Gewichte endlich und normiert bleiben.
 - Hard Pity: Auswahl nur noch aus Legendary, Mythic und Godly mit ihren relativen Basisgewichten.
@@ -79,4 +91,4 @@ Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `Egg
 
 ## Bewusst nicht im Vertical Slice
 
-Finale Assets, vollständige Cross-Platform-UI, Pet-Auto-Fire, Fusion, Traits, Rebirths, Index, Leaderboards, monetarisierte Products/Passes und produktive Live-Ops-Konfiguration.
+Finale Assets, vollständiges HUD, Fusion, Traits, ein Rebirth-System, alternative Layer-Break-/Gruppen-/Quest-/Game-Pass-Freischaltungen, Auto-Equip-Best, Index, Leaderboards, monetarisierte Products/Passes und produktive Live-Ops-Konfiguration. Grundlegende Cross-Platform-Eingaben, Inventar und automatisches Pet-Feuer sind bereits enthalten.

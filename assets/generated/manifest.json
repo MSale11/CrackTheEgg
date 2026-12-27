@@ -1,0 +1,279 @@
+{
+  "generator": "assets/blender/generate_starter_pack.py",
+  "blender_version": "4.5.18 LTS",
+  "units": "1 Blender unit is intended as 1 Roblox stud; verify scale during Studio import",
+  "blender_forward_axis": "-Y",
+  "master_fbx": "fbx/Starterpack_All_Meshes.fbx",
+  "assets": [
+    {
+      "name": "Cannon",
+      "fbx": "fbx/Cannon.fbx",
+      "preview": "previews/Cannon.png",
+      "meshes": 2,
+      "triangles": 1328,
+      "bounds_min": [
+        -1.5799999237060547,
+        -2.9700000286102295,
+        0.0
+      ],
+      "bounds_max": [
+        1.5799999237060547,
+        1.5,
+        2.31000018119812
+      ],
+      "anchors": [
+        "Cannon_Pivot",
+        "Cannon_Muzzle"
+      ]
+    },
+    {
+      "name": "ShellLayer_1",
+      "fbx": "fbx/ShellLayer_1.fbx",
+      "preview": "previews/ShellLayer_1.png",
+      "meshes": 1,
+      "triangles": 1256,
+      "bounds_min": [
+        -1.2499996423721313,
+        -1.2499998807907104,
+        -0.04999995231628418
+      ],
+      "bounds_max": [
+        1.25,
+        1.2499998807907104,
+        4.050000190734863
+      ],
+      "anchors": [
+        "Boss_WeakspotAnchor"
+      ]
+    },
+    {
+      "name": "ShellLayer_2",
+      "fbx": "fbx/ShellLayer_2.fbx",
+      "preview": "previews/ShellLayer_2.png",
+      "meshes": 1,
+      "triangles": 1452,
+      "bounds_min": [
+        -1.5316516160964966,
+        -1.7223584651947021,
+        -0.04349994659423828
+      ],
+      "bounds_max": [
+        1.8467735052108765,
+        1.7223584651947021,
+        3.5234999656677246
+      ],
+      "anchors": [
+        "Boss_WeakspotAnchor"
+      ]
+    },
+    {
+      "name": "ShellLayer_3",
+      "fbx": "fbx/ShellLayer_3.fbx",
+      "preview": "previews/ShellLayer_3.png",
+      "meshes": 1,
+      "triangles": 1536,
+      "bounds_min": [
+        -1.7085938453674316,
+        -1.5828697681427002,
+        -0.03699994087219238
+      ],
+      "bounds_max": [
+        1.4364495277404785,
+        1.5828697681427002,
+        2.996999979019165
+      ],
+      "anchors": [
+        "Boss_CorePetAnchor",
+        "Boss_WeakspotAnchor"
+      ]
+    },
+    {
+      "name": "StarterPup",
+      "fbx": "fbx/StarterPup.fbx",
+      "preview": "previews/StarterPup.png",
+      "meshes": 1,
+      "triangles": 1864,
+      "bounds_min": [
+        -0.77986741065979,
+        -1.7280511856079102,
+        0.050000011920928955
+      ],
+      "bounds_max": [
+        0.77986741065979,
+        1.522467017173767,
+        2.366743564605713
+      ],
+      "anchors": []
+    },
+    {
+      "name": "EmberPup",
+      "fbx": "fbx/EmberPup.fbx",
+      "preview": "previews/EmberPup.png",
+      "meshes": 1,
+      "triangles": 1524,
+      "bounds_min": [
+        -0.77986741065979,
+        -1.7280511856079102,
+        0.050000011920928955
+      ],
+      "bounds_max": [
+        0.77986741065979,
+        1.590127944946289,
+        2.4600000381469727
+      ],
+      "anchors": []
+    },
+    {
+      "name": "FrostPup",
+      "fbx": "fbx/FrostPup.fbx",
+      "preview": "previews/FrostPup.png",
+      "meshes": 1,
+      "triangles": 1606,
+      "bounds_min": [
+        -0.77986741065979,
+        -1.7280511856079102,
+        0.050000011920928955
+      ],
+      "bounds_max": [
+        0.77986741065979,
+        1.522467017173767,
+        2.366743564605713
+      ],
+      "anchors": []
+    },
+    {
+      "name": "VoltPup",
+      "fbx": "fbx/VoltPup.fbx",
+      "preview": "previews/VoltPup.png",
+      "meshes": 1,
+      "triangles": 1493,
+      "bounds_min": [
+        -0.77986741065979,
+        -1.7280511856079102,
+        0.050000011920928955
+      ],
+      "bounds_max": [
+        0.77986741065979,
+        1.590127944946289,
+        2.366743564605713
+      ],
+      "anchors": []
+    },
+    {
+      "name": "CrownPup",
+      "fbx": "fbx/CrownPup.fbx",
+      "preview": "previews/CrownPup.png",
+      "meshes": 1,
+      "triangles": 1564,
+      "bounds_min": [
+        -0.77986741065979,
+        -1.7280511856079102,
+        0.050000011920928955
+      ],
+      "bounds_max": [
+        0.77986741065979,
+        1.522467017173767,
+        2.5900001525878906
+      ],
+      "anchors": []
+    },
+    {
+      "name": "VoidPup",
+      "fbx": "fbx/VoidPup.fbx",
+      "preview": "previews/VoidPup.png",
+      "meshes": 1,
+      "triangles": 1516,
+      "bounds_min": [
+        -1.5,
+        -1.7280511856079102,
+        0.050000011920928955
+      ],
+      "bounds_max": [
+        1.5,
+        1.522467017173767,
+        2.5041611194610596
+      ],
+      "anchors": []
+    },
+    {
+      "name": "CannonPad",
+      "fbx": "fbx/CannonPad.fbx",
+      "preview": "previews/CannonPad.png",
+      "meshes": 1,
+      "triangles": 908,
+      "bounds_min": [
+        -3.0,
+        -3.0,
+        0.0
+      ],
+      "bounds_max": [
+        3.0,
+        3.0,
+        0.7749999761581421
+      ],
+      "anchors": [
+        "PadSpawn"
+      ]
+    },
+    {
+      "name": "PetSlot",
+      "fbx": "fbx/PetSlot.fbx",
+      "preview": "previews/PetSlot.png",
+      "meshes": 1,
+      "triangles": 448,
+      "bounds_min": [
+        -0.8199999928474426,
+        -0.8199999928474426,
+        0.0
+      ],
+      "bounds_max": [
+        0.8199999928474426,
+        0.8199999928474426,
+        1.1699999570846558
+      ],
+      "anchors": [
+        "PetAnchor"
+      ]
+    },
+    {
+      "name": "HatchConsole",
+      "fbx": "fbx/HatchConsole.fbx",
+      "preview": "previews/HatchConsole.png",
+      "meshes": 1,
+      "triangles": 584,
+      "bounds_min": [
+        -0.8999999761581421,
+        -0.839279055595398,
+        0.0
+      ],
+      "bounds_max": [
+        0.8999999761581421,
+        0.699999988079071,
+        2.2699999809265137
+      ],
+      "anchors": [
+        "SubmittedEggAnchor"
+      ]
+    },
+    {
+      "name": "StarterPlatform",
+      "fbx": "fbx/StarterPlatform.fbx",
+      "preview": "previews/StarterPlatform.png",
+      "meshes": 1,
+      "triangles": 1384,
+      "bounds_min": [
+        -5.0,
+        -5.0,
+        -4.349999904632568
+      ],
+      "bounds_max": [
+        5.0,
+        5.0,
+        1.5
+      ],
+      "anchors": [
+        "SpawnAnchor"
+      ]
+    }
+  ]
+}
