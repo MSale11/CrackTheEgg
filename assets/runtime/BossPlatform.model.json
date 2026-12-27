@@ -1,0 +1,1893 @@
+{
+  "ClassName": "Model",
+  "Properties": {},
+  "Children": [
+    {
+      "Name": "PlatformTop",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          180,
+          180
+        ],
+        "CFrame": [
+          0,
+          -1,
+          -330,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "FloatingRock",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          10,
+          144.0,
+          144.0
+        ],
+        "CFrame": [
+          0,
+          -7,
+          -330,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.23137254901960785,
+          0.25882352941176473,
+          0.3843137254901961
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Cylinder",
+        "Material": "Rock"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RockTip",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          45.0,
+          45.0
+        ],
+        "CFrame": [
+          0,
+          -17,
+          -330,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.23137254901960785,
+          0.25882352941176473,
+          0.3843137254901961
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Cylinder",
+        "Material": "Rock"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          81.0,
+          0.15,
+          -330.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          79.44360771266167,
+          0.15,
+          -314.1976839166936,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          74.83424213341422,
+          0.15,
+          -299.00264197842773,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          67.34903859650618,
+          0.15,
+          -284.9988111254122,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          57.27564927611035,
+          0.15,
+          -272.72435072388964,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          45.00118887458779,
+          0.15,
+          -262.65096140349385,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          30.997358021572275,
+          0.15,
+          -255.16575786658578,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          15.802316083306394,
+          0.15,
+          -250.55639228733833,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          4.9598195365467806e-15,
+          0.15,
+          -249.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -15.802316083306385,
+          0.15,
+          -250.55639228733833,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -30.997358021572268,
+          0.15,
+          -255.16575786658578,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -45.001188874587754,
+          0.15,
+          -262.6509614034938,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -57.27564927611034,
+          0.15,
+          -272.72435072388964,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -67.34903859650618,
+          0.15,
+          -284.9988111254122,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -74.83424213341422,
+          0.15,
+          -299.00264197842773,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -79.44360771266167,
+          0.15,
+          -314.19768391669356,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -81.0,
+          0.15,
+          -330.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -79.44360771266167,
+          0.15,
+          -345.8023160833064,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -74.83424213341424,
+          0.15,
+          -360.99735802157227,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -67.34903859650619,
+          0.15,
+          -375.00118887458774,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -57.275649276110364,
+          0.15,
+          -387.27564927611036,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -45.001188874587776,
+          0.15,
+          -397.34903859650615,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -30.99735802157232,
+          0.15,
+          -404.8342421334142,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -15.802316083306424,
+          0.15,
+          -409.4436077126617,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          -1.487945860964034e-14,
+          0.15,
+          -411.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          15.802316083306392,
+          0.15,
+          -409.4436077126617,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          30.99735802157229,
+          0.15,
+          -404.83424213341425,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          45.00118887458775,
+          0.15,
+          -397.3490385965062,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          57.275649276110336,
+          0.15,
+          -387.27564927611036,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          67.34903859650618,
+          0.15,
+          -375.0011888745878,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          74.83424213341421,
+          0.15,
+          -360.9973580215723,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "PlatformGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "CFrame": [
+          79.44360771266166,
+          0.15,
+          -345.80231608330644,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9568627450980393,
+          0.4470588235294118,
+          0.8156862745098039
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Ball",
+        "Material": "Neon"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          79.2,
+          1.25,
+          -330.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          73.1712589748939,
+          1.25,
+          -299.6914721566849,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          56.00285706997457,
+          1.25,
+          -273.99714293002546,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          30.30852784331511,
+          1.25,
+          -256.82874102510607,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          4.849601324623519e-15,
+          1.25,
+          -250.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          -30.308527843315108,
+          1.25,
+          -256.82874102510607,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          -56.00285706997456,
+          1.25,
+          -273.99714293002546,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          -73.1712589748939,
+          1.25,
+          -299.6914721566849,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          -79.2,
+          1.25,
+          -330.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          -73.17125897489392,
+          1.25,
+          -360.3085278433151,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          -56.00285706997458,
+          1.25,
+          -386.00285706997454,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          -30.308527843315158,
+          1.25,
+          -403.1712589748939,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          -1.4548803973870556e-14,
+          1.25,
+          -409.2,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          30.308527843315126,
+          1.25,
+          -403.17125897489393,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          56.002857069974546,
+          1.25,
+          -386.0028570699746,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    },
+    {
+      "Name": "RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.5,
+          0.35
+        ],
+        "CFrame": [
+          73.17125897489389,
+          1.25,
+          -360.3085278433152,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Metal"
+      },
+      "Children": []
+    }
+  ]
+}

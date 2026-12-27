@@ -21,13 +21,7 @@ local random = Random.new()
 local remotes = {}
 
 local function getWorld()
-	local world = workspace:FindFirstChild("ColossusHatch-World")
-	if not world then
-		world = Instance.new("Folder")
-		world.Name = "ColossusHatch-World"
-		world.Parent = workspace
-	end
-	return world
+	return TeamService.getWorld()
 end
 
 local function bossPosition()
@@ -66,12 +60,16 @@ local function createBossVisual()
 	end
 	local model = Instance.new("Model")
 	model.Name = "EggBoss"
+	model:SetAttribute("VisualMultiplier", GameConfig.Boss.VisualMultiplier)
 	boss.layerModels = {}
 	local center = bossPosition()
 	for index in ipairs(boss.layers) do
-		local layerModel = AssetFactory.createEggShell(index, 3 - (index - 1) * 0.35)
+		local baseScale = GameConfig.Boss.BaseLayerScale - (index - 1) * GameConfig.Boss.LayerScaleStep
+		local scale = baseScale * GameConfig.Boss.VisualMultiplier
+		local layerModel = AssetFactory.createEggShell(index, scale)
 		layerModel.Parent = model
-		layerModel:PivotTo(CFrame.new(center))
+		local layerCenter = Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + 2.05 * scale, center.Z)
+		layerModel:PivotTo(CFrame.new(layerCenter))
 		boss.layerModels[index] = layerModel
 	end
 	local core = Instance.new("Part")

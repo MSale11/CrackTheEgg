@@ -33,22 +33,49 @@ local function stationPart(parent, name, size, position, color)
 	return instance
 end
 
+local function movePrimaryPartTo(model, position)
+	local primaryPart = model.PrimaryPart
+	if primaryPart then
+		model:PivotTo(CFrame.new(position) * primaryPart.CFrame.Rotation)
+	else
+		model:PivotTo(CFrame.new(position))
+	end
+end
+
 local function ensureWorld()
-	if world and world.Parent then
-		return world
+	if not world or not world.Parent then
+		world = workspace:FindFirstChild("ColossusHatch-World")
+		if not world then
+			world = Instance.new("Folder")
+			world.Name = "ColossusHatch-World"
+			world.Parent = workspace
+		end
 	end
-	world = workspace:FindFirstChild("ColossusHatch-World")
-	if not world then
-		world = Instance.new("Folder")
-		world.Name = "ColossusHatch-World"
-		world.Parent = workspace
+	local starterPlatform = world:FindFirstChild("StarterPlatform")
+	if not starterPlatform then
+		starterPlatform = AssetFactory.createStarterPlatform(GameConfig.World.MainPlatformRadius)
+		starterPlatform.Parent = world
 	end
-	local existing = world:FindFirstChild("StarterPlatform")
-	if not existing then
-		local platform = AssetFactory.createStarterPlatform(100)
-		platform.Parent = world
+	local bossPlatform = world:FindFirstChild("BossPlatform")
+	if not bossPlatform then
+		bossPlatform = AssetFactory.createBossPlatform(GameConfig.Boss.PlatformRadius)
+		bossPlatform.Parent = world
+		local position = GameConfig.Boss.PlatformPosition
+		movePrimaryPartTo(bossPlatform, Vector3.new(position.X, position.Y - 1, position.Z))
 	end
 	return world
+end
+
+function TeamService.getWorld()
+	return ensureWorld()
+end
+
+function TeamService.getStationModels()
+	local models = {}
+	for _, station in pairs(stations) do
+		table.insert(models, station.model)
+	end
+	return models
 end
 
 local function teleportToStation(player, station)
@@ -72,12 +99,17 @@ local function spawnPetVisual(station, slotIndex, pet)
 	if existing then
 		return existing
 	end
-	local visual = AssetFactory.createPet(pet.petId, 0.85)
+	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.PetVisualScale)
 	visual.Name = visualName
 	visual:SetAttribute("PetUid", pet.uid)
 	visual:SetAttribute("PetId", pet.petId)
+	visual:SetAttribute("PetRarity", pet.rarity or "Common")
+	visual:SetAttribute("PetTier", pet.tier or 1)
+	visual:SetAttribute("PetVariant", pet.variant or "Normal")
+	visual:SetAttribute("SlotIndex", slotIndex)
+	visual:SetAttribute("OwnerUserId", station.model:GetAttribute("OwnerUserId"))
 	visual.Parent = anchor
-	visual:PivotTo(CFrame.new(anchor.Position + Vector3.new(0, 1.15, 0)))
+	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, 1.15 * GameConfig.Slots.VisualScale, 0))
 	return visual
 end
 
@@ -128,16 +160,22 @@ function TeamService.createStation(player)
 	ensureWorld()
 	stationCount += 1
 	local index = (stationCount - 1) % GameConfig.MaxPlayers
-	local origin = Vector3.new((index - (GameConfig.MaxPlayers - 1) / 2) * 18, 0, 20)
+	local column = index % 2
+	local row = math.floor(index / 2)
+	local origin = Vector3.new(
+		(column - 0.5) * GameConfig.Station.ColumnSpacing,
+		0,
+		(row - 1.5) * GameConfig.Station.RowSpacing + GameConfig.Station.CenterZ
+	)
 
 	local model = Instance.new("Model")
 	model.Name = "CannonPad_" .. tostring(userId)
 	model:SetAttribute("OwnerUserId", userId)
-	model:SetAttribute("SpawnPosition", origin + Vector3.new(0, 0, 5))
+	model:SetAttribute("SpawnPosition", origin + Vector3.new(0, 0, -4))
 
 	local pad = AssetFactory.createCannonPad()
 	pad.Parent = model
-	pad:PivotTo(CFrame.new(origin + Vector3.new(0, 0.25, 0)))
+	movePrimaryPartTo(pad, origin + Vector3.new(0, 0.25, 0))
 
 	local cannon = AssetFactory.createCannon()
 	cannon.Parent = model
@@ -148,18 +186,26 @@ function TeamService.createStation(player)
 
 	local console = AssetFactory.createHatchConsole()
 	console.Parent = model
-	console:PivotTo(CFrame.new(origin + Vector3.new(5, 0.55, 0)))
+	movePrimaryPartTo(console, origin + Vector3.new(5, 0.55, 0))
 
 	local formation = Instance.new("Folder")
 	formation.Name = "PetFormation"
 	formation.Parent = model
 	local slots = {}
 	for slotIndex = 1, GameConfig.Slots.MaxSlots do
-		local slotModel = AssetFactory.createPetSlot()
+		local slotModel = AssetFactory.createPetSlot(GameConfig.Slots.VisualScale)
 		slotModel.Name = string.format("Slot_%02d", slotIndex)
+		slotModel:SetAttribute("SlotIndex", slotIndex)
+		slotModel:SetAttribute("OwnerUserId", userId)
 		slotModel.Parent = formation
-		local slotPosition = origin + Vector3.new((slotIndex - 5.5) * 1.8, 0.15, 4)
-		slotModel:PivotTo(CFrame.new(slotPosition))
+		local slotRow = math.floor((slotIndex - 1) / 5)
+		local slotColumn = (slotIndex - 1) % 5
+		local slotPosition = origin + Vector3.new(
+			(slotColumn - 2) * GameConfig.Slots.ColumnSpacing,
+			0.15 * GameConfig.Slots.VisualScale,
+			GameConfig.Slots.FormationZOffset + slotRow * GameConfig.Slots.RowSpacing
+		)
+		movePrimaryPartTo(slotModel, slotPosition)
 		slots[slotIndex] = slotModel:FindFirstChild("PetAnchor", true)
 	end
 

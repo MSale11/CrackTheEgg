@@ -38,7 +38,10 @@ end
 local function hasLineOfSight(player, startPosition, target)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { target.model, TeamService.getStationModel(player) }
+	params.FilterDescendantsInstances = { target.model }
+	for _, stationModel in ipairs(TeamService.getStationModels()) do
+		table.insert(params.FilterDescendantsInstances, stationModel)
+	end
 	if player.Character then
 		table.insert(params.FilterDescendantsInstances, player.Character)
 	end

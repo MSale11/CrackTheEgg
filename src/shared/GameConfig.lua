@@ -1,6 +1,9 @@
 local GameConfig = {
 	Version = 1,
 	MaxPlayers = 8,
+	World = {
+		MainPlatformRadius = 180,
+	},
 	StarterEggId = "CommonEgg",
 	FreeFallbackEggId = "CommonEgg",
 	StartingEggs = 3,
@@ -16,7 +19,18 @@ local GameConfig = {
 		AimTolerance = 10,
 		WeakspotRadius = 5,
 		MaxAimDistance = 500,
-		Position = { X = 0, Y = 12, Z = -70 },
+		Position = { X = 0, Y = 62, Z = -330 },
+		PlatformPosition = { X = 0, Y = 0, Z = -330 },
+		PlatformRadius = 90,
+		BaseLayerScale = 3,
+		LayerScaleStep = 0.35,
+		VisualMultiplier = 10,
+	},
+
+	Station = {
+		ColumnSpacing = 110,
+		RowSpacing = 75,
+		CenterZ = -15,
 	},
 
 	Turret = {
@@ -56,6 +70,12 @@ local GameConfig = {
 
 	Slots = {
 		MaxSlots = 10,
+		VisualScale = 5.5,
+		PetVisualScale = 0.85 * 5.5,
+		ColumnSpacing = 12,
+		RowSpacing = 18,
+		FormationZOffset = 12,
+		TooltipDistance = 120,
 		UnlockCosts = {
 			[2] = 250,
 			[3] = 750,

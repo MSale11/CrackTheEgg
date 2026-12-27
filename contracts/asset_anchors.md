@@ -5,6 +5,7 @@
 - Alle Anker sind eindeutige Nachkommen des jeweiligen Station-/Boss-Modells.
 - Engine-Code sucht Anker rekursiv über `WaitForChild`/`FindFirstChild`.
 - `src/server/AssetFactory.lua` erzeugt die nativen Laufzeitmodelle aus dem Blender-P0-Pack. FBX-/Blend-Dateien bleiben Quellen und werden nicht automatisch geladen.
+- `StarterPlatform` und `BossPlatform` werden als Rojo-JSON-Modelle unter `assets/runtime/` erzeugt und sind vor dem Play-Test unter `Workspace/ColossusHatch-World` sichtbar. `TeamService.ensureWorld` erzeugt nur fehlende Modelle als Fallback.
 - `Cannon_Pivot` und `Cannon_Muzzle` sind `BasePart`-Anker mit eindeutiger Weltposition.
 - Schalen und Weakspots dürfen vom Client nicht zerstört oder in ihrer Position verändert werden. Der Server ist Eigentümer aller Boss-Instanzen.
 - Finale Assets müssen dieselben Namen behalten; ein Umbenennen erfordert ein Sprint-Update in `docs/GDD.md` und diesem Vertrag.
@@ -22,11 +23,14 @@
 | `PetAnchor` | BasePart | Equip-Position innerhalb jedes Slot-Modells |
 | `HatchConsole` | Model | Brütslot-Konsole mit `SubmittedEggAnchor` |
 
+Jedes Slot-Modell repliziert `SlotIndex`, `OwnerUserId` und `VisualScale`. Ein besetztes Pet-Modell heißt `PetVisual_<petUid>` und repliziert zusätzlich `PetUid`, `PetId`, `PetRarity`, `PetTier`, `PetVariant`, `SlotIndex` und `OwnerUserId`. Der Client nutzt diese Attribute für sein lokales Tooltip; dafür ist kein zusätzlicher Remote erforderlich. Leere Slots haben kein `PetVisual` und lösen daher keinen Tooltip aus.
+
 ## Boss-Arena
 
 | Name | Typ | Pflicht / Bedeutung |
 | --- | --- | --- |
-| `EggBoss` | Model | Server-eigene Boss-Wurzel |
+| `BossPlatform` | Model | Separate statische Bossbühne; `PlatformTop` ist anchored und kollisionsfähig |
+| `EggBoss` | Model | Server-eigene Boss-Wurzel auf der Bossbühne |
 | `ShellLayer_1` … `ShellLayer_5` | BasePart | Primärteil der sichtbaren Schale; nur konfigurierte Layer werden erzeugt |
 | `Boss_WeakspotAnchor` | BasePart | Server-eigene Weakspot-Position innerhalb des aktiven Layer-Modells |
 | `Boss_CorePetAnchor` | BasePart | Pet-Projektion und Hatch-Reveal |
@@ -34,7 +38,11 @@
 
 ## Native Slice-Modelle
 
-`TeamService` erzeugt Plattform, CannonPad, Kanone, TurretSeat, HatchConsole und zehn Slot-Modelle. `HatchPoolService` erzeugt `EggBoss` mit den konfigurierten Ei-Layern sowie Weakspot-/Core-Ankern. `TeamService.addPet` erstellt die Pet-Modelle an den Slot-Ankern und stellt gespeicherte Pets beim Rejoin wieder her. Alle Laufzeitmodelle liegen unter `Workspace.ColossusHatch-World`.
+`TeamService` erzeugt CannonPad, Kanone, TurretSeat, HatchConsole und zehn Slot-Modelle sowie fehlende Plattform-Fallbacks. `HatchPoolService` erzeugt `EggBoss` mit den konfigurierten Ei-Layern sowie Weakspot-/Core-Ankern. Der Boss-Layer-Maßstab wird mit `GameConfig.Boss.VisualMultiplier = 10` multipliziert; jede Schicht wird mit ihrer Unterkante auf der Bossbühne ausgerichtet. `TeamService.addPet` erstellt die Pet-Modelle an den Slot-Ankern und stellt gespeicherte Pets beim Rejoin wieder her. Alle Weltmodelle liegen unter `Workspace.ColossusHatch-World`.
+
+## Pet-Tooltip
+
+`PetTooltipClient` wirft höchstens alle 50 ms einen Raycast von der Kamera in Blickrichtung aus. Die Reichweite ist `GameConfig.Slots.TooltipDistance = 120`; der eigene Charakter ist ausgeschlossen. Ein Treffer wird nur akzeptiert, wenn er zu einem Pet mit `PetUid` oder zu einem Slot mit einem passenden besetzten Pet gehört. Andere Weltgeometrie verdeckt den Tooltip. Name, Element und Basis-DPS kommen aus `EggTiers.Pets`; die übrigen Werte kommen aus den replizierten Attributen. Die Anzeige ist ausschließlich clientseitig und verändert keine Serverdaten.
 
 ## Weitere Welt-Anker
 

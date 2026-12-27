@@ -228,13 +228,15 @@ function AssetFactory.createCannonPad()
 	return model
 end
 
-function AssetFactory.createPetSlot()
+function AssetFactory.createPetSlot(scale)
+	scale = scale or 1
 	local model = Instance.new("Model")
 	model.Name = "Slot_01"
-	local base = cylinder(model, "SlotBase", Vector3.new(0.3, 1.64, 1.64), CFrame.new(0, 0.15, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal)
-	ring(model, 0.64, 0.34, 10, 0.10, C.Purple)
-	ball(model, "SlotHologram", Vector3.new(0.44, 0.64, 0.44), Vector3.new(0, 0.85, 0), C.Cyan, Enum.Material.Neon, 0.35)
-	anchor(model, "PetAnchor", Vector3.new(0, 0.45, 0))
+	model:SetAttribute("VisualScale", scale)
+	local base = cylinder(model, "SlotBase", Vector3.new(0.3 * scale, 1.64 * scale, 1.64 * scale), CFrame.new(0, 0.15 * scale, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal)
+	ring(model, 0.64 * scale, 0.34 * scale, 10, 0.10 * scale, C.Purple)
+	ball(model, "SlotHologram", Vector3.new(0.44 * scale, 0.64 * scale, 0.44 * scale), Vector3.new(0, 0.85 * scale, 0), C.Cyan, Enum.Material.Neon, 0.35)
+	anchor(model, "PetAnchor", Vector3.new(0, 0.45 * scale, 0))
 	model.PrimaryPart = base
 	return model
 end
@@ -251,27 +253,50 @@ function AssetFactory.createHatchConsole()
 	return model
 end
 
-function AssetFactory.createStarterPlatform(radius)
-	radius = radius or 100
+local function createPlatform(name, radius, topColor, accentColor, material, withSpawn)
 	local thickness = 2
 	local model = Instance.new("Model")
-	model.Name = "StarterPlatform"
+	model.Name = name
 	model:SetAttribute("PlatformVersion", 3)
 	model:SetAttribute("PlatformRadius", radius)
 	model:SetAttribute("PlatformTopY", 0)
-	local top = cylinder(model, "PlatformTop", Vector3.new(thickness, radius * 2, radius * 2), CFrame.new(0, -thickness / 2, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Grass, Enum.Material.Grass, 0, true)
+	local top = cylinder(model, "PlatformTop", Vector3.new(thickness, radius * 2, radius * 2), CFrame.new(0, -thickness / 2, 0) * CFrame.Angles(0, 0, math.pi / 2), topColor, material, 0, true)
 	top.TopSurface = Enum.SurfaceType.Smooth
 	top.BottomSurface = Enum.SurfaceType.Smooth
 	cylinder(model, "FloatingRock", Vector3.new(10, radius * 1.6, radius * 1.6), CFrame.new(0, -7, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Rock, Enum.Material.Rock)
 	cylinder(model, "RockTip", Vector3.new(12, radius * 0.5, radius * 0.5), CFrame.new(0, -17, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Rock, Enum.Material.Rock)
-	ring(model, radius * 0.9, 0.15, 48, 0.35, C.Cyan)
+	ring(model, radius * 0.9, 0.15, 48, 0.35, accentColor)
 	for index = 0, 15 do
 		local angle = index * math.pi * 2 / 16
 		block(model, "RailPost", Vector3.new(0.35, 2.5, 0.35), Vector3.new(math.cos(angle) * radius * 0.88, 1.25, math.sin(angle) * radius * 0.88), C.Gold, Enum.Material.Metal)
 	end
-	anchor(model, "SpawnAnchor", Vector3.new(0, 2, 0))
+	if withSpawn then
+		local spawn = Instance.new("SpawnLocation")
+		spawn.Name = "StarterSpawn"
+		spawn.Size = Vector3.new(6, 1, 6)
+		spawn.CFrame = CFrame.new(0, 0.5, 0)
+		spawn.Color = C.Gold
+		spawn.Material = Enum.Material.Metal
+		spawn.Anchored = true
+		spawn.CanCollide = true
+		spawn.CanQuery = true
+		spawn.CanTouch = true
+		spawn.Neutral = true
+		spawn.Enabled = true
+		spawn.Duration = 0
+		spawn.Parent = model
+		anchor(model, "SpawnAnchor", Vector3.new(0, 2, 0))
+	end
 	model.PrimaryPart = top
 	return model
+end
+
+function AssetFactory.createStarterPlatform(radius)
+	return createPlatform("StarterPlatform", radius or 100, C.Grass, C.Cyan, Enum.Material.Grass, true)
+end
+
+function AssetFactory.createBossPlatform(radius)
+	return createPlatform("BossPlatform", radius or 90, C.Purple, C.Magenta, Enum.Material.Metal, false)
 end
 
 return AssetFactory

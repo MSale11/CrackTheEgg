@@ -8,6 +8,9 @@
         "$className": "Folder",
         "StarterPlatform": {
           "$path": "assets/runtime/StarterPlatform.model.json"
+        },
+        "BossPlatform": {
+          "$path": "assets/runtime/BossPlatform.model.json"
         }
       }
     },

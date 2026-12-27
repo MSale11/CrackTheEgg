@@ -15,7 +15,7 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 ### CH-002 — Rojo und Platzhalter-Welt
 
-- [x] `default.project.json` mappt Shared, Server-Core, Client und Tests.
+- [x] `default.project.json` mappt Shared, Server-Core, Client, Tests sowie die statischen `StarterPlatform`- und `BossPlatform`-Modelle.
 - [x] Fehlende Assets werden durch `CannonPad`, Kanonen-Anker, Slots und `EggBoss` ersetzt.
 - [x] `ShellLayer_1` bis `ShellLayer_3`, `Boss_WeakspotAnchor` und `Boss_CorePetAnchor` existieren im Common-Egg-Zyklus.
 
@@ -66,16 +66,20 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] `TurretSeat` besitzt einen Proximity Prompt und einen abgesicherten Toggle-Remote.
 - [x] Feuern setzt einen gültigen Sitz voraus; die Kanone richtet sich vor dem Schuss aus.
 - [x] Debug-Client zeigt Sitzzustand und bietet Sitz-, Feuer- und Refresh-Buttons sowie **F** zum Feuern.
-- [x] Starterplattform direkt mit 200 Studs Durchmesser, 2 Studs Dicke und Kollisionsoberfläche bei Y = 0 erzeugt; Spawn bei Y = 4.
-- [ ] Studio-Playtest für Plattformkollision, Sitzen, Aufstehen, Sitz-Cooldown und Schießen.
+- [x] Statische Starterplattform mit 360 Studs Durchmesser, 2 Studs Dicke und Kollisionsoberfläche bei Y = 0; neutraler Spawn bei Y = 0,5.
+- [x] Separate statische Bossplattform mit 180 Studs Durchmesser bei Z = −330; Boss-Layer mit 10× bisherigem Maßstab und aufliegender Unterkante.
+- [x] Acht Stationen in einem 2×4-Raster; zehn Slots pro Station mit 5,5× Skalierung, zwei Reihen und vergrößerten Abständen.
+- [x] Automatischer Client-Tooltip für besetzte Pets in der Bildmitte; leere Slots und verdeckte Pets bleiben ohne Anzeige.
+- [ ] Studio-Playtest für Plattformkollision, Boss-Darstellung, Slot-Abstände, Tooltips, Sitzen, Aufstehen, Sitz-Cooldown und Schießen.
 
 **DoD:** Ein Spieler kann ohne manuelle FBX-Imports starten, sich an seinen Turret setzen und damit den Loop bis zum Hatch spielen.
 
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 21 Standalone-Tests und Luau-Syntaxcheck für alle Source-/Testdateien ausführen.
-- [x] 19 skriptrelative Requires in der gebauten Place auflösen und Sitz-Remote sowie AssetFactory prüfen.
+- [x] 21 Standalone-Tests und Luau-Syntaxcheck für 22 Source-/Testdateien ausführen.
+- [x] 20 skriptrelative Requires in der gebauten Place auflösen und Sitz-Remote sowie AssetFactory prüfen.
+- [x] Rojo-JSON-Modelle reproduzierbar erzeugen und die gebaute Platz-Hierarchie, Plattformkollision, Layout-Reichweite und Tooltip-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.
 - [ ] Echtes DataStore-/Receipt-Testing außerhalb des In-Memory-Studio-Modus.
