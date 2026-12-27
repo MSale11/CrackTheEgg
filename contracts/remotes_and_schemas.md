@@ -69,6 +69,16 @@ Ohne `slotIndex` wählt der Server den ersten freien freigeschalteten Slot. Mit 
 
 Entfernt ausschließlich die Slot-Zuordnung und das 3D-Pet-Modell. Das Pet bleibt in `data.pets` und erscheint im Inventar.
 
+### `AutoEquipBest` — RemoteFunction
+
+```lua
+-- Request: {}
+-- Response
+{ ok = boolean, equippedCount = number?, targetElement = string?, reason = string? }
+```
+
+Der Client liefert keine Pets, Stats oder Ziel-Elemente. `HatchPoolService` übergibt das serverseitig aktive Layer-Element an `TeamService.autoEquipBest`; ohne aktiven Boss wird `Neutral` verwendet. `PetCombatMath.rankPetsForTarget` sortiert eigene, gültige und eindeutige Pets nach `calculateStats(...).DPS × BossMath.elementMultiplier(...)`. Tier, Rarity und Variante sind damit enthalten; temporäre Armor-Crack- und Weakspot-Team-Buffs sind für alle Pets gleich und werden für die Rangfolge nicht berücksichtigt. Bei gleichem Ziel-DPS entscheidet die UID aufsteigend. `buildBestEquipment` belegt höchstens die freigeschalteten Slots ab 1 und lässt übrige Plätze leer. Die Mutation validiert den aktuellen Datenstand erneut, ersetzt nur `slots.equipped`, aktualisiert die eigenen `PetVisual`-Modelle und speichert über den vorhandenen DataManager-Prozess. `InventoryChanged` und `FormationChanged` aktualisieren Client und State. Fehlergründe sind `InvalidPayload`, `NoUnlockedSlots`, `NoPets` und `Unavailable`.
+
 ### `UnlockSlot` — RemoteFunction
 
 ```lua
@@ -263,7 +273,7 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip- und Unlock-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
+Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest- und Unlock-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
 
 `session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v1. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 

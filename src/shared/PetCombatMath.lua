@@ -161,4 +161,48 @@ function PetCombatMath.calculateStats(pet, definition, config)
 	}
 end
 
+function PetCombatMath.rankPetsForTarget(data, definitions, config, targetElement, elementMultiplier)
+	local ranked = {}
+	if type(data) ~= "table" or type(data.pets) ~= "table" or type(definitions) ~= "table" or type(elementMultiplier) ~= "function" then
+		return ranked
+	end
+	local seen = {}
+	for _, pet in ipairs(data.pets) do
+		if type(pet) == "table" and type(pet.uid) == "string" and not seen[pet.uid] then
+			local definition = definitions[pet.petId]
+			local stats = PetCombatMath.calculateStats(pet, definition, config)
+			if definition and stats then
+				seen[pet.uid] = true
+				local multiplier = tonumber(elementMultiplier(definition.Element, targetElement or "Neutral", config.Hatch.Elements)) or 1
+				table.insert(ranked, {
+					uid = pet.uid,
+					baseDPS = stats.DPS,
+					elementMultiplier = multiplier,
+					targetDPS = stats.DPS * multiplier,
+				})
+			end
+		end
+	end
+	table.sort(ranked, function(left, right)
+		if left.targetDPS == right.targetDPS then
+			return left.uid < right.uid
+		end
+		return left.targetDPS > right.targetDPS
+	end)
+	return ranked
+end
+
+function PetCombatMath.buildBestEquipment(data, definitions, config, targetElement, elementMultiplier)
+	local unlocked = 0
+	if type(data) == "table" and type(data.slots) == "table" then
+		unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, config.Slots.MaxSlots)
+	end
+	local ranked = PetCombatMath.rankPetsForTarget(data, definitions, config, targetElement, elementMultiplier)
+	local equipped = {}
+	for index = 1, math.min(unlocked, #ranked) do
+		equipped[index] = ranked[index].uid
+	end
+	return equipped, ranked, unlocked
+end
+
 return PetCombatMath

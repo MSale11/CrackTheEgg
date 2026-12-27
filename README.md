@@ -31,6 +31,7 @@ Unter [`assets/generated/`](assets/generated/README.md) liegen die originalen P0
 - **Auto-Turret**: Die Testfreischaltung kostet **0 Coins** und ist einmalig. Danach feuert der eigene Turret serverseitig auf die aktive Ei-Schicht, **sobald niemand auf ihm sitzt**. Während der Sitzbelegung pausiert die Automatik vollständig; nach dem Absteigen setzt sie mit **80 % Grundschaden und 80 % Feuerrate** (1,25× Cooldown) sowie ohne Weakspot-Bonus wieder ein. Manuelle Schüsse im Sitz bleiben mit vollen Stats, eigenem Cooldown und Weakspot-Treffern unverändert, ohne gleichzeitige Automatikschüsse.
 - **Feuern**: Das Ei mit der Bildmitte treffen und **linke Maustaste** drücken oder halten. Alternativen sind **R2** am Gamepad, **F** auf der Tastatur und der mobile **FEUER**-Button. Der Server prüft jeden Treffer gegen die aktive Ei-Schicht. Ablehnungen wie „Ei nicht getroffen“, „außer Reichweite“ oder „Sichtlinie blockiert“ erscheinen unter dem Fadenkreuz.
 - **Inventar**: **I**, **Y** am Gamepad oder den Button **Inventar** öffnen. Die GUI-Navigation ist nur bei geöffnetem Inventar aktiv und gibt die Steuerung beim Schließen wieder frei. Nicht ausgerüstete Pets bleiben hier erhalten. **Ausrüsten** wählt den ersten freien freigeschalteten Slot; **Ablegen** entfernt das Pet nur vom Podest. Der Button unter der Liste schaltet den nächsten Slot nach Coins, Hatch-Meilenstein oder Rebirth-Anforderung frei.
+- **Auto-Equip-Best**: Der Button **AUTO-EQUIP BEST** sortiert eigene, gültige und eindeutige Pets nach `DPS × Element-Multiplikator der aktiven Ei-Schicht`. Tier, Rarity und Variante fließen in die DPS ein; temporäre Armor-/Weakspot-Buffs sind für alle Pets gleich und verändern die Rangfolge nicht. Der Server belegt nur freigeschaltete Slots ab Slot 1, bei Gleichstand entscheidet die UID. Formation, 3D-Pets, Inventar und Persistenz werden über `AutoEquipBest` und `InventoryChanged` aktualisiert; der Client liefert keine Stats oder Ziel-Elemente.
 - **Pet-/Slot-Tooltip**: Einen eigenen Slot oder ein Pet in der Bildmitte ansehen. Bis 120 Studs Entfernung erscheinen Slotnummer, Status und die tatsächlich implementierte Freischaltbedingung. Leere freigeschaltete Slots verweisen auf das Inventar; besetzte Slots zeigen zusätzlich Name, Seltenheit, Tier, Variante, Element und tatsächlichen DPS. Fremde leere Slots sowie verdeckte Slots und Pets zeigen keinen Tooltip.
 
 Die acht Stationen stehen in einem 2×4-Raster. Die zehn Slots pro Station sind 5,5× skaliert und in zwei Reihen mit fünf Slots sowie vergrößerten Abständen angeordnet; die Pet-Darstellung skaliert proportional mit.
@@ -63,6 +64,10 @@ Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `Bo
 luau scripts/standalone-tests.lua
 ```
 
+### GitHub Actions
+
+`.github/workflows/ci.yml` prüft Pull Requests, Pushes auf `main` und manuelle Workflow-Starts mit **Luau 0.751** und **Rojo 7.8.1**. Der Workflow kompiliert alle Lua-/Luau-Dateien, führt die Standalone-Tests aus und baut die Place-Datei. Er benötigt nur `contents: read`, lädt keine Artifacts hoch und ersetzt keine Roblox-Studio-, DataStore- oder Co-op-Integrationstests.
+
 ## Daten und Konfiguration
 
 - `docs/GDD.md` ist die Single Source of Truth.
@@ -76,4 +81,4 @@ In Studio wird standardmäßig ein flüchtiger In-Memory-DataStore verwendet. F�
 
 ## Aktueller Scope
 
-Nicht Teil dieses Slices: finale Pet-/Kanonen-Assets, vollständiges HUD, Fusion-Station, Traits, ein Rebirth-System, Game Passes und Produkt-IDs, Auto-Equip-Best, alternative Gruppen-/Quest-Freischaltungen sowie Produktiv-Testing. Die grundlegenden Cross-Platform-Eingaben, das Inventar und das automatische Pet-Feuer sind dagegen bereits enthalten. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md`.
+Der Vertical Slice und die Kernfunktionen aus Sprint 3 sind enthalten, einschließlich Co-op-Pool-Mathematik, zehn Slot-Modellen, Inventar und **Auto-Equip-Best**. Als Nächstes sieht das GDD Sprint 4 mit Fusion-Station, Traits, Rebirth-System und Index vor. Finale Assets, Game Passes und Produkt-IDs, alternative Gruppen-/Quest-Freischaltungen sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md` und `tasks/sprint-3-team-and-coop.md`.

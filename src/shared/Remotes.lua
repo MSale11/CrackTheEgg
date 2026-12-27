@@ -14,6 +14,7 @@ local Remotes = {
 		{ Name = "ToggleTurretSeat", Kind = "RemoteFunction", Schema = {} },
 		{ Name = "EquipPet", Kind = "RemoteFunction", Schema = { petUid = "string" }, Optional = { slotIndex = "number" } },
 		{ Name = "UnequipPet", Kind = "RemoteFunction", Schema = { petUid = "string" } },
+		{ Name = "AutoEquipBest", Kind = "RemoteFunction", Schema = {} },
 		{ Name = "UnlockSlot", Kind = "RemoteFunction", Schema = { slotIndex = "number" } },
 		{ Name = "RequestInventory", Kind = "RemoteFunction", Schema = {} },
 		{ Name = "RequestState", Kind = "RemoteFunction", Schema = {} },

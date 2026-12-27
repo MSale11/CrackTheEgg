@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  luau-and-rojo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Luau 0.751 and Rojo 7.8.1
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --retry 3 --retry-delay 2 "https://github.com/luau-lang/luau/releases/download/0.751/luau-ubuntu.zip" -o /tmp/luau-ubuntu.zip
+          curl -fsSL --retry 3 --retry-delay 2 "https://github.com/rojo-rbx/rojo/releases/download/v7.8.1/rojo-7.8.1-linux-x86_64.zip" -o /tmp/rojo-linux.zip
+          unzip -o /tmp/luau-ubuntu.zip -d "$HOME/.local/bin"
+          unzip -o /tmp/rojo-linux.zip -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/luau" "$HOME/.local/bin/luau-compile" "$HOME/.local/bin/rojo"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          rojo --version
+
+      - name: Check Luau syntax
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r file; do
+            luau-compile "$file" >/dev/null
+            count=$((count + 1))
+          done < <(find src tests scripts -type f -name '*.lua' | sort)
+          echo "LUAU_SYNTAX_OK $count files"
+
+      - name: Run standalone tests
+        run: luau scripts/standalone-tests.lua
+
+      - name: Build place with Rojo
+        run: rojo build default.project.json -o /tmp/ColossusHatch.rbxlx

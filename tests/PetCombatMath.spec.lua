@@ -12,7 +12,7 @@ local function assertNear(actual, expected, tolerance, message)
 	end
 end
 
-function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers)
+function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 	local tests = {}
 
 	function tests.commonNormalUsesBaseDPS()
@@ -163,6 +163,74 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers)
 		assertEqual(data.slots.equipped[3], nil)
 		assertEqual(data.slots.equipped[4], "b")
 		assertEqual(data.slots.equipped[5], nil)
+	end
+
+	function tests.autoEquipRankingUsesCurrentElementBonus()
+		local data = {
+			pets = {
+				{ uid = "frost", petId = "FrostPup", tier = 1, rarity = "Common", variant = "Normal" },
+				{ uid = "ember", petId = "EmberPup", tier = 1, rarity = "Common", variant = "Normal" },
+				{ uid = "volt", petId = "VoltPup", tier = 1, rarity = "Common", variant = "Normal" },
+			},
+			slots = { unlocked = 2 },
+		}
+		local equipped, ranked, unlocked = PetCombatMath.buildBestEquipment(data, EggTiers.Pets, GameConfig, "Cryo", BossMath.elementMultiplier)
+		assertEqual(unlocked, 2)
+		assertEqual(#ranked, 3)
+		assertEqual(ranked[1].uid, "ember")
+		assertNear(ranked[1].targetDPS, 4.05)
+		assertNear(ranked[1].elementMultiplier, 1.35)
+		assertEqual(equipped[1], "ember")
+		assertEqual(equipped[2], "frost")
+		assertEqual(equipped[3], nil)
+		local voltEquipped, voltRanked = PetCombatMath.buildBestEquipment(data, EggTiers.Pets, GameConfig, "Volt", BossMath.elementMultiplier)
+		assertEqual(voltRanked[1].uid, "frost")
+		assertNear(voltRanked[1].targetDPS, 4.05)
+		assertEqual(voltEquipped[1], "frost")
+		assertEqual(voltEquipped[2], "ember")
+	end
+
+	function tests.autoEquipRankingFiltersDuplicatesAndBreaksTies()
+		local data = {
+			pets = {
+				{ uid = "b", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Normal" },
+				{ uid = "a", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Normal" },
+				{ uid = "shiny", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Shiny" },
+				{ uid = "a", petId = "ColossusWhelp", tier = 5, rarity = "Godly", variant = "Void" },
+				{ uid = "unknown", petId = "MissingPet", tier = 1, rarity = "Common", variant = "Normal" },
+			},
+			slots = { unlocked = 2 },
+		}
+		local equipped, ranked = PetCombatMath.buildBestEquipment(data, EggTiers.Pets, GameConfig, "Neutral", BossMath.elementMultiplier)
+		assertEqual(#ranked, 3)
+		assertEqual(ranked[1].uid, "shiny")
+		assertNear(ranked[1].targetDPS, 3.2)
+		assertEqual(ranked[2].uid, "a")
+		assertEqual(ranked[3].uid, "b")
+		assertEqual(equipped[1], "shiny")
+		assertEqual(equipped[2], "a")
+		assertEqual(equipped[3], nil)
+	end
+
+	function tests.autoEquipEquipmentHonorsUnlocksAndEmptyInventory()
+		local data = {
+			pets = {
+				{ uid = "one", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Normal" },
+			},
+			slots = { unlocked = 0 },
+		}
+		local equipped, ranked, unlocked = PetCombatMath.buildBestEquipment(data, EggTiers.Pets, GameConfig, "Neutral", BossMath.elementMultiplier)
+		assertEqual(unlocked, 0)
+		assertEqual(#ranked, 1)
+		assertEqual(equipped[1], nil)
+		data.slots.unlocked = 10
+		equipped = PetCombatMath.buildBestEquipment(data, EggTiers.Pets, GameConfig, "Neutral", BossMath.elementMultiplier)
+		assertEqual(equipped[1], "one")
+		assertEqual(equipped[2], nil)
+		data.pets = {}
+		equipped, ranked = PetCombatMath.buildBestEquipment(data, EggTiers.Pets, GameConfig, "Neutral", BossMath.elementMultiplier)
+		assertEqual(#ranked, 0)
+		assertEqual(equipped[1], nil)
 	end
 
 	return tests
