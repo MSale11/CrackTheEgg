@@ -11,6 +11,7 @@ local Remotes = {
 		},
 		{ Name = "SubmitEgg", Kind = "RemoteFunction", Schema = { eggId = "string" } },
 		{ Name = "UpgradeCannon", Kind = "RemoteFunction", Schema = { upgrade = "string" } },
+		{ Name = "ToggleTurretSeat", Kind = "RemoteFunction", Schema = {} },
 		{ Name = "RequestState", Kind = "RemoteFunction", Schema = {} },
 		{ Name = "StateChanged", Kind = "RemoteEvent" },
 		{ Name = "LayerBroken", Kind = "RemoteEvent" },

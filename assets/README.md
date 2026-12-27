@@ -10,7 +10,7 @@ Unter [`generated/`](generated/README.md) liegt ein originales Blender-Starterpa
 - [Quellen und Nutzungsrechte](generated/SOURCES.md)
 - [Blender-Generierung](blender/README.md)
 
-Die FBX-/Blend-Dateien sind Quellen und werden **nicht automatisch durch Rojo synchronisiert**. Für die Verwendung in Roblox sind der Import 3D und die Prüfung von Skalierung, Materialien und Ankern erforderlich. Bis zur expliziten Verbindung bleibt die vorhandene Platzhalter-Logik aktiv.
+Die FBX-/Blend-Dateien sind Quellen und werden **nicht automatisch durch Rojo synchronisiert**. Für den direkt startbaren Slice baut `src/server/AssetFactory.lua` native Roblox-Part-Modelle nach, die bereits in Welt, Boss und Pet-Darstellung integriert sind. Für eine spätere direkte FBX-Nutzung sind Import 3D, Roblox-Asset-IDs und gegebenenfalls die Mesh-/Image-APIs erforderlich.
 
 ## Integrationsregeln
 

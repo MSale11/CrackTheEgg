@@ -19,6 +19,11 @@ local GameConfig = {
 		Position = { X = 0, Y = 12, Z = -70 },
 	},
 
+	Turret = {
+		SeatDistance = 8,
+		RequireSeatToFire = true,
+	},
+
 	Coop = {
 		DamageWeight = 0.7,
 		ParticipationWeight = 0.3,

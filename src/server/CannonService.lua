@@ -50,6 +50,10 @@ local function fire(player, payload)
 	if not Remotes.validate(payload, Remotes.getDefinition("FireCannon")) then
 		return
 	end
+	if GameConfig.Turret.RequireSeatToFire and not TeamService.isPlayerSeated(player) then
+		remotes.Notice:FireClient(player, { code = "SeatRequired", message = "Setze dich zuerst auf den Turret (E oder Debug-Button)" })
+		return
+	end
 	local target = HatchPoolService.getTargetInfo()
 	if not target then
 		return
@@ -61,6 +65,7 @@ local function fire(player, payload)
 		return
 	end
 
+	TeamService.aimCannon(player, target.layerPosition)
 	local muzzle = TeamService.getMuzzlePosition(player)
 	if (target.layerPosition - muzzle).Magnitude > GameConfig.Boss.MaxAimDistance then
 		return

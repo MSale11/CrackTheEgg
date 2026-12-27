@@ -58,10 +58,23 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 
 **DoD für Slice:** Unknown Products werden nicht granted; die Idempotenzlogik ist vorhanden. Release-DoD bleibt durch den offenen Marketplace-Test blockiert.
 
+### CH-007 — Native Assets und Turret-Sitz
+
+- [x] `AssetFactory` erzeugt native Part-Umsetzungen des Blender-P0-Packs.
+- [x] Kanone, Plattform, Stationen, Ei-Layer und Pets verwenden die neuen Modelle.
+- [x] Gespeicherte Pets werden beim Rejoin wieder als Modelle dargestellt.
+- [x] `TurretSeat` besitzt einen Proximity Prompt und einen abgesicherten Toggle-Remote.
+- [x] Feuern setzt einen gültigen Sitz voraus; die Kanone richtet sich vor dem Schuss aus.
+- [x] Debug-Client zeigt Sitzzustand und bietet Sitz-, Feuer- und Refresh-Buttons sowie **F** zum Feuern.
+- [ ] Studio-Playtest für Sitzen, Aufstehen, Sitz-Cooldown und Schießen.
+
+**DoD:** Ein Spieler kann ohne manuelle FBX-Imports starten, sich an seinen Turret setzen und damit den Loop bis zum Hatch spielen.
+
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
-- [x] 17 Standalone-Tests und Luau-Syntaxcheck für alle Source-/Testdateien ausführen.
+- [x] 21 Standalone-Tests und Luau-Syntaxcheck für alle Source-/Testdateien ausführen.
+- [x] 19 skriptrelative Requires in der gebauten Place auflösen und Sitz-Remote sowie AssetFactory prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.
 - [ ] Echtes DataStore-/Receipt-Testing außerhalb des In-Memory-Studio-Modus.

@@ -16,17 +16,18 @@ In Studio das Rojo-Plugin öffnen und mit dem laufenden Server verbinden. Altern
 rojo build -o build/ColossusHatch.rbxlx
 ```
 
-Danach in Studio mit **F5** starten. Fehlende 3D-Assets werden durch anchored Platzhalter ersetzt; es sind keine externen Assets erforderlich.
+Danach in Studio mit **F5** starten. Die nativen Modelle werden beim Start erzeugt; externe Assets oder ein manueller FBX-Import sind nicht erforderlich.
 
-## Optionales Blender-Starterpack
+## Blender-Starterpack und native Integration
 
-Unter [`assets/generated/`](assets/generated/README.md) liegt ein originales P0-Paket mit **14 Low-Poly-Assets**: Kanone, drei Ei-Schalen, sechs Pets und vier Stationsmodelle. FBX-, Blend-Datei, Vorschau und Validierung sind enthalten. Die Dateien werden nicht automatisch geladen; der Import in Roblox Studio und die Anker-Prüfung sind weiterhin erforderlich.
+Unter [`assets/generated/`](assets/generated/README.md) liegen die originalen P0-Quellen mit **14 Low-Poly-Assets**. Der Slice verwendet ihre nativen Roblox-Part-Umsetzungen aus `src/server/AssetFactory.lua` für Kanone, Ei-Schalen, Pets und Stationen. So startet das Spiel ohne manuellen FBX-Import oder aktivierte Mesh-/Image-APIs. Die FBX-/Blend-Dateien bleiben als höher aufgelöste Quellen erhalten und werden nicht automatisch geladen.
 
 ## Debug-Steuerung
 
 `SliceDebugClient` erzeugt ein kleines Debug-Fenster:
 
-- **Fire Weakspot**: sendet einen Schuss auf die serverseitig bekannte Weakspot-Position.
+- **Auf Turret setzen**: setzt den Charakter auf den eigenen Turret oder lässt ihn aufstehen. Alternativ **E** am `TurretSeat` verwenden.
+- **Fire Weakspot / F**: feuert nur im Sitzen auf die serverseitig bekannte Weakspot-Position und richtet die Kanone vorher aus.
 - **Submit Common Egg**: legt ein Common Egg für den nächsten Zyklus ein.
 - **Upgrade Caliber**: kauft das nächste Caliber-Level, sofern genug Coins vorhanden sind.
 - **Refresh**: fragt einen neuen State-Snapshot an.
@@ -35,7 +36,7 @@ Der Client darf weder Schaden noch Cooldowns oder Belohnungen festlegen. Ziel, D
 
 ## Tests
 
-Unter Studio startet `ServerScriptService/Tests` die Specs für `HatchMath` und `BossMath` automatisch; Ergebnisse erscheinen im Output. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath` und `TurretMath` automatisch; Ergebnisse erscheinen im Output. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua

@@ -48,7 +48,7 @@ Blender-Empty-Objekte können je nach Importer als Null-Objekte erscheinen oder 
 - Originale Low-Poly-Basis für Prototyping und weiteren Asset-Polish, keine finalen AAA-Modelle.
 - Keine Rigs, Skelett-Animationen, Skripte, Sounds oder Roblox-Asset-IDs enthalten.
 - FBX- und Blend-Dateien werden **nicht automatisch von Rojo geladen**; der Import in Studio ist erforderlich.
-- Die aktuelle Platzhalter-Logik bleibt als Fail-Safe bestehen, bis die importierten Modelle explizit verbunden wurden.
+- Die nativen Part-Umsetzungen in `src/server/AssetFactory.lua` sind bereits in den Slice integriert. Die FBX-Dateien bleiben alternative Quellen und sind nicht automatisch verbunden.
 
 ## Validierung
 

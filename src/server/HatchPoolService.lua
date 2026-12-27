@@ -11,6 +11,7 @@ local BossMath = require(Shared.BossMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
+local AssetFactory = require(script.Parent.AssetFactory)
 
 local HatchPoolService = {}
 local pool = {}
@@ -29,18 +30,6 @@ local function getWorld()
 	return world
 end
 
-local function part(parent, name, size, position, color)
-	local instance = Instance.new("Part")
-	instance.Name = name
-	instance.Size = size
-	instance.Position = position
-	instance.Color = color
-	instance.Anchored = true
-	instance.CanCollide = false
-	instance.Parent = parent
-	return instance
-end
-
 local function bossPosition()
 	local position = GameConfig.Boss.Position
 	return Vector3.new(position.X, position.Y, position.Z)
@@ -50,24 +39,24 @@ local function getBossModel()
 	return getWorld():FindFirstChild("EggBoss")
 end
 
+local function setLayerVisible(layerModel, visible)
+	if not layerModel then
+		return
+	end
+	for _, descendant in ipairs(layerModel:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			descendant.Transparency = if visible then descendant:GetAttribute("BaseTransparency") or 0 else 1
+		end
+	end
+end
+
 local function updateWeakspotAnchor()
 	if not boss then
 		return
 	end
-	local model = getBossModel()
-	local layer = boss.layers[boss.currentLayer]
-	local layerPart = model and model:FindFirstChild(layer.name)
-	if not model or not layerPart then
-		return
+	for index, layerModel in pairs(boss.layerModels) do
+		setLayerVisible(layerModel, index == boss.currentLayer)
 	end
-	local oldAnchor = model:FindFirstChild("Boss_WeakspotAnchor")
-	if oldAnchor then
-		oldAnchor:Destroy()
-	end
-	local offset = Vector3.new(layerPart.Size.X * 0.35, layerPart.Size.Y * 0.25, layerPart.Size.Z * 0.45)
-	local anchor = part(model, "Boss_WeakspotAnchor", Vector3.new(2, 2, 2), layerPart.Position + offset, Color3.fromRGB(248, 113, 113))
-	anchor.Shape = Enum.PartType.Ball
-	anchor.Material = Enum.Material.Neon
 end
 
 local function createBossVisual()
@@ -77,23 +66,23 @@ local function createBossVisual()
 	end
 	local model = Instance.new("Model")
 	model.Name = "EggBoss"
+	boss.layerModels = {}
 	local center = bossPosition()
-	local colors = {
-		Color3.fromRGB(250, 204, 21),
-		Color3.fromRGB(34, 211, 238),
-		Color3.fromRGB(168, 85, 247),
-		Color3.fromRGB(239, 68, 68),
-		Color3.fromRGB(255, 255, 255),
-	}
-	for index, layer in ipairs(boss.layers) do
-		local diameter = 22 - (index - 1) * 2
-		local layerPart = part(model, layer.name, Vector3.new(diameter, diameter * 1.25, diameter), center, colors[index])
-		layerPart.Shape = Enum.PartType.Ball
-		layerPart.Material = Enum.Material.Neon
-		layerPart.Transparency = if index == boss.currentLayer then 0.15 else 1
+	for index in ipairs(boss.layers) do
+		local layerModel = AssetFactory.createEggShell(index, 3 - (index - 1) * 0.35)
+		layerModel.Parent = model
+		layerModel:PivotTo(CFrame.new(center))
+		boss.layerModels[index] = layerModel
 	end
-	local core = part(model, "Boss_CorePetAnchor", Vector3.new(1, 1, 1), center, Color3.fromRGB(255, 255, 255))
+	local core = Instance.new("Part")
+	core.Name = "Boss_CorePetAnchor"
+	core.Size = Vector3.new(0.5, 0.5, 0.5)
+	core.CFrame = CFrame.new(center)
 	core.Transparency = 1
+	core.Anchored = true
+	core.CanCollide = false
+	core.CanQuery = false
+	core.Parent = model
 	model.Parent = getWorld()
 	updateWeakspotAnchor()
 end
@@ -169,8 +158,9 @@ local function getTargetInfo()
 	end
 	local model = getBossModel()
 	local layer = boss.layers[boss.currentLayer]
-	local layerPart = model and model:FindFirstChild(layer.name)
-	local weakspot = model and model:FindFirstChild("Boss_WeakspotAnchor")
+	local layerModel = boss.layerModels[boss.currentLayer]
+	local layerPart = layerModel and layerModel.PrimaryPart
+	local weakspot = layerModel and layerModel:FindFirstChild("Boss_WeakspotAnchor", true)
 	if not model or not layerPart or not weakspot then
 		return nil
 	end
@@ -212,6 +202,7 @@ local function getStateForPlayer(player)
 		fireRate = data.cannon.fireRate,
 		shellBreaker = data.cannon.shellBreaker,
 		submittedEggId = data.submittedEggId,
+		seated = TeamService.isPlayerSeated(player),
 		armorCrackActive = boss ~= nil and os.clock() < boss.armorCrackUntil,
 		weakspotMarkActive = boss ~= nil and os.clock() < boss.weakspotMarkUntil,
 	}
@@ -323,10 +314,10 @@ local function handleLayerBreak(player)
 		data.coins += coinsAwarded
 		data.shards += tierConfig.LayerShardReward
 	end)
-	local model = getBossModel()
-	local layerPart = model and model:FindFirstChild(boss.layers[brokenLayer].name)
-	if layerPart then
-		layerPart:Destroy()
+	local layerModel = boss.layerModels[brokenLayer]
+	if layerModel then
+		layerModel:Destroy()
+		boss.layerModels[brokenLayer] = nil
 	end
 	remotes.LayerBroken:FireAllClients({
 		cycleId = boss.cycleId,
@@ -343,10 +334,6 @@ local function handleLayerBreak(player)
 
 	boss.currentLayer += 1
 	boss.armorCrackUntil = os.clock() + GameConfig.Boss.ArmorCrackDuration
-	local nextPart = model and model:FindFirstChild(boss.layers[boss.currentLayer].name)
-	if nextPart then
-		nextPart.Transparency = 0.15
-	end
 	updateWeakspotAnchor()
 	broadcastState()
 end
@@ -400,6 +387,7 @@ function HatchPoolService.startCycle()
 		active = true,
 		tier = poolResult.effectiveTier,
 		layers = layers,
+		layerModels = {},
 		totalHP = totalHP,
 		currentLayer = 1,
 		participants = entries,
@@ -507,6 +495,9 @@ function HatchPoolService.init()
 		warn("[HatchPool] State request rejected: " .. tostring(result))
 		return nil
 	end
+	TeamService.SeatingChanged.Event:Connect(function()
+		broadcastState()
+	end)
 	Players.PlayerAdded:Connect(function(player)
 		task.spawn(handleJoin, player)
 	end)

@@ -13,7 +13,7 @@ Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload
 }
 ```
 
-Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, aktiver Zyklus, Cooldown, maximale Distanz, Aim-Toleranz und eine Raycast-Sichtlinie. Ein Weakspot-Treffer wird ausschließlich aus der Distanz zum server-eigenen `Boss_WeakspotAnchor` bestimmt.
+Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, aktiver Turret-Sitz, aktiver Zyklus, Cooldown, maximale Distanz, Aim-Toleranz und eine Raycast-Sichtlinie. Vor dem Schuss richtet der Server die Kanone auf das Ziel aus. Ein Weakspot-Treffer wird ausschließlich aus der Distanz zum server-eigenen `Boss_WeakspotAnchor` bestimmt.
 
 ### `SubmitEgg` — RemoteFunction
 
@@ -36,6 +36,16 @@ Das Ei muss zum Inventar gehören oder der konfigurierte freie Common-Egg-Fallba
 ```
 
 Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet.
+
+### `ToggleTurretSeat` — RemoteFunction
+
+```lua
+-- Request: {}
+-- Response
+{ ok = boolean, seated = boolean?, reason = string? }
+```
+
+Der Server prüft Charakter, Distanz, fremde Belegung und den aktuellen Sitz. Das eigentliche Sitzen erfolgt über `Seat:Sit`; Aufstehen über `Humanoid.Sit = false` und Springen. Roblox-eigene Sitz-Cooldowns können eine erneute Aktivierung kurzzeitig ablehnen (`SeatCooldown`).
 
 ### `RequestState` — RemoteFunction
 
@@ -67,6 +77,7 @@ Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Da
     totalHatches = number,
     caliber = number,
     fireRate = number,
+    seated = boolean,
 }
 ```
 
