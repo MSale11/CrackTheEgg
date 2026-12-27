@@ -85,6 +85,27 @@ local function ensureWorld()
 		prompt.Parent = marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart
 		marketplace.Parent = world
 	end
+	local fusionStation = world:FindFirstChild("FusionStation")
+	if not fusionStation then
+		fusionStation = AssetFactory.createFusionStation()
+		local position = GameConfig.FusionStation.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+		fusionStation.Parent = world
+	end
+	local fusionPrompt = fusionStation:FindFirstChild("FusionPrompt", true)
+	if not fusionPrompt then
+		fusionPrompt = Instance.new("ProximityPrompt")
+		fusionPrompt.Name = "FusionPrompt"
+		fusionPrompt.ActionText = "Fusion öffnen"
+		fusionPrompt.ObjectText = "3 Pets fusionieren"
+		fusionPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		fusionPrompt.HoldDuration = 0
+		fusionPrompt.MaxActivationDistance = GameConfig.FusionStation.PromptDistance
+		fusionPrompt.RequiresLineOfSight = false
+		fusionPrompt.Enabled = true
+		fusionPrompt.Parent = fusionStation:FindFirstChild("FusionConsole", true) or fusionStation.PrimaryPart
+	end
 	return world
 end
 
@@ -95,6 +116,11 @@ end
 function TeamService.getMarketplacePrompt()
 	local marketplace = ensureWorld():FindFirstChild("Marketplace")
 	return marketplace and marketplace:FindFirstChild("MarketplacePrompt", true) or nil
+end
+
+function TeamService.getFusionPrompt()
+	local fusionStation = ensureWorld():FindFirstChild("FusionStation")
+	return fusionStation and fusionStation:FindFirstChild("FusionPrompt", true) or nil
 end
 
 function TeamService.getStationModels()
@@ -184,6 +210,10 @@ local function broadcastInventory(player)
 	if remotes.InventoryChanged then
 		remotes.InventoryChanged:FireClient(player, getInventorySnapshot(player))
 	end
+end
+
+function TeamService.notifyInventoryChanged(player)
+	broadcastInventory(player)
 end
 
 local function updateSlotAttributes(player, station)

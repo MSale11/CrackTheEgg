@@ -1,0 +1,149 @@
+local FusionMath = {}
+
+local function failure(reason)
+	return { ok = false, reason = reason }
+end
+
+local function rarityRank(definitions, rarity)
+	for index, entry in ipairs(definitions.Rarities or {}) do
+		if entry.Id == rarity then
+			return index
+		end
+	end
+	return 0
+end
+
+function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newUid)
+	if
+		type(data) ~= "table"
+		or type(data.pets) ~= "table"
+		or type(petUids) ~= "table"
+		or type(definitions) ~= "table"
+		or type(definitions.Pets) ~= "table"
+		or type(config) ~= "table"
+	then
+		return failure("InvalidPayload")
+	end
+	if type(now) ~= "number" or type(newUid) ~= "string" or newUid == "" then
+		return failure("InvalidResult")
+	end
+	local uids = {}
+	local seen = {}
+	for _, uid in ipairs(petUids) do
+		if type(uid) ~= "string" or uid == "" or seen[uid] then
+			return failure("InvalidPetUids")
+		end
+		seen[uid] = true
+		table.insert(uids, uid)
+	end
+	if #uids == 0 then
+		return failure("InvalidCount")
+	end
+	table.sort(uids)
+	local owned = {}
+	for _, pet in ipairs(data.pets) do
+		if type(pet) ~= "table" or type(pet.uid) ~= "string" or owned[pet.uid] then
+			return failure("DuplicatePetUid")
+		end
+		owned[pet.uid] = pet
+	end
+	if owned[newUid] then
+		return failure("UidConflict")
+	end
+	local selected = {}
+	for _, uid in ipairs(uids) do
+		local pet = owned[uid]
+		if not pet then
+			return failure("UnknownPet")
+		end
+		table.insert(selected, pet)
+	end
+	local first = selected[1]
+	local variant = first.variant or "Normal"
+	local fusionConfig = config.Hatch.Fusion
+	local expectedCount = nil
+	local nextVariant = nil
+	if variant == "Normal" then
+		expectedCount = fusionConfig.NormalToShinyCount
+		nextVariant = "Shiny"
+	elseif variant == "Shiny" then
+		expectedCount = fusionConfig.ShinyToVoidCount
+		nextVariant = "Void"
+	else
+		return failure("MaxVariant")
+	end
+	if #selected ~= expectedCount then
+		return failure("InvalidCount")
+	end
+	local equipped = {}
+	if type(data.slots) == "table" and type(data.slots.equipped) == "table" then
+		for _, uid in pairs(data.slots.equipped) do
+			equipped[uid] = true
+		end
+	end
+	local petId = first.petId
+	if not definitions.Pets[petId] then
+		return failure("UnknownPet")
+	end
+	local highestTier = 0
+	local highestRarityRank = 0
+	local resultRarity = first.rarity or "Common"
+	for _, pet in ipairs(selected) do
+		if pet.petId ~= petId or (pet.variant or "Normal") ~= variant then
+			return failure("MixedPets")
+		end
+		if equipped[pet.uid] then
+			return failure("PetEquipped")
+		end
+		local tier = math.clamp(math.floor(tonumber(pet.tier) or 1), 1, config.Coop.MaxTier)
+		highestTier = math.max(highestTier, tier)
+		local rarity = pet.rarity or "Common"
+		local rank = rarityRank(definitions, rarity)
+		if rank <= 0 then
+			return failure("InvalidRarity")
+		end
+		if rank > highestRarityRank then
+			highestRarityRank = rank
+			resultRarity = rarity
+		end
+	end
+	return {
+		ok = true,
+		consumedUids = uids,
+		result = {
+			uid = newUid,
+			petId = petId,
+			rarity = resultRarity,
+			tier = highestTier,
+			variant = nextVariant,
+			acquiredAt = now,
+		},
+	}
+end
+
+function FusionMath.applyFusion(data, evaluation)
+	if type(data) ~= "table" or type(data.pets) ~= "table" or type(evaluation) ~= "table" or evaluation.ok ~= true then
+		return false
+	end
+	if type(evaluation.consumedUids) ~= "table" or type(evaluation.result) ~= "table" then
+		return false
+	end
+	local consumed = {}
+	for _, uid in ipairs(evaluation.consumedUids) do
+		consumed[uid] = true
+	end
+	local remaining = {}
+	for _, pet in ipairs(data.pets) do
+		if type(pet) == "table" and not consumed[pet.uid] then
+			table.insert(remaining, pet)
+		end
+	end
+	if #remaining ~= #data.pets - #evaluation.consumedUids then
+		return false
+	end
+	table.insert(remaining, evaluation.result)
+	data.pets = remaining
+	return true
+end
+
+return FusionMath

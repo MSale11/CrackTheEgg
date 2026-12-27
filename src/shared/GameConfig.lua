@@ -51,6 +51,11 @@ local GameConfig = {
 		PromptDistance = 8,
 	},
 
+	FusionStation = {
+		Position = { X = 120, Y = 0, Z = 40 },
+		PromptDistance = 8,
+	},
+
 	PetCombat = {
 		TierDamageStep = 0.15,
 		TickInterval = 0.1,

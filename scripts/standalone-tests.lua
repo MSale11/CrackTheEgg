@@ -5,11 +5,13 @@ local BossMath = require("../src/shared/BossMath")
 local CannonConfig = require("../src/shared/CannonConfig")
 local TurretMath = require("../src/shared/TurretMath")
 local PetCombatMath = require("../src/shared/PetCombatMath")
+local FusionMath = require("../src/shared/FusionMath")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
 local TurretMathSpec = require("../tests/TurretMath.spec")
 local PetCombatMathSpec = require("../tests/PetCombatMath.spec")
+local FusionMathSpec = require("../tests/FusionMath.spec")
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
@@ -17,6 +19,7 @@ local suites = {
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },
 	{ name = "PetCombatMath", tests = PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath) },
+	{ name = "FusionMath", tests = FusionMathSpec.run(FusionMath, GameConfig, EggTiers) },
 }
 
 local total = 0
