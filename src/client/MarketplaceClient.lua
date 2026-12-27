@@ -7,6 +7,7 @@ local CannonConfig = require(Shared.CannonConfig)
 local GameConfig = require(Shared.GameConfig)
 local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
+local TurretClient = require(script.Parent.TurretClient)
 
 local MarketplaceClient = {
 	PurchaseCompleted = Instance.new("BindableEvent"),
@@ -23,6 +24,7 @@ local refreshMarketplace = nil
 local renderMarketplace = nil
 local tabButtons = {}
 local activeTab = "Turret"
+local interfaceState = nil
 
 local upgradeDefinitions = {
 	{ id = "Caliber", stateKey = "caliber", displayName = "Kaliber", description = "Erhöht den Schaden pro Schuss." },
@@ -486,13 +488,81 @@ refreshMarketplace = function()
 	end
 end
 
-local function setOpen(open)
-	panel.Visible = open
-	if not open then
-		return
+local function getInterfaceCameraContext()
+	local camera = workspace.CurrentCamera
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return camera, humanoid, root
+end
+
+local function captureInterfaceState()
+	local camera = workspace.CurrentCamera
+	interfaceState = {
+		CameraMode = player.CameraMode,
+		CameraType = camera and camera.CameraType or nil,
+		CameraSubject = camera and camera.CameraSubject or nil,
+		MouseBehavior = UserInputService.MouseBehavior,
+		MouseIconEnabled = UserInputService.MouseIconEnabled,
+	}
+end
+
+local function releaseInterfaceInput()
+	TurretClient.setInterfaceProtectionSuspended(true)
+	player.CameraMode = Enum.CameraMode.Classic
+	local camera, humanoid, root = getInterfaceCameraContext()
+	if camera then
+		camera.CameraType = Enum.CameraType.Custom
+		camera.CameraSubject = humanoid or root or camera.CameraSubject
 	end
 	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 	UserInputService.MouseIconEnabled = true
+end
+
+local function restoreInterfaceInput()
+	local state = interfaceState
+	if state then
+		local camera, humanoid, root = getInterfaceCameraContext()
+		if state.CameraMode then
+			player.CameraMode = state.CameraMode
+		end
+		if camera then
+			if state.CameraType then
+				camera.CameraType = state.CameraType
+			end
+			local subject = state.CameraSubject
+			if subject and subject.Parent then
+				camera.CameraSubject = subject
+			else
+				camera.CameraSubject = humanoid or root or camera.CameraSubject
+			end
+		end
+		if state.MouseBehavior then
+			UserInputService.MouseBehavior = state.MouseBehavior
+		end
+		if state.MouseIconEnabled ~= nil then
+			UserInputService.MouseIconEnabled = state.MouseIconEnabled
+		end
+	end
+	interfaceState = nil
+	TurretClient.setInterfaceProtectionSuspended(false)
+end
+
+local function setOpen(open)
+	local wasOpen = panel.Visible
+	if open then
+		if not wasOpen then
+			captureInterfaceState()
+		end
+		releaseInterfaceInput()
+	else
+		panel.Visible = false
+		if wasOpen or interfaceState then
+			restoreInterfaceInput()
+		end
+		return
+	end
+	panel.Visible = true
 	setStatus(if activeTab == "PetSlots" then "Sockel 2/3 mit Coins freischalten · Reihenfolge beachten." else "Wähle ein Turret-Upgrade.")
 	coinsLabel.Text = "Coins: ..."
 	clearList()

@@ -152,11 +152,19 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] Erfolgreiche Sockel-Käufe erzeugen einen eigenen HUD-Toast und aktualisieren Inventar, Slot-Attribute und Coins.
 - [ ] Studio-Playtest: Nach dem ersten Hatch Sockel 2 und danach Sockel 3 mit ausreichenden Coins kaufen, mehrere Pets aus dem Inventar einsetzen und deren gleichzeitiges automatisches Feuern prüfen.
 
+### CH-016 — Regression: Marktplatz-Cursor
+
+- [x] Der Marktplatz sichert vor dem Öffnen `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled` in einem eigenen Snapshot.
+- [x] `TurretClient.setInterfaceProtectionSuspended(true)` verhindert, dass die Outside-Seat-Property-Korrektur den Classic-/Default-Zustand des offenen Menüs wieder überschreibt; anhaltende Feuer-Eingaben werden dabei gelöscht.
+- [x] Das geöffnete Menü erzwingt `Classic`, `Custom`, aktuelles Humanoid/Root als `CameraSubject`, `MouseBehavior.Default` und `MouseIconEnabled = true`, damit sich der Charakter nicht mehr durch die zentrierte Maus dreht.
+- [x] Beim Schließen werden Kamera und Maus aus dem Snapshot wiederhergestellt und erst danach die Turret-Korrektur reaktiviert; doppelte Öffnungs-Events überschreiben den ursprünglichen Snapshot nicht.
+- [ ] Studio-Regressionstest: Marktplatz nach Turret-Nutzung und mit gespeicherter First-Person-Einstellung öffnen, Cursor frei bewegen, Tabs kaufen und beim Schließen den vorherigen Kamera-/Maus-Zustand prüfen.
+
 ## Verifikation und Restrisiken
 
 - [x] `rojo build default.project.json` mit Rojo 7.8.1 erfolgreich ausführen.
 - [x] 44 Standalone-Tests und Luau-Syntaxcheck für 30 Source-/Testdateien ausführen.
-- [x] 78 Requires in der gebauten Place auflösen, davon 33 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
+- [x] 79 Requires in der gebauten Place auflösen, davon 34 skriptrelative Requires; neue Client-/Server-Module und Remotes prüfen.
 - [x] Rojo-JSON-Modelle reproduzierbar erzeugen und Platz-Hierarchie, Plattformkollision, Layout-Reichweite, Tooltip-, Inventar-, Marktplatz-, Main-HUD-, Auto-Turret-, Kamera-Snapshot-, Zielungs- und Projektil-Verdrahtung strukturell prüfen.
 - [ ] Solo-Playtest in Roblox Studio: erster Hatch innerhalb des FTUE-Zielkorridors.
 - [ ] Integrationstest mit 1/2/4/8 Spielern, Disconnect während Hatch und Remote-Spam.

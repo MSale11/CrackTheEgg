@@ -142,7 +142,7 @@ State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsre
 -- Keine Payload
 ```
 
-Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Menü mit den Tabs **TURRET-UPGRADES** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt sowie `unlockedSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; Sockel 2/3 verwenden `UnlockSlot`. Level, Kosten, Reihenfolge, Fortschritt und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` aktualisiert die offene Sockel-Anzeige nach einer Freischaltung.
+Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Menü mit den Tabs **TURRET-UPGRADES** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt sowie `unlockedSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; Sockel 2/3 verwenden `UnlockSlot`. Level, Kosten, Reihenfolge, Fortschritt und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` aktualisiert die offene Sockel-Anzeige nach einer Freischaltung. Das Öffnen sichert zusätzlich den Kamera-/Maus-Snapshot, suspendiert die Turret-Property-Korrektur und erzwingt Classic/Custom mit freiem Cursor; das Schließen stellt den Snapshot wieder her.
 
 ### `InventoryChanged` — RemoteEvent
 
