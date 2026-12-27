@@ -1,0 +1,51 @@
+# Sprint 4 — Progression & Synergien
+
+GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, Elemente, Rebirths, Index.“ Das Element-Dreieck und seine Kampf-Multiplikatoren sind bereits im Vertical Slice implementiert. Dieser Sprint beginnt mit dem vollständig spezifizierbaren Fusionsblock; fehlende Regeln für die übrigen Systeme werden nicht still als GDD-Werte erfunden.
+
+## Tickets
+
+### CH-021 — Fusion-Station und Varianten
+
+- [x] Verbindliche Rezepte aus dem GDD übernehmen: `3× Normal → Shiny` mit 1.6× und `3× Shiny → Void` mit 2.8×.
+- [x] Slice-Defaults dokumentieren: genau drei Pets mit gleicher `petId` und `variant`, nur nicht ausgerüstete Eingangspets, kein Coin-Preis, `Void` als Endstufe.
+- [x] `FusionMath.evaluateFusion` validiert Payload, Anzahl, eindeutige UIDs, Besitz, bekannte Pet-ID/Rarity, Variante und aktuelle Equipment-Zuordnungen.
+- [x] Das Ergebnis erhält eine neue UID, `acquiredAt = now`, das höchste Tier und die höchste Rarity der Eingangspets; es bleibt unausgerüstet im Inventar und fremde Equipment-Zuordnungen bleiben unverändert.
+- [x] `FusionService` erzeugt UID und Zeit serverseitig, prüft die Station-Nähe und bewertet die Fusion innerhalb von `DataManager.updatePlayer` erneut, bevor `applyFusion` mutiert.
+- [x] Erfolg löst `InventoryChanged` und den vorhandenen DataStore-Save-Prozess aus; das Schema bleibt v1.
+- [x] Native `FusionStation` bei X = 120 / Z = 40 mit drei Eingangs-Podesten, schwebendem Ergebnis-Podest, Konsole, Sign und E-`FusionPrompt` über 8 Studs.
+- [x] `FusionStationUI` zeigt das Server-Inventar, verhindert gemischte Auswahl und ausgerüstete Eingangspets im Client, entprellt `FusePets` und zeigt Server-Ergebnisse beziehungsweise Ablehnungsgründe.
+- [x] Kamera-/Maus-Snapshot und Turret-Protection folgen dem Marktplatz-Muster; X, Esc und Gamepad B stellen den vorherigen Zustand wieder her.
+- [x] Sechs neue Unit-Tests decken Normal/Shiny/Void, beste Tier-/Rarity-Vererbung, Coins und Equipment, Mixed Pets, ausgerüstete Pets, falsche Anzahl, Duplikate, unbekannte Pets, ungültige Rarity und UID-Konflikte ab.
+- [ ] Studio-Playtest: Station erreichen, E-Prompt öffnen, drei Pets auswählen, Normal → Shiny → Void fusionieren, Inventar/Equip und Persistenz nach Rejoin prüfen.
+- [ ] Studio-Regressionstest: Maus, Kamera, WASD und Gamepad vor und nach dem Fusionsfenster sowie abgelehnte Requests und gleichzeitiges Equip/Fusion prüfen.
+
+**DoD für Code und statische Verifikation:** Rezepte und Slice-Defaults sind dokumentiert, die Servermutation ist atomar und erneut validiert, Inventar und Persistenz sind verbunden, Unit-Tests/Syntax/Rojo-Build und die strukturelle Place-Prüfung bestehen. Studio- und Mehrspieler-Tests bleiben ausdrücklich offen.
+
+### CH-022 — Traits
+
+- [ ] Vergabe- und Entfernungsregeln mit dem Owner festlegen: zufällige Chance, gezielter Kauf, Fusionsvererbung oder eine Kombination.
+- [ ] Definieren, ob ein vorhandener Trait beim Fusionieren erhalten bleibt, überschrieben wird oder das Rezept blockiert; das GDD legt nur „maximal ein Trait pro Pet“ fest.
+- [ ] Konkrete Werte und Stacking-Regeln für Splitter, Shatter, Volt, Greed und Overclock als verbindliche Ergänzung oder ausdrücklich gekennzeichnete Slice-Defaults festlegen.
+- [ ] Erst danach DataStore-Schema, Server-Berechnung, Inventar-Anzeige und Tests implementieren.
+
+### CH-023 — Rebirths
+
+- [ ] Reset-Umfang festlegen: Coins, Shards, Gems, Pets, Varianten, Equipment, Sockel, Kanonen-Level, Pity und Receipts einzeln auflisten.
+- [ ] Voraussetzung, Belohnung und dauerhafte Boni festlegen; vorhandene `rebirths`- und Slot-Anforderungen allein definieren noch kein vollständiges Rebirth-System.
+- [ ] Rebirth-Schutz gegen doppelte Requests und die Behandlung laufender Ei-Zyklen festlegen.
+- [ ] Erst danach Server-Remote, UI, Persistenz und Tests implementieren.
+
+### CH-024 — Pet-Index
+
+- [ ] Erfassungsregel festlegen: beim Hatch, beim ersten Equip oder beim Fusionieren eintragen und ob Duplikate/Varianzen getrennt zählen.
+- [ ] Belohnungen und Meilensteine sowie eine mögliche Wechselwirkung mit Rebirths festlegen.
+- [ ] Erst danach Index-Datenmodell, IndexWall-Anker, UI und Tests implementieren.
+
+## Verifikation CH-021
+
+- [x] 54 Standalone-Tests mit der Luau-CLI.
+- [x] Luau-Syntaxcheck für 34 Source-/Testdateien.
+- [x] Rojo-7.8.1-Build nach `/tmp/ColossusHatch-fusion.rbxlx`.
+- [x] 94 Requires in der gebauten Place auflösbar, davon 40 skriptrelative Requires; 7 Client-Module.
+- [x] Statische Prüfung von Remote-Verdrahtung, atomarer Servermutation, Persistenz, Inventar-Broadcast, Stations-Prompt, Client-Auswahl, Kamera-/Maus-Snapshot und Plattform-Layout.
+- [ ] Roblox-Studio- und echter DataStore-Test; in der Linux-Sandbox nicht verfügbar.

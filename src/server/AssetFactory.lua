@@ -290,6 +290,46 @@ function AssetFactory.createMarketplace()
 	return model
 end
 
+function AssetFactory.createFusionStation()
+	local model = Instance.new("Model")
+	model.Name = "FusionStation"
+	model:SetAttribute("StationType", "Fusion")
+	local base = block(model, "FusionStationBase", Vector3.new(30, 0.6, 24), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
+	ring(model, 13, 0.68, 32, 0.18, C.Purple)
+	for index = 1, 3 do
+		local x = (index - 2) * 8
+		cylinder(model, "FusionInput_" .. tostring(index), Vector3.new(0.55, 3.4, 3.4), CFrame.new(x, 0.875, -2) * CFrame.Angles(0, 0, math.pi / 2), C.Purple, Enum.Material.Metal, 0, false)
+		block(model, "FusionInputGlow_" .. tostring(index), Vector3.new(2.5, 0.12, 2.5), Vector3.new(x, 1.18, -2), C.Cyan, Enum.Material.Neon, 0.2)
+		anchor(model, "FusionInputAnchor_" .. tostring(index), Vector3.new(x, 1.5, -2))
+	end
+	block(model, "FusionResultBeam", Vector3.new(1.2, 1.2, 1.2), Vector3.new(0, 1.2, 5), C.Purple, Enum.Material.Neon, 0.65)
+	cylinder(model, "FusionResult", Vector3.new(0.8, 4.6, 4.6), CFrame.new(0, 2.2, 5) * CFrame.Angles(0, 0, math.pi / 2), C.Gold, Enum.Material.Metal, 0, false)
+	block(model, "FusionResultGlow", Vector3.new(3.4, 0.16, 3.4), Vector3.new(0, 2.64, 5), C.Magenta, Enum.Material.Neon, 0.15)
+	anchor(model, "FusionResultAnchor", Vector3.new(0, 3, 5))
+	block(model, "FusionConsole", Vector3.new(6, 2.2, 1.6), Vector3.new(0, 1.7, -9), C.Blue, Enum.Material.Metal, 0, true)
+	block(model, "FusionConsoleScreen", Vector3.new(5.2, 1.2, 0.18), Vector3.new(0, 2, -9.85), C.Cyan, Enum.Material.Neon)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "FusionSignPost", Vector3.new(0.3, 4.2, 0.3), Vector3.new(side * 5, 2.9, -9), C.Gold, Enum.Material.Metal)
+	end
+	local sign = block(model, "FusionSign", Vector3.new(11, 1.8, 0.35), Vector3.new(0, 4.6, -9), C.Navy, Enum.Material.Metal)
+	local signGui = Instance.new("SurfaceGui")
+	signGui.Name = "FusionSignText"
+	signGui.Face = Enum.NormalId.Front
+	signGui.Parent = sign
+	local signLabel = Instance.new("TextLabel")
+	signLabel.BackgroundTransparency = 1
+	signLabel.Size = UDim2.new(1, 0, 1, 0)
+	signLabel.Font = Enum.Font.GothamBold
+	signLabel.TextScaled = true
+	signLabel.TextWrapped = true
+	signLabel.TextColor3 = C.Gold
+	signLabel.Text = "FUSIONSLAB\n3 × NORMAL → SHINY  |  3 × SHINY → VOID"
+	signLabel.Parent = signGui
+	anchor(model, "FusionStationAnchor", Vector3.new(0, 1.5, -11))
+	model.PrimaryPart = base
+	return model
+end
+
 local function createPlatform(name, radius, topColor, accentColor, material, withSpawn)
 	local thickness = 2
 	local model = Instance.new("Model")

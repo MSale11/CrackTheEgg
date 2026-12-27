@@ -90,6 +90,31 @@ Der Client liefert keine Pets, Stats oder Ziel-Elemente. `HatchPoolService` übe
 
 Es darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCosts`, Slots 4–6 ihre `HatchMilestones`, Slots 7–10 ihre `RebirthRequirements`. `PetCombatMath.evaluateSlotUnlock` liefert dieselbe Prüfung für die Client-Anzeige und den Server. `TeamService.unlockSlot` wertet innerhalb der Datenmutation erneut aus, bevor Coins abgezogen oder der Sockel gesetzt wird; gleichzeitige Anfragen können daher nicht doppelt abbuchen. Der Marktplatz-Tab **PET-SOCKEL** bietet vorerst Sockel 2/3 an. Alternative Layer-Break-, Gruppen- und Quest-Wege bleiben offen.
 
+### `FusePets` — RemoteFunction
+
+```lua
+-- Request
+{ petUids = { string, string, string } }
+-- Erfolg
+{
+    ok = true,
+    result = {
+        uid = string,
+        petId = string,
+        rarity = string,
+        tier = number,
+        variant = "Shiny" | "Void",
+        acquiredAt = number,
+    },
+}
+-- Ablehnung
+{ ok = false, reason = string }
+```
+
+Die Fusion ist ein Slice-Default für die beiden verbindlichen GDD-Rezepte `3× Normal → Shiny` und `3× Shiny → Void`. Alle drei Eingangspets müssen dieselbe `petId` und `variant` besitzen, dem anfragenden Spieler gehören und dürfen nicht in `slots.equipped` zugeordnet sein. Es gibt keinen Coin-Preis. `Void` ist die Endstufe. Der Server prüft zusätzlich die Nähe zum `FusionPrompt` und wertet Besitz, Anzahl, Eindeutigkeit, Variante, Ausrüstung, Tier und Rarity **erneut innerhalb von `DataManager.updatePlayer`** aus. Erst danach ersetzt `FusionMath.applyFusion` die drei Pets durch ein Ergebnis mit serverseitig erzeugter GUID und `os.time()`; gleichzeitige Requests können dieselben Pets daher nicht doppelt verbrauchen.
+
+Das Ergebnis erhält das höchste `tier` und die höchste `rarity` nach `EggTiers.Rarities` aus den Eingangspets. Es bleibt zunächst nicht ausgerüstet im Inventar; vorhandene `slots.equipped`-Zuordnungen bleiben unverändert. Nach Erfolg werden `InventoryChanged` gesendet und die Daten über den normalen Save-Prozess persisted. Ablehnungsgründe sind `InvalidPayload`, `InvalidResult`, `InvalidPetUids`, `InvalidCount`, `DuplicatePetUid`, `UidConflict`, `UnknownPet`, `MaxVariant`, `MixedPets`, `PetEquipped`, `InvalidRarity`, `InvalidData`, `TooFar` und `Unavailable`.
+
 ### `RequestInventory` — RemoteFunction
 
 ```lua
@@ -154,6 +179,14 @@ State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsre
 
 Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Menü mit den Tabs **TURRET-UPGRADES** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt sowie `unlockedSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; Sockel 2/3 verwenden `UnlockSlot`. Level, Kosten, Reihenfolge, Fortschritt und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` aktualisiert die offene Sockel-Anzeige nach einer Freischaltung. Das Öffnen sichert zusätzlich den Kamera-/Maus-Snapshot, suspendiert die Turret-Property-Korrektur und erzwingt Classic/Custom mit freiem Cursor; das Schließen stellt den Snapshot wieder her.
 
+### `FusionStationOpened` — RemoteEvent
+
+```lua
+-- Keine Payload
+```
+
+Wird von `FusionService` bei `FusionPrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `FusionClient` öffnet daraufhin `FusionStationUI` und lädt das Inventar über `RequestInventory`; nachfolgende `InventoryChanged`-Events aktualisieren die Auswahl. Das Event enthält keine Pet-, Fusion- oder Reward-Daten. Der eigentliche Verbrauch läuft ausschließlich über den server-autoritären `FusePets`-RemoteFunction inklusive erneuter Distanz- und Datenprüfung.
+
 ### `InventoryChanged` — RemoteEvent
 
 ```lua
@@ -184,7 +217,7 @@ Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an de
 }
 ```
 
-Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip und Slot-Freischaltung gesendet. `damage` ist der Schaden pro Projektil vor Element-, Armor-Crack- und Team-Mark-Multiplikatoren.
+Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung und erfolgreicher Fusion gesendet. `damage` ist der Schaden pro Projektil vor Element-, Armor-Crack- und Team-Mark-Multiplikatoren.
 
 ### `LayerBroken` — RemoteEvent
 
@@ -273,7 +306,7 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest- und Unlock-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
+Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock- und Fusions-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets` und fügt das neue Ergebnis hinzu; Coins und `slots.equipped` werden dabei nicht verändert. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
 
 `session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v1. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 
