@@ -66,7 +66,8 @@ Ziel: ein in Roblox Studio startbarer, server-autoritärer Loop vom 0-Pet-Start 
 - [x] `TurretSeat` besitzt einen Proximity Prompt und einen abgesicherten Toggle-Remote.
 - [x] Feuern setzt einen gültigen Sitz voraus; die Kanone richtet sich vor dem Schuss aus.
 - [x] Debug-Client zeigt Sitzzustand und bietet Sitz-, Feuer- und Refresh-Buttons sowie **F** zum Feuern.
-- [ ] Studio-Playtest für Sitzen, Aufstehen, Sitz-Cooldown und Schießen.
+- [x] Starterplattform direkt mit 200 Studs Durchmesser, 2 Studs Dicke und Kollisionsoberfläche bei Y = 0 erzeugt; Spawn bei Y = 4.
+- [ ] Studio-Playtest für Plattformkollision, Sitzen, Aufstehen, Sitz-Cooldown und Schießen.
 
 **DoD:** Ein Spieler kann ohne manuelle FBX-Imports starten, sich an seinen Turret setzen und damit den Loop bis zum Hatch spielen.
 

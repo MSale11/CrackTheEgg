@@ -43,10 +43,14 @@ local function ensureWorld()
 		world.Name = "ColossusHatch-World"
 		world.Parent = workspace
 	end
-	if not world:FindFirstChild("StarterPlatform") then
-		local platform = AssetFactory.createStarterPlatform(16)
+	local existing = world:FindFirstChild("StarterPlatform")
+	if existing and existing:GetAttribute("PlatformVersion") ~= 2 then
+		existing:Destroy()
+		existing = nil
+	end
+	if not existing then
+		local platform = AssetFactory.createStarterPlatform(100)
 		platform.Parent = world
-		platform:PivotTo(CFrame.new(0, -0.3, 0))
 	end
 	return world
 end
@@ -57,7 +61,7 @@ local function teleportToStation(player, station)
 	if root and station.model.Parent then
 		local spawnPosition = station.model:GetAttribute("SpawnPosition")
 		if spawnPosition then
-			root.CFrame = CFrame.new(spawnPosition + Vector3.new(0, 2, 0))
+			root.CFrame = CFrame.new(spawnPosition + Vector3.new(0, 4, 0))
 		end
 	end
 end

@@ -251,21 +251,26 @@ function AssetFactory.createHatchConsole()
 	return model
 end
 
-function AssetFactory.createStarterPlatform(scale)
+function AssetFactory.createStarterPlatform(radius)
+	radius = radius or 100
+	local thickness = 2
 	local model = Instance.new("Model")
 	model.Name = "StarterPlatform"
-	local top = cylinder(model, "PlatformTop", Vector3.new(10, 0.6, 10), CFrame.new(0, 0, 0), C.Grass, Enum.Material.Grass, 0, true)
+	model:SetAttribute("PlatformVersion", 2)
+	model:SetAttribute("PlatformRadius", radius)
+	model:SetAttribute("PlatformTopY", 0)
+	local top = cylinder(model, "PlatformTop", Vector3.new(radius * 2, thickness, radius * 2), CFrame.new(0, -thickness / 2, 0), C.Grass, Enum.Material.Grass, 0, true)
 	top.TopSurface = Enum.SurfaceType.Smooth
-	cylinder(model, "FloatingRock", Vector3.new(9.6, 4.2, 9.6), CFrame.new(0, -2.25, 0), C.Rock, Enum.Material.Rock)
-	cylinder(model, "RockTip", Vector3.new(2.0, 1.4, 2.0), CFrame.new(0, -4.75, 0), C.Rock, Enum.Material.Rock)
-	ring(model, 4.45, 0.38, 24, 0.16, C.Cyan)
-	for index = 0, 7 do
-		local angle = index * math.pi * 2 / 8
-		block(model, "RailPost", Vector3.new(0.18, 1.1, 0.18), Vector3.new(math.cos(angle) * 4.25, 0.95, math.sin(angle) * 4.25), C.Gold, Enum.Material.Metal)
+	top.BottomSurface = Enum.SurfaceType.Smooth
+	cylinder(model, "FloatingRock", Vector3.new(radius * 1.6, 10, radius * 1.6), CFrame.new(0, -7, 0), C.Rock, Enum.Material.Rock)
+	cylinder(model, "RockTip", Vector3.new(radius * 0.5, 12, radius * 0.5), CFrame.new(0, -17, 0), C.Rock, Enum.Material.Rock)
+	ring(model, radius * 0.9, 0.15, 48, 0.35, C.Cyan)
+	for index = 0, 15 do
+		local angle = index * math.pi * 2 / 16
+		block(model, "RailPost", Vector3.new(0.35, 2.5, 0.35), Vector3.new(math.cos(angle) * radius * 0.88, 1.25, math.sin(angle) * radius * 0.88), C.Gold, Enum.Material.Metal)
 	end
-	anchor(model, "SpawnAnchor", Vector3.new(0, 0.8, 0))
+	anchor(model, "SpawnAnchor", Vector3.new(0, 2, 0))
 	model.PrimaryPart = top
-	model:ScaleTo(scale or 1)
 	return model
 end
 
