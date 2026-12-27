@@ -64,6 +64,10 @@ Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `Bo
 luau scripts/standalone-tests.lua
 ```
 
+### GitHub Actions
+
+`.github/workflows/ci.yml` prüft Pull Requests, Pushes auf `main` und manuelle Workflow-Starts mit **Luau 0.751** und **Rojo 7.8.1**. Der Workflow kompiliert alle Lua-/Luau-Dateien, führt die Standalone-Tests aus und baut die Place-Datei. Er benötigt nur `contents: read`, lädt keine Artifacts hoch und ersetzt keine Roblox-Studio-, DataStore- oder Co-op-Integrationstests.
+
 ## Daten und Konfiguration
 
 - `docs/GDD.md` ist die Single Source of Truth.
