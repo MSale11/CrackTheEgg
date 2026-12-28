@@ -9,10 +9,21 @@ local CannonConfig = require(Shared.CannonConfig)
 local HatchMath = require(Shared.HatchMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
+local TraitConfig = require(Shared.TraitConfig)
+local TraitMath = require(Shared.TraitMath)
+local RebirthConfig = require(Shared.RebirthConfig)
+local RebirthMath = require(Shared.RebirthMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
+local PetIndexService = require(script.Parent.PetIndexService)
+local LeaderboardService = require(script.Parent.LeaderboardService)
+local JuiceService = require(script.Parent.JuiceService)
 local AssetFactory = require(script.Parent.AssetFactory)
+local TelemetryService = require(script.Parent.TelemetryService)
+local MonetizationService = require(script.Parent.MonetizationService)
+local MonetizationConfig = require(Shared.MonetizationConfig)
+local MonetizationMath = require(Shared.MonetizationMath)
 
 local HatchPoolService = {}
 local pool = {}
@@ -32,6 +43,41 @@ end
 
 local function getBossModel()
 	return getWorld():FindFirstChild("EggBoss")
+end
+
+local function presentLayerBreak(layerModel, element)
+	local ok, err = pcall(JuiceService.layerBroken, layerModel, element)
+	if not ok then
+		warn("[Juice] Layer break presentation failed: " .. tostring(err))
+	end
+end
+
+local function presentLayerElement(element)
+	local ok, err = pcall(JuiceService.setLayerElement, element)
+	if not ok then
+		warn("[Juice] Layer light update failed: " .. tostring(err))
+	end
+end
+
+local function presentHatchCelebration()
+	local ok, err = pcall(JuiceService.playHatchCelebration)
+	if not ok then
+		warn("[Juice] Hatch celebration presentation failed: " .. tostring(err))
+	end
+end
+
+local function presentHitEffect(position, dealt, kind)
+	if not position or (tonumber(dealt) or 0) <= 0 then
+		return
+	end
+	local sparkOk, sparkErr = pcall(JuiceService.spawnImpactSpark, position, kind)
+	if not sparkOk then
+		warn("[Juice] Impact spark presentation failed: " .. tostring(sparkErr))
+	end
+	local numberOk, numberErr = pcall(JuiceService.spawnDamageNumber, position, dealt, kind)
+	if not numberOk then
+		warn("[Juice] Damage number presentation failed: " .. tostring(numberErr))
+	end
 end
 
 local function setLayerVisible(layerModel, visible)
@@ -185,6 +231,10 @@ function HatchPoolService.getTargetInfo()
 	return getTargetInfo()
 end
 
+function HatchPoolService.isCycleInProgress()
+	return boss ~= nil and (boss.active == true or boss.transitioning == true)
+end
+
 local function getStateForPlayer(player)
 	local data = DataManager.getData(player)
 	local target = getTargetInfo()
@@ -210,7 +260,11 @@ local function getStateForPlayer(player)
 		pity = data.pity,
 		totalHatches = data.totalHatches,
 		rebirths = data.rebirths,
+		rebirthDamageMultiplier = RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig),
+		rebirthCoinMultiplier = RebirthMath.getCoinMultiplier(data.rebirths, RebirthConfig),
 		unlockedSlots = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots),
+		availableSlots = PetCombatMath.getAvailableSlots(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots),
+		weakspotRadius = MonetizationService.getWeakspotRadius(player),
 		caliber = data.cannon.caliber,
 		fireRate = data.cannon.fireRate,
 		shellBreaker = data.cannon.shellBreaker,
@@ -243,23 +297,36 @@ local function queueBroadcast()
 	end)
 end
 
-local function grantReward(player, reward)
-	DataManager.updatePlayer(player, function(data)
-		data.shards += reward.compensationShards
-		data.pity = reward.pityAfter
-		data.totalHatches += 1
-		data.highestEggTier = math.max(data.highestEggTier, reward.tier)
-	end)
+local function grantReward(player, reward, presentReveal)
+	local indexResult = PetIndexService.recordHatch(player, reward)
+	if not indexResult or not indexResult.ok then
+		error("Invalid hatch index reward: " .. tostring(indexResult and indexResult.reason))
+	end
+	LeaderboardService.notifyChanged()
+	if presentReveal then
+		TelemetryService.recordHatch(player, reward)
+	end
 	local slot = TeamService.addPet(player, {
 		uid = reward.petUid,
 		petId = reward.petId,
 		rarity = reward.rarity,
 		tier = reward.tier,
 		variant = reward.variant,
+		trait = reward.trait,
 		acquiredAt = reward.acquiredAt,
 	})
+	if presentReveal and not reward.skipReveal then
+		local ok, result = pcall(JuiceService.playPetReveal, player, reward)
+		if ok then
+			reward.revealPosition = result
+		else
+			warn("[Juice] Pet reveal presentation failed: " .. tostring(result))
+		end
+	end
 	reward.slot = slot
+	reward.index = indexResult
 	remotes.HatchResult:FireClient(player, reward)
+	PetIndexService.notifyChanged(player)
 	task.spawn(DataManager.savePlayer, player)
 end
 
@@ -276,72 +343,120 @@ end
 
 local function finishHatch()
 	local finished = boss
+	finished.transitioning = true
 	finished.active = false
-	local poolResult = HatchMath.calculatePool(finished.participants, GameConfig.Coop)
-	local tierConfig = EggTiers.getTier(poolResult.effectiveTier)
+	presentHatchCelebration()
+	local ok, err = pcall(function()
+		local poolResult = HatchMath.calculatePool(finished.participants, GameConfig.Coop)
 
-	for _, entry in ipairs(finished.participants) do
-		entry.eligible = entry.damage > 0 or entry.eggId ~= nil
-		if entry.eligible then
-			local userId = tostring(entry.userId)
-			local player = entry.player
-			local pity = entry.pity or 0
-			local luckBonus = 0
-			if player and entry.connected then
-				local data = DataManager.getData(player)
-				pity = data.pity
-				if data.serverLuckUntil > os.time() then
-					luckBonus = 1
+		for _, entry in ipairs(finished.participants) do
+			entry.eligible = entry.damage > 0 or entry.eggId ~= nil
+			if entry.eligible then
+				local userId = tostring(entry.userId)
+				local player = entry.player
+				local pity = entry.pity or 0
+				local luckBonus = 0
+				local autoHatch = false
+				local rewardTier = poolResult.effectiveTier
+				local protection = nil
+				if player and entry.connected then
+					local data = DataManager.getData(player)
+					luckBonus = MonetizationService.getLuckBonus(player, data)
+					autoHatch = MonetizationService.isPassOwned(player, "AutoHatch")
+					DataManager.updatePlayer(player, function(current)
+						pity = tonumber(current.pity) or 0
+						local currentProtection = MonetizationMath.evaluateDownAverageProtection(
+							current,
+							entry.tier,
+							poolResult.effectiveTier,
+							MonetizationConfig
+						)
+						if currentProtection.consumeTierShield or currentProtection.consumePityCharm then
+							local applied = MonetizationMath.applyDownAverageProtection(current, currentProtection)
+							if not applied.ok then
+								currentProtection = MonetizationMath.evaluateDownAverageProtection(
+									{},
+									entry.tier,
+									poolResult.effectiveTier,
+									MonetizationConfig
+								)
+							end
+						end
+						protection = currentProtection
+						rewardTier = currentProtection.rewardTier
+						pity += currentProtection.pityBonus
+					end)
+				end
+				local compensation = poolResult.compensation[userId] or { shards = 0, pity = 0 }
+				local rarity = HatchMath.rollRarity(random:NextNumber() * 100, pity, luckBonus, EggTiers.Rarities, GameConfig.Hatch)
+				local pityAfter = HatchMath.nextPity(pity, rarity, EggTiers.Rarities, GameConfig.Hatch) + compensation.pity
+				local tierConfig = EggTiers.getTier(rewardTier)
+				local petId = tierConfig.PetIds[random:NextInteger(1, #tierConfig.PetIds)]
+				local trait = TraitConfig.rollTrait(random:NextNumber(), random:NextInteger(1, #TraitConfig.Order))
+				local reward = {
+					cycleId = finished.cycleId,
+					petUid = HttpService:GenerateGUID(false),
+					petId = petId,
+					rarity = rarity,
+					tier = rewardTier,
+					submittedTier = entry.tier,
+					effectiveTier = poolResult.effectiveTier,
+					downAverageProtected = protection ~= nil and (protection.consumeTierShield or protection.consumePityCharm),
+					protectionPity = protection and protection.pityBonus or 0,
+					variant = "Normal",
+					trait = trait,
+					acquiredAt = os.time(),
+					compensationShards = compensation.shards,
+					compensationPity = compensation.pity,
+					pityAfter = pityAfter,
+					skipReveal = autoHatch,
+				}
+				if player and entry.connected then
+					grantReward(player, reward, true)
+					DataManager.updatePlayer(player, function(data)
+						if MonetizationMath.shouldAutoRefill(data, autoHatch) and (data.eggs[entry.eggId] or 0) > 0 then
+							entry.free = false
+							data.submittedEggId = entry.eggId
+						end
+					end)
+				else
+					DataManager.queueReward(entry.userId, reward)
 				end
 			end
-			local compensation = poolResult.compensation[userId] or { shards = 0, pity = 0 }
-			local rarity = HatchMath.rollRarity(random:NextNumber() * 100, pity, luckBonus, EggTiers.Rarities, GameConfig.Hatch)
-			local pityAfter = HatchMath.nextPity(pity, rarity, EggTiers.Rarities, GameConfig.Hatch) + compensation.pity
-			local petId = tierConfig.PetIds[random:NextInteger(1, #tierConfig.PetIds)]
-			local reward = {
-				cycleId = finished.cycleId,
-				petUid = HttpService:GenerateGUID(false),
-				petId = petId,
-				rarity = rarity,
-				tier = poolResult.effectiveTier,
-				variant = "Normal",
-				acquiredAt = os.time(),
-				compensationShards = compensation.shards,
-				compensationPity = compensation.pity,
-				pityAfter = pityAfter,
-			}
-			if player and entry.connected then
-				grantReward(player, reward)
-				DataManager.updatePlayer(player, function(data)
-					if data.autoRefill and (data.eggs[entry.eggId] or 0) > 0 then
-						entry.free = false
-						data.submittedEggId = entry.eggId
-					end
-				end)
-			else
-				DataManager.queueReward(entry.userId, reward)
-			end
 		end
-	end
-
+	end)
+	finished.transitioning = false
 	broadcastState()
 	task.delay(GameConfig.Boss.HatchCelebrationDuration, function()
-		if boss == finished and not finished.active then
+		if boss == finished and not finished.active and not finished.transitioning then
 			HatchPoolService.startCycle()
 		end
 	end)
+	if not ok then
+		error(err)
+	end
 end
 
 local function handleLayerBreak(player)
 	local brokenLayer = boss.currentLayer
 	local tierConfig = EggTiers.getTier(boss.tier)
-	local coinsAwarded = tierConfig.LayerCoinReward
+	local baseCoins = tierConfig.LayerCoinReward
+	local coinsAwarded = baseCoins
 	DataManager.updatePlayer(player, function(data)
+		local hasGreed = PetCombatMath.hasEquippedTrait(data, "Greed", GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+		coinsAwarded = math.floor(
+			baseCoins
+				* TraitMath.getCoinMultiplier(hasGreed, TraitConfig)
+				* RebirthMath.getCoinMultiplier(data.rebirths, RebirthConfig)
+				* MonetizationService.getCoinMultiplier(player)
+				+ 0.5
+		)
 		data.coins += coinsAwarded
 		data.shards += tierConfig.LayerShardReward
 	end)
 	local layerModel = boss.layerModels[brokenLayer]
 	if layerModel then
+		presentLayerBreak(layerModel, boss.layers[brokenLayer].element or "Neutral")
 		layerModel:Destroy()
 		boss.layerModels[brokenLayer] = nil
 	end
@@ -351,6 +466,7 @@ local function handleLayerBreak(player)
 		nextLayer = if brokenLayer < #boss.layers then brokenLayer + 1 else nil,
 		coinsAwarded = coinsAwarded,
 	})
+	TelemetryService.recordLayerBreak(player, boss.cycleId, brokenLayer, coinsAwarded)
 	task.spawn(DataManager.savePlayer, player)
 
 	if brokenLayer >= #boss.layers then
@@ -360,11 +476,23 @@ local function handleLayerBreak(player)
 
 	boss.currentLayer += 1
 	boss.armorCrackUntil = os.clock() + GameConfig.Boss.ArmorCrackDuration
+	presentLayerElement(boss.layers[boss.currentLayer].element or "Neutral")
 	updateWeakspotAnchor()
 	broadcastState()
 end
 
-function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier, isWeakspot)
+local function getShatterMultiplier()
+	local count = 0
+	for _, player in ipairs(Players:GetPlayers()) do
+		local ok, data = pcall(DataManager.getData, player)
+		if ok then
+			count += PetCombatMath.countEquippedTraits(data, "Shatter", GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+		end
+	end
+	return TraitMath.getShatterMultiplier(count, TraitConfig)
+end
+
+function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier, isWeakspot, applyTeamTraits, hitPosition)
 	if not boss or not boss.active then
 		return false, 0
 	end
@@ -373,6 +501,8 @@ function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier,
 		return false, 0
 	end
 	local layer = boss.layers[boss.currentLayer]
+	local target = getTargetInfo()
+	local damagePosition = hitPosition or target and target.layerPosition or bossPosition()
 	local now = os.clock()
 	local damage = baseDamage * shellBreakerMultiplier
 	damage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
@@ -380,18 +510,27 @@ function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier,
 		damage *= CannonConfig.WeakspotMultiplier
 		boss.weakspotMarkUntil = now + GameConfig.Boss.WeakspotMarkDuration
 	end
+	if applyTeamTraits ~= false then
+		local data = DataManager.getData(player)
+		damage *= RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig)
+		damage *= getShatterMultiplier()
+		damage *= MonetizationService.getDamageMultiplier(player)
+	end
 	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
 	layer.hp = remaining
 	entry.damage += dealt
+	LeaderboardService.recordDamage(player, dealt)
 	if broken then
 		handleLayerBreak(player)
 	else
 		broadcastState()
 	end
+	local kind = if isWeakspot then "Weakspot" elseif applyTeamTraits == false then "Receipt" else "Cannon"
+	presentHitEffect(damagePosition, dealt, kind)
 	return true, dealt
 end
 
-function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, layerIndex)
+function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, layerIndex, hitPosition)
 	if not boss or not boss.active or boss.cycleId ~= cycleId or boss.currentLayer ~= layerIndex then
 		return false, 0
 	end
@@ -406,38 +545,106 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
 	local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
 	if
 		not index
-		or index > (tonumber(data.slots.unlocked) or 0)
+		or not PetCombatMath.isSlotUnlocked(data, index, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 		or not PetCombatMath.isPetEquipped(data, index, petUid, GameConfig.Slots.MaxSlots)
 	then
 		return false, 0
 	end
 	local pet = PetCombatMath.findPet(data, petUid)
 	local definition = pet and EggTiers.Pets[pet.petId] or nil
-	local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig) or nil
+	local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig, TraitConfig) or nil
 	if not stats or not definition then
 		return false, 0
 	end
 	local layer = boss.layers[layerIndex]
+	local target = getTargetInfo()
+	local damagePosition = hitPosition or target and target.layerPosition or bossPosition()
 	local now = os.clock()
-	local damage = stats.DamagePerProjectile
-	damage *= BossMath.elementMultiplier(definition.Element, layer.element or "Neutral", GameConfig.Hatch.Elements)
-	damage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
+	local baseDamage = stats.DamagePerProjectile
+	baseDamage *= RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig)
+	baseDamage *= MonetizationService.getDamageMultiplier(player)
+	baseDamage *= BossMath.elementMultiplier(definition.Element, layer.element or "Neutral", GameConfig.Hatch.Elements)
+	baseDamage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
 	if now < boss.weakspotMarkUntil then
-		damage *= 1 + GameConfig.Boss.WeakspotTeamCritBonus
+		baseDamage *= 1 + GameConfig.Boss.WeakspotTeamCritBonus
 	end
-	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
+	local targets = {
+		{
+			id = "boss",
+			distance = 0,
+			layer = layer,
+			isPrimary = true,
+			onBreak = function()
+				handleLayerBreak(player)
+			end,
+		},
+	}
+	local bonuses = TraitMath.getBonusTargets(pet.trait, "boss", targets, TraitConfig)
+	local primaryBonus = 0
+	local secondaryBonuses = {}
+	for _, bonus in ipairs(bonuses) do
+		if bonus.fallback and bonus.target.id == "boss" then
+			primaryBonus += baseDamage * bonus.multiplier
+		else
+			table.insert(secondaryBonuses, bonus)
+		end
+	end
+	local shatterMultiplier = getShatterMultiplier()
+	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, (baseDamage + primaryBonus) * shatterMultiplier)
 	layer.hp = remaining
 	entry.damage = (entry.damage or 0) + dealt
+	local totalDealt = dealt
+	LeaderboardService.recordDamage(player, dealt)
 	if broken then
 		handleLayerBreak(player)
-	else
-		queueBroadcast()
+		presentHitEffect(damagePosition, totalDealt, "Pet")
+		return true, totalDealt
 	end
-	return true, dealt
+	for _, bonus in ipairs(secondaryBonuses) do
+		local targetLayer = bonus.target.layer
+		if targetLayer and targetLayer.hp > 0 then
+			local secondaryRemaining, secondaryDealt, secondaryBroken =
+				BossMath.damageLayer(targetLayer.hp, baseDamage * bonus.multiplier * shatterMultiplier)
+			targetLayer.hp = secondaryRemaining
+			entry.damage += secondaryDealt
+			totalDealt += secondaryDealt
+			LeaderboardService.recordDamage(player, secondaryDealt)
+			if secondaryBroken then
+				bonus.target.onBreak()
+				presentHitEffect(damagePosition, totalDealt, "Pet")
+				return true, totalDealt
+			end
+		end
+	end
+	queueBroadcast()
+	presentHitEffect(damagePosition, totalDealt, "Pet")
+	return true, totalDealt
+end
+
+function HatchPoolService.validateReceiptDamage(player)
+	if not boss or not boss.active then
+		return false, "NoActiveBoss"
+	end
+	if (tonumber(boss.tier) or 0) < MonetizationConfig.Effects.TierWarningMinTier then
+		return false, "ContextRequired"
+	end
+	local entry = pool[player.UserId]
+	if not entry or not entry.connected then
+		return false, "PlayerNotFound"
+	end
+	local layer = boss.layers[boss.currentLayer]
+	if not layer or layer.hp <= 0 then
+		return false, "NoActiveBoss"
+	end
+	return true
 end
 
 function HatchPoolService.applyReceiptDamage(player, amount)
-	return HatchPoolService.recordShot(player, amount, 1, false)
+	local valid = HatchPoolService.validateReceiptDamage(player)
+	if not valid then
+		return false, 0
+	end
+	return HatchPoolService.recordShot(player, amount, 1, false, false)
 end
 
 local function countCyclePets(entries)
@@ -447,7 +654,7 @@ local function countCyclePets(entries)
 		if player then
 			local ok, data = pcall(DataManager.getData, player)
 			if ok then
-				count += PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots)
+				count += PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 			end
 		end
 	end
@@ -455,7 +662,7 @@ local function countCyclePets(entries)
 end
 
 function HatchPoolService.startCycle()
-	if boss and boss.active then
+	if HatchPoolService.isCycleInProgress() then
 		return
 	end
 	local entries = addFallbackEntries(buildEntries())
@@ -474,6 +681,7 @@ function HatchPoolService.startCycle()
 	boss = {
 		cycleId = cycleCounter,
 		active = true,
+		transitioning = false,
 		tier = poolResult.effectiveTier,
 		layers = layers,
 		layerModels = {},
@@ -486,7 +694,9 @@ function HatchPoolService.startCycle()
 		startedAt = os.clock(),
 	}
 	createBossVisual()
+	presentLayerElement(boss.layers[boss.currentLayer].element or "Neutral")
 	broadcastState()
+	TelemetryService.recordCycleStarted(boss.cycleId, boss.tier, boss.participants)
 end
 
 function HatchPoolService.autoEquipBest(player, payload)
@@ -504,7 +714,7 @@ function HatchPoolService.submitEgg(player, payload)
 	if not egg then
 		return { ok = false, reason = "UnknownEgg" }
 	end
-	if boss and boss.active then
+	if HatchPoolService.isCycleInProgress() then
 		return { ok = false, reason = "CycleActive" }
 	end
 	local data = DataManager.getData(player)
@@ -521,14 +731,33 @@ function HatchPoolService.submitEgg(player, payload)
 		entry.free = false
 		entry.damage = 0
 	end
-	if not boss or not boss.active then
+	TelemetryService.recordEggSubmitted(player, payload.eggId)
+	if not HatchPoolService.isCycleInProgress() then
 		HatchPoolService.startCycle()
 	end
 	return { ok = true }
 end
 
+function HatchPoolService.handleRebirth(player)
+	local data = DataManager.getData(player)
+	local entry = pool[player.UserId]
+	if entry then
+		entry.eggId = GameConfig.StarterEggId
+		entry.tier = EggTiers.getEgg(GameConfig.StarterEggId).Tier
+		entry.free = false
+		entry.damage = 0
+		entry.eligible = true
+		entry.pity = data.pity
+	end
+	broadcastState()
+end
+
 local function handleJoin(player)
 	local data = DataManager.loadPlayer(player)
+	MonetizationService.refreshPlayer(player, true)
+	data = DataManager.getData(player)
+	local isNew = (tonumber(data.totalHatches) or 0) <= 0 and #data.pets == 0
+	TelemetryService.recordPlayerReady(player, isNew)
 	TeamService.attachPlayer(player)
 	local eggId = EggTiers.getEgg(data.submittedEggId) and data.submittedEggId or GameConfig.StarterEggId
 	local entry = pool[player.UserId] or { damage = 0 }
@@ -541,7 +770,7 @@ local function handleJoin(player)
 	entry.pity = data.pity
 	pool[player.UserId] = entry
 	claimPendingRewards(player)
-	if not boss or not boss.active then
+	if not HatchPoolService.isCycleInProgress() then
 		HatchPoolService.startCycle()
 	else
 		local participating = false
@@ -560,6 +789,7 @@ local function handleJoin(player)
 end
 
 local function handleLeave(player)
+	TelemetryService.recordPlayerLeave(player)
 	local entry = pool[player.UserId]
 	if entry then
 		entry.connected = false
@@ -571,6 +801,13 @@ local function handleLeave(player)
 end
 
 function HatchPoolService.init()
+	MonetizationService.setContextProvider(function()
+		return {
+			tierWarning = boss ~= nil
+				and boss.active == true
+				and (tonumber(boss.tier) or 0) >= MonetizationConfig.Effects.TierWarningMinTier,
+		}
+	end)
 	remotes.StateChanged = Remotes.get("StateChanged")
 	remotes.LayerBroken = Remotes.get("LayerBroken")
 	remotes.HatchResult = Remotes.get("HatchResult")
@@ -605,6 +842,9 @@ function HatchPoolService.init()
 		broadcastState()
 	end)
 	TeamService.FormationChanged.Event:Connect(function()
+		broadcastState()
+	end)
+	TeamService.CurrencyChanged.Event:Connect(function()
 		broadcastState()
 	end)
 	Players.PlayerAdded:Connect(function(player)

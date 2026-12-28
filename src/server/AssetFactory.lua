@@ -107,6 +107,110 @@ function AssetFactory.createCannon()
 	return model
 end
 
+local cannonBodyParts = {
+	Base = true,
+	Carriage = true,
+	Wheel = true,
+	Barrel = true,
+	BarrelShroud = true,
+	MuzzleBrake = true,
+}
+
+local cannonGlowParts = {
+	WheelHub = true,
+	MuzzleGlow = true,
+	EnergyStrip = true,
+}
+
+local function evolutionColor(color, fallback)
+	if type(color) ~= "table" then
+		return fallback
+	end
+	return Color3.new(color.R, color.G, color.B)
+end
+
+function AssetFactory.getCannonEvolutionColor(stage)
+	return evolutionColor(type(stage) == "table" and stage.GlowColor or nil, C.Cyan)
+end
+
+local ensureCannonLight = nil
+
+function AssetFactory.applyCannonEvolution(model, stage)
+	if not model or type(stage) ~= "table" then
+		return nil
+	end
+	local bodyColor = evolutionColor(stage.BodyColor, C.Blue)
+	local glowColor = AssetFactory.getCannonEvolutionColor(stage)
+	local bodyMaterial = Enum.Material[stage.BodyMaterial] or Enum.Material.Metal
+	for _, descendant in ipairs(model:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			if cannonBodyParts[descendant.Name] then
+				descendant.Color = bodyColor
+				descendant.Material = bodyMaterial
+			elseif cannonGlowParts[descendant.Name] then
+				descendant.Color = glowColor
+				descendant.Material = Enum.Material.Neon
+			end
+		end
+	end
+	local muzzleGlow = model:FindFirstChild("MuzzleGlow", true)
+	if muzzleGlow then
+		local light = ensureCannonLight(muzzleGlow)
+		light.Color = glowColor
+		light.Brightness = stage.LightBrightness
+		light.Range = stage.LightRange
+		light.Enabled = true
+	end
+	model:SetAttribute("CannonEvolution", stage.Id)
+	model:SetAttribute("CannonEvolutionMinLevel", stage.MinLevel)
+	model:SetAttribute("CannonEvolutionMaxLevel", stage.MaxLevel)
+	return stage
+end
+
+ensureCannonLight = function(muzzleGlow)
+	local light = muzzleGlow:FindFirstChild("CannonEvolutionLight")
+	if not light then
+		light = Instance.new("PointLight")
+		light.Name = "CannonEvolutionLight"
+		light.Parent = muzzleGlow
+	end
+	return light
+end
+
+function AssetFactory.applyCannonSkin(model, skin)
+	if not model then
+		return nil
+	end
+	if type(skin) ~= "table" then
+		model:SetAttribute("CannonSkin", nil)
+		return nil
+	end
+	local bodyColor = evolutionColor(skin.BodyColor, C.Blue)
+	local glowColor = evolutionColor(skin.GlowColor, C.Cyan)
+	local bodyMaterial = Enum.Material[skin.BodyMaterial] or Enum.Material.Metal
+	for _, descendant in ipairs(model:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			if cannonBodyParts[descendant.Name] then
+				descendant.Color = bodyColor
+				descendant.Material = bodyMaterial
+			elseif cannonGlowParts[descendant.Name] then
+				descendant.Color = glowColor
+				descendant.Material = Enum.Material.Neon
+			end
+		end
+	end
+	local muzzleGlow = model:FindFirstChild("MuzzleGlow", true)
+	if muzzleGlow then
+		local light = ensureCannonLight(muzzleGlow)
+		light.Color = glowColor
+		light.Brightness = skin.LightBrightness
+		light.Range = skin.LightRange
+		light.Enabled = true
+	end
+	model:SetAttribute("CannonSkin", skin.Id)
+	return skin
+end
+
 function AssetFactory.createEggShell(layer, scale)
 	local model = Instance.new("Model")
 	model.Name = "ShellLayer_" .. tostring(layer) .. "_Model"
@@ -326,6 +430,134 @@ function AssetFactory.createFusionStation()
 	signLabel.Text = "FUSIONSLAB\n3 × NORMAL → SHINY  |  3 × SHINY → VOID"
 	signLabel.Parent = signGui
 	anchor(model, "FusionStationAnchor", Vector3.new(0, 1.5, -11))
+	model.PrimaryPart = base
+	return model
+end
+
+function AssetFactory.createRebirthStation()
+	local model = Instance.new("Model")
+	model.Name = "RebirthStation"
+	model:SetAttribute("StationType", "Rebirth")
+	local base = block(model, "RebirthStationBase", Vector3.new(18, 0.6, 16), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
+	ring(model, 6.5, 0.72, 24, 0.22, C.Gold)
+	cylinder(model, "RebirthCore", Vector3.new(3.2, 3.2, 3.2), CFrame.new(0, 2.25, 1.5), C.Purple, Enum.Material.Neon, 0.2, false)
+	ball(model, "RebirthCoreGlow", Vector3.new(1.5, 1.5, 1.5), Vector3.new(0, 4.35, 1.5), C.Gold, Enum.Material.Neon, 0.1)
+	block(model, "RebirthConsole", Vector3.new(7, 2.2, 1.8), Vector3.new(0, 1.7, -5.5), C.Blue, Enum.Material.Metal, 0, true)
+	block(model, "RebirthConsoleScreen", Vector3.new(6.1, 1.25, 0.18), Vector3.new(0, 2, -6.45), C.Gold, Enum.Material.Neon)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "RebirthSignPost", Vector3.new(0.3, 4.5, 0.3), Vector3.new(side * 5.5, 3.05, -5.5), C.Gold, Enum.Material.Metal)
+	end
+	local sign = block(model, "RebirthSign", Vector3.new(12, 2, 0.35), Vector3.new(0, 5.1, -5.5), C.Navy, Enum.Material.Metal)
+	local signGui = Instance.new("SurfaceGui")
+	signGui.Name = "RebirthSignText"
+	signGui.Face = Enum.NormalId.Front
+	signGui.Parent = sign
+	local signLabel = Instance.new("TextLabel")
+	signLabel.BackgroundTransparency = 1
+	signLabel.Size = UDim2.new(1, 0, 1, 0)
+	signLabel.Font = Enum.Font.GothamBold
+	signLabel.TextScaled = true
+	signLabel.TextWrapped = true
+	signLabel.TextColor3 = C.Gold
+	signLabel.Text = "REBIRTH\nRESET GEGEN PERMANENTEN BONUS"
+	signLabel.Parent = signGui
+	anchor(model, "RebirthStationAnchor", Vector3.new(0, 1.5, -7))
+	model.PrimaryPart = base
+	return model
+end
+
+function AssetFactory.createIndexWall(petIds)
+	local model = Instance.new("Model")
+	model.Name = "IndexWall"
+	model:SetAttribute("StationType", "PetIndex")
+	local base = block(model, "IndexWallBase", Vector3.new(36, 0.6, 8), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "IndexWallPost", Vector3.new(0.6, 12, 0.6), Vector3.new(side * 16, 6, 1), C.Gold, Enum.Material.Metal)
+	end
+	block(model, "IndexWallPanel", Vector3.new(34, 10, 0.8), Vector3.new(0, 6.5, 1.5), C.Navy, Enum.Material.Metal)
+	local sign = block(model, "IndexWallSign", Vector3.new(32, 8.5, 0.12), Vector3.new(0, 6.5, 1.02), C.Blue, Enum.Material.Neon, 0.25)
+	local signGui = Instance.new("SurfaceGui")
+	signGui.Name = "IndexWallSignText"
+	signGui.Face = Enum.NormalId.Front
+	signGui.Parent = sign
+	local title = Instance.new("TextLabel")
+	title.Name = "IndexWallTitle"
+	title.BackgroundTransparency = 1
+	title.Position = UDim2.new(0, 0, 0, 0)
+	title.Size = UDim2.new(1, 0, 0.2, 0)
+	title.Font = Enum.Font.GothamBold
+	title.TextScaled = true
+	title.TextColor3 = C.Gold
+	title.Text = "PET INDEX · HATCH COLLECTION"
+	title.Parent = signGui
+	local progress = Instance.new("TextLabel")
+	progress.Name = "IndexWallProgress"
+	progress.BackgroundTransparency = 1
+	progress.Position = UDim2.new(0, 0, 0.82, 0)
+	progress.Size = UDim2.new(1, 0, 0.16, 0)
+	progress.Font = Enum.Font.GothamBold
+	progress.TextScaled = true
+	progress.TextColor3 = C.Cyan
+	progress.Text = "Sammlung 0 / 0 · Rebirth 0 / 0"
+	progress.Parent = signGui
+	for index, petId in ipairs(petIds) do
+		local x = (index - (#petIds + 1) / 2) * 2.8
+		local socket = block(model, string.format("IndexPetSocket_%02d", index), Vector3.new(2.3, 2.3, 0.25), Vector3.new(x, 6.1, 0.75), C.Purple, Enum.Material.Neon, 0.35)
+		socket:SetAttribute("PetId", petId)
+		anchor(model, string.format("IndexPetAnchor_%02d", index), Vector3.new(x, 6.1, 0.45))
+	end
+	block(model, "IndexWallConsole", Vector3.new(8, 2.2, 2), Vector3.new(0, 1.4, -5.5), C.Blue, Enum.Material.Metal, 0, true)
+	block(model, "IndexWallConsoleScreen", Vector3.new(7, 1.2, 0.18), Vector3.new(0, 1.7, -6.55), C.Gold, Enum.Material.Neon)
+	anchor(model, "IndexWallAnchor", Vector3.new(0, 1.5, -7))
+	model.PrimaryPart = base
+	return model
+end
+
+local function createLeaderboardPanel(model, boardName, title, x, accent)
+	block(model, boardName, Vector3.new(15.2, 12, 0.8), Vector3.new(x, 7.5, 1.5), C.Navy, Enum.Material.Metal)
+	local sign = block(model, boardName .. "Text", Vector3.new(14.4, 11.2, 0.12), Vector3.new(x, 7.5, 1.02), accent, Enum.Material.Neon, 0.1)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = boardName .. "Surface"
+	gui.Face = Enum.NormalId.Front
+	gui.Parent = sign
+	local titleLabel = Instance.new("TextLabel")
+	titleLabel.Name = boardName .. "Title"
+	titleLabel.BackgroundTransparency = 1
+	titleLabel.Position = UDim2.new(0, 0, 0.02, 0)
+	titleLabel.Size = UDim2.new(1, 0, 0.12, 0)
+	titleLabel.Font = Enum.Font.GothamBold
+	titleLabel.TextScaled = true
+	titleLabel.TextColor3 = C.Gold
+	titleLabel.Text = title
+	titleLabel.Parent = gui
+	local listLabel = Instance.new("TextLabel")
+	listLabel.Name = boardName .. "List"
+	listLabel.BackgroundTransparency = 1
+	listLabel.Position = UDim2.new(0.03, 0, 0.16, 0)
+	listLabel.Size = UDim2.new(0.94, 0, 0.8, 0)
+	listLabel.Font = Enum.Font.GothamBold
+	listLabel.TextScaled = true
+	listLabel.TextWrapped = true
+	listLabel.TextXAlignment = Enum.TextXAlignment.Left
+	listLabel.TextYAlignment = Enum.TextYAlignment.Top
+	listLabel.TextColor3 = C.White
+	listLabel.Text = "Noch keine Einträge"
+	listLabel.Parent = gui
+end
+
+function AssetFactory.createLeaderboard()
+	local model = Instance.new("Model")
+	model.Name = "Leaderboard"
+	model:SetAttribute("StationType", "Leaderboard")
+	local base = block(model, "LeaderboardBase", Vector3.new(48, 0.6, 8), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "LeaderboardPost", Vector3.new(0.6, 15, 0.6), Vector3.new(side * 22, 7.5, 1), C.Gold, Enum.Material.Metal)
+	end
+	block(model, "LeaderboardRoof", Vector3.new(48, 0.6, 2), Vector3.new(0, 14, 1), C.Purple, Enum.Material.Metal)
+	createLeaderboardPanel(model, "DamageBoard", "TOP BOSS DAMAGE · SESSION", -16, C.Orange)
+	createLeaderboardPanel(model, "HatchBoard", "TOTAL HATCHES", 0, C.Cyan)
+	createLeaderboardPanel(model, "TierBoard", "HIGHEST EGG TIER", 16, C.Purple)
+	anchor(model, "LeaderboardAnchor", Vector3.new(0, 1.5, -4))
 	model.PrimaryPart = base
 	return model
 end

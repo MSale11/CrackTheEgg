@@ -12,7 +12,7 @@
 
 `src/client/GameHudClient.lua` ist eine **eigenständige Luau-Umsetzung**, die von der öffentlichen Produktbeschreibung und dem gewünschten dunklen, animierten HUD-Stil inspiriert ist. Es wurden **keine Originaldateien, Modelle, Texturen oder Skripte des Kits kopiert oder importiert**. Die sieben im Asset genannten Skripte, `HUDConfig`, Produkt-/Game-Pass-IDs und die fremde automatische Datenspeicherung werden nicht verwendet.
 
-Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, Navigationsmenü, Vorteilskarten, Shop-Darstellung, Einstellungen, Animationen und Toasts. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung.
+Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, kompakte Aktionsleiste, Shop-Darstellung, Einstellungen, Animationen und Toasts. Permanente Navigationsmenüs und Vorteilskarten sind nicht Bestandteil der reduzierten Standardansicht. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung.
 
 Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhandenen server-autoritären Remotes und DataManager-Logik dieses Repositories abgesichert.
 

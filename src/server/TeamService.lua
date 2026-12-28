@@ -4,16 +4,22 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
+local CannonConfig = require(Shared.CannonConfig)
 local TurretMath = require(Shared.TurretMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
+local FormationMath = require(Shared.FormationMath)
+local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local AssetFactory = require(script.Parent.AssetFactory)
+local TelemetryService = require(script.Parent.TelemetryService)
+local MonetizationService = require(script.Parent.MonetizationService)
 
 local TeamService = {
 	SeatingChanged = Instance.new("BindableEvent"),
 	FormationChanged = Instance.new("BindableEvent"),
+	CurrencyChanged = Instance.new("BindableEvent"),
 }
 local stations = {}
 local remotes = {}
@@ -85,27 +91,6 @@ local function ensureWorld()
 		prompt.Parent = marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart
 		marketplace.Parent = world
 	end
-	local fusionStation = world:FindFirstChild("FusionStation")
-	if not fusionStation then
-		fusionStation = AssetFactory.createFusionStation()
-		local position = GameConfig.FusionStation.Position
-		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
-		fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
-		fusionStation.Parent = world
-	end
-	local fusionPrompt = fusionStation:FindFirstChild("FusionPrompt", true)
-	if not fusionPrompt then
-		fusionPrompt = Instance.new("ProximityPrompt")
-		fusionPrompt.Name = "FusionPrompt"
-		fusionPrompt.ActionText = "Fusion öffnen"
-		fusionPrompt.ObjectText = "3 Pets fusionieren"
-		fusionPrompt.KeyboardKeyCode = Enum.KeyCode.E
-		fusionPrompt.HoldDuration = 0
-		fusionPrompt.MaxActivationDistance = GameConfig.FusionStation.PromptDistance
-		fusionPrompt.RequiresLineOfSight = false
-		fusionPrompt.Enabled = true
-		fusionPrompt.Parent = fusionStation:FindFirstChild("FusionConsole", true) or fusionStation.PrimaryPart
-	end
 	return world
 end
 
@@ -118,9 +103,125 @@ function TeamService.getMarketplacePrompt()
 	return marketplace and marketplace:FindFirstChild("MarketplacePrompt", true) or nil
 end
 
+local function ensureFusionStation()
+	local root = ensureWorld()
+	local fusionStation = root:FindFirstChild("FusionStation")
+	if not fusionStation then
+		fusionStation = AssetFactory.createFusionStation()
+		local position = GameConfig.FusionStation.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		fusionStation.Parent = root
+		fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+	end
+	local fusionPrompt = fusionStation:FindFirstChild("FusionPrompt", true)
+	if not fusionPrompt then
+		fusionPrompt = Instance.new("ProximityPrompt")
+		fusionPrompt.Name = "FusionPrompt"
+		fusionPrompt.ActionText = "Fusion öffnen"
+		fusionPrompt.ObjectText = "3 Pets fusionieren"
+		fusionPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		fusionPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		fusionPrompt.ClickablePrompt = true
+		fusionPrompt.HoldDuration = 0
+		fusionPrompt.MaxActivationDistance = GameConfig.FusionStation.PromptDistance
+		fusionPrompt.RequiresLineOfSight = false
+		fusionPrompt.Enabled = true
+		fusionPrompt.Parent = fusionStation:FindFirstChild("FusionConsole", true) or fusionStation.PrimaryPart
+	end
+	return fusionStation
+end
+
 function TeamService.getFusionPrompt()
-	local fusionStation = ensureWorld():FindFirstChild("FusionStation")
-	return fusionStation and fusionStation:FindFirstChild("FusionPrompt", true) or nil
+	local fusionStation = ensureFusionStation()
+	return fusionStation:FindFirstChild("FusionPrompt", true)
+end
+
+local function ensureRebirthStation()
+	local root = ensureWorld()
+	local rebirthStation = root:FindFirstChild("RebirthStation")
+	if not rebirthStation then
+		rebirthStation = AssetFactory.createRebirthStation()
+		local position = GameConfig.RebirthStation.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		rebirthStation.Parent = root
+		rebirthStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+	end
+	local rebirthPrompt = rebirthStation:FindFirstChild("RebirthPrompt", true)
+	if not rebirthPrompt then
+		rebirthPrompt = Instance.new("ProximityPrompt")
+		rebirthPrompt.Name = "RebirthPrompt"
+		rebirthPrompt.ActionText = "Rebirth öffnen"
+		rebirthPrompt.ObjectText = "Reset gegen permanenten Bonus"
+		rebirthPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		rebirthPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		rebirthPrompt.ClickablePrompt = true
+		rebirthPrompt.HoldDuration = 0
+		rebirthPrompt.MaxActivationDistance = GameConfig.RebirthStation.PromptDistance
+		rebirthPrompt.RequiresLineOfSight = false
+		rebirthPrompt.Enabled = true
+		rebirthPrompt.Parent = rebirthStation:FindFirstChild("RebirthConsole", true) or rebirthStation.PrimaryPart
+	end
+	return rebirthStation
+end
+
+function TeamService.getRebirthPrompt()
+	local rebirthStation = ensureRebirthStation()
+	return rebirthStation:FindFirstChild("RebirthPrompt", true)
+end
+
+local function ensurePetIndexStation()
+	local root = ensureWorld()
+	local indexWall = root:FindFirstChild("IndexWall")
+	if not indexWall then
+		local petIds = {}
+		for petId in pairs(EggTiers.Pets) do
+			table.insert(petIds, petId)
+		end
+		table.sort(petIds)
+		indexWall = AssetFactory.createIndexWall(petIds)
+		local position = GameConfig.PetIndexStation.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		indexWall.Parent = root
+		indexWall:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+	end
+	local indexPrompt = indexWall:FindFirstChild("PetIndexPrompt", true)
+	if not indexPrompt then
+		indexPrompt = Instance.new("ProximityPrompt")
+		indexPrompt.Name = "PetIndexPrompt"
+		indexPrompt.ActionText = "Pet-Index öffnen"
+		indexPrompt.ObjectText = "Sammlung und Meilensteine"
+		indexPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		indexPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		indexPrompt.ClickablePrompt = true
+		indexPrompt.HoldDuration = 0
+		indexPrompt.MaxActivationDistance = GameConfig.PetIndexStation.PromptDistance
+		indexPrompt.RequiresLineOfSight = false
+		indexPrompt.Enabled = true
+		indexPrompt.Parent = indexWall:FindFirstChild("IndexWallConsole", true) or indexWall.PrimaryPart
+	end
+	return indexWall
+end
+
+function TeamService.getPetIndexPrompt()
+	local indexWall = ensurePetIndexStation()
+	return indexWall:FindFirstChild("PetIndexPrompt", true)
+end
+
+local function ensureLeaderboard()
+	local root = ensureWorld()
+	local leaderboard = root:FindFirstChild("Leaderboard")
+	if not leaderboard then
+		leaderboard = AssetFactory.createLeaderboard()
+		local position = GameConfig.Leaderboards.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		leaderboard.Parent = root
+		leaderboard:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+	end
+	return leaderboard
+end
+
+function TeamService.getLeaderboard()
+	return ensureLeaderboard()
 end
 
 function TeamService.getStationModels()
@@ -144,29 +245,32 @@ end
 
 local function findEquippedSlot(data, petUid)
 	for slotIndex, equippedUid in pairs(data.slots.equipped) do
-		if equippedUid == petUid then
-			return PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+		local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+		if
+			equippedUid == petUid
+			and index
+			and PetCombatMath.isSlotUnlocked(data, index, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+		then
+			return index
 		end
 	end
 	return nil
 end
 
 local function getPetStats(pet)
-	return PetCombatMath.calculateStats(pet, EggTiers.Pets[pet.petId], GameConfig)
+	return PetCombatMath.calculateStats(pet, EggTiers.Pets[pet.petId], GameConfig, TraitConfig)
 end
 
 local function getInventorySnapshot(player)
 	local data = DataManager.getData(player)
 	local pets = {}
-	local equippedCount = 0
+	local availableSlots = PetCombatMath.getAvailableSlots(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+	local equippedCount = PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 	for _, pet in ipairs(data.pets) do
 		local definition = EggTiers.Pets[pet.petId]
 		if definition then
 			local slotIndex = findEquippedSlot(data, pet.uid)
 			local stats = getPetStats(pet)
-			if slotIndex then
-				equippedCount += 1
-			end
 			table.insert(pets, {
 				uid = pet.uid,
 				petId = pet.petId,
@@ -175,6 +279,7 @@ local function getInventorySnapshot(player)
 				rarity = pet.rarity or "Common",
 				tier = pet.tier or 1,
 				variant = pet.variant or "Normal",
+				trait = pet.trait,
 				acquiredAt = pet.acquiredAt or 0,
 				slotIndex = slotIndex,
 				dps = stats.DPS,
@@ -193,6 +298,7 @@ local function getInventorySnapshot(player)
 	return {
 		pets = pets,
 		unlockedSlots = unlockedSlots,
+		availableSlots = availableSlots,
 		maxSlots = GameConfig.Slots.MaxSlots,
 		equippedCount = equippedCount,
 		inventoryCount = #pets - equippedCount,
@@ -216,12 +322,40 @@ function TeamService.notifyInventoryChanged(player)
 	broadcastInventory(player)
 end
 
+function TeamService.notifyCurrencyChanged(player)
+	TeamService.CurrencyChanged:Fire(player)
+	broadcastInventory(player)
+end
+
+local function connectSlotPrompt(owner, slotIndex, prompt)
+	prompt.Triggered:Connect(function(player)
+		if player.UserId ~= owner.UserId then
+			if remotes.Notice then
+				remotes.Notice:FireClient(player, { code = "WrongStation", message = "Das ist nicht dein Pet-Sockel." })
+			end
+			return
+		end
+		if remotes.PetStationOpened then
+			remotes.PetStationOpened:FireClient(player, { slotIndex = slotIndex })
+		end
+	end)
+end
+
 local function updateSlotAttributes(player, station)
 	local data = DataManager.getData(player)
-	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
 	for slotIndex, slotModel in pairs(station.slotModels) do
-		slotModel:SetAttribute("Unlocked", slotIndex <= unlocked)
-		slotModel:SetAttribute("UnlockText", PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
+		local isUnlocked = PetCombatMath.isSlotUnlocked(data, slotIndex, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+		slotModel:SetAttribute("Unlocked", isUnlocked)
+		local unlockText = if isUnlocked and slotIndex > (tonumber(data.slots.unlocked) or 0)
+			then "Team-Slots-Pass aktiv"
+			else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig)
+		slotModel:SetAttribute("UnlockText", unlockText)
+		local prompt = slotModel:FindFirstChild("PetSlotPrompt", true)
+		if prompt then
+			local equippedUid = data.slots.equipped[slotIndex] or data.slots.equipped[tostring(slotIndex)]
+			prompt.ActionText = if equippedUid then "Pet verwalten" elseif isUnlocked then "Pet einsetzen" else "Sockel ansehen"
+			prompt.ObjectText = string.format("Pet-Sockel %d", slotIndex)
+		end
 	end
 end
 
@@ -232,6 +366,14 @@ local function formationChanged(player)
 	end
 	TeamService.FormationChanged:Fire(player)
 	broadcastInventory(player)
+	local data = DataManager.getData(player)
+	local equippedCount = nil
+	if type(data.monetization) == "table" then
+		equippedCount = PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+	else
+		equippedCount = PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots)
+	end
+	TelemetryService.recordPetSlot(player, equippedCount)
 end
 
 local function removePetVisual(station, petUid)
@@ -264,6 +406,9 @@ local function spawnPetVisual(station, slotIndex, pet)
 	visual:SetAttribute("PetRarity", pet.rarity or "Common")
 	visual:SetAttribute("PetTier", pet.tier or 1)
 	visual:SetAttribute("PetVariant", pet.variant or "Normal")
+	if pet.trait then
+		visual:SetAttribute("PetTrait", pet.trait)
+	end
 	visual:SetAttribute("SlotIndex", slotIndex)
 	visual:SetAttribute("OwnerUserId", station.model:GetAttribute("OwnerUserId"))
 	local stats = getPetStats(pet)
@@ -280,10 +425,32 @@ local function restorePetVisuals(player, station)
 	for slotIndex, petUid in pairs(data.slots.equipped) do
 		local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
 		local pet = PetCombatMath.findPet(data, petUid)
-		if index and index <= (tonumber(data.slots.unlocked) or 0) and pet then
+		if index and PetCombatMath.isSlotUnlocked(data, index, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots) and pet then
 			spawnPetVisual(station, index, pet)
 		end
 	end
+end
+
+function TeamService.refreshPlayerFormation(player)
+	local station = stations[player.UserId] or TeamService.createStation(player)
+	local visuals = {}
+	for _, descendant in ipairs(station.model:GetDescendants()) do
+		if descendant:GetAttribute("PetUid") ~= nil then
+			table.insert(visuals, descendant)
+		end
+	end
+	for _, visual in ipairs(visuals) do
+		visual:Destroy()
+	end
+	updateSlotAttributes(player, station)
+	restorePetVisuals(player, station)
+	broadcastInventory(player)
+	TeamService.FormationChanged:Fire(player)
+end
+
+function TeamService.refreshAfterRebirth(player)
+	TeamService.applyCannonEvolution(player, DataManager.getData(player).cannon.caliber)
+	TeamService.refreshPlayerFormation(player)
 end
 
 local function onSeatOccupantChanged(userId)
@@ -317,8 +484,17 @@ local function connectSeatedEvent(player, station)
 	end
 end
 
+function TeamService.applyCannonEvolution(player, caliberLevel)
+	local station = stations[player.UserId] or TeamService.createStation(player)
+	local stage = CannonConfig.getEvolutionStage(caliberLevel)
+	AssetFactory.applyCannonEvolution(station.cannonModel, stage)
+	AssetFactory.applyCannonSkin(station.cannonModel, MonetizationService.getCannonSkin(player))
+	return stage
+end
+
 function TeamService.attachPlayer(player)
 	local station = TeamService.createStation(player)
+	TeamService.applyCannonEvolution(player, DataManager.getData(player).cannon.caliber)
 	connectSeatedEvent(player, station)
 	teleportToStation(player, station)
 	restorePetVisuals(player, station)
@@ -384,15 +560,23 @@ function TeamService.createStation(player)
 		slotModel:SetAttribute("UnlockText", PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
 		slotModel.Parent = formation
 		slotModels[slotIndex] = slotModel
-		local slotRow = math.floor((slotIndex - 1) / 5)
-		local slotColumn = (slotIndex - 1) % 5
-		local slotPosition = origin + Vector3.new(
-			(slotColumn - 2) * GameConfig.Slots.ColumnSpacing,
-			0.15 * GameConfig.Slots.VisualScale,
-			GameConfig.Slots.FormationZOffset + slotRow * GameConfig.Slots.RowSpacing
-		)
+		local slotOffset = FormationMath.getSlotOffset(slotIndex, GameConfig.Slots)
+		local slotPosition = origin + Vector3.new(slotOffset.X, slotOffset.Y, slotOffset.Z)
 		movePrimaryPartTo(slotModel, slotPosition)
 		slots[slotIndex] = slotModel:FindFirstChild("PetAnchor", true)
+		local slotPrompt = Instance.new("ProximityPrompt")
+		slotPrompt.Name = "PetSlotPrompt"
+		slotPrompt.ActionText = "Pet verwalten"
+		slotPrompt.ObjectText = string.format("Pet-Sockel %d", slotIndex)
+		slotPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		slotPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		slotPrompt.ClickablePrompt = true
+		slotPrompt.HoldDuration = 0
+		slotPrompt.MaxActivationDistance = GameConfig.Slots.InteractionDistance
+		slotPrompt.RequiresLineOfSight = false
+		slotPrompt.Enabled = true
+		slotPrompt.Parent = slotModel.PrimaryPart or slots[slotIndex]
+		connectSlotPrompt(player, slotIndex, slotPrompt)
 	end
 
 	local seat = Instance.new("Seat")
@@ -470,6 +654,20 @@ end
 
 function TeamService.getMuzzlePosition(player)
 	return TeamService.createStation(player).muzzle.Position
+end
+
+function TeamService.getHatchRevealPosition(player)
+	local station = TeamService.createStation(player)
+	local anchor = station.model:FindFirstChild("SubmittedEggAnchor", true)
+	if anchor then
+		return anchor.Position + Vector3.new(0, 3, 0)
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root then
+		return root.Position + Vector3.new(0, 4, 0)
+	end
+	return station.model:GetPivot().Position + Vector3.new(0, 4, 0)
 end
 
 function TeamService.getSlotAnchor(player, slotIndex)
@@ -604,7 +802,8 @@ function TeamService.addPet(player, pet)
 			unlocked = 1
 		end
 		current.slots.unlocked = unlocked
-		for slotIndex = 1, unlocked do
+		local available = PetCombatMath.getAvailableSlots(current, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+		for _, slotIndex in ipairs(available) do
 			if not current.slots.equipped[slotIndex] then
 				current.slots.equipped[slotIndex] = pet.uid
 				assignedSlot = slotIndex
@@ -626,7 +825,7 @@ function TeamService.equipPet(player, payload)
 	if not pet or not EggTiers.Pets[pet.petId] then
 		return { ok = false, reason = "UnknownPet" }
 	end
-	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
+	local availableSlots = PetCombatMath.getAvailableSlots(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 	local currentSlot = findEquippedSlot(data, pet.uid)
 	local targetSlot = nil
 	if payload.slotIndex ~= nil then
@@ -637,7 +836,7 @@ function TeamService.equipPet(player, payload)
 	elseif currentSlot then
 		return { ok = true, slotIndex = currentSlot }
 	else
-		for slotIndex = 1, unlocked do
+		for _, slotIndex in ipairs(availableSlots) do
 			if not data.slots.equipped[slotIndex] then
 				targetSlot = slotIndex
 				break
@@ -647,7 +846,7 @@ function TeamService.equipPet(player, payload)
 	if not targetSlot then
 		return { ok = false, reason = "NoFreeSlot" }
 	end
-	if targetSlot > unlocked then
+	if not PetCombatMath.isSlotUnlocked(data, targetSlot, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots) then
 		return { ok = false, reason = "SlotLocked" }
 	end
 	if data.slots.equipped[targetSlot] and data.slots.equipped[targetSlot] ~= pet.uid then
@@ -694,8 +893,8 @@ end
 
 function TeamService.autoEquipBest(player, targetInfo)
 	local data = DataManager.getData(player)
-	local initialUnlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
-	if initialUnlocked <= 0 then
+	local initialAvailable = PetCombatMath.getAvailableSlots(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+	if #initialAvailable == 0 then
 		return { ok = false, reason = "NoUnlockedSlots" }
 	end
 	if type(data.pets) ~= "table" or #data.pets == 0 then
@@ -706,14 +905,15 @@ function TeamService.autoEquipBest(player, targetInfo)
 	local assigned = nil
 	local result = nil
 	DataManager.updatePlayer(player, function(current)
-		local equipped, ranked, unlocked = PetCombatMath.buildBestEquipment(
+		local equipped, ranked, unlocked, available = PetCombatMath.buildBestEquipment(
 			current,
 			EggTiers.Pets,
 			GameConfig,
 			targetElement,
-			BossMath.elementMultiplier
+			BossMath.elementMultiplier,
+			TraitConfig
 		)
-		if unlocked <= 0 then
+		if #available == 0 then
 			result = { ok = false, reason = "NoUnlockedSlots" }
 			return
 		end
@@ -726,7 +926,7 @@ function TeamService.autoEquipBest(player, targetInfo)
 		assigned = equipped
 		result = {
 			ok = true,
-			equippedCount = math.min(unlocked, #ranked),
+			equippedCount = math.min(#available, #ranked),
 			targetElement = targetElement,
 		}
 	end)
@@ -761,9 +961,8 @@ function TeamService.unlockSlot(player, payload)
 		if not result.ok then
 			return
 		end
-		local cost = GameConfig.Slots.UnlockCosts[result.slotIndex]
-		if cost then
-			current.coins -= cost
+		if result.cost > 0 then
+			current.coins -= result.cost
 		end
 		current.slots.unlocked = result.slotIndex
 	end)
@@ -782,6 +981,8 @@ function TeamService.init()
 	remotes.UnlockSlot = Remotes.get("UnlockSlot")
 	remotes.RequestInventory = Remotes.get("RequestInventory")
 	remotes.InventoryChanged = Remotes.get("InventoryChanged")
+	remotes.PetStationOpened = Remotes.get("PetStationOpened")
+	remotes.Notice = Remotes.get("Notice")
 
 	local function invoke(player, payload, name, callback)
 		if not Remotes.validate(payload, Remotes.getDefinition(name)) then
@@ -812,6 +1013,27 @@ function TeamService.init()
 			return { ok = true, inventory = getInventorySnapshot(requestingPlayer) }
 		end)
 	end
+	MonetizationService.Changed.Event:Connect(function(changedPlayer)
+		local function refresh(targetPlayer)
+			if not targetPlayer or not targetPlayer.Parent then
+				return
+			end
+			local ok, err = pcall(function()
+				TeamService.applyCannonEvolution(targetPlayer, DataManager.getData(targetPlayer).cannon.caliber)
+				TeamService.refreshPlayerFormation(targetPlayer)
+			end)
+			if not ok then
+				warn("[Team] Monetization refresh failed: " .. tostring(err))
+			end
+		end
+		if changedPlayer then
+			refresh(changedPlayer)
+		else
+			for _, targetPlayer in ipairs(Players:GetPlayers()) do
+				refresh(targetPlayer)
+			end
+		end
+	end)
 end
 
 return TeamService

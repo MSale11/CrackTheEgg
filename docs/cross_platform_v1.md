@@ -1,0 +1,65 @@
+# Cross-Platform UI/UX v1 — Sprint 6
+
+Dieses Dokument ergänzt `docs/GDD.md` um die umgesetzten Desktop-, Mobile- und Gamepad-Verbesserungen aus GDD 2 und Sprint 6. Das Master-GDD bleibt unverändert. Alle neuen Angaben sind Slice-Defaults, keine nachträglich in das GDD hineingelesenen Zitate.
+
+## Touch-Weakspot-Assist
+
+- `GameConfig.Turret.TouchWeakspotAssistRadius = 0.35` legt den Assist-Radius als **35 % der kleineren Viewport-Dimension** um die Bildmitte fest.
+- Nur wenn `UserInputService.TouchEnabled` aktiv ist und der State einen `weakspotPosition` enthält, projiziert `TurretClient` diesen vorhandenen Server-Anker mit `camera:WorldToViewportPoint` in den Screen.
+- Liegt der sichtbare Weakspot innerhalb des Radius, verwendet der Touch-Schuss genau diese replizierte Position. Andernfalls bleiben der normale Kamera-Raycast und die bisherige Layer-Projektion unverändert.
+- `CrossPlatformMath.isWeakspotAssistActive` kapselt Sichtbarkeit, endliche Geometrie, Viewport-Größen und die normalisierte Distanz. Desktop und Gamepad erhalten keinen neuen Aim-Assist.
+- Der Client erhält dadurch keine Damage- oder Weakspot-Autorität: `CannonService` prüft weiterhin Payload, Sitz, aktive Schicht, Ellipsoid, Distanz, Sichtlinie, Cooldown und den Weakspot-Abstand serverseitig.
+
+## Hotkeys 1–5
+
+Die Tastenbelegung ist ein dokumentierter Slice-Standard:
+
+| Taste | Aktion | Zugangsregel |
+| --- | --- | --- |
+| **1** | Inventar öffnen/schließen | Wie bisher über `I` und Gamepad **Y** überall verfügbar |
+| **2** | Marktplatz öffnen/schließen | Nur in der bisherigen Marktplatz-Nähe (`PromptDistance + 2`) |
+| **3** | Fusionslab öffnen/schließen | Nur in der bisherigen Fusionsstation-Nähe |
+| **4** | Rebirth öffnen/schließen | Nur in der bisherigen Rebirth-Station-Nähe |
+| **5** | Pet-Index öffnen/schließen | Nur in der bisherigen IndexWall-Nähe |
+
+Die Zahlentasten schließen ihr jeweils zugeordnetes offenes Menü auch bei GUI-Verarbeitung. Beim Öffnen gilt weiterhin `not gameProcessed`. `MarketplaceClient.toggleNearby` wird jetzt vom HUD und vom Hotkey gemeinsam verwendet. Fusion, Rebirth und Pet-Index bleiben optional über ihre vorhandenen `InitGuard`-Blöcke initialisiert. Serverseitige Aktions-, Distanz-, Coins- und Fortschrittsprüfungen bleiben unverändert; die Hotkeys erzeugen keine neuen Remotes oder Payloads.
+
+## Reduzierte Aktionsleiste und kompaktes HUD
+
+- Die Standardansicht besitzt keine permanenten seitlichen Navigations-, Vorteils- oder Debug-Fenster. `ActionDock` bündelt unten zentriert **Inventar**, **Marktplatz**, **Menü** und eine einzeilige Auto-Statusanzeige.
+- Die Einstellung **Kompaktes HUD** blendet `ActionDock` aus. Im kompakten Modus erscheint der kleine Button `CompactNavigation` mit **MENÜ** und stellt die Leiste durch `settings.Compact = false` wieder her.
+- Während eines gültigen Turret-Sitzes blendet `applyActionVisibility` sowohl `ActionDock` als auch `CompactNavigation` aus. Coins, Boss-HP, Turret-HUD und modale Menüs bleiben unverändert.
+- Der separate `InventoryToggle` ist ausgeblendet; das Inventar wird über die Aktionsleiste, **1/I/Y** oder einen Pet-Sockel geöffnet. `SliceDebugClient` ist standardmäßig unsichtbar und wird optional mit **F3** eingeblendet.
+- Die Einstellung gilt nur für die aktuelle Client-Session.
+
+## Gamepad-Fokusmarkierung
+
+- `MenuInputClient.init()` wird vor den übrigen Client-Modulen initialisiert und verfolgt `GuiService.SelectedObject` ereignisgesteuert, ohne Render- oder Heartbeat-Schleife.
+- Ein ausgewählter `GuiButton` erhält einen deutlichen Cyan-`UIStroke` mit Dicke 3 und Transparenz 0. Fehlt ein Rahmen, wird temporär `SelectionFocusStroke` erzeugt.
+- Beim Auswahlwechsel oder Schließen werden Farbe, Dicke, Transparenz und `Enabled` des ursprünglichen Rahmens wiederhergestellt; ein eigens erzeugter Fokus-Rahmen wird zerstört.
+- Die vorhandene Gamepad-Navigation und die `AutoSelectGuiEnabled`-/`SelectedObject`-Logik der einzelnen Menüs bleiben bestehen. Die Markierung verändert keine Kamera-, Maus- oder Serverdaten.
+
+## D-pad-Weltbelegung und Schnellzugriff
+
+Der Owner hat die Belegungswahl an den Game Dev Agent delegiert. Der festgelegte Slice-Standard ist:
+
+| D-pad | Aktion außerhalb geöffneter Menüs | Zugangsregel |
+| --- | --- | --- |
+| **Up** | Marktplatz öffnen | Nur in der bisherigen Marktplatz-Nähe (`PromptDistance + 2`) |
+| **Right** | Fusionslab öffnen | Nur in der bisherigen Fusionsstation-Nähe |
+| **Down** | Pet-Index öffnen | Nur in der bisherigen IndexWall-Nähe |
+| **Left** | Rebirth-Fenster öffnen | Nur in der bisherigen Rebirth-Station-Nähe; der Reset bleibt eine separate Zwei-Klick-Bestätigung |
+
+Links/rechts folgt der Weltposition von Rebirth (−X) und Fusion (+X); Up/Down priorisiert den häufigen Upgrade-Zugang vor der Sammlung. **Inventar bleibt auf 1/I/Gamepad Y**, alle bisherigen Hotkeys sowie E-/X-/Touch-Prompts bleiben zusätzlich erhalten. Das D-pad schließt keine Menüs; dafür bleibt **B** zuständig.
+
+`GamepadNavigationClient` bündelt die vier Richtungen und ruft nur registrierte Client-Handler auf. Die Weltbelegung wird ausschließlich bei aktivem Gamepad, ohne `gameProcessed`, ohne aktives `MenuInputClient`-Menü und ohne `Humanoid.SeatPart` ausgeführt. Sie verwendet `InputBegan`, aber kein `ContextActionService` und kein `Sink`: Innerhalb geöffneter Menüs kehrt der Handler sofort zurück, sodass die vorhandene `GuiService`-Navigation unverändert bleibt. Rechte/linke Sticks, Kamera, Charakterbewegung, **X/Y/B**, **R2** und das Feuern erhalten keine neuen Bindungen. Es gibt keine Kamera-, Maus- oder `Workspace.TimeScale`-Schreibzugriffe und keine Frame-Schleife.
+
+Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen Remotes oder Payloads. Erfolglose Nähe-Prüfungen erzeugen einen HUD-Hinweis; ein nicht initialisiertes optionales Modul meldet seinen Schnellzugriff als vorübergehend nicht verfügbar. Die serverseitigen Distanz-, Aktions-, Coins- und Fortschrittsprüfungen bleiben unverändert.
+
+## Bewusst offen
+
+- **Geräte-Abnahme:** Touch-Assist-Radius, Hotkey- und D-pad-Erreichbarkeit, Nähe-Hinweise, kompakte Darstellung, Fokus-Kontrast, unveränderte Menünavigation und Framezeit müssen auf echten Desktop-, Mobil- und Gamepad-Geräten in Roblox Studio getestet werden. Die Linux-Sandbox kann diese Laufzeit- und FPS-Prüfung nicht ersetzen.
+
+## Verifikation
+
+`tests/CrossPlatformMath.spec.lua` enthält sechs Tests: drei für Touch-Radius/Sichtbarkeit, Viewport-Normalisierung und ungültige Geometrie sowie drei für die vier eindeutigen D-pad-Aktionen, ungültige Richtungen/Handler und die Welt-Input-Sperren. Statische Prüfungen kontrollieren außerdem alle fünf Hotkeys und Nähe-Regeln, die optionalen Client-Guards, Aktionsleisten-/Compact-Restore, ausgeblendete Dauer-Overlays und F3-Debug, Fokus-Erzeugung/-Wiederherstellung, die vier D-pad-Registrierungen samt Nähe, fehlendes `ContextActionService`/`Sink` und unveränderte Sticks/X/Y/B/R2. Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **645.968 Bytes**; alle bisherigen Regressionstests bestehen ebenfalls.

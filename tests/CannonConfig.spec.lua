@@ -68,6 +68,54 @@ function CannonConfigSpec.run(CannonConfig)
 		assertEqual(CannonConfig.shouldAutoFire(nil, false), false)
 	end
 
+	function tests.evolutionUsesOnlyCaliberBoundaries()
+		local expectations = {
+			{ level = 1, id = "Bronze" },
+			{ level = 4, id = "Bronze" },
+			{ level = 5, id = "Stahl" },
+			{ level = 9, id = "Stahl" },
+			{ level = 10, id = "Plasma" },
+			{ level = 14, id = "Plasma" },
+			{ level = 15, id = "Void" },
+		}
+		for _, expectation in ipairs(expectations) do
+			assertEqual(CannonConfig.getEvolutionStage(expectation.level).Id, expectation.id)
+		end
+	end
+
+	function tests.evolutionClampsInvalidLevelsAndPreservesMaxLevel()
+		assertEqual(CannonConfig.MaxLevels.Caliber, 15)
+		assertEqual(CannonConfig.getEvolutionStage(nil).Id, "Bronze")
+		assertEqual(CannonConfig.getEvolutionStage(0).Id, "Bronze")
+		assertEqual(CannonConfig.getEvolutionStage(5.9).Id, "Stahl")
+		assertEqual(CannonConfig.getEvolutionStage(99).Id, "Void")
+	end
+
+	function tests.evolutionStagesAreContiguousAndHaveDistinctVisuals()
+		local stages = CannonConfig.EvolutionStages
+		assertEqual(#stages, 4)
+		for index, stage in ipairs(stages) do
+			assertEqual(stage.MinLevel >= 1, true)
+			assertEqual(stage.MaxLevel >= stage.MinLevel, true)
+			assertEqual(stage.LightBrightness > 0, true)
+			assertEqual(stage.LightRange > 0, true)
+			assertEqual(type(stage.BodyMaterial), "string")
+			for _, color in ipairs({ stage.BodyColor, stage.GlowColor }) do
+				for _, component in pairs(color) do
+					assertEqual(component >= 0 and component <= 1, true)
+				end
+			end
+			if index > 1 then
+				local previous = stages[index - 1]
+				assertEqual(previous.MaxLevel + 1, stage.MinLevel)
+				assertEqual(previous.GlowColor == stage.GlowColor, false)
+				assertEqual(previous.LightBrightness == stage.LightBrightness, false)
+			end
+		end
+		assertEqual(stages[1].MinLevel, 1)
+		assertEqual(stages[#stages].MaxLevel, CannonConfig.MaxLevels.Caliber)
+	end
+
 	return tests
 end
 
