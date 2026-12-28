@@ -7,6 +7,7 @@ local EggTiers = require(Shared.EggTiers)
 local TurretMath = require(Shared.TurretMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
+local FormationMath = require(Shared.FormationMath)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
@@ -417,13 +418,8 @@ function TeamService.createStation(player)
 		slotModel:SetAttribute("UnlockText", PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
 		slotModel.Parent = formation
 		slotModels[slotIndex] = slotModel
-		local slotRow = math.floor((slotIndex - 1) / 5)
-		local slotColumn = (slotIndex - 1) % 5
-		local slotPosition = origin + Vector3.new(
-			(slotColumn - 2) * GameConfig.Slots.ColumnSpacing,
-			0.15 * GameConfig.Slots.VisualScale,
-			GameConfig.Slots.FormationZOffset + slotRow * GameConfig.Slots.RowSpacing
-		)
+		local slotOffset = FormationMath.getSlotOffset(slotIndex, GameConfig.Slots)
+		local slotPosition = origin + Vector3.new(slotOffset.X, slotOffset.Y, slotOffset.Z)
 		movePrimaryPartTo(slotModel, slotPosition)
 		slots[slotIndex] = slotModel:FindFirstChild("PetAnchor", true)
 		local slotPrompt = Instance.new("ProximityPrompt")

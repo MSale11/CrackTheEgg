@@ -10,6 +10,7 @@ local InitGuard = require("../src/shared/InitGuard")
 local TraitConfig = require("../src/shared/TraitConfig")
 local TraitMath = require("../src/shared/TraitMath")
 local MenuInputMath = require("../src/shared/MenuInputMath")
+local FormationMath = require("../src/shared/FormationMath")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
@@ -19,6 +20,7 @@ local FusionMathSpec = require("../tests/FusionMath.spec")
 local InitGuardSpec = require("../tests/InitGuard.spec")
 local TraitMathSpec = require("../tests/TraitMath.spec")
 local MenuInputMathSpec = require("../tests/MenuInputMath.spec")
+local FormationMathSpec = require("../tests/FormationMath.spec")
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
@@ -30,6 +32,7 @@ local suites = {
 	{ name = "InitGuard", tests = InitGuardSpec.run(InitGuard) },
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
 	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },
+	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath) },
 }
 
 local total = 0

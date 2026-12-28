@@ -77,6 +77,16 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] Vier Unit-Tests decken idempotentes Öffnen, Menüwechsel, owner-bezogenes Schließen und die Sitz-Suspendierung ab.
 - [ ] Studio-Regressionstest für Maus, Kamera, WASD, Gamepad und Touch an Marktplatz, Fusionslab, Inventar, Einstellungen, Turret und eigenen/fremden Pet-Sockeln.
 
+### CH-028 — Einzelne Pet-Reihe und doppelter Boss-Maßstab
+
+- [x] `FormationMath.getSlotOffset` zentriert alle zehn Slots in einer einzigen Reihe mit gemeinsamer Z-Position; die bisherige 5+5-Reihenlogik ist entfernt.
+- [x] Bei unveränderten 12 Studs Slot-Abstand und 5,5× Slot-Skalierung beträgt die Reihenbreite 117,02 Studs; `Station.ColumnSpacing = 120` verhindert Überschneidungen und lässt 2,98 Studs Zwischenraum.
+- [x] Das Fusionslab wechselt von X = 120 auf **X = 145 / Z = 40**, damit die orientierte Stationsbasis keine verbreiterte Pet-Reihe schneidet und vollständig auf der Hauptplattform bleibt.
+- [x] `Boss.VisualMultiplier` steigt von 10 auf **20**; die erste Ei-Schicht ist 150 Studs breit und passt auf die 180-Studs-Bossplattform.
+- [x] `Boss.Position.Y` wandert von 62 auf **123,5**, damit Core-Anker und anfängliche Kanonenausrichtung der neuen Ei-Mitte entsprechen.
+- [x] Drei Unit-Tests decken zentrierte Einzelreihe, Reihenbreite/Stationsabstand und ungültige Slot-Indizes ab; eine zusätzliche Layout-Prüfung kontrolliert Slot-, Stations-, Fusions- und Boss-Geometrie.
+- [ ] Studio-Sichtprüfung für alle zehn Sockel, Prompt-Erreichbarkeit, Fusionslab-Zugang, Bossgröße, Weakspot und Kanonenzielung.
+
 ## Verifikation CH-021
 
 - [x] 54 Standalone-Tests mit der Luau-CLI.
@@ -120,3 +130,12 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] 115 Requires in Source/Tests auflösbar, davon 46 skriptrelative Requires; 8 Client-Module und 7 direkte Client-Init-Requires.
 - [x] Statische Prüfung von `Players`/`GuiService`-Services, zentralem Snapshot-Manager, konsumierten Schließ-Tasten, Turret-Suspendierung, Menüregistrierungen sowie Podest-Prompt/Remote/Slot-Übergabe.
 - [ ] Roblox-Studio-Interaktionstest mit echter Maus, Kamera, Gamepad und Touch; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-028
+
+- [x] 71 Standalone-Tests mit der Luau-CLI, davon drei neue `FormationMath`-Tests.
+- [x] Luau-Syntaxcheck für 44 Source-/Testdateien und `git diff --check`.
+- [x] Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx`.
+- [x] 118 Requires in Source/Tests auflösbar, davon 47 skriptrelative Requires; 8 Client-Module und 7 direkte Client-Init-Requires.
+- [x] Rechnerische Layout-Prüfung: 117,02 Studs Reihenbreite, 2,98 Studs Stationsabstand, keine Slot-/Stations-/Fusions-Überschneidungen, Fusionslab innerhalb der Hauptplattform sowie 150 Studs Ei-Breite auf 180 Studs Bossplattform und Ei-Mitte Y = 123,5.
+- [ ] Roblox-Studio-Sicht- und Interaktionstest; in der Linux-Sandbox nicht verfügbar.

@@ -23,16 +23,16 @@ local GameConfig = {
 		AimTolerance = 10,
 		WeakspotRadius = 5,
 		MaxAimDistance = 500,
-		Position = { X = 0, Y = 62, Z = -330 },
+		Position = { X = 0, Y = 123.5, Z = -330 },
 		PlatformPosition = { X = 0, Y = 0, Z = -330 },
 		PlatformRadius = 90,
 		BaseLayerScale = 3,
 		LayerScaleStep = 0.35,
-		VisualMultiplier = 10,
+		VisualMultiplier = 20,
 	},
 
 	Station = {
-		ColumnSpacing = 110,
+		ColumnSpacing = 120,
 		RowSpacing = 75,
 		CenterZ = -15,
 	},
@@ -52,7 +52,7 @@ local GameConfig = {
 	},
 
 	FusionStation = {
-		Position = { X = 120, Y = 0, Z = 40 },
+		Position = { X = 145, Y = 0, Z = 40 },
 		PromptDistance = 8,
 	},
 
@@ -108,7 +108,6 @@ local GameConfig = {
 		VisualScale = 5.5,
 		PetVisualScale = 0.85 * 5.5,
 		ColumnSpacing = 12,
-		RowSpacing = 18,
 		FormationZOffset = 12,
 		TooltipDistance = 120,
 		InteractionDistance = 8,
