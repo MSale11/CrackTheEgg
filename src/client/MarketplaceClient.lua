@@ -10,6 +10,7 @@ local GameConfig = require(Shared.GameConfig)
 local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local UIStyleClient = require(script.Parent.UIStyleClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local MarketplaceClient = {
@@ -618,7 +619,7 @@ local function createPetSlotRow(parent, slotIndex, index)
 	end)
 end
 
-renderMarketplace = function()
+local function renderMarketplaceContent()
 	if not panel or not panel.Visible then
 		return
 	end
@@ -673,6 +674,13 @@ renderMarketplace = function()
 		for index, definition in ipairs(upgradeDefinitions) do
 			createUpgradeRow(list, definition, index)
 		end
+	end
+end
+
+renderMarketplace = function()
+	renderMarketplaceContent()
+	if panel then
+		UIStyleClient.styleRenderedTree(panel)
 	end
 end
 
@@ -830,6 +838,7 @@ local function createInterface()
 		Color3.fromRGB(148, 163, 184)
 	)
 	footer.AnchorPoint = Vector2.new(0, 1)
+	UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Gold)
 end
 
 function MarketplaceClient.init()

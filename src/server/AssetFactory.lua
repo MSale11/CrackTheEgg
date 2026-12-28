@@ -698,6 +698,7 @@ function AssetFactory.createIndexWall(petIds)
 	local signGui = Instance.new("SurfaceGui")
 	signGui.Name = "IndexWallSignText"
 	signGui.Face = Enum.NormalId.Front
+	signGui.CanvasSize = Vector2.new(1024, 256)
 	signGui.Parent = sign
 	local title = Instance.new("TextLabel")
 	title.Name = "IndexWallTitle"
@@ -705,8 +706,11 @@ function AssetFactory.createIndexWall(petIds)
 	title.Position = UDim2.new(0, 0, 0, 0)
 	title.Size = UDim2.new(1, 0, 0.2, 0)
 	title.Font = Enum.Font.GothamBold
-	title.TextScaled = true
+	title.TextScaled = false
+	title.TextSize = 48
 	title.TextColor3 = C.Gold
+	title.TextStrokeColor3 = C.Navy
+	title.TextStrokeTransparency = 0.15
 	title.Text = "PET INDEX · HATCH COLLECTION"
 	title.Parent = signGui
 	local progress = Instance.new("TextLabel")
@@ -715,8 +719,11 @@ function AssetFactory.createIndexWall(petIds)
 	progress.Position = UDim2.new(0, 0, 0.82, 0)
 	progress.Size = UDim2.new(1, 0, 0.16, 0)
 	progress.Font = Enum.Font.GothamBold
-	progress.TextScaled = true
+	progress.TextScaled = false
+	progress.TextSize = 36
 	progress.TextColor3 = C.Cyan
+	progress.TextStrokeColor3 = C.Navy
+	progress.TextStrokeTransparency = 0.15
 	progress.Text = "Sammlung 0 / 0 · Rebirth 0 / 0"
 	progress.Parent = signGui
 	local columnCount = math.min(#petIds, 18)

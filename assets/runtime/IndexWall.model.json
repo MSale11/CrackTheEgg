@@ -1,0 +1,5555 @@
+{
+  "ClassName": "Model",
+  "Properties": {
+    "Attributes": {
+      "StationType": {
+        "String": "PetIndex"
+      },
+      "StaticWorld": {
+        "Bool": true
+      }
+    }
+  },
+  "Children": [
+    {
+      "Name": "IndexWallBase",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          36,
+          0.6,
+          8
+        ],
+        "CFrame": [
+          -63.64,
+          0.3,
+          -43.64,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [],
+      "attributes": {
+        "Rojo_Id": "IndexWallPrimaryPart"
+      }
+    },
+    {
+      "Name": "IndexWallPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.6,
+          12,
+          0.6
+        ],
+        "CFrame": [
+          -55.416107075714265,
+          6.0,
+          -57.40108953425865,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexWallPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.6,
+          12,
+          0.6
+        ],
+        "CFrame": [
+          -73.51333681240911,
+          6.0,
+          -31.00998732428478,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexWallPanel",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          34,
+          10,
+          0.8
+        ],
+        "CFrame": [
+          -64.87708291609252,
+          6.5,
+          -44.488307643907575,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexWallConsole",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          8,
+          2.2,
+          2
+        ],
+        "CFrame": [
+          -59.10402930766074,
+          1.4,
+          -40.52953863900557,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.2,
+          0.2901960784313726,
+          0.47058823529411764
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "PetIndexPrompt",
+          "ClassName": "ProximityPrompt",
+          "Properties": {
+            "ActionText": "Pet-Index öffnen",
+            "ObjectText": "Sammlung und Meilensteine",
+            "KeyboardKeyCode": "E",
+            "HoldDuration": 0,
+            "MaxActivationDistance": 8,
+            "RequiresLineOfSight": false,
+            "Enabled": true,
+            "GamepadKeyCode": "ButtonX",
+            "ClickablePrompt": true
+          },
+          "Children": []
+        }
+      ]
+    },
+    {
+      "Name": "IndexWallConsoleScreen",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          7,
+          1.2,
+          0.18
+        ],
+        "CFrame": [
+          -58.23807126639598,
+          1.7,
+          -39.935723288270275,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexWallAnchor",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -57.86694639156821,
+          1.5,
+          -39.681230995098005,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexWallSign",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          32,
+          8.5,
+          0.12
+        ],
+        "CFrame": [
+          -64.48121638294292,
+          6.5,
+          -44.21684919785715,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.2,
+          0.2901960784313726,
+          0.47058823529411764
+        ],
+        "Material": "Neon",
+        "Transparency": 0.25,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.25
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "IndexWallSignText",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front",
+            "CanvasSize": [
+              1024,
+              256
+            ]
+          },
+          "Children": [
+            {
+              "Name": "IndexWallTitle",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "PET INDEX · HATCH COLLECTION",
+                "TextColor3": [
+                  0.9686274509803922,
+                  0.7843137254901961,
+                  0.2627450980392157
+                ],
+                "TextScaled": false,
+                "TextWrapped": false,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.15,
+                "TextSize": 48,
+                "Position": {
+                  "UDim2": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      0
+                    ]
+                  ]
+                },
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      0.2,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            },
+            {
+              "Name": "IndexWallProgress",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "Sammlung 0 / 0 · Rebirth 0 / 0",
+                "TextColor3": [
+                  0.15294117647058825,
+                  0.8980392156862745,
+                  0.9490196078431372
+                ],
+                "TextScaled": false,
+                "TextWrapped": false,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.15,
+                "TextSize": 36,
+                "Position": {
+                  "UDim2": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0.82,
+                      0
+                    ]
+                  ]
+                },
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      0.16,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "IndexPetSocket_01",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -55.60580349018904,
+          4.199999999999999,
+          -56.682399566097544,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "AstralDragon"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_01",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -55.35838690697054,
+          4.199999999999999,
+          -56.512738037316026,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_02",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -56.623772662878125,
+          4.199999999999999,
+          -55.19790006678652,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Bat"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_02",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -56.37635607965962,
+          4.199999999999999,
+          -55.028238538005,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_03",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -57.64174183556721,
+          4.199999999999999,
+          -53.71340056747548,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Bear"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_03",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -57.39432525234871,
+          4.199999999999999,
+          -53.54373903869397,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_04",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -58.659711008256295,
+          4.199999999999999,
+          -52.228901068164454,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Bull"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_04",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -58.41229442503779,
+          4.199999999999999,
+          -52.05923953938294,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_05",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -59.67768018094538,
+          4.199999999999999,
+          -50.74440156885342,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Bunny"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_05",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -59.43026359772688,
+          4.199999999999999,
+          -50.57474004007191,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_06",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -60.695649353634465,
+          4.199999999999999,
+          -49.25990206954239,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Capybara"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_06",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -60.44823277041596,
+          4.199999999999999,
+          -49.09024054076088,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_07",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -61.71361852632355,
+          4.199999999999999,
+          -47.775402570231364,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Cat"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_07",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -61.46620194310505,
+          4.199999999999999,
+          -47.605741041449846,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_08",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -62.731587699012636,
+          4.199999999999999,
+          -46.29090307092033,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Chicken"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_08",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -62.48417111579413,
+          4.199999999999999,
+          -46.12124154213882,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_09",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -63.74955687170172,
+          4.199999999999999,
+          -44.8064035716093,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "ColossusWhelp"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_09",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -63.50214028848322,
+          4.199999999999999,
+          -44.636742042827784,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_10",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -64.7675260443908,
+          4.199999999999999,
+          -43.321904072298274,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Cow"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_10",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -64.5201094611723,
+          4.199999999999999,
+          -43.152242543516756,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_11",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -65.7854952170799,
+          4.199999999999999,
+          -41.83740457298724,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Crab"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_11",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -65.53807863386139,
+          4.199999999999999,
+          -41.66774304420573,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_12",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -66.80346438976898,
+          4.199999999999999,
+          -40.35290507367621,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Crocodile"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_12",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -66.55604780655047,
+          4.199999999999999,
+          -40.183243544894694,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_13",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -67.82143356245805,
+          4.199999999999999,
+          -38.86840557436518,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "CrownPup"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_13",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -67.57401697923956,
+          4.199999999999999,
+          -38.698744045583666,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_14",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -68.83940273514715,
+          4.199999999999999,
+          -37.38390607505415,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Dog"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_14",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -68.59198615192864,
+          4.199999999999999,
+          -37.21424454627264,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_15",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -69.85737190783624,
+          4.199999999999999,
+          -35.899406575743114,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Elephant"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_15",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -69.60995532461773,
+          4.199999999999999,
+          -35.729745046961604,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_16",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -70.87534108052532,
+          4.199999999999999,
+          -34.41490707643209,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "EmberPup"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_16",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -70.62792449730681,
+          4.199999999999999,
+          -34.245245547650576,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_17",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -71.8933102532144,
+          4.199999999999999,
+          -32.93040757712106,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Frog"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_17",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -71.6458936699959,
+          4.199999999999999,
+          -32.76074604833954,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_18",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -72.91127942590349,
+          4.199999999999999,
+          -31.445908077810028,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "FrostPup"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_18",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -72.66386284268498,
+          4.199999999999999,
+          -31.276246549028514,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_19",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -55.60580349018904,
+          6.1,
+          -56.682399566097544,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Giraffe"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_19",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -55.35838690697054,
+          6.1,
+          -56.512738037316026,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_20",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -56.623772662878125,
+          6.1,
+          -55.19790006678652,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Goat"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_20",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -56.37635607965962,
+          6.1,
+          -55.028238538005,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_21",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -57.64174183556721,
+          6.1,
+          -53.71340056747548,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Goldfish"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_21",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -57.39432525234871,
+          6.1,
+          -53.54373903869397,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_22",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -58.659711008256295,
+          6.1,
+          -52.228901068164454,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Gorilla"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_22",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -58.41229442503779,
+          6.1,
+          -52.05923953938294,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_23",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -59.67768018094538,
+          6.1,
+          -50.74440156885342,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "GuineaPig"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_23",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -59.43026359772688,
+          6.1,
+          -50.57474004007191,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_24",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -60.695649353634465,
+          6.1,
+          -49.25990206954239,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Hamster"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_24",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -60.44823277041596,
+          6.1,
+          -49.09024054076088,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_25",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -61.71361852632355,
+          6.1,
+          -47.775402570231364,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Horse"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_25",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -61.46620194310505,
+          6.1,
+          -47.605741041449846,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_26",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -62.731587699012636,
+          6.1,
+          -46.29090307092033,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Jellyfish"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_26",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -62.48417111579413,
+          6.1,
+          -46.12124154213882,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_27",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -63.74955687170172,
+          6.1,
+          -44.8064035716093,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Kangaroo"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_27",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -63.50214028848322,
+          6.1,
+          -44.636742042827784,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_28",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -64.7675260443908,
+          6.1,
+          -43.321904072298274,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Kitsune"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_28",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -64.5201094611723,
+          6.1,
+          -43.152242543516756,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_29",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -65.7854952170799,
+          6.1,
+          -41.83740457298724,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Koala"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_29",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -65.53807863386139,
+          6.1,
+          -41.66774304420573,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_30",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -66.80346438976898,
+          6.1,
+          -40.35290507367621,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Lion"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_30",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -66.55604780655047,
+          6.1,
+          -40.183243544894694,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_31",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -67.82143356245805,
+          6.1,
+          -38.86840557436518,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Llama"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_31",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -67.57401697923956,
+          6.1,
+          -38.698744045583666,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_32",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -68.83940273514715,
+          6.1,
+          -37.38390607505415,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Mammoth"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_32",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -68.59198615192864,
+          6.1,
+          -37.21424454627264,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_33",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -69.85737190783624,
+          6.1,
+          -35.899406575743114,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "ObsidianTortoise"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_33",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -69.60995532461773,
+          6.1,
+          -35.729745046961604,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_34",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -70.87534108052532,
+          6.1,
+          -34.41490707643209,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Ostrich"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_34",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -70.62792449730681,
+          6.1,
+          -34.245245547650576,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_35",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -71.8933102532144,
+          6.1,
+          -32.93040757712106,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Owl"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_35",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -71.6458936699959,
+          6.1,
+          -32.76074604833954,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_36",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -72.91127942590349,
+          6.1,
+          -31.445908077810028,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Parrot"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_36",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -72.66386284268498,
+          6.1,
+          -31.276246549028514,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_37",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -56.114788076533586,
+          8.0,
+          -55.94014981644203,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Pigeon"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_37",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -55.867371493315076,
+          8.0,
+          -55.77048828766051,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_38",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -57.13275724922267,
+          8.0,
+          -54.455650317131,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "PolarBear"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_38",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -56.88534066600416,
+          8.0,
+          -54.285988788349485,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_39",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -58.150726421911756,
+          8.0,
+          -52.97115081781997,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Pony"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_39",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -57.90330983869325,
+          8.0,
+          -52.80148928903846,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_40",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -59.168695594600834,
+          8.0,
+          -51.48665131850894,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Seal"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_40",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -58.92127901138233,
+          8.0,
+          -51.31698978972742,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_41",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -60.186664767289926,
+          8.0,
+          -50.002151819197906,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "ShellGuard"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_41",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -59.93924818407142,
+          8.0,
+          -49.832490290416395,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_42",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -61.204633939979004,
+          8.0,
+          -48.51765231988688,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Snail"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_42",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -60.9572173567605,
+          8.0,
+          -48.34799079110536,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_43",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -62.2226031126681,
+          8.0,
+          -47.03315282057585,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Sphinx"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_43",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -61.97518652944959,
+          8.0,
+          -46.86349129179433,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_44",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -63.240572285357175,
+          8.0,
+          -45.548653321264815,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "StarterPup"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_44",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -62.99315570213867,
+          8.0,
+          -45.378991792483305,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_45",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -64.25854145804627,
+          8.0,
+          -44.06415382195379,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "StormFox"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_45",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -64.01112487482776,
+          8.0,
+          -43.89449229317227,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_46",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -65.27651063073534,
+          8.0,
+          -42.57965432264275,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Triceratops"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_46",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -65.02909404751685,
+          8.0,
+          -42.40999279386124,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_47",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -66.29447980342444,
+          8.0,
+          -41.095154823331725,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Turtle"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_47",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -66.04706322020593,
+          8.0,
+          -40.92549329455021,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_48",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -67.31244897611352,
+          8.0,
+          -39.6106553240207,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Unicorn"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_48",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -67.06503239289502,
+          8.0,
+          -39.44099379523918,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_49",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -68.33041814880261,
+          8.0,
+          -38.12615582470966,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "VoidPup"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_49",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -68.0830015655841,
+          8.0,
+          -37.95649429592815,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_50",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -69.34838732149169,
+          8.0,
+          -36.641656325398635,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "VoltPup"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_50",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -69.10097073827319,
+          8.0,
+          -36.47199479661712,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_51",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -70.36635649418078,
+          8.0,
+          -35.1571568260876,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Whale"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_51",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -70.11893991096227,
+          8.0,
+          -34.98749529730609,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_52",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -71.38432566686986,
+          8.0,
+          -33.67265732677657,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Wolf"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_52",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -71.13690908365135,
+          8.0,
+          -33.502995797995055,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetSocket_53",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          0.25
+        ],
+        "CFrame": [
+          -72.40229483955895,
+          8.0,
+          -32.188157827465545,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.35,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.35
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          },
+          "PetId": {
+            "String": "Zebra"
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "IndexPetAnchor_53",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -72.15487825634044,
+          8.0,
+          -32.01849629868403,
+          -0.5655384292717139,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    }
+  ],
+  "attributes": {
+    "Rojo_Target_PrimaryPart": "IndexWallPrimaryPart"
+  }
+}

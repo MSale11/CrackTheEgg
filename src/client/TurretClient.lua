@@ -11,6 +11,7 @@ local TurretMath = require(Shared.TurretMath)
 local CrossPlatformMath = require(Shared.CrossPlatformMath)
 local MenuInputMath = require(Shared.MenuInputMath)
 local Remotes = require(Shared.Remotes)
+local UIStyleClient = require(script.Parent.UIStyleClient)
 
 local TurretClient = {}
 local player = Players.LocalPlayer
@@ -423,6 +424,7 @@ local function createInterface()
 		end
 	end)
 	fireButton.Activated:Connect(attemptFire)
+	UIStyleClient.styleTree(gui, true)
 end
 
 function TurretClient.setInterfaceProtectionSuspended(suspended)

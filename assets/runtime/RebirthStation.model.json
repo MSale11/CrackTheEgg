@@ -1,0 +1,1603 @@
+{
+  "ClassName": "Model",
+  "Properties": {
+    "Attributes": {
+      "StationType": {
+        "String": "Rebirth"
+      },
+      "StaticWorld": {
+        "Bool": true
+      }
+    }
+  },
+  "Children": [
+    {
+      "Name": "RebirthStationBase",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          18,
+          0.6,
+          16
+        ],
+        "CFrame": [
+          -83.15,
+          0.3,
+          54.45,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [],
+      "attributes": {
+        "Rojo_Id": "RebirthStationPrimaryPart"
+      }
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -79.58909167651846,
+          0.72,
+          59.887824189118284,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -81.11783914936446,
+          0.72,
+          60.62416571506987,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -82.78507502587668,
+          0.72,
+          60.939748050830715,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -84.47717993630836,
+          0.72,
+          60.81306478174319,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -86.07883972734918,
+          0.72,
+          60.25274916324162,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -87.48090393110765,
+          0.72,
+          59.29698577876152,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -88.58782418911828,
+          0.72,
+          58.010908323481544,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -89.32416571506987,
+          0.72,
+          56.48216085063555,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -89.63974805083072,
+          0.72,
+          54.814924974123336,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -89.5130647817432,
+          0.72,
+          53.12282006369165,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -88.95274916324162,
+          0.72,
+          51.52116027265083,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -87.99698577876151,
+          0.72,
+          50.11909606889236,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -86.71090832348155,
+          0.72,
+          49.01217581088172,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -85.18216085063555,
+          0.72,
+          48.275834284930134,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -83.51492497412335,
+          0.72,
+          47.96025194916928,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -81.82282006369165,
+          0.72,
+          48.08693521825681,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -80.22116027265083,
+          0.72,
+          48.64725083675839,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -78.81909606889236,
+          0.72,
+          49.60301422123849,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -77.71217581088173,
+          0.72,
+          50.88909167651846,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -76.97583428493014,
+          0.72,
+          52.417839149364454,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -76.6602519491693,
+          0.72,
+          54.08507502587667,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -76.78693521825682,
+          0.72,
+          55.77717993630836,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -77.34725083675839,
+          0.72,
+          57.378839727349174,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "EnergyNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -78.30301422123848,
+          0.72,
+          58.780903931107645,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RebirthCore",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3.2,
+          3.2,
+          3.2
+        ],
+        "CFrame": [
+          -84.40488250518115,
+          2.25,
+          55.27174807464959,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.2,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.2
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RebirthCoreGlow",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "CFrame": [
+          -84.40488250518115,
+          4.35,
+          55.27174807464959,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0.1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.1
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RebirthConsole",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          7,
+          2.2,
+          1.8
+        ],
+        "CFrame": [
+          -78.54876414766916,
+          1.7,
+          51.43692372628485,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.2,
+          0.2901960784313726,
+          0.47058823529411764
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "RebirthPrompt",
+          "ClassName": "ProximityPrompt",
+          "Properties": {
+            "ActionText": "Rebirth öffnen",
+            "ObjectText": "Reset gegen permanenten Bonus",
+            "KeyboardKeyCode": "E",
+            "HoldDuration": 0,
+            "MaxActivationDistance": 8,
+            "RequiresLineOfSight": false,
+            "Enabled": true,
+            "GamepadKeyCode": "ButtonX",
+            "ClickablePrompt": true
+          },
+          "Children": []
+        }
+      ]
+    },
+    {
+      "Name": "RebirthConsoleScreen",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          6.1,
+          1.25,
+          0.18
+        ],
+        "CFrame": [
+          -77.7540052277211,
+          2.0,
+          50.916483279006776,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RebirthStationAnchor",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -77.29388164248802,
+          1.5,
+          50.61517565163526,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RebirthSignPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.3,
+          4.5,
+          0.3
+        ],
+        "CFrame": [
+          -81.5618404213843,
+          3.05,
+          46.835687873954,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RebirthSignPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.3,
+          4.5,
+          0.3
+        ],
+        "CFrame": [
+          -75.535687873954,
+          3.05,
+          56.038159578615705,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RebirthSign",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          2,
+          0.35
+        ],
+        "CFrame": [
+          -78.54876414766916,
+          5.1,
+          51.43692372628485,
+          0.5478320497663912,
+          0.0,
+          -0.8365883367874275,
+          0.0,
+          1.0,
+          0.0,
+          0.8365883367874275,
+          0.0,
+          0.5478320497663912
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "RebirthSignText",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "TextLabel",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "REBIRTH\nRESET GEGEN PERMANENTEN BONUS",
+                "TextColor3": [
+                  0.9686274509803922,
+                  0.7843137254901961,
+                  0.2627450980392157
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes": {
+    "Rojo_Target_PrimaryPart": "RebirthStationPrimaryPart"
+  }
+}
