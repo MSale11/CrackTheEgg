@@ -1,6 +1,7 @@
 local EggTiers = {
 	Tiers = {
 		[1] = {
+			EggId = "BasicEgg",
 			BaseHP = 240,
 			LayerWeights = { 0.25, 0.35, 0.40 },
 			LayerCoinReward = 40,
@@ -8,6 +9,7 @@ local EggTiers = {
 			PetIds = { "StarterPup", "EmberPup", "FrostPup", "VoltPup", "CrownPup", "VoidPup" },
 		},
 		[2] = {
+			EggId = "WaterEgg",
 			BaseHP = 600,
 			LayerWeights = { 0.20, 0.30, 0.50 },
 			LayerCoinReward = 90,
@@ -15,6 +17,7 @@ local EggTiers = {
 			PetIds = { "StarterPup", "EmberPup", "FrostPup", "VoltPup", "ShellGuard", "CrownPup", "VoidPup" },
 		},
 		[3] = {
+			EggId = "IceEgg",
 			BaseHP = 1500,
 			LayerWeights = { 0.20, 0.25, 0.25, 0.30 },
 			LayerCoinReward = 180,
@@ -22,6 +25,7 @@ local EggTiers = {
 			PetIds = { "EmberPup", "FrostPup", "VoltPup", "ShellGuard", "StormFox", "CrownPup", "VoidPup" },
 		},
 		[4] = {
+			EggId = "FireEgg",
 			BaseHP = 3600,
 			LayerWeights = { 0.15, 0.20, 0.25, 0.20, 0.20 },
 			LayerCoinReward = 360,
@@ -29,20 +33,56 @@ local EggTiers = {
 			PetIds = { "ShellGuard", "StormFox", "ObsidianTortoise", "CrownPup", "VoidPup", "AstralDragon" },
 		},
 		[5] = {
+			EggId = "MagmaEgg",
 			BaseHP = 8000,
 			LayerWeights = { 0.15, 0.20, 0.20, 0.20, 0.25 },
 			LayerCoinReward = 750,
 			LayerShardReward = 8,
 			PetIds = { "StormFox", "ObsidianTortoise", "CrownPup", "VoidPup", "AstralDragon", "ColossusWhelp" },
 		},
+		[6] = {
+			EggId = "HeartEgg",
+			BaseHP = 16000,
+			LayerWeights = { 0.12, 0.18, 0.20, 0.22, 0.28 },
+			LayerCoinReward = 1500,
+			LayerShardReward = 16,
+			PetIds = { "ShellGuard", "StormFox", "ObsidianTortoise", "CrownPup", "VoidPup", "AstralDragon", "ColossusWhelp" },
+		},
+		[7] = {
+			EggId = "StarEgg",
+			BaseHP = 32000,
+			LayerWeights = { 0.10, 0.16, 0.20, 0.24, 0.30 },
+			LayerCoinReward = 3000,
+			LayerShardReward = 32,
+			PetIds = { "StormFox", "ObsidianTortoise", "VoidPup", "AstralDragon", "ColossusWhelp" },
+		},
+		[8] = {
+			EggId = "GalaxyEgg",
+			BaseHP = 64000,
+			LayerWeights = { 0.08, 0.14, 0.20, 0.26, 0.32 },
+			LayerCoinReward = 6000,
+			LayerShardReward = 64,
+			PetIds = { "ObsidianTortoise", "VoidPup", "AstralDragon", "ColossusWhelp" },
+		},
 	},
 
 	Eggs = {
-		CommonEgg = { Tier = 1, DisplayName = "Common Egg", Free = false },
-		RareEgg = { Tier = 2, DisplayName = "Rare Egg", Free = false },
-		EpicEgg = { Tier = 3, DisplayName = "Epic Egg", Free = false },
-		LegendaryEgg = { Tier = 4, DisplayName = "Legendary Egg", Free = false },
-		MythicEgg = { Tier = 5, DisplayName = "Mythic Egg", Free = false },
+		BasicEgg = { Id = "BasicEgg", Tier = 1, DisplayName = "Basic / Spotted Egg", Style = "Basic", Free = false },
+		WaterEgg = { Id = "WaterEgg", Tier = 2, DisplayName = "Water / Wave Egg", Style = "Water", Free = false },
+		IceEgg = { Id = "IceEgg", Tier = 3, DisplayName = "Ice / Snow Egg", Style = "Ice", Free = false },
+		FireEgg = { Id = "FireEgg", Tier = 4, DisplayName = "Fire / Flame Egg", Style = "Fire", Free = false },
+		MagmaEgg = { Id = "MagmaEgg", Tier = 5, DisplayName = "Magma / Lava Egg", Style = "Magma", Free = false },
+		HeartEgg = { Id = "HeartEgg", Tier = 6, DisplayName = "Heart Egg", Style = "Heart", Free = false },
+		StarEgg = { Id = "StarEgg", Tier = 7, DisplayName = "Star Egg", Style = "Star", Free = false },
+		GalaxyEgg = { Id = "GalaxyEgg", Tier = 8, DisplayName = "Galaxy / Space Egg", Style = "Galaxy", Free = false },
+	},
+
+	LegacyEggIds = {
+		CommonEgg = "BasicEgg",
+		RareEgg = "WaterEgg",
+		EpicEgg = "IceEgg",
+		LegendaryEgg = "FireEgg",
+		MythicEgg = "MagmaEgg",
 	},
 
 	Pets = {
@@ -97,6 +137,36 @@ function EggTiers.getRarityRank(rarityId)
 		end
 	end
 	return 0
+end
+
+function EggTiers.migrateEggId(eggId)
+	return EggTiers.LegacyEggIds[eggId] or eggId
+end
+
+function EggTiers.migrateSaveData(data, fallbackEggId)
+	if type(data) ~= "table" then
+		return data
+	end
+	if type(data.eggs) == "table" then
+		for legacyId, currentId in pairs(EggTiers.LegacyEggIds) do
+			local legacyValue = data.eggs[legacyId]
+			if legacyValue ~= nil then
+				local legacyCount = math.max(0, tonumber(legacyValue) or 0)
+				data.eggs[currentId] = math.max(0, tonumber(data.eggs[currentId]) or 0) + legacyCount
+				data.eggs[legacyId] = nil
+			end
+		end
+		for eggId, count in pairs(data.eggs) do
+			if EggTiers.Eggs[eggId] then
+				data.eggs[eggId] = math.max(0, tonumber(count) or 0)
+			end
+		end
+	end
+	data.submittedEggId = EggTiers.migrateEggId(data.submittedEggId)
+	if not EggTiers.getEgg(data.submittedEggId) then
+		data.submittedEggId = fallbackEggId
+	end
+	return data
 end
 
 return EggTiers

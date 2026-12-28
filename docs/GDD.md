@@ -79,7 +79,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 
 1. **Persönlicher Brütslot:** Jeder aktive Spieler besitzt genau einen Brütslot (`SubmittedEggId`), wechselbar für den nächsten Zyklus.
 2. **Auto-Refill-Funktion:** Legt nach jedem Hatch automatisch das nächste Ei desselben Tiers aus dem Inventar nach.
-3. **Tier-Index-Skala:** Jedes Ei *e* besitzt einen Integer-Wert *T(e)* ∈ {1, 2, 3, 4, 5}.
+3. **Tier-Index-Skala:** Jedes Ei *e* besitzt einen Integer-Wert *T(e)* ∈ {1, 2, 3, 4, 5, 6, 7, 8}. Die Owner-freigegebene Paket-Zuordnung lautet **Basic / Spotted (1), Water / Wave (2), Ice / Snow (3), Fire / Flame (4), Magma / Lava (5), Heart (6), Star (7) und Galaxy / Space (8)**.
 4. **Solo-Regel:** Bei einem Spieler gilt exakt Teff = T(e1).
 5. **Basis-Durchschnitt (UI-Transparenz):** Das HUD zeigt T̄ = (1 / |P|) · ∑ T(ei) als Orientierung.
 6. **Anti-Leech-Gewichtung:** wi = 0.7 · DamageSharei + 0.3 · (1 / |P|) (normiert auf ∑ wi = 1).
@@ -87,7 +87,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 8. **Down-Average-Ausgleich:** Bei T(ei) − Teff ≥ 1 erhält Spieler *i* Shards/Gems sowie +Pity-Punkte.
 9. **Mindestbeitrag:** Mindestens 1 gültiger Geschütz-/Pet-Treffer oder aktiver Brütslot-Einsatz für Hatch-Loot.
 10. **Disconnect- & Rejoin-Schutz:** Offene Einsätze/Rewards werden gepuffert und beim Rejoin gutgeschrieben.
-11. **Empty-Pool-Fallback:** Sind alle Slots leer, startet automatisch ein gratis Tier-1-Ei (Common Egg).
+11. **Empty-Pool-Fallback:** Sind alle Slots leer, startet automatisch ein gratis Tier-1-Ei (Basic / Spotted Egg).
 
 ## 6. Geschütz-System (Aktiver Spieler-Beitrag)
 
@@ -114,6 +114,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 8. **Optionaler Timer:** Bonus-Timer für Extra-Shards ohne harten Totalverlust bei Ablauf.
 9. **Hatch-Celebration:** 3–5s Lichtstrahl & Pet-Projektion, danach nahtloser Next-Cycle.
 10. **Live-Ops-Skalierbarkeit:** Neue Event-Eier nutzen dieselbe Layer-Architektur über Konfig-Tabellen.
+11. **Acht-Eier-Paket:** Die acht oben genannten Ei-Typen werden zunächst durch unterschiedliche prozedurale Platzhalter dargestellt. Die echten Modelle aus dem Owner-verlinkten Cute-Low-Poly-Egg-Pack werden nach dem Import in Roblox Studio über denselben `EggId`-/`Style`-Vertrag eingebunden; Pack-IDs werden nicht als einzelne Mesh-IDs interpretiert.
 
 ## 8. 10-Slot-Team, Rarity, Traits & Elemente
 

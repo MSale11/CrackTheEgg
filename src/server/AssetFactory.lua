@@ -12,6 +12,7 @@ local C = {
 	Black = Color3.fromRGB(16, 21, 34),
 	Purple = Color3.fromRGB(139, 92, 246),
 	Magenta = Color3.fromRGB(244, 114, 208),
+	Pink = Color3.fromRGB(244, 114, 182),
 	Ice = Color3.fromRGB(139, 233, 253),
 	IceDark = Color3.fromRGB(88, 199, 243),
 	Green = Color3.fromRGB(112, 214, 165),
@@ -107,13 +108,112 @@ function AssetFactory.createCannon()
 	return model
 end
 
-function AssetFactory.createEggShell(layer, scale)
+local eggStyles = {
+	Basic = { Shell = C.Cream, Accent = C.Green, Core = C.GreenDark, Pattern = "Spots", PatternAccent = C.GreenDark },
+	Water = { Shell = C.IceDark, Accent = C.Cyan, Core = C.Blue, Pattern = "Waves", PatternAccent = C.White },
+	Ice = { Shell = C.White, Accent = C.Ice, Core = C.IceDark, Pattern = "Crystals", PatternAccent = C.IceDark },
+	Fire = { Shell = C.Gold, Accent = C.Orange, Core = C.Red, Pattern = "Flames", PatternAccent = C.Orange },
+	Magma = { Shell = C.Rock, Accent = C.Orange, Core = C.Navy, Pattern = "Lava", PatternAccent = C.Orange },
+	Heart = { Shell = C.Pink, Accent = C.Magenta, Core = C.Red, Pattern = "Hearts", PatternAccent = C.White },
+	Star = { Shell = C.Purple, Accent = C.Gold, Core = C.Navy, Pattern = "Stars", PatternAccent = C.Gold },
+	Galaxy = { Shell = C.Navy, Accent = C.Purple, Core = C.Black, Pattern = "Galaxy", PatternAccent = C.Cyan },
+}
+
+local function patternPart(model, shape, size, cframe, color, material)
+	local instance = part(model, "EggPattern", shape, size, cframe, color, material or Enum.Material.SmoothPlastic, 0, false)
+	instance.CanQuery = false
+	instance.CanTouch = false
+	instance:SetAttribute("BaseCanQuery", false)
+	return instance
+end
+
+local function patternBall(model, size, position, color, material)
+	return patternPart(model, Enum.PartType.Ball, size, CFrame.new(position), color, material)
+end
+
+local function patternBlock(model, size, cframe, color, material)
+	return patternPart(model, Enum.PartType.Block, size, cframe, color, material)
+end
+
+local function patternWedge(model, size, cframe, color, material)
+	local instance = wedge(model, "EggPattern", size, cframe, color, material or Enum.Material.SmoothPlastic, 0, false)
+	instance.CanQuery = false
+	instance.CanTouch = false
+	instance:SetAttribute("BaseCanQuery", false)
+	return instance
+end
+
+local function applyEggPattern(model, style)
+	local color = style.PatternAccent
+	if style.Pattern == "Spots" then
+		local positions = {
+			Vector3.new(-0.55, 0.85, 1.10),
+			Vector3.new(0.45, 1.15, 1.12),
+			Vector3.new(-0.20, 0.25, 1.30),
+			Vector3.new(0.60, -0.25, 1.15),
+			Vector3.new(-0.55, -0.85, 1.05),
+			Vector3.new(0.15, -1.25, 1.10),
+		}
+		for index, position in ipairs(positions) do
+			local size = 0.16 + 0.03 * (index % 3)
+			patternBall(model, Vector3.new(size, size, 0.08), position, color)
+		end
+	elseif style.Pattern == "Waves" then
+		for index = 0, 4 do
+			local x = (index - 2) * 0.42
+			local y = 0.55 + (index % 2) * 0.25
+			patternBlock(model, Vector3.new(0.42, 0.10, 0.08), CFrame.new(x, y, 1.30), color, Enum.Material.Neon)
+			patternBlock(model, Vector3.new(0.30, 0.10, 0.08), CFrame.new(x + 0.18, y - 0.18, 1.30), color, Enum.Material.Neon)
+		end
+	elseif style.Pattern == "Crystals" or style.Pattern == "Flames" then
+		for index = 0, 4 do
+			local side = index - 2
+			local height = if style.Pattern == "Crystals" then 0.55 else 0.68
+			patternWedge(model, Vector3.new(0.26, height, 0.18), CFrame.new(side * 0.35, 0.35 + 0.18 * (index % 2), 1.25) * CFrame.Angles(0.15 * side, 0, 0.20 * side), color, Enum.Material.Neon)
+		end
+	elseif style.Pattern == "Lava" then
+		local positions = {
+			Vector3.new(-0.65, 0.75, 1.12),
+			Vector3.new(-0.35, 0.15, 1.30),
+			Vector3.new(-0.55, -0.35, 1.35),
+			Vector3.new(-0.10, -0.90, 1.38),
+			Vector3.new(0.25, -1.45, 1.25),
+		}
+		for index, position in ipairs(positions) do
+			patternBlock(model, Vector3.new(0.10, 0.48, 0.08), CFrame.new(position) * CFrame.Angles(0, 0, 0.35 * (index % 2 * 2 - 1)), color, Enum.Material.Neon)
+		end
+	elseif style.Pattern == "Hearts" then
+		for _, position in ipairs({ Vector3.new(-0.45, 0.75, 1.25), Vector3.new(0.35, -0.15, 1.30), Vector3.new(0, -1.0, 1.20) }) do
+			patternBall(model, Vector3.new(0.20, 0.20, 0.10), position + Vector3.new(-0.10, 0.08, 0), color)
+			patternBall(model, Vector3.new(0.20, 0.20, 0.10), position + Vector3.new(0.10, 0.08, 0), color)
+			patternBlock(model, Vector3.new(0.26, 0.26, 0.08), CFrame.new(position + Vector3.new(0, -0.10, 0)) * CFrame.Angles(0, 0, math.pi / 4), color)
+		end
+	elseif style.Pattern == "Stars" then
+		for _, position in ipairs({ Vector3.new(-0.45, 0.75, 1.25), Vector3.new(0.40, 0.20, 1.30), Vector3.new(-0.20, -0.65, 1.30), Vector3.new(0.35, -1.20, 1.15) }) do
+			for rotation = 0, 2 do
+				patternBlock(model, Vector3.new(0.38, 0.10, 0.08), CFrame.new(position) * CFrame.Angles(0, 0, rotation * math.pi / 4), color, Enum.Material.Neon)
+			end
+		end
+	elseif style.Pattern == "Galaxy" then
+		for index = 0, 9 do
+			local angle = index * math.pi * 2 / 10
+			local size = 0.10 + 0.03 * (index % 3)
+			patternBall(model, Vector3.new(size, size, 0.08), Vector3.new(math.cos(angle) * 0.85, math.sin(angle) * 1.35, 1.12 + 0.18 * (index % 2)), color, Enum.Material.Neon)
+		end
+	end
+end
+
+function AssetFactory.createEggShell(layer, scale, egg)
 	local model = Instance.new("Model")
 	model.Name = "ShellLayer_" .. tostring(layer) .. "_Model"
-	local shellColor = if layer == 1 then C.Gold elseif layer == 2 then C.IceDark else C.Purple
-	local accent = if layer == 1 then C.Orange elseif layer == 2 then C.Cyan else C.Magenta
+	local style = egg and eggStyles[egg.Style] or nil
+	local shellColor = if style then (if layer == 1 then style.Shell elseif layer == 2 then style.Accent else style.Core) else (if layer == 1 then C.Gold elseif layer == 2 then C.IceDark else C.Purple)
+	local accent = if style then style.PatternAccent else (if layer == 1 then C.Orange elseif layer == 2 then C.Cyan else C.Magenta)
 	local shell = ball(model, "ShellLayer_" .. tostring(layer), Vector3.new(2.5, 4.1, 2.5), Vector3.zero, shellColor, Enum.Material.Metal, 0.12)
 	ring(model, 1.12, -0.45, 12, 0.18, accent)
+	if style then
+		applyEggPattern(model, style)
+	end
 	if layer >= 2 then
 		local cracks = {
 			Vector3.new(-0.65, 0.75, 1.12),
@@ -145,6 +245,13 @@ function AssetFactory.createEggShell(layer, scale)
 		end
 	end
 	anchor(model, "Boss_WeakspotAnchor", Vector3.new(0, 0, 1.35))
+	if egg then
+		model:SetAttribute("EggId", egg.Id)
+		model:SetAttribute("EggTier", egg.Tier)
+		model:SetAttribute("EggName", egg.DisplayName)
+		model:SetAttribute("EggStyle", egg.Style)
+		model:SetAttribute("AssetStatus", "ProceduralPlaceholder")
+	end
 	model.PrimaryPart = shell
 	model:ScaleTo(scale or 3)
 	return model

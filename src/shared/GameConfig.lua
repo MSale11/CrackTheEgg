@@ -1,11 +1,11 @@
 local GameConfig = {
-	Version = 1,
+	Version = 2,
 	MaxPlayers = 8,
 	World = {
 		MainPlatformRadius = 180,
 	},
-	StarterEggId = "CommonEgg",
-	FreeFallbackEggId = "CommonEgg",
+	StarterEggId = "BasicEgg",
+	FreeFallbackEggId = "BasicEgg",
 	StartingEggs = 3,
 
 	Boss = {
@@ -77,7 +77,7 @@ local GameConfig = {
 		DamageWeight = 0.7,
 		ParticipationWeight = 0.3,
 		MinTier = 1,
-		MaxTier = 5,
+		MaxTier = 8,
 		DownAverageShardsPerTier = 5,
 		DownAveragePity = 1,
 	},

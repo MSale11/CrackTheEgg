@@ -1,6 +1,6 @@
 # COLOSSUS HATCH
 
-Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine fadenkreuzgesteuerte Kanone, ein Common Egg mit drei Schalen, Solo-Hatch, Pet-Inventar und Equip/Unequip, automatische Pet-Projektile, die Fusion-Station mit Normal/Shiny/Void, Co-op-Pool-Mathematik und eine versionierte Datenbasis. Die Präsentation nutzt eine separate Bossbühne, einen 10× skalierten Boss und 5,5× größere Pet-Slots mit automatischen Tooltips.
+Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine fadenkreuzgesteuerte Kanone, acht Egg-Tiers von Basic / Spotted bis Galaxy / Space, Solo-Hatch, Pet-Inventar und Equip/Unequip, automatische Pet-Projektile, die Fusion-Station mit Normal/Shiny/Void, Co-op-Pool-Mathematik und eine migrierte DataStore-Basis v2. Die Präsentation nutzt eine separate Bossbühne, einen 10× skalierten Boss und 5,5× größere Pet-Slots mit automatischen Tooltips.
 
 ## Start mit Roblox Studio
 
@@ -21,6 +21,12 @@ Danach die **neu erzeugte** `build/ColossusHatch.rbxlx` in Studio öffnen und mi
 ## Blender-Starterpack und native Integration
 
 Unter [`assets/generated/`](assets/generated/README.md) liegen die originalen P0-Quellen mit **14 Low-Poly-Assets**. Der Slice verwendet ihre nativen Roblox-Part-Umsetzungen aus `src/server/AssetFactory.lua` für Kanone, Ei-Schalen, Pets und Stationen. So startet das Spiel ohne manuellen FBX-Import oder aktivierte Mesh-/Image-APIs. Die FBX-/Blend-Dateien bleiben als höher aufgelöste Quellen erhalten und werden nicht automatisch geladen.
+
+## Acht Egg-Tiers – Asset-Pack Phase 1
+
+Die Owner-freigegebene Reihenfolge lautet **Basic / Spotted (1), Water / Wave (2), Ice / Snow (3), Fire / Flame (4), Magma / Lava (5), Heart (6), Star (7) und Galaxy / Space (8)**. Jedes Ei besitzt eigene HP-, Layer-, Coin-/Shard-Werte, Drop-Tabelle sowie einen prozeduralen Farb- und Muster-Stil. Das HUD zeigt den aktiven Ei-Namen an.
+
+Die alten IDs `CommonEgg`, `RareEgg`, `EpicEgg`, `LegendaryEgg` und `MythicEgg` werden beim Laden verlustfrei auf die neuen IDs migriert; `BasicEgg` ist Starter und Free-Fallback. Die elf vorhandenen Pets und die sechs Pet-Rarities bleiben unverändert. Details, die vollständige Wertetabelle und der Import-Vertrag stehen in [`docs/egg_tiers_v1.md`](docs/egg_tiers_v1.md). Die echten Egg-Modelle und der Animals-Pack aus Phase 2 werden erst nach dem Studio-Import mit einzelnen Modellreferenzen eingebunden.
 
 ## Steuerung und Inventar
 
@@ -53,13 +59,13 @@ Inventar, Marktplatz und Fusionslab verwenden dieselbe Optik. Käufe und Inventa
 
 Jedes ausgerüstete Pet feuert nach seinem eigenen Angriffsintervall ein sichtbares, elementfarbiges Projektil. Basis-DPS, Tier, Seltenheit und Variante bestimmen DPS und Schaden pro Projektil; die genauen Formeln stehen in `docs/gdd_extract_v1.md`. Beim Aufprall prüft der Server erneut Zyklus, Schicht, Besitz, Slot und aktuelle Stats. Ein abgelegtes Pet oder ein veralteter Zyklus erzeugt keinen Schaden mehr.
 
-Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Faktor von **10** und **+25 % pro gültigem ausgerüstetem Pet** berechnet (maximal 80 Pets). Ein Solo-Common-Egg hat damit 2.400 HP ohne Pets und 4.800 HP mit vier Pets. Ausrüstungsänderungen während eines laufenden Zyklus verändern dessen HP-Schwelle erst im nächsten Zyklus.
+Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Faktor von **10** und **+25 % pro gültigem ausgerüstetem Pet** berechnet (maximal 80 Pets). Ein Solo-Basic-Egg hat damit 2.400 HP ohne Pets und 4.800 HP mit vier Pets. Ausrüstungsänderungen während eines laufenden Zyklus verändern dessen HP-Schwelle erst im nächsten Zyklus.
 
-`SliceDebugClient` behält die Buttons für Sitz, **Submit Common Egg**, **Upgrade Caliber** und **Refresh**. Der Client darf weder Schaden noch Cooldowns, Freischaltungen oder Belohnungen festlegen. Ziel, Distanz, Sichtlinie, Cooldown, Pet-Stats, Slot-Rechte, Schaden und Hatch-Ergebnis werden auf dem Server geprüft bzw. berechnet.
+`SliceDebugClient` behält die Buttons für Sitz, **Submit Basic Egg**, **Upgrade Caliber** und **Refresh**. Der Client darf weder Schaden noch Cooldowns, Freischaltungen oder Belohnungen festlegen. Ziel, Distanz, Sichtlinie, Cooldown, Pet-Stats, Slot-Rechte, Schaden und Hatch-Ergebnis werden auf dem Server geprüft bzw. berechnet.
 
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath` und `FusionMath` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 54 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `EggTiers`, `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath` und `FusionMath` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 61 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua
@@ -73,7 +79,8 @@ luau scripts/standalone-tests.lua
 
 - `docs/GDD.md` ist die Single Source of Truth.
 - `docs/gdd_extract_v1.md` trennt verbindliche GDD-Werte von Slice-Defaults.
-- `contracts/` definiert Asset-Anker, Remotes und das DataStore-Schema v1.
+- `docs/egg_tiers_v1.md` dokumentiert die acht Egg-Tiers, Migration und den Asset-Import-Vertrag; `docs/GDD.prev.md` sichert die vorherige GDD-Fassung.
+- `contracts/` definiert Asset-Anker, Remotes und das DataStore-Schema v2.
 - `src/shared/` enthält seiteneffektfreie Konfiguration und Berechnungsmodule.
 - `src/server/` enthält die server-autoritären Services.
 - `src/client/` enthält ausschließlich Debug-Hooks und Präsentation.
@@ -82,4 +89,4 @@ In Studio wird standardmäßig ein flüchtiger In-Memory-DataStore verwendet. F�
 
 ## Aktueller Scope
 
-Der Vertical Slice, die Kernfunktionen aus Sprint 3 und der Fusionsblock aus Sprint 4 sind enthalten, einschließlich Co-op-Pool-Mathematik, zehn Slot-Modellen, Inventar, **Auto-Equip-Best** und **Normal/Shiny/Void-Fusionen**. Als Nächstes sind Traits, Rebirth-System und Index gemäß GDD vorgesehen; ihre fehlenden Vergabe-, Reset- und Meilensteinregeln sind in `tasks/sprint-4-progression.md` als Designfragen dokumentiert. Finale Assets, Game Passes und Produkt-IDs, alternative Gruppen-/Quest-Freischaltungen sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md`, `tasks/sprint-3-team-and-coop.md` und `tasks/sprint-4-progression.md`.
+Der Vertical Slice, die Kernfunktionen aus Sprint 3, der Fusionsblock aus Sprint 4 und die acht Egg-Tiers aus Asset-Pack Phase 1 sind enthalten, einschließlich Co-op-Pool-Mathematik, zehn Slot-Modellen, Inventar, **Auto-Equip-Best**, **Normal/Shiny/Void-Fusionen** und DataStore-Migration v2. Als Nächstes sind Traits, Rebirth-System und Index gemäß GDD vorgesehen; ihre fehlenden Vergabe-, Reset- und Meilensteinregeln sind in `tasks/sprint-4-progression.md` als Designfragen dokumentiert. Die echten Egg-Pack-Modelle, der Animals-Pack aus Phase 2, Game Passes und Produkt-IDs, alternative Gruppen-/Quest-Freischaltungen sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md`, `tasks/sprint-3-team-and-coop.md` und `tasks/sprint-4-progression.md`.

@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local EggTiers = require(Shared.EggTiers)
 local PetCombatMath = require(Shared.PetCombatMath)
 
 local DataManager = {}
@@ -72,11 +73,15 @@ end
 local function migrateData(oldData)
 	local isNew = type(oldData) ~= "table"
 	local data = if isNew then defaultData() else deepCopy(oldData)
+	EggTiers.migrateSaveData(data, GameConfig.StarterEggId)
 	local defaults = defaultData()
 	if not isNew then
 		defaults.eggs = {}
 	end
 	fillMissing(data, defaults)
+	if type(data.eggs) ~= "table" then
+		data.eggs = deepCopy(defaults.eggs)
+	end
 	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots)
 	data.version = GameConfig.Version
 	return data

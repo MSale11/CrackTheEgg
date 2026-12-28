@@ -23,13 +23,17 @@ function HatchMathSpec.run(HatchMath, GameConfig, EggTiers)
 	end
 
 	function tests.soloTierIsExact()
-		for tier = 1, 5 do
+		for tier = 1, 8 do
 			local result = HatchMath.calculatePool({
 				{ userId = 42, tier = tier, damage = 0 },
 			}, GameConfig.Coop)
 			assertEqual(result.effectiveTier, tier)
 			assertNear(result.weights["42"], 1)
 		end
+		local above = HatchMath.calculatePool({ { userId = 42, tier = 99, damage = 0 } }, GameConfig.Coop)
+		assertEqual(above.effectiveTier, 8)
+		local below = HatchMath.calculatePool({ { userId = 42, tier = 0, damage = 0 } }, GameConfig.Coop)
+		assertEqual(below.effectiveTier, 1)
 	end
 
 	function tests.zeroDamagePoolUsesEqualDamageShares()

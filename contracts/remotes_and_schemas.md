@@ -140,6 +140,8 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
 {
     cycleId = number,
     active = boolean,
+    eggId = string,
+    eggName = string,
     tier = number,
     layer = number,
     layerCount = number,
@@ -169,7 +171,7 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
 }
 ```
 
-State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets. `GameHudClient` verwendet sie für Coin-Anzeige, Boss-HP und Auto-Turret-Status; `MarketplaceClient` nutzt dieselben Daten für Turret-Upgrades sowie Coins, Fortschritt und `unlockedSlots` im Pet-Sockel-Tab. Kauf- und Belohnungsänderungen bleiben serverseitig verbindlich.
+State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets. `GameHudClient` verwendet sie für Coin-Anzeige, Ei-Name, Boss-HP und Auto-Turret-Status; `MarketplaceClient` nutzt dieselben Daten für Turret-Upgrades sowie Coins, Fortschritt und `unlockedSlots` im Pet-Sockel-Tab. Kauf- und Belohnungsänderungen bleiben serverseitig verbindlich.
 
 ### `MarketplaceOpened` — RemoteEvent
 
@@ -257,13 +259,13 @@ Für Pet-Projektile existiert bewusst kein Client-Remote. `PetCombatService` lie
 
 `ReceiptHandler` nutzt ausschließlich `MarketplaceService.ProcessReceipt`. `receiptId` wird zusammen mit der Mutation in `ProcessedReceipts` persisted. Bei unbekannter `productId`, fehlendem Spieler oder bereits verarbeitetem Receipt wird keine doppelte Belohnung vergeben.
 
-## DataStore v1
+## DataStore v2
 
 Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConfig.DataStore`.
 
 ```lua
 {
-    version = 1,
+    version = 2,
     coins = number,
     shards = number,
     gems = number,
@@ -306,9 +308,11 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock- und Fusions-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets` und fügt das neue Ergebnis hinzu; Coins und `slots.equipped` werden dabei nicht verändert. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
+Die Schema-Erhöhung auf v2 betrifft die Egg-IDs, nicht das Pet-Inventar: Nicht ausgerüstete Pets bleiben Einträge in `pets` ohne Zuordnungen in `slots.equipped`. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock- und Fusions-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets` und fügt das neue Ergebnis hinzu; Coins und `slots.equipped` werden dabei nicht verändert. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
 
-`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v1. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
+Beim Laden migriert `EggTiers.migrateSaveData` idempotent `CommonEgg → BasicEgg`, `RareEgg → WaterEgg`, `EpicEgg → IceEgg`, `LegendaryEgg → FireEgg` und `MythicEgg → MagmaEgg`. Alte und neue Bestände werden addiert, `submittedEggId` folgt demselben Mapping und unbekannte Werte fallen auf `BasicEgg` zurück. Heart/Star/Galaxy ergänzen Tier 6–8; die elf Pets und sechs Rarities bleiben unverändert. Details stehen in `docs/egg_tiers_v1.md`.
+
+`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v2. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 
 ## Fail-Safe und Rejoin
 

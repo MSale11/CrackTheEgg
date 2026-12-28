@@ -276,7 +276,8 @@ local function updateBoss(state)
 	local maxHP = tonumber(state.maxHP) or 1
 	local ratio = math.clamp(hp / maxHP, 0, 1)
 	local color = if ratio > 0.5 then C.Cyan elseif ratio > 0.25 then C.Gold else C.Red
-	bossTitle.Text = string.format("COLOSSUS EGG  ·  TIER %d  ·  SCHICHT %d/%d", state.tier or 1, state.layer or 0, state.layerCount or 0)
+	local eggName = string.upper(tostring(state.eggName or "COLOSSUS EGG"))
+	bossTitle.Text = string.format("%s  ·  TIER %d  ·  SCHICHT %d/%d", eggName, state.tier or 1, state.layer or 0, state.layerCount or 0)
 	bossHpLabel.Text = string.format("%.0f / %.0f HP", hp, maxHP)
 	bossTotalLabel.Text = string.format("Gesamt-HP: %.0f  ·  Pets: %d", state.totalHP or 0, state.petCount or 0)
 	tween(bossFill, FAST_TWEEN, {

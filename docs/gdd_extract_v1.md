@@ -6,7 +6,7 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 
 ### Egg-Tiers und Co-op-Durchschnitt
 
-- Tier-Index: `T(e) ∈ {1, 2, 3, 4, 5}`.
+- Tier-Index: `T(e) ∈ {1, 2, 3, 4, 5, 6, 7, 8}`; Zuordnung: Basic / Spotted, Water / Wave, Ice / Snow, Fire / Flame, Magma / Lava, Heart, Star und Galaxy / Space.
 - Solo: `T_eff = T(e_1)`.
 - Basis-Durchschnitt: `T_avg = (1 / |P|) * Σ T(e_i)`.
 - Damage Share: `DamageShare_i = Damage_i / Σ Damage`.
@@ -14,7 +14,7 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 - Effektiver Tier: `T_eff = round(Σ w_i * T(e_i))`.
 - Down-Average-Ausgleich: bei `T(e_i) - T_eff >= 1` gibt es Shards/Gems und +Pity.
 - Loot-Mindestbeitrag: mindestens ein gültiger Geschütz-/Pet-Treffer **oder** ein aktiver Brütslot-Einsatz.
-- Leerer Pool: automatischer gratis Tier-1-Fallback (Common Egg).
+- Leerer Pool: automatischer gratis Tier-1-Fallback (Basic / Spotted Egg).
 - Maximal skalierte Boss-Spielerzahl: `N = min(Anzahl, 8)`.
 
 ### Boss und Geschütz
@@ -66,9 +66,9 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 
 Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `EggTiers.lua`, `CannonConfig.lua`, `PetCombatMath.lua` und `FusionMath.lua` zentral änderbar:
 
-- Common Egg: Tier 1, 240 Basis-HP, drei Schichtgewichte 0.25 / 0.35 / 0.40.
-- Tier-Basis-HP: 240 / 600 / 1500 / 3600 / 8000; Schichtanzahl 3 / 3 / 4 / 5 / 5.
-- Slice-HP-Overlay bei Zyklusstart: `round(BaseHP × (1 + 0.18 × max(0, N−1)) × 10 × (1 + 0.25 × min(Pets, 80)))`. `Pets` zählt eindeutige, gültige Pets in freigeschalteten Slots aller Teilnehmer. Solo Common Egg: 2.400 HP ohne Pets, 4.800 HP mit vier Pets. Equip-Änderungen während des Zyklus verändern seine HP-Schwelle erst beim nächsten Zyklus.
+- Basic / Spotted Egg: Tier 1, 240 Basis-HP, drei Schichtgewichte 0.25 / 0.35 / 0.40.
+- Tier-Basis-HP: 240 / 600 / 1500 / 3600 / 8000 / 16000 / 32000 / 64000; Schichtanzahl 3 / 3 / 4 / 5 / 5 / 5 / 5 / 5. Die vollständige Ei-, Reward- und Migrations-Tabelle steht in [`egg_tiers_v1.md`](egg_tiers_v1.md).
+- Slice-HP-Overlay bei Zyklusstart: `round(BaseHP × (1 + 0.18 × max(0, N−1)) × 10 × (1 + 0.25 × min(Pets, 80)))`. `Pets` zählt eindeutige, gültige Pets in freigeschalteten Slots aller Teilnehmer. Solo Basic Egg: 2.400 HP ohne Pets, 4.800 HP mit vier Pets. Equip-Änderungen während des Zyklus verändern seine HP-Schwelle erst beim nächsten Zyklus.
 - Kanone Level 1: 10 Schaden und 0.8 s Cooldown; Weakspot-Faktor 2.0×.
 - Caliber-Wachstum: 1.18^(Level-1); FireRate-Reduktion: 0.04 s pro Level, Minimum 0.25 s.
 - Aim-Toleranz: 10 Studs; Weakspot-Radius: 5 Studs; maximale Zieldistanz: 500 Studs. Die Aim-Position wird gegen die aktive Schicht-Ellipsoid plus Toleranz geprüft; Direkter Kamera-Raycast oder die unit-getestete Strahlprojektion, Maus, R2, F und Touch verwenden denselben Server-Remote; Ablehnungsgründe erscheinen als Notice.
@@ -94,4 +94,4 @@ Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `Egg
 
 ## Bewusst nicht im aktuellen Stand
 
-Finale Assets, vollständiges HUD, Traits, ein Rebirth-System, alternative Layer-Break-/Gruppen-/Quest-/Game-Pass-Freischaltungen, Index, Leaderboards, monetarisierte Products/Passes und produktive Live-Ops-Konfiguration bleiben offen. Cross-Platform-Eingaben, Inventar, automatisches Pet-Feuer, Co-op-Pool-Mathematik, Auto-Equip-Best und die Fusion-Station sind bereits enthalten; die zusätzlichen Fusionsregeln stehen oben ausdrücklich unter Slice-Defaults.
+Die echten Modelle aus dem Egg-Pack, der Animals-Pack aus Phase 2, vollständiges HUD, Traits, ein Rebirth-System, alternative Layer-Break-/Gruppen-/Quest-/Game-Pass-Freischaltungen, Index, Leaderboards, monetarisierte Products/Passes und produktive Live-Ops-Konfiguration bleiben offen. Die acht Egg-Tiers selbst sind mit prozeduralen Platzhaltern und DataStore-v2-Migration enthalten; Egg-Tier und Pet-Rarity bleiben getrennte Systeme. Cross-Platform-Eingaben, Inventar, automatisches Pet-Feuer, Co-op-Pool-Mathematik, Auto-Equip-Best und die Fusion-Station sind bereits enthalten; die zusätzlichen Fusionsregeln stehen oben ausdrücklich unter Slice-Defaults.

@@ -74,9 +74,9 @@ local function toggleSeat()
 	setMessage(messages[result.reason] or result.reason or "Sitzen fehlgeschlagen")
 end
 
-local function submitCommonEgg()
+local function submitBasicEgg()
 	local ok, result = pcall(function()
-		return Remotes.waitFor("SubmitEgg"):InvokeServer({ eggId = "CommonEgg" })
+		return Remotes.waitFor("SubmitEgg"):InvokeServer({ eggId = "BasicEgg" })
 	end)
 	if ok and result.ok then
 		refresh()
@@ -153,7 +153,7 @@ local function createDebugGui()
 	stateLabel.Parent = frame
 
 	seatButton = button(frame, "Seat", "Auf Turret setzen", UDim2.new(0, 20, 0, 110), toggleSeat)
-	button(frame, "Submit", "Submit Common Egg", UDim2.new(0, 20, 0, 150), submitCommonEgg)
+	button(frame, "Submit", "Submit Basic Egg", UDim2.new(0, 20, 0, 150), submitBasicEgg)
 	button(frame, "Upgrade", "Upgrade Caliber", UDim2.new(0, 20, 0, 190), upgradeCaliber)
 	button(frame, "Refresh", "Refresh", UDim2.new(0, 20, 0, 230), refresh)
 
