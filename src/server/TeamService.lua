@@ -13,6 +13,7 @@ local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local AssetFactory = require(script.Parent.AssetFactory)
+local TelemetryService = require(script.Parent.TelemetryService)
 
 local TeamService = {
 	SeatingChanged = Instance.new("BindableEvent"),
@@ -358,6 +359,8 @@ local function formationChanged(player)
 	end
 	TeamService.FormationChanged:Fire(player)
 	broadcastInventory(player)
+	local data = DataManager.getData(player)
+	TelemetryService.recordPetSlot(player, PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots))
 end
 
 local function removePetVisual(station, petUid)

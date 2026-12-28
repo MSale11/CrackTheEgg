@@ -37,6 +37,6 @@ Dieses Dokument ergänzt `docs/GDD.md` um GDD 10.8 „Pet-Pooling: Objekt-Poolin
 
 ## Verifikation und offene Abnahme
 
-Der aktuelle Stand umfasst **116 bestandene Standalone-Tests**, **73 fehlerfrei kompilierte Luau-Dateien**, **211 auflösbare Requires** (davon 93 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **570.200 Bytes**. Der Pooling-Static-Check kontrolliert alle fünf Caps, Generation-Guards, Tween-/Destroy-Cleanup, getrennte Combat-Pfade und die Verwendung bestätigter `dealt`-Werte; alle bisherigen Regressionstests bestehen ebenfalls.
+Der aktuelle Stand umfasst **120 bestandene Standalone-Tests**, **77 fehlerfrei kompilierte Luau-Dateien**, **220 auflösbare Requires** (davon 99 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **585.340 Bytes**. Der Pooling-Static-Check kontrolliert alle fünf Caps, Generation-Guards, Tween-/Destroy-Cleanup, getrennte Combat-Pfade und die Verwendung bestätigter `dealt`-Werte; alle bisherigen Regressionstests bestehen ebenfalls.
 
 Offen bleiben Roblox-Studio-Sichtprüfungen für Reuse unter Last, Lesbarkeit der Damage-Zahlen, Funken-/Tracer-Optik sowie echte Framezeit- und Speicher-Messungen mit 1/2/4/8 Spielern gegen 60 FPS Desktop und 30–45 FPS mobil. Die Linux-Sandbox kann diese Laufzeit- und FPS-Prüfung nicht ersetzen.

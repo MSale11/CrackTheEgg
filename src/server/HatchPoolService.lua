@@ -20,6 +20,7 @@ local PetIndexService = require(script.Parent.PetIndexService)
 local LeaderboardService = require(script.Parent.LeaderboardService)
 local JuiceService = require(script.Parent.JuiceService)
 local AssetFactory = require(script.Parent.AssetFactory)
+local TelemetryService = require(script.Parent.TelemetryService)
 
 local HatchPoolService = {}
 local pool = {}
@@ -297,6 +298,9 @@ local function grantReward(player, reward, presentReveal)
 		error("Invalid hatch index reward: " .. tostring(indexResult and indexResult.reason))
 	end
 	LeaderboardService.notifyChanged()
+	if presentReveal then
+		TelemetryService.recordHatch(player, reward)
+	end
 	local slot = TeamService.addPet(player, {
 		uid = reward.petUid,
 		petId = reward.petId,
@@ -427,6 +431,7 @@ local function handleLayerBreak(player)
 		nextLayer = if brokenLayer < #boss.layers then brokenLayer + 1 else nil,
 		coinsAwarded = coinsAwarded,
 	})
+	TelemetryService.recordLayerBreak(player, boss.cycleId, brokenLayer, coinsAwarded)
 	task.spawn(DataManager.savePlayer, player)
 
 	if brokenLayer >= #boss.layers then
@@ -632,6 +637,7 @@ function HatchPoolService.startCycle()
 	createBossVisual()
 	presentLayerElement(boss.layers[boss.currentLayer].element or "Neutral")
 	broadcastState()
+	TelemetryService.recordCycleStarted(boss.cycleId, boss.tier, boss.participants)
 end
 
 function HatchPoolService.autoEquipBest(player, payload)
@@ -666,6 +672,7 @@ function HatchPoolService.submitEgg(player, payload)
 		entry.free = false
 		entry.damage = 0
 	end
+	TelemetryService.recordEggSubmitted(player, payload.eggId)
 	if not HatchPoolService.isCycleInProgress() then
 		HatchPoolService.startCycle()
 	end
@@ -688,6 +695,8 @@ end
 
 local function handleJoin(player)
 	local data = DataManager.loadPlayer(player)
+	local isNew = (tonumber(data.totalHatches) or 0) <= 0 and #data.pets == 0
+	TelemetryService.recordPlayerReady(player, isNew)
 	TeamService.attachPlayer(player)
 	local eggId = EggTiers.getEgg(data.submittedEggId) and data.submittedEggId or GameConfig.StarterEggId
 	local entry = pool[player.UserId] or { damage = 0 }
@@ -719,6 +728,7 @@ local function handleJoin(player)
 end
 
 local function handleLeave(player)
+	TelemetryService.recordPlayerLeave(player)
 	local entry = pool[player.UserId]
 	if entry then
 		entry.connected = false

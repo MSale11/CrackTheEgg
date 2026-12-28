@@ -12,6 +12,7 @@ local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
 local AssetFactory = require(script.Parent.AssetFactory)
 local EffectPoolService = require(script.Parent.EffectPoolService)
+local TelemetryService = require(script.Parent.TelemetryService)
 
 local CannonService = {}
 local lastShots = {}
@@ -133,7 +134,10 @@ local function fire(player, payload, automatic)
 	if not tracerOk then
 		warn("[Cannon] Tracer presentation failed: " .. tostring(tracerErr))
 	end
-	HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition)
+	local shotOk, dealt = HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition)
+	if shotOk then
+		TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
+	end
 end
 
 local function upgrade(player, payload)
@@ -164,6 +168,7 @@ local function upgrade(player, payload)
 		end
 	end
 	task.spawn(DataManager.savePlayer, player)
+	TelemetryService.recordUpgrade(player, key, data.cannon[key], cost)
 	return { ok = true, level = data.cannon[key], cost = cost }
 end
 

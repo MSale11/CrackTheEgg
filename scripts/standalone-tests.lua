@@ -22,6 +22,7 @@ local JoinIntroConfig = require("../src/shared/JoinIntroConfig")
 local JoinIntroMath = require("../src/shared/JoinIntroMath")
 local CrossPlatformMath = require("../src/shared/CrossPlatformMath")
 local EffectPoolMath = require("../src/shared/EffectPoolMath")
+local TelemetryMath = require("../src/shared/TelemetryMath")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
@@ -39,6 +40,7 @@ local JuiceMathSpec = require("../tests/JuiceMath.spec")
 local JoinIntroMathSpec = require("../tests/JoinIntroMath.spec")
 local CrossPlatformMathSpec = require("../tests/CrossPlatformMath.spec")
 local EffectPoolMathSpec = require("../tests/EffectPoolMath.spec")
+local TelemetryMathSpec = require("../tests/TelemetryMath.spec")
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
@@ -58,6 +60,7 @@ local suites = {
 	{ name = "JoinIntroMath", tests = JoinIntroMathSpec.run(JoinIntroMath, JoinIntroConfig) },
 	{ name = "CrossPlatformMath", tests = CrossPlatformMathSpec.run(CrossPlatformMath, GameConfig) },
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
+	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
 }
 
 local total = 0

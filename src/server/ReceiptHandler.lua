@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local DataManager = require(script.Parent.DataManager)
 local HatchPoolService = require(script.Parent.HatchPoolService)
+local TelemetryService = require(script.Parent.TelemetryService)
 
 local ReceiptHandler = {}
 
@@ -18,18 +19,23 @@ local function getProductName(productId)
 	return nil
 end
 
+local function receiptDecision(userId, productId, productName, decision, reason)
+	TelemetryService.recordReceipt(userId, productId, productName, decision, reason)
+	return decision
+end
+
 local function processReceipt(receipt)
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	if not player then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
+		return receiptDecision(receipt.PlayerId, receipt.ProductId, nil, Enum.ProductPurchaseDecision.NotProcessedYet, "PlayerNotFound")
 	end
 	local productName = getProductName(receipt.ProductId)
 	if not productName then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
+		return receiptDecision(receipt.PlayerId, receipt.ProductId, nil, Enum.ProductPurchaseDecision.NotProcessedYet, "UnknownProduct")
 	end
 	local data = DataManager.getData(player)
 	if data.processedReceipts[receipt.ReceiptId] then
-		return Enum.ProductPurchaseDecision.PurchaseGranted
+		return receiptDecision(receipt.PlayerId, receipt.ProductId, productName, Enum.ProductPurchaseDecision.PurchaseGranted, "AlreadyProcessed")
 	end
 
 	local previous = {
@@ -58,13 +64,13 @@ local function processReceipt(receipt)
 			current.pity = previous.pity
 			current.serverLuckUntil = previous.serverLuckUntil
 		end)
-		return Enum.ProductPurchaseDecision.NotProcessedYet
+		return receiptDecision(receipt.PlayerId, receipt.ProductId, productName, Enum.ProductPurchaseDecision.NotProcessedYet, "SaveFailed")
 	end
 
 	if productName == "InstantCoreCrack" then
 		HatchPoolService.applyReceiptDamage(player, GameConfig.ProductEffects.InstantCoreCrackDamage)
 	end
-	return Enum.ProductPurchaseDecision.PurchaseGranted
+	return receiptDecision(receipt.PlayerId, receipt.ProductId, productName, Enum.ProductPurchaseDecision.PurchaseGranted, nil)
 end
 
 function ReceiptHandler.init()

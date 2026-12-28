@@ -466,6 +466,12 @@ Für Pet-Projektile existiert bewusst kein Client-Remote. `PetCombatService` lie
 
 Die optionalen internen `hitPosition`-Argumente von `recordShot` und `recordPetShot` bestimmen nur den visuellen Anker und sind **keine** Remote-Felder. Impact-Sparks und Damage-Zahlen werden erst nach `BossMath.damageLayer` aus bestätigtem `dealt` beziehungsweise `totalDealt` erzeugt. Pet-Impacts werden unabhängig von visuellem Setup/Reuse geplant und revalidieren weiterhin Zyklus, Layer, Besitz und Equipment. Cannon-Tracer und Juice-Präsentation sind fail-safe gekapselt. Es entstehen keine neuen Remotes, Payload- oder DataStore-Felder; Details stehen in `docs/pooling_v1.md`.
 
+## Lokale Logging & Funnel-Telemetry
+
+`TelemetryService` schreibt strukturierte JSON-Zeilen ausschließlich über `print` in die Server-Ausgabe mit **`[HatchPool]`**, **`[Cannon]`** und **`[Receipt]`**. Der typische Funnel umfasst Join, Ei bereit, ersten Cannon-Schuss, ersten Layer-Break, ersten Hatch und ersten gefüllten Pet-Slot; wiederkehrende Cycle-, Submit-, Layer-, Hatch-, Upgrade-, Receipt- und Leave-Events sind separat dokumentiert. Neue Spieler erhalten eine FTUE-Auswertung gegen **120 Sekunden**.
+
+Die Events verwenden ausschließlich serverseitig bestätigte Übergänge und einfache sanitierte Felder. DisplayNames, Receipt-IDs, Roh-Payloads, Tokens, Cookies und Secrets werden nicht protokolliert. First-Events werden erst nach erfolgreicher Ausgabe markiert; JSON-Encoding und `print` sind mit `pcall` fail-safe gekapselt. Es gibt keine HTTP-/WebSocket-Aufrufe, externen Anbieter, neuen Remotes, Payload- oder DataStore-Felder. Details und das vollständige Event-Schema stehen in `docs/telemetry_v1.md`.
+
 ## Receipt-Verarbeitung
 
 `ReceiptHandler` nutzt ausschließlich `MarketplaceService.ProcessReceipt`. `receiptId` wird zusammen mit der Mutation in `ProcessedReceipts` persisted. Bei unbekannter `productId`, fehlendem Spieler oder bereits verarbeitetem Receipt wird keine doppelte Belohnung vergeben.

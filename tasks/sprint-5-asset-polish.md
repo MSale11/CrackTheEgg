@@ -71,6 +71,15 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [x] Drei neue `EffectPoolMath`-Tests für Reuse, Oldest-Active-Cap, Generation-Schutz, Discard und ungültige Limits sowie statische Pooling-Prüfungen ergänzen.
 - [ ] Studio-Sichtprüfung für Reuse unter Last, Damage-Zahlen, Impact-Sparks, Tracer und Debris sowie echte FPS-/Speicher-Messungen mit 1/2/4/8 Spielern.
 
+### CH-039 — Lokale Logging & Funnel-Telemetry
+
+- [x] Owner-Entscheidung umsetzen: ausschließlich lokale strukturierte Server-Logs mit **`[HatchPool]`**, **`[Cannon]`** und **`[Receipt]`**, kein externer Anbieter und keine Netzwerkaufrufe.
+- [x] Sechs First-Occurrence-Funnel-Schritte von Join bis erstem Pet-Slot sowie Cycle-, Submit-, Layer-, Hatch-, Upgrade-, Receipt-, Leave- und FTUE-Events an bestätigten Server-Übergängen verdrahten.
+- [x] FTUE für neue Spieler (`totalHatches <= 0`, `#pets == 0`) mit **120-Sekunden**-Grenze, Completion/Incompletion und Funnel-Fortschritt implementieren; Offline-Rewards lösen keine Hatch-Events aus.
+- [x] JSON-Payloads mit `TelemetryMath` sanitizen; keine DisplayNames, Receipt-IDs, Roh-Payloads, Tokens, Cookies oder Secrets. First-Events erst nach erfolgreicher Ausgabe markieren und Logging mit `pcall` fail-safe kapseln.
+- [x] Vier neue `TelemetryMath`-Tests für Sanitizing, First-Markierung, FTUE-Grenzen und Funnel-Fortschritt sowie statische Event-/Ablaufprüfungen ergänzen; Regeln in `docs/telemetry_v1.md` dokumentieren.
+- [ ] Studio-Logprüfung für Neuer-Spieler-FTUE innerhalb/außerhalb von 120 Sekunden, Rejoin sowie Log-Volumen und Performance mit 1/2/4/8 Spielern.
+
 ## Verifikation CH-030
 
 - [x] 94 Standalone-Tests mit der Luau-CLI, davon vier neue `LeaderboardMath`-Tests.
@@ -125,3 +134,13 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [x] Alle bisherigen Interaktions-, Layout-, Modal-, Rebirth-, Pet-Index-, Leaderboard-, Juice-, Evolutions-, Join-Intro-, Cross-Platform- und Trait-Prüfungen bestanden; `docs/GDD.md` blieb unverändert.
 - [x] Secret-Scan über alle 21 geänderten/neuen CH-038-Dateien ohne Befund.
 - [ ] Roblox-Studio-Sicht-, Reuse-, Speicher- und Performance-Test mit 1/2/4/8 Spielern; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-039
+
+- [x] 120 Standalone-Tests mit der Luau-CLI, davon vier neue `TelemetryMath`-Tests für Sanitizing, First-Markierung, FTUE-Grenzen und Funnel-Fortschritt.
+- [x] Luau-Syntaxcheck für 77 Source-/Testdateien, Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx` mit 585.340 Bytes und `git diff --check`.
+- [x] 220 Requires in Source/Tests auflösbar, davon 99 skriptrelative Requires; 14 Client-Module und 14 direkte Client-Init-Requires.
+- [x] Telemetry-Static-Check: drei lokale Präfixe, sechs Funnel-Schritte, 120-s-FTUE, JSON-Ausgabe, First-Event-Guards, sensitive Felder blockiert und keine externen Aufrufe.
+- [x] Alle bisherigen Interaktions-, Layout-, Modal-, Rebirth-, Pet-Index-, Leaderboard-, Juice-, Pooling-, Evolutions-, Join-Intro-, Cross-Platform- und Trait-Prüfungen bestanden; `docs/GDD.md` blieb unverändert.
+- [x] Vollständiges Diff-Review und Secret-Scan über alle 21 geänderten/neuen CH-039-Dateien ohne Befund.
+- [ ] Roblox-Studio-Logprüfung für Neuer-Spieler-FTUE innerhalb/außerhalb von 120 Sekunden, Rejoin sowie Log-Volumen und Performance mit 1/2/4/8 Spielern; in der Linux-Sandbox nicht verfügbar.
