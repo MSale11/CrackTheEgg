@@ -19,7 +19,6 @@ local initialized = false
 local callbacks = {}
 local navigationPanel = nil
 local navigationScale = nil
-local toolBar = nil
 local optionsButton = nil
 local compactNavigationButton = nil
 local questCurrencyPanel = nil
@@ -299,30 +298,11 @@ local function createNavigationInterface()
 	local shop = createNavigationButton(navigationPanel, "Navigation_Shop", "SHOP", "$", C.Red, callbacks.onShop)
 	shop.LayoutOrder = 4
 
-	toolBar = makePanel(gui, "ToolToolbar", UDim2.new(0.5, 0, 1, -16), UDim2.new(0.92, 0, 0, 92), C.Cyan)
-	toolBar.AnchorPoint = Vector2.new(0.5, 1)
-	local constraint = Instance.new("UISizeConstraint")
-	constraint.MaxSize = Vector2.new(430, 92)
-	constraint.Parent = toolBar
-	autoStatusLabel = makeLabel(toolBar, "AutoStatus", "AUTO-TURRET INAKTIV", UDim2.new(0, 10, 0, 7), UDim2.new(1, -20, 0, 18), 10, C.Gold)
+	autoStatusLabel = makeLabel(gui, "AutoStatus", "AUTO-TURRET INAKTIV", UDim2.new(0.5, 0, 1, -76), UDim2.new(0.8, 0, 0, 22), 11, C.Gold)
+	autoStatusLabel.AnchorPoint = Vector2.new(0.5, 1)
 	autoStatusLabel.TextXAlignment = Enum.TextXAlignment.Center
-	for slotIndex = 1, InterfaceShellMath.ToolSlotCount do
-		local state = InterfaceShellMath.getToolSlotState(slotIndex)
-		local slot = makeButton(
-			toolBar,
-			"ToolSlot_" .. tostring(slotIndex),
-			string.format("%d\nBALD", slotIndex),
-			UDim2.new((slotIndex - 1) * 0.2 + 0.01, 0, 0, 31),
-			UDim2.new(0.18, 0, 0, 49),
-			Disabled
-		)
-		slot.Active = state.Enabled
-		slot.Selectable = state.Enabled
-		slot.AutoButtonColor = state.Enabled
-		slot.TextSize = 12
-	end
 
-	optionsButton = makeButton(gui, "Options", "O  ·  OPTIONS", UDim2.new(1, -16, 1, -120), UDim2.new(0, 132, 0, 48), C.Purple)
+	optionsButton = makeButton(gui, "Options", "O  ·  OPTIONS", UDim2.new(1, -16, 1, -16), UDim2.new(0, 132, 0, 48), C.Purple)
 	optionsButton.AnchorPoint = Vector2.new(1, 1)
 	optionsButton.Activated:Connect(function()
 		if callbacks.onOptions then
@@ -350,7 +330,7 @@ function HudShellClient.setNavigationState(seated, compact)
 	end
 	local visible = seated ~= true and compact ~= true
 	navigationPanel.Visible = visible
-	toolBar.Visible = visible
+	autoStatusLabel.Visible = visible
 	optionsButton.Visible = visible
 	compactNavigationButton.Visible = seated ~= true and compact == true
 end

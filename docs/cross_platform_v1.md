@@ -10,28 +10,28 @@ Dieses Dokument ergänzt `docs/GDD.md` um die umgesetzten Desktop-, Mobile- und 
 - `CrossPlatformMath.isWeakspotAssistActive` kapselt Sichtbarkeit, endliche Geometrie, Viewport-Größen und die normalisierte Distanz. Desktop und Gamepad erhalten keinen neuen Aim-Assist.
 - Der Client erhält dadurch keine Damage- oder Weakspot-Autorität: `CannonService` prüft weiterhin Payload, Sitz, aktive Schicht, Ellipsoid, Distanz, Sichtlinie, Cooldown und den Weakspot-Abstand serverseitig.
 
-## Hotkeys 1–5
+## Hotkeys 1–5 (1 frei)
 
 Die Tastenbelegung ist ein dokumentierter Slice-Standard:
 
 | Taste | Aktion | Zugangsregel |
 | --- | --- | --- |
-| **1** | Inventar öffnen/schließen | Wie bisher über `I` und Gamepad **Y** überall verfügbar |
+| **1** | **Frei – keine Aktion** | Inventar ausschließlich über `I`, Gamepad **Y**, Backpack oder Pet-Sockel |
 | **2** | Marktplatz öffnen/schließen | Nur in der bisherigen Marktplatz-Nähe (`PromptDistance + 2`) |
 | **3** | Fusionslab öffnen/schließen | Nur in der bisherigen Fusionsstation-Nähe |
 | **4** | Rebirth öffnen/schließen | Nur in der bisherigen Rebirth-Station-Nähe |
 | **5** | Pet-Index öffnen/schließen | Nur in der bisherigen IndexWall-Nähe |
 
-Die Zahlentasten schließen ihr jeweils zugeordnetes offenes Menü auch bei GUI-Verarbeitung. Beim Öffnen gilt weiterhin `not gameProcessed`. `MarketplaceClient.toggleNearby` wird jetzt vom HUD und vom Hotkey gemeinsam verwendet. Fusion, Rebirth und Pet-Index bleiben optional über ihre vorhandenen `InitGuard`-Blöcke initialisiert. Serverseitige Aktions-, Distanz-, Coins- und Fortschrittsprüfungen bleiben unverändert; die Hotkeys erzeugen keine neuen Remotes oder Payloads.
+Die Tasten **2–5** schließen ihr jeweils zugeordnetes offenes Menü auch bei GUI-Verarbeitung; **Taste 1 hat keine Bindung**. Beim Öffnen gilt weiterhin `not gameProcessed`. `MarketplaceClient.toggleNearby` wird vom HUD und von Taste 2 gemeinsam verwendet. Fusion, Rebirth und Pet-Index bleiben optional über ihre vorhandenen `InitGuard`-Blöcke initialisiert. Serverseitige Aktions-, Distanz-, Coins- und Fortschrittsprüfungen bleiben unverändert; die Hotkeys erzeugen keine neuen Remotes oder Payloads.
 
 ## UI-Shell und kompaktes HUD
 
-- `HudShellClient` bündelt links **Backpack**, **Collection**, **Quests · bald** und **Shop**. Unten mittig liegt die `ToolToolbar` mit Auto-Status und fünf deaktivierten Werkzeug-Platzhaltern; unten rechts öffnet **Options** die vorhandenen Einstellungen.
-- Die Einstellung **Kompaktes HUD** blendet `MainNavigation`, `ToolToolbar` und `Options` aus. Im kompakten Modus erscheint `CompactNavigation` mit **MENÜ** und stellt sie durch `settings.Compact = false` wieder her.
-- Während eines gültigen Turret-Sitzes blendet `applyActionVisibility` Navigation, Toolbar, Options und `CompactNavigation` aus. Coins, der deaktivierte Quest-Währungsplatzhalter, Boss-HP, Turret-HUD und modale Menüs bleiben unverändert.
-- Options ist oberhalb der Toolbar und Toasts oberhalb von Options positioniert, damit sich die Bereiche auf schmalen Viewports nicht überdecken. Die linke Navigation skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln über `UIScale` und ein `ViewportSize`-Signal.
-- Der separate `InventoryToggle` bleibt ausgeblendet; das Inventar wird über **Backpack**, **1/I/Y** oder einen Pet-Sockel geöffnet. `SliceDebugClient` ist standardmäßig unsichtbar und wird optional mit **F3** eingeblendet.
-- Die sichtbaren Tool-Slots **1–5** sind deaktiviert und besitzen keine Input-Handler. Die vorhandenen Hotkeys **1 Inventar, 2 Markt, 3 Fusion, 4 Rebirth, 5 Index** bleiben deshalb unverändert; eine echte Werkzeug-Belegung ist ein separater System-Schritt.
+- `HudShellClient` bündelt links **Backpack**, **Collection**, **Quests · bald** und **Shop**. Unten mittig steht nur eine schmale Auto-Status-Textzeile ohne `ToolToolbar` oder Slots; unten rechts öffnet **Options** die vorhandenen Einstellungen.
+- Die Einstellung **Kompaktes HUD** blendet `MainNavigation`, `AutoStatus` und `Options` aus. Im kompakten Modus erscheint `CompactNavigation` mit **MENÜ** und stellt sie durch `settings.Compact = false` wieder her.
+- Während eines gültigen Turret-Sitzes blendet `applyActionVisibility` Navigation, Auto-Status, Options und `CompactNavigation` aus. Coins, der deaktivierte Quest-Währungsplatzhalter, Boss-HP, Turret-HUD und modale Menüs bleiben unverändert.
+- Options liegt unten rechts; Auto-Status und Toasts sind vertikal davon getrennt. Die linke Navigation skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln über `UIScale` und ein `ViewportSize`-Signal.
+- Der separate `InventoryToggle` bleibt ausgeblendet; das Inventar wird über **Backpack**, **I/Y** oder einen Pet-Sockel geöffnet. **Taste 1 ist frei.** `SliceDebugClient` ist standardmäßig unsichtbar und wird optional mit **F3** eingeblendet.
+- Es gibt keine Tool-Slots und keine Werkzeug-Belegung. Die Hotkeys **2 Markt, 3 Fusion, 4 Rebirth, 5 Index** bleiben unverändert; **1** löst keine Inventar-Aktion mehr aus.
 - Die Einstellung gilt nur für die aktuelle Client-Session.
 
 ## Gamepad-Fokusmarkierung
@@ -52,7 +52,7 @@ Der Owner hat die Belegungswahl an den Game Dev Agent delegiert. Der festgelegte
 | **Down** | Pet-Index öffnen | Nur in der bisherigen IndexWall-Nähe |
 | **Left** | Rebirth-Fenster öffnen | Nur in der bisherigen Rebirth-Station-Nähe; der Reset bleibt eine separate Zwei-Klick-Bestätigung |
 
-Links/rechts folgt der Weltposition von Rebirth (−X) und Fusion (+X); Up/Down priorisiert den häufigen Upgrade-Zugang vor der Sammlung. **Inventar bleibt auf 1/I/Gamepad Y**, alle bisherigen Hotkeys sowie E-/X-/Touch-Prompts bleiben zusätzlich erhalten. Das D-pad schließt keine Menüs; dafür bleibt **B** zuständig.
+Links/rechts folgt der Weltposition von Rebirth (−X) und Fusion (+X); Up/Down priorisiert den häufigen Upgrade-Zugang vor der Sammlung. **Inventar bleibt auf I/Gamepad Y**, die Hotkeys **2–5** sowie E-/X-/Touch-Prompts bleiben zusätzlich erhalten; **Taste 1 bleibt frei**. Das D-pad schließt keine Menüs; dafür bleibt **B** zuständig.
 
 `GamepadNavigationClient` bündelt die vier Richtungen und ruft nur registrierte Client-Handler auf. Die Weltbelegung wird ausschließlich bei aktivem Gamepad, ohne `gameProcessed`, ohne aktives `MenuInputClient`-Menü und ohne `Humanoid.SeatPart` ausgeführt. Sie verwendet `InputBegan`, aber kein `ContextActionService` und kein `Sink`: Innerhalb geöffneter Menüs kehrt der Handler sofort zurück, sodass die vorhandene `GuiService`-Navigation unverändert bleibt. Rechte/linke Sticks, Kamera, Charakterbewegung, **X/Y/B**, **R2** und das Feuern erhalten keine neuen Bindungen. Es gibt keine Kamera-, Maus- oder `Workspace.TimeScale`-Schreibzugriffe und keine Frame-Schleife.
 
@@ -65,3 +65,9 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 ## Verifikation
 
 `tests/CrossPlatformMath.spec.lua` enthält sechs Tests: drei für Touch-Radius/Sichtbarkeit, Viewport-Normalisierung und ungültige Geometrie sowie drei für die vier eindeutigen D-pad-Aktionen, ungültige Richtungen/Handler und die Welt-Input-Sperren. Statische Prüfungen kontrollieren außerdem alle fünf Hotkeys und Nähe-Regeln, die optionalen Client-Guards, Aktionsleisten-/Compact-Restore, ausgeblendete Dauer-Overlays und F3-Debug, Fokus-Erzeugung/-Wiederherstellung, die vier D-pad-Registrierungen samt Nähe, fehlendes `ContextActionService`/`Sink` und unveränderte Sticks/X/Y/B/R2. Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **645.968 Bytes**; alle bisherigen Regressionstests bestehen ebenfalls.
+
+## Owner-Follow-up – ToolToolbar entfernt
+
+- Die obige Sprint-6-Verifikation ist historisch. Für die aktuelle Shell gilt: **Taste 1 ist frei**, Inventar öffnet über **I/Y**, Backpack oder Pet-Sockel, die Hotkeys **2–5** bleiben unverändert und es existiert keine `ToolToolbar` mehr.
+- Der Auto-Status bleibt als schmale Textzeile ohne Panel oder Input-Handler erhalten. Options liegt wieder direkt unten rechts.
+- Follow-up verifiziert: **91 kompilierte Luau-Dateien**, **163 Standalone-Tests**, Analyzer Exit `0`, **320 Requires ohne fehlende Referenz**, bestandene UI-/Layout-/Static-World-Checks und Rojo-Build mit **1.061.256 Bytes**. Die gebaute Place enthält keine `ToolToolbar`-/`ToolSlot_`-Instanzen.

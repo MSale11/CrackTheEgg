@@ -157,7 +157,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 8. **Pet-Pooling:** Objekt-Pooling für Projektile, Funken und Damage-Zahlen.
 9. **Logging & Telemetry:** Präfix-Logs (`[HatchPool]`, `[Cannon]`, `[Receipt]`) + Funnel-Events.
 10. **Fail-Safe Defaults:** Sicherer Fallback bei fehlenden Assets oder DataStore-Ausfällen.
-11. **Sprint-Update – UI-Shell:** `HudShellClient` ergänzt die linke Navigation für Backpack, Collection, Quests und Shop, eine ToolToolbar mit fünf deaktivierten Slots sowie Options unten rechts. Backpack nutzt echte Pet-/Ei-Daten; Collection nutzt die persistente Sammlung und schaltet R1–R10 nach Rebirth frei. Historische Rebirth-Daten, Quests, Items, Werkzeuge und die neue Quest-Währung bleiben ausdrücklich deaktivierte Platzhalter ohne neue Remotes oder DataStore-Migration. Details und offene Abnahme stehen in `docs/ui_shell_v1.md`.
+11. **Sprint-Update – UI-Shell:** `HudShellClient` ergänzt die linke Navigation für Backpack, Collection, Quests und Shop, Options unten rechts sowie einen schmalen Auto-Status ohne ToolToolbar. **Taste 1 ist frei**; Backpack öffnet über **I**, Gamepad **Y**, den Navigationsbutton oder einen Pet-Sockel. Backpack nutzt echte Pet-/Ei-Daten; Collection nutzt die persistente Sammlung und schaltet R1–R10 nach Rebirth frei. Historische Rebirth-Daten, Quests, Items und die neue Quest-Währung bleiben ausdrücklich deaktivierte Platzhalter ohne neue Remotes oder DataStore-Migration. Details und offene Abnahme stehen in `docs/ui_shell_v1.md`.
 
 ## 11. Release-Checkliste & Sprint-Reihenfolge (v1.0)
 

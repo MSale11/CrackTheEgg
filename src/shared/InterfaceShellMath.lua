@@ -9,7 +9,6 @@ local InterfaceShellMath = {
 		{ Id = "Weekly", Label = "WEEKLY · BALD", Enabled = false },
 		{ Id = "Normal", Label = "NORMAL · BALD", Enabled = false },
 	},
-	ToolSlotCount = 5,
 }
 
 local function normalizeInteger(value)
@@ -32,14 +31,6 @@ end
 function InterfaceShellMath.isBackpackTabEnabled(tabId)
 	local tab = InterfaceShellMath.getBackpackTab(tabId)
 	return tab ~= nil and tab.Enabled == true
-end
-
-function InterfaceShellMath.getToolSlotState(slotIndex)
-	local index = normalizeInteger(slotIndex)
-	if not index or index < 1 or index > InterfaceShellMath.ToolSlotCount then
-		return { State = "Invalid", Enabled = false }
-	end
-	return { State = "Placeholder", Enabled = false, SlotIndex = index }
 end
 
 function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirths)

@@ -27,17 +27,9 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		end
 	end
 
-	function tests.toolSlotsAreFiveDisabledPlaceholders()
-		assertEqual(InterfaceShellMath.ToolSlotCount, 5)
-		for slotIndex = 1, 5 do
-			local state = InterfaceShellMath.getToolSlotState(slotIndex)
-			assertEqual(state.State, "Placeholder")
-			assertEqual(state.Enabled, false)
-			assertEqual(state.SlotIndex, slotIndex)
-		end
-		assertEqual(InterfaceShellMath.getToolSlotState(0).State, "Invalid")
-		assertEqual(InterfaceShellMath.getToolSlotState(6).State, "Invalid")
-		assertEqual(InterfaceShellMath.getToolSlotState(1.5).State, "Invalid")
+	function tests.toolHotbarRemainsRemovedFromShellConfig()
+		assertEqual(InterfaceShellMath.ToolSlotCount, nil)
+		assertEqual(InterfaceShellMath.getToolSlotState, nil)
 	end
 
 	function tests.persistentCollectionTabAlwaysHasRealData()

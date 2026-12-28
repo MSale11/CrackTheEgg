@@ -781,7 +781,7 @@ local function createInterface()
 	footer.TextSize = 12
 	footer.TextColor3 = Color3.fromRGB(148, 163, 184)
 	footer.TextXAlignment = Enum.TextXAlignment.Left
-	footer.Text = "1/I/Esc: schließen · Pets + Eier: echte Bestände · Items: bald · Auto-Equip: DPS + Element-Bonus."
+	footer.Text = "I/Esc: schließen · Pets + Eier: echte Bestände · Items: bald · Auto-Equip: DPS + Element-Bonus."
 	footer.Parent = panel
 	UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
@@ -810,7 +810,7 @@ function InventoryClient.init()
 		setStatus(string.format("Sockel %d ausgewählt · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig)))
 	end)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.I or input.KeyCode == Enum.KeyCode.ButtonY then
+		if input.KeyCode == Enum.KeyCode.I or input.KeyCode == Enum.KeyCode.ButtonY then
 			if panel.Visible or not gameProcessed then
 				if not panel.Visible then
 					selectedSlotIndex = nil

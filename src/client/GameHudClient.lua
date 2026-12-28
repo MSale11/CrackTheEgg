@@ -449,7 +449,7 @@ local function createSettingsInterface()
 	end)
 	local info = makeLabel(settingsPanel, "CameraInfo", "KAMERA / MAUS\nDein Zustand vor dem Turret wird beim Absteigen wiederhergestellt.", UDim2.new(0, 20, 0, 224), UDim2.new(1, -40, 0, 48), 12, Enum.Font.Gotham, C.Muted)
 	info.TextYAlignment = Enum.TextYAlignment.Top
-	local help = makeLabel(settingsPanel, "Help", "STEUERUNG\n1/I Backpack · 2 Shop · 3 Fusion · 4 Rebirth · 5 Index\nE interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug\nTool-Slots 1–5 und Quest-Währung sind deaktivierte Platzhalter.", UDim2.new(0, 20, 0, 278), UDim2.new(1, -40, 0, 68), 11, Enum.Font.Gotham, C.Text)
+	local help = makeLabel(settingsPanel, "Help", "STEUERUNG\nI Backpack · 2 Shop · 3 Fusion · 4 Rebirth · 5 Index\n1 ist frei · E interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug\nQuest-Währung ist ein deaktivierter Platzhalter.", UDim2.new(0, 20, 0, 278), UDim2.new(1, -40, 0, 68), 11, Enum.Font.Gotham, C.Text)
 	help.TextYAlignment = Enum.TextYAlignment.Top
 	local credit = makeLabel(settingsPanel, "Credit", "UIverse Main HUD Kit (Free) by BeePlayz000 · Simulator GUI Pack by Vexyron_PluginDev (nur Stilreferenz).\nEigene Luau-Umsetzung · keine Original-Skripte, Decals oder Asset-Dateien.", UDim2.new(0, 20, 0, 356), UDim2.new(1, -40, 0, 58), 11, Enum.Font.Gotham, C.Gold)
 	credit.TextYAlignment = Enum.TextYAlignment.Top
@@ -460,7 +460,7 @@ local function createToastInterface()
 	toastList = Instance.new("Frame")
 	toastList.Name = "ToastList"
 	toastList.AnchorPoint = Vector2.new(1, 1)
-	toastList.Position = UDim2.new(1, -16, 1, -180)
+	toastList.Position = UDim2.new(1, -16, 1, -110)
 	toastList.Size = UDim2.new(0.9, 0, 0, 220)
 	toastList.BackgroundTransparency = 1
 	toastList.BorderSizePixel = 0
