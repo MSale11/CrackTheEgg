@@ -52,6 +52,8 @@ local GameConfig = {
 		AimRayDistance = 1000,
 		ClientFireInterval = 0.1,
 		TouchWeakspotAssistRadius = 0.35,
+		TracerPoolSize = 64,
+		TracerLifetime = 0.15,
 		AutoFireStatMultiplier = 0.8,
 		AutoFireTickInterval = 0.1,
 	},
@@ -87,6 +89,7 @@ local GameConfig = {
 		TickInterval = 0.1,
 		ProjectileSpeed = 180,
 		ProjectileBaseSize = 0.35,
+		ProjectilePoolSize = 96,
 		ProjectileDPSScale = 0.025,
 		MaxProjectileSize = 1.4,
 		RarityMultipliers = {

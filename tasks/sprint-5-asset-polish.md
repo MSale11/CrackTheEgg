@@ -61,6 +61,16 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [ ] Studio-Test für Join/Rejoin, natürliche Rückkehr, alle Abbruchpfade und unveränderten Menü-/Turret-/Maus-State.
 - [ ] Desktop-/Mobil-/Gamepad-Sichtprüfung und Performance-Messung mit 1/2/4/8 Spielern.
 
+### CH-038 — Object Pooling und bestätigte Hit-Präsentation
+
+- [x] GDD 10.8 mit getrennten Pools für **96 Pet-Projektile, 64 Cannon-Tracer, 8×10 Debris-Fragmente, 32 Impact-Sparks und 24 Damage-Zahlen** umsetzen; Regeln in `docs/pooling_v1.md` dokumentieren.
+- [x] `EffectPoolMath` und `EffectPoolService` mit Active-/Available-Listen, Oldest-Active-Recycling, Tween-Cancel, `Parent = nil`-Release, externem Destroy-Handling und Generation-Tokens gegen späte Callbacks implementieren.
+- [x] Gepoolte Visuals nicht mehr über `Debris:AddItem` oder direkte Destroy-Pfade freigeben; nicht gepoolte Hatch-Reveals und der eine Hatch-Strahl bleiben unverändert.
+- [x] Pet-Impacts unabhängig von visuellem Setup/Reuse weiter serverseitig revalidieren; Cannon-Tracer und Juice-Präsentation fail-safe kapseln, ohne Schaden oder Rewards zu verändern.
+- [x] Impact-Sparks und Damage-Zahlen erst aus bestätigtem `dealt`/`totalDealt` erzeugen; abgelehnte Null-Treffer bleiben ohne Effekt und es gibt keine neuen Remotes oder DataStore-Felder.
+- [x] Drei neue `EffectPoolMath`-Tests für Reuse, Oldest-Active-Cap, Generation-Schutz, Discard und ungültige Limits sowie statische Pooling-Prüfungen ergänzen.
+- [ ] Studio-Sichtprüfung für Reuse unter Last, Damage-Zahlen, Impact-Sparks, Tracer und Debris sowie echte FPS-/Speicher-Messungen mit 1/2/4/8 Spielern.
+
 ## Verifikation CH-030
 
 - [x] 94 Standalone-Tests mit der Luau-CLI, davon vier neue `LeaderboardMath`-Tests.
@@ -105,3 +115,13 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [x] Alle bisherigen Interaktions-, Layout-, Modal-, Rebirth-, Pet-Index-, Leaderboard-, Juice- und Evolution-Prüfungen bestanden.
 - [x] Secret-Scan über alle 15 geänderten/neuen Dateien ohne Befund.
 - [ ] Roblox-Studio-Join-/Rejoin-, Cross-Platform-Input-, Menü-/Turret-State- und Performance-Test; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-038
+
+- [x] 116 Standalone-Tests mit der Luau-CLI, davon drei neue `EffectPoolMath`-Tests.
+- [x] Luau-Syntaxcheck für 73 Source-/Testdateien, Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx` mit 570.200 Bytes und `git diff --check`.
+- [x] 211 Requires in Source/Tests auflösbar, davon 93 skriptrelative Requires; 14 Client-Module und 14 direkte Client-Init-Requires.
+- [x] Pooling-Static-Check: fünf Caps, Oldest-Active-Recycling, Generation-Guards, Tween-/Destroy-Cleanup, getrennte Combat-Pfade und bestätigte `dealt`-Werte.
+- [x] Alle bisherigen Interaktions-, Layout-, Modal-, Rebirth-, Pet-Index-, Leaderboard-, Juice-, Evolutions-, Join-Intro-, Cross-Platform- und Trait-Prüfungen bestanden; `docs/GDD.md` blieb unverändert.
+- [x] Secret-Scan über alle 21 geänderten/neuen CH-038-Dateien ohne Befund.
+- [ ] Roblox-Studio-Sicht-, Reuse-, Speicher- und Performance-Test mit 1/2/4/8 Spielern; in der Linux-Sandbox nicht verfügbar.

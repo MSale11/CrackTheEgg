@@ -62,6 +62,20 @@ local function presentHatchCelebration()
 	end
 end
 
+local function presentHitEffect(position, dealt, kind)
+	if not position or (tonumber(dealt) or 0) <= 0 then
+		return
+	end
+	local sparkOk, sparkErr = pcall(JuiceService.spawnImpactSpark, position, kind)
+	if not sparkOk then
+		warn("[Juice] Impact spark presentation failed: " .. tostring(sparkErr))
+	end
+	local numberOk, numberErr = pcall(JuiceService.spawnDamageNumber, position, dealt, kind)
+	if not numberOk then
+		warn("[Juice] Damage number presentation failed: " .. tostring(numberErr))
+	end
+end
+
 local function setLayerVisible(layerModel, visible)
 	if not layerModel then
 		return
@@ -438,7 +452,7 @@ local function getShatterMultiplier()
 	return TraitMath.getShatterMultiplier(count, TraitConfig)
 end
 
-function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier, isWeakspot, applyTeamTraits)
+function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier, isWeakspot, applyTeamTraits, hitPosition)
 	if not boss or not boss.active then
 		return false, 0
 	end
@@ -447,6 +461,8 @@ function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier,
 		return false, 0
 	end
 	local layer = boss.layers[boss.currentLayer]
+	local target = getTargetInfo()
+	local damagePosition = hitPosition or target and target.layerPosition or bossPosition()
 	local now = os.clock()
 	local damage = baseDamage * shellBreakerMultiplier
 	damage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
@@ -468,10 +484,12 @@ function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier,
 	else
 		broadcastState()
 	end
+	local kind = if isWeakspot then "Weakspot" elseif applyTeamTraits == false then "Receipt" else "Cannon"
+	presentHitEffect(damagePosition, dealt, kind)
 	return true, dealt
 end
 
-function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, layerIndex)
+function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, layerIndex, hitPosition)
 	if not boss or not boss.active or boss.cycleId ~= cycleId or boss.currentLayer ~= layerIndex then
 		return false, 0
 	end
@@ -498,6 +516,8 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
 		return false, 0
 	end
 	local layer = boss.layers[layerIndex]
+	local target = getTargetInfo()
+	local damagePosition = hitPosition or target and target.layerPosition or bossPosition()
 	local now = os.clock()
 	local baseDamage = stats.DamagePerProjectile
 	baseDamage *= RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig)
@@ -535,6 +555,7 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
 	LeaderboardService.recordDamage(player, dealt)
 	if broken then
 		handleLayerBreak(player)
+		presentHitEffect(damagePosition, totalDealt, "Pet")
 		return true, totalDealt
 	end
 	for _, bonus in ipairs(secondaryBonuses) do
@@ -548,11 +569,13 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
 			LeaderboardService.recordDamage(player, secondaryDealt)
 			if secondaryBroken then
 				bonus.target.onBreak()
+				presentHitEffect(damagePosition, totalDealt, "Pet")
 				return true, totalDealt
 			end
 		end
 	end
 	queueBroadcast()
+	presentHitEffect(damagePosition, totalDealt, "Pet")
 	return true, totalDealt
 end
 

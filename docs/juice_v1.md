@@ -43,10 +43,14 @@ Helligkeit und Reichweite stehen pro Element in `JuiceConfig.LayerStyles`. Ein L
 - Debris- und Reveal-Caps begrenzen Partikel beziehungsweise Modelle. Es gibt keine globale TimeScale-Änderung und keine Kamera-Arbeit in effektfreien Frames.
 - Die tatsächlichen **60 FPS auf Mittelklasse-Desktops und 30–45 FPS auf Mobilgeräten** müssen weiterhin in Roblox Studio mit 1/2/4/8 Spielern gemessen werden; die Linux-Sandbox kann das nicht bestätigen.
 
+## Object Pooling und Hit-Effekte
+
+Debris-Bursts verwenden jetzt einen Pool aus maximal **8 Models à 10 Fragmenten** statt eines Destroy-Pfads über `Debris:AddItem`. Getrennte Pools halten außerdem **96 Pet-Projektile, 64 Cannon-Tracer, 32 Impact-Sparks und 24 Damage-Zahlen**. Freigaben brechen Tweens ab und setzen `Parent = nil`; Generation-Tokens verhindern veraltete Freigaben nach Oldest-Active-Recycling. Impact-Sparks und Damage-Zahlen entstehen erst aus bestätigtem `dealt`/`totalDealt` und bleiben von der Combat-Berechnung getrennt. Vollständige Lifecycle-Regeln stehen in [`pooling_v1.md`](pooling_v1.md).
+
 ## Bewusst offene Folgepunkte
 
 - **Audio-Mix:** `assets/generated/README.md` bestätigt, dass das Starterpack keine Sounds und keine Roblox-Asset-IDs enthält. Es werden keine stummen oder vorgetäuschten `Sound`-Instanzen erzeugt. Für Schalen-Aufprall, Kristall-Ping, Weakspot-Chime und Hatch-Fanfare werden noch echte Audio-Assets beziehungsweise freigegebene Asset-IDs und Mix-Regeln benötigt.
 
 ## Verifikation
 
-`tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der Gesamtstand umfasst inzwischen 113 Tests einschließlich der drei `CannonConfig`-Evolutionstests, fünf `JoinIntroMath`-Tests und sechs `CrossPlatformMath`-Tests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.
+`tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der Gesamtstand umfasst inzwischen 116 Tests einschließlich der drei `CannonConfig`-Evolutionstests, fünf `JoinIntroMath`-Tests, sechs `CrossPlatformMath`-Tests und drei `EffectPoolMath`-Tests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.

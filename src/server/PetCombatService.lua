@@ -2,7 +2,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local Debris = game:GetService("Debris")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
@@ -12,6 +11,7 @@ local TraitConfig = require(Shared.TraitConfig)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
+local EffectPoolService = require(script.Parent.EffectPoolService)
 
 local PetCombatService = {}
 local nextShots = {}
@@ -41,46 +41,61 @@ local function spawnProjectile(player, slotIndex, pet, definition, stats, target
 		return
 	end
 	local travelTime = distance / GameConfig.PetCombat.ProjectileSpeed
-	local projectile = Instance.new("Part")
-	projectile.Name = "PetProjectile"
-	projectile.Shape = Enum.PartType.Ball
-	projectile.Size = Vector3.new(stats.ProjectileSize, stats.ProjectileSize, stats.ProjectileSize)
-	projectile.CFrame = CFrame.new(startPosition)
-	projectile.Color = elementColors[definition.Element] or elementColors.Neutral
-	projectile.Material = Enum.Material.Neon
-	projectile.Anchored = true
-	projectile.CanCollide = false
-	projectile.CanQuery = false
-	projectile.CanTouch = false
-	projectile:SetAttribute("OwnerUserId", player.UserId)
-	projectile:SetAttribute("PetUid", pet.uid)
-	projectile:SetAttribute("SlotIndex", slotIndex)
-	projectile:SetAttribute("CycleId", target.cycleId)
-	projectile:SetAttribute("LayerIndex", target.layerIndex)
-	projectile.Parent = TeamService.getWorld()
-
-	local tween = TweenService:Create(
-		projectile,
-		TweenInfo.new(travelTime, Enum.EasingStyle.Linear),
-		{ CFrame = CFrame.new(targetPosition) }
-	)
-	tween:Play()
-	Debris:AddItem(projectile, travelTime + 0.25)
-	task.delay(travelTime, function()
-		if not projectile.Parent then
-			return
+	local entry = nil
+	local generation = nil
+	local visualOk, visualErr = pcall(function()
+		entry = EffectPoolService.acquire("PetProjectile", GameConfig.PetCombat.ProjectilePoolSize, function()
+			local projectile = Instance.new("Part")
+			projectile.Name = "PetProjectile"
+			projectile.Shape = Enum.PartType.Ball
+			projectile.Material = Enum.Material.Neon
+			projectile.Anchored = true
+			projectile.CanCollide = false
+			projectile.CanQuery = false
+			projectile.CanTouch = false
+			return projectile
+		end)
+		if not entry then
+			error("Pet projectile pool unavailable")
 		end
-		projectile:Destroy()
+		generation = entry.Generation
+		local projectile = entry.Instance
+		projectile.Size = Vector3.new(stats.ProjectileSize, stats.ProjectileSize, stats.ProjectileSize)
+		projectile.CFrame = CFrame.new(startPosition)
+		projectile.Color = elementColors[definition.Element] or elementColors.Neutral
+		projectile:SetAttribute("OwnerUserId", player.UserId)
+		projectile:SetAttribute("PetUid", pet.uid)
+		projectile:SetAttribute("SlotIndex", slotIndex)
+		projectile:SetAttribute("CycleId", target.cycleId)
+		projectile:SetAttribute("LayerIndex", target.layerIndex)
+		projectile.Parent = TeamService.getWorld()
+		EffectPoolService.playTween(entry, TweenService:Create(
+			projectile,
+			TweenInfo.new(travelTime, Enum.EasingStyle.Linear),
+			{ CFrame = CFrame.new(targetPosition) }
+		))
+	end)
+	if not visualOk then
+		warn("[PetCombat] Projectile presentation failed: " .. tostring(visualErr))
+		if entry then
+			EffectPoolService.release(entry, generation)
+		end
+	end
+	task.delay(travelTime, function()
 		local ok, err = pcall(
 			HatchPoolService.recordPetShot,
 			player,
 			pet.uid,
 			slotIndex,
 			target.cycleId,
-			target.layerIndex
+			target.layerIndex,
+			targetPosition
 		)
 		if not ok then
 			warn("[PetCombat] Impact rejected: " .. tostring(err))
+		end
+		if entry then
+			EffectPoolService.release(entry, generation)
 		end
 	end)
 end

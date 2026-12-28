@@ -1,6 +1,5 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -12,6 +11,7 @@ local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
 local AssetFactory = require(script.Parent.AssetFactory)
+local EffectPoolService = require(script.Parent.EffectPoolService)
 
 local CannonService = {}
 local lastShots = {}
@@ -28,18 +28,29 @@ local upgradeKeys = {
 
 local function spawnTracer(startPosition, endPosition, isWeakspot, evolutionStage)
 	local distance = (endPosition - startPosition).Magnitude
-	local tracer = Instance.new("Part")
-	tracer.Name = "CannonTracer"
-	tracer.Anchored = true
-	tracer.CanCollide = false
-	tracer.CanQuery = false
+	local entry = EffectPoolService.acquire("CannonTracer", GameConfig.Turret.TracerPoolSize, function()
+		local tracer = Instance.new("Part")
+		tracer.Name = "CannonTracer"
+		tracer.Anchored = true
+		tracer.CanCollide = false
+		tracer.CanQuery = false
+		tracer.CanTouch = false
+		tracer.Material = Enum.Material.Neon
+		return tracer
+	end)
+	if not entry then
+		error("Cannon tracer pool unavailable")
+	end
+	local generation = entry.Generation
+	local tracer = entry.Instance
 	tracer.Size = Vector3.new(0.15, 0.15, distance)
 	tracer.CFrame = CFrame.new((startPosition + endPosition) / 2, endPosition)
 	tracer.Color = if isWeakspot then Color3.fromRGB(248, 113, 113) else AssetFactory.getCannonEvolutionColor(evolutionStage)
-	tracer.Material = Enum.Material.Neon
 	tracer:SetAttribute("CannonEvolution", evolutionStage.Id)
 	tracer.Parent = workspace
-	Debris:AddItem(tracer, 0.15)
+	task.delay(GameConfig.Turret.TracerLifetime, function()
+		EffectPoolService.release(entry, generation)
+	end)
 end
 
 local function hasLineOfSight(player, startPosition, targetPosition, targetModel)
@@ -118,8 +129,11 @@ local function fire(player, payload, automatic)
 	local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
 	local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
 	local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)
-	spawnTracer(muzzle, payload.aimPosition, isWeakspot, evolutionStage)
-	HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot)
+	local tracerOk, tracerErr = pcall(spawnTracer, muzzle, payload.aimPosition, isWeakspot, evolutionStage)
+	if not tracerOk then
+		warn("[Cannon] Tracer presentation failed: " .. tostring(tracerErr))
+	end
+	HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition)
 end
 
 local function upgrade(player, payload)

@@ -91,6 +91,14 @@ Debris entsteht vor dem Löschen der Schale, bleibt 0,15 Sekunden anchored und e
 
 `JuiceClient` verwendet `LayerBroken` für einen additiven 0,15-s-Shake und `HatchResult.revealPosition` für einen 0,9-s-Zoom. Es schreibt keine `CameraMode`-, `CameraType`-, `CameraSubject`-, `MouseBehavior`-, `MouseIconEnabled`- oder `Workspace.TimeScale`-Werte. Geöffnete Menüs verwerfen Effekte, und ohne aktive Effekte kehrt RenderStepped vor dem Kamera-Zugriff zurück. Offline-Rewards erhalten keine neue Projektion und keinen Zoom. Details und Caps stehen in `docs/juice_v1.md`.
 
+## Object Pooling und Hit-Anker
+
+`EffectPoolService` verwaltet getrennte Pools für `PetProjectile` (**96**), `CannonTracer` (**64**), `LayerDebrisBurst` mit `DebrisFragment_1` bis `DebrisFragment_10` (**8 Models = 80 Parts**), `ImpactSpark` (**32**) und `DamageNumberAnchor` mit `DamageNumberGui`/`DamageNumberText` (**24**). Alle sind nicht kollidierend, nicht abfragbar und nicht berührbar. Damage-Anker sind zusätzlich transparent und ihre BillboardGuis auf höchstens 300 Studs sichtbar.
+
+Freigaben brechen zugehörige Tweens ab und setzen `Parent = nil`, ohne die Instanz zu zerstören. Erreicht ein Pool sein Cap, wird der älteste aktive Eintrag wiederverwendet. `entry.Generation` verhindert, dass verzögerte Flug-, Hitstop- oder Fade-Callbacks einen bereits wiederverwendeten Eintrag freigeben; `Destroying` entfernt extern zerstörte Instanzen aus dem Pool. Gepoolte Visuals verwenden keinen `Debris:AddItem`-Pfad mehr.
+
+`presentHitEffect` erzeugt Impact-Spark und Damage-Zahl erst nach serverseitig bestätigtem `dealt` beziehungsweise `totalDealt`. Die internen optionalen `hitPosition`-Parameter sind ausschließlich visuelle Anker und keine Remote-Payloads. Pet-Impacts laufen auch bei visuellem Reuse oder Präsentationsfehler weiter; Cannon-Tracer und Juice-Effekte sind fail-safe gekapselt. Details stehen in `docs/pooling_v1.md`.
+
 ## Join-Intro
 
 `JoinIntroClient` verwendet ausschließlich vorhandene Anker: den eigenen Charakter, `CannonPad_<userId>` mit `Cannon_Pivot` sowie `EggBoss` mit `Boss_CorePetAnchor` unter `Workspace.ColossusHatch-World`. Es erzeugt keine Welt- oder Kamera-Instanzen und benötigt keine zusätzlichen Asset-Anker. Fehlen Charakter, eigene Kanone oder Boss-Anker nach maximal 3 Sekunden, findet kein Kamera-Eingriff statt.
