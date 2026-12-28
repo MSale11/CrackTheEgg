@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
+local CannonConfig = require(Shared.CannonConfig)
 local TurretMath = require(Shared.TurretMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
@@ -416,6 +417,7 @@ end
 
 function TeamService.refreshAfterRebirth(player)
 	local station = stations[player.UserId] or TeamService.createStation(player)
+	TeamService.applyCannonEvolution(player, DataManager.getData(player).cannon.caliber)
 	local visuals = {}
 	for _, descendant in ipairs(station.model:GetDescendants()) do
 		if descendant:GetAttribute("PetUid") ~= nil then
@@ -460,8 +462,16 @@ local function connectSeatedEvent(player, station)
 	end
 end
 
+function TeamService.applyCannonEvolution(player, caliberLevel)
+	local station = stations[player.UserId] or TeamService.createStation(player)
+	local stage = CannonConfig.getEvolutionStage(caliberLevel)
+	AssetFactory.applyCannonEvolution(station.cannonModel, stage)
+	return stage
+end
+
 function TeamService.attachPlayer(player)
 	local station = TeamService.createStation(player)
+	TeamService.applyCannonEvolution(player, DataManager.getData(player).cannon.caliber)
 	connectSeatedEvent(player, station)
 	teleportToStation(player, station)
 	restorePetVisuals(player, station)

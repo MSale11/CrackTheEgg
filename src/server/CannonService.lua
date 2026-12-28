@@ -11,6 +11,7 @@ local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
+local AssetFactory = require(script.Parent.AssetFactory)
 
 local CannonService = {}
 local lastShots = {}
@@ -25,7 +26,7 @@ local upgradeKeys = {
 	AutoFire = "autoFire",
 }
 
-local function spawnTracer(startPosition, endPosition, isWeakspot)
+local function spawnTracer(startPosition, endPosition, isWeakspot, evolutionStage)
 	local distance = (endPosition - startPosition).Magnitude
 	local tracer = Instance.new("Part")
 	tracer.Name = "CannonTracer"
@@ -34,8 +35,9 @@ local function spawnTracer(startPosition, endPosition, isWeakspot)
 	tracer.CanQuery = false
 	tracer.Size = Vector3.new(0.15, 0.15, distance)
 	tracer.CFrame = CFrame.new((startPosition + endPosition) / 2, endPosition)
-	tracer.Color = if isWeakspot then Color3.fromRGB(248, 113, 113) else Color3.fromRGB(250, 204, 21)
+	tracer.Color = if isWeakspot then Color3.fromRGB(248, 113, 113) else AssetFactory.getCannonEvolutionColor(evolutionStage)
 	tracer.Material = Enum.Material.Neon
+	tracer:SetAttribute("CannonEvolution", evolutionStage.Id)
 	tracer.Parent = workspace
 	Debris:AddItem(tracer, 0.15)
 end
@@ -115,7 +117,8 @@ local function fire(player, payload, automatic)
 	local isWeakspot = not automatic and weakspotDistance <= GameConfig.Boss.WeakspotRadius
 	local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
 	local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
-	spawnTracer(muzzle, payload.aimPosition, isWeakspot)
+	local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)
+	spawnTracer(muzzle, payload.aimPosition, isWeakspot, evolutionStage)
 	HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot)
 end
 
@@ -140,6 +143,12 @@ local function upgrade(player, payload)
 		current.coins -= cost
 		current.cannon[key] += 1
 	end)
+	if key == "caliber" then
+		local visualOk, visualErr = pcall(TeamService.applyCannonEvolution, player, data.cannon.caliber)
+		if not visualOk then
+			warn("[Cannon] Evolution presentation failed: " .. tostring(visualErr))
+		end
+	end
 	task.spawn(DataManager.savePlayer, player)
 	return { ok = true, level = data.cannon[key], cost = cost }
 end

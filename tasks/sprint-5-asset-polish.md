@@ -40,10 +40,19 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [ ] Lautstärke, Abstände, gleichzeitige Wiedergabe-Caps und Mix-Regeln mit dem Owner festlegen und erst danach `Sound`-Instanzen implementieren.
 - [ ] Studio-Audio- und Performance-Test mit mehreren gleichzeitigen Layer-Breaks und Hatches.
 
-### CH-033 — Geschütz-Stufen und Join-Intro
+### CH-033 — Caliber-basierte Geschütz-Evolutionsstufen
 
-- [ ] Owner-Metrik für „alle 10 Stufen“ festlegen: Caliber allein oder Summe der Upgrade-Level; aktuelle Maxima sind Caliber 15, FireRate 15 und ShellBreaker 5.
-- [ ] Erst nach dieser Entscheidung Bronze → Stahl → Plasma → Void mit erreichbaren Schwellen, Optik/Glow und Performance-Messung implementieren.
+- [x] Owner-Metrik festlegen: ausschließlich Caliber; FireRate, ShellBreaker, AutoFire, Pets, Rebirths und Client-Angaben beeinflussen die Optik-Stufe nicht.
+- [x] Wegen des GDD-Konflikts zwischen „alle 10 Stufen“ und Caliber-Maxlevel 15 kompakte Owner-Schwellen verwenden: Bronze 1–4, Stahl 5–9, Plasma 10–14, Void 15; Schaden, Kosten und Maxlevel bleiben unverändert.
+- [x] `CannonConfig.EvolutionStages` und `getEvolutionStage` mit deterministischen Grenzen, Farben, Materialien und Lichtwerten sowie drei neuen Unit-Tests ergänzen.
+- [x] Kanonen-Körper, Neon-Glow, normale Tracer und genau einen wiederverwendeten `CannonEvolutionLight` pro Station umsetzen; Weakspot-Tracer bleiben rot.
+- [x] Optik beim Join/Rejoin, nach erfolgreichen Caliber-Käufen und nach dem Rebirth-Reset serverseitig synchronisieren; Upgrade-Präsentation mit Fail-Safe-Protokollierung kapseln.
+- [x] Marktplatz um aktuelle Stufe, Glow-Farbe und nächste Optik-Schwelle ergänzen; Regeln und Anker in `docs/cannon_evolution_v1.md` und den Verträgen dokumentieren.
+- [ ] Studio-Sichtprüfung aller vier Stufen, Wechsel bei Level 5/10/15, Rejoin/Rebirth und Marktplatz-Lesbarkeit.
+- [ ] Performance-Messung mit 1/2/4/8 Spielern gegen 60 FPS Desktop und 30–45 FPS mobil.
+
+### CH-034 — Optionales Join-Intro
+
 - [ ] Den optionalen 1,5-s-Join-Schwenk separat gegen den bestätigten Kamera-/Maus-/Turret-State abstimmen und im Studio abnehmen.
 
 ## Verifikation CH-030
@@ -68,3 +77,14 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [x] Client-Prüfung: additiver CFrame-Shake/Zoom, Modal-Clear, Idle-Return sowie keine Kamera-/Maus-Property- oder TimeScale-Schreibzugriffe.
 - [x] Secret-Scan über alle 18 geänderten/neuen Dateien ohne Befund; `docs/GDD.md` blieb unverändert.
 - [ ] Roblox-Studio-Sicht-, Audio- und Performance-Test; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-033
+
+- [x] 102 Standalone-Tests mit der Luau-CLI, davon drei neue `CannonConfig`-Evolutionstests für Grenzen, Clamping/Maxlevel und zusammenhängende Optik-Styles.
+- [x] Luau-Syntaxcheck für 63 Source-/Testdateien, Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx`, `git diff --check` und unverändertes `docs/GDD.md`.
+- [x] 184 Requires in Source/Tests auflösbar, davon 76 skriptrelative Requires; 12 Client-Module und 11 direkte Client-Init-Requires; gebaute Place 529.289 Bytes.
+- [x] Evolution-Static-Check: vier Stufen mit Schwellen 1–4/5–9/10–14/15, ausschließlich Caliber-Verdrahtung sowie Join-/Upgrade-/Rebirth-Aktualisierung.
+- [x] Visual-Static-Check: sechs Körper- und drei Glow-Part-Namen, ein wiederverwendeter PointLight-Erzeugungspfad, drei Diagnose-Attribute, keine Frame-Schleife und unveränderte Weakspot-Farbe.
+- [x] Alle bisherigen Interaktions-, Layout-, Modal-, Rebirth-, Pet-Index-, Leaderboard- und Juice-Prüfungen bestanden.
+- [x] Secret-Scan über alle 13 geänderten/neuen Dateien ohne Befund.
+- [ ] Roblox-Studio-Sicht-, Rejoin-/Rebirth- und Performance-Test mit 1/2/4/8 Spielern; in der Linux-Sandbox nicht verfügbar.

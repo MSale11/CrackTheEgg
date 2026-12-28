@@ -189,6 +189,24 @@ local function createUpgradeRow(parent, definition, index)
 	local level, cost, currentValue, nextValue = getUpgradeValues(definition)
 	local maxLevel = CannonConfig.MaxLevels[definition.id]
 	local canBuy = cost ~= nil and latestState.coins >= cost and not purchaseInFlight
+	local evolutionStage = if definition.id == "Caliber" then CannonConfig.getEvolutionStage(level) else nil
+	local evolutionColor = if evolutionStage then Color3.new(
+		evolutionStage.GlowColor.R,
+		evolutionStage.GlowColor.G,
+		evolutionStage.GlowColor.B
+	) else nil
+	local displayName = string.format("%s  |  Level %d/%d", definition.displayName, level, maxLevel)
+	local description = definition.description
+	if evolutionStage then
+		displayName = string.format("%s  |  %s", displayName, evolutionStage.Name)
+		local nextStage = if cost then CannonConfig.getEvolutionStage(level + 1) else nil
+		if nextStage and nextStage.Id ~= evolutionStage.Id then
+			description = string.format("%s Nächste Optik: %s ab Level %d.", description, nextStage.Name, nextStage.MinLevel)
+		elseif not cost then
+			description = string.format("%s %s-Endstufe erreicht.", description, evolutionStage.Name)
+		end
+	end
+	local accentColor = evolutionColor or (if definition.id == "AutoFire" then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246))
 	local row = Instance.new("Frame")
 	row.Name = "Upgrade_" .. definition.id
 	row.Size = UDim2.new(1, -8, 0, 112)
@@ -201,7 +219,7 @@ local function createUpgradeRow(parent, definition, index)
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = row
 	local rowStroke = Instance.new("UIStroke")
-	rowStroke.Color = if definition.id == "AutoFire" then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246)
+	rowStroke.Color = accentColor
 	rowStroke.Transparency = 0.45
 	rowStroke.Parent = row
 	local rowGradient = Instance.new("UIGradient")
@@ -215,7 +233,7 @@ local function createUpgradeRow(parent, definition, index)
 	createTextLabel(
 		row,
 		"Name",
-		string.format("%s  |  Level %d/%d", definition.displayName, level, maxLevel),
+		displayName,
 		UDim2.new(0, 12, 0, 7),
 		UDim2.new(1, -160, 0, 25),
 		17,
@@ -225,7 +243,7 @@ local function createUpgradeRow(parent, definition, index)
 	createTextLabel(
 		row,
 		"Description",
-		definition.description,
+		description,
 		UDim2.new(0, 12, 0, 34),
 		UDim2.new(1, -160, 0, 22),
 		13,
@@ -240,7 +258,7 @@ local function createUpgradeRow(parent, definition, index)
 		UDim2.new(1, -160, 0, 23),
 		14,
 		Enum.Font.GothamBold,
-		Color3.fromRGB(39, 229, 242)
+		evolutionColor or Color3.fromRGB(39, 229, 242)
 	)
 	createTextLabel(
 		row,

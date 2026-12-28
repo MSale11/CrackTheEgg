@@ -20,10 +20,68 @@ local CannonConfig = {
 		ShellBreaker = { Base = 200, Exponent = 1.45 },
 		AutoFire = { Base = 0, Exponent = 1.35 },
 	},
+
+	EvolutionStages = {
+		{
+			Id = "Bronze",
+			Name = "Bronze",
+			MinLevel = 1,
+			MaxLevel = 4,
+			BodyColor = { R = 0.69, G = 0.41, B = 0.19 },
+			GlowColor = { R = 1, G = 0.55, B = 0.2 },
+			BodyMaterial = "Metal",
+			LightBrightness = 0.8,
+			LightRange = 12,
+		},
+		{
+			Id = "Stahl",
+			Name = "Stahl",
+			MinLevel = 5,
+			MaxLevel = 9,
+			BodyColor = { R = 0.42, G = 0.48, B = 0.55 },
+			GlowColor = { R = 0.65, G = 0.85, B = 1 },
+			BodyMaterial = "Metal",
+			LightBrightness = 1.4,
+			LightRange = 16,
+		},
+		{
+			Id = "Plasma",
+			Name = "Plasma",
+			MinLevel = 10,
+			MaxLevel = 14,
+			BodyColor = { R = 0.08, G = 0.16, B = 0.28 },
+			GlowColor = { R = 0.1, G = 0.9, B = 1 },
+			BodyMaterial = "SmoothPlastic",
+			LightBrightness = 2.6,
+			LightRange = 22,
+		},
+		{
+			Id = "Void",
+			Name = "Void",
+			MinLevel = 15,
+			MaxLevel = 15,
+			BodyColor = { R = 0.12, G = 0.03, B = 0.2 },
+			GlowColor = { R = 0.65, G = 0.2, B = 1 },
+			BodyMaterial = "Neon",
+			LightBrightness = 4,
+			LightRange = 28,
+		},
+	},
 }
 
 local function clampLevel(level, maxLevel)
 	return math.clamp(math.floor(tonumber(level) or 1), 1, maxLevel)
+end
+
+function CannonConfig.getEvolutionStage(level)
+	local safeLevel = clampLevel(level, CannonConfig.MaxLevels.Caliber)
+	for index = #CannonConfig.EvolutionStages, 1, -1 do
+		local stage = CannonConfig.EvolutionStages[index]
+		if safeLevel >= stage.MinLevel then
+			return stage
+		end
+	end
+	return CannonConfig.EvolutionStages[1]
 end
 
 function CannonConfig.getDamage(level)

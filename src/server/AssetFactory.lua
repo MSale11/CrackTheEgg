@@ -107,6 +107,69 @@ function AssetFactory.createCannon()
 	return model
 end
 
+local cannonBodyParts = {
+	Base = true,
+	Carriage = true,
+	Wheel = true,
+	Barrel = true,
+	BarrelShroud = true,
+	MuzzleBrake = true,
+}
+
+local cannonGlowParts = {
+	WheelHub = true,
+	MuzzleGlow = true,
+	EnergyStrip = true,
+}
+
+local function evolutionColor(color, fallback)
+	if type(color) ~= "table" then
+		return fallback
+	end
+	return Color3.new(color.R, color.G, color.B)
+end
+
+function AssetFactory.getCannonEvolutionColor(stage)
+	return evolutionColor(type(stage) == "table" and stage.GlowColor or nil, C.Cyan)
+end
+
+function AssetFactory.applyCannonEvolution(model, stage)
+	if not model or type(stage) ~= "table" then
+		return nil
+	end
+	local bodyColor = evolutionColor(stage.BodyColor, C.Blue)
+	local glowColor = AssetFactory.getCannonEvolutionColor(stage)
+	local bodyMaterial = Enum.Material[stage.BodyMaterial] or Enum.Material.Metal
+	for _, descendant in ipairs(model:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			if cannonBodyParts[descendant.Name] then
+				descendant.Color = bodyColor
+				descendant.Material = bodyMaterial
+			elseif cannonGlowParts[descendant.Name] then
+				descendant.Color = glowColor
+				descendant.Material = Enum.Material.Neon
+			end
+		end
+	end
+	local muzzleGlow = model:FindFirstChild("MuzzleGlow", true)
+	if muzzleGlow then
+		local light = muzzleGlow:FindFirstChild("CannonEvolutionLight")
+		if not light then
+			light = Instance.new("PointLight")
+			light.Name = "CannonEvolutionLight"
+			light.Parent = muzzleGlow
+		end
+		light.Color = glowColor
+		light.Brightness = stage.LightBrightness
+		light.Range = stage.LightRange
+		light.Enabled = true
+	end
+	model:SetAttribute("CannonEvolution", stage.Id)
+	model:SetAttribute("CannonEvolutionMinLevel", stage.MinLevel)
+	model:SetAttribute("CannonEvolutionMaxLevel", stage.MaxLevel)
+	return stage
+end
+
 function AssetFactory.createEggShell(layer, scale)
 	local model = Instance.new("Model")
 	model.Name = "ShellLayer_" .. tostring(layer) .. "_Model"

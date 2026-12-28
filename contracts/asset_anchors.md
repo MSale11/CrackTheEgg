@@ -26,6 +26,14 @@
 
 Jedes Slot-Modell repliziert `SlotModel = true`, `SlotIndex`, `OwnerUserId`, `VisualScale`, `Unlocked` und `UnlockText`. `Unlocked` wird aus den serverseitig gespeicherten Daten abgeleitet; `UnlockText` kommt aus derselben `GameConfig` wie die Freischaltprüfung. Ein besetztes Pet-Modell heißt `PetVisual_<petUid>` und repliziert zusätzlich `PetUid`, `PetId`, `PetRarity`, `PetTier`, `PetVariant`, optional `PetTrait`, `SlotIndex`, `OwnerUserId`, `PetDPS`, `PetDamage` und `PetAttackInterval`. Der Client nutzt diese Attribute für sein lokales Tooltip; dafür ist kein zusätzlicher Remote erforderlich. Eigene leere Slots haben kein `PetVisual`, zeigen aber trotzdem Slotnummer, Status und Freischaltbedingung. Equip, Unequip, Hatch und Unlock aktualisieren die Slot-Attribute beziehungsweise Pet-Modelle serverseitig. `PetSlotPrompt` liegt an der sichtbaren Slot-Basis, verwendet **E**, Gamepad **X**, `ClickablePrompt = true` und 8 Studs Reichweite; `ActionText` wechselt zwischen „Pet einsetzen“, „Pet verwalten“ und „Sockel ansehen“. Nur die Eigentümer-UserId darf den Sockel öffnen.
 
+## Geschütz-Evolutionsstufen
+
+`CannonConfig.getEvolutionStage` leitet die Optik ausschließlich aus `cannon.caliber` ab: **Bronze 1–4, Stahl 5–9, Plasma 10–14, Void 15**. Die kompakten Schwellen sind eine owner-freigegebene Slice-Ergänzung zu GDD 6.8; Caliber-Maxlevel, Schaden und Kosten bleiben unverändert. `TeamService.applyCannonEvolution` aktualisiert die eigene Kanone beim Join/Rejoin, nach einem erfolgreichen Caliber-Kauf und nach dem Rebirth-Reset. FireRate, ShellBreaker, AutoFire und Client-Payloads verändern die Stufe nicht.
+
+`AssetFactory.applyCannonEvolution` verwendet die vorhandenen Teile `Base`, `Carriage`, `Wheel`, `Barrel`, `BarrelShroud` und `MuzzleBrake` für Körperfarbe/Material sowie `WheelHub`, `MuzzleGlow` und `EnergyStrip` für Neon-Glow. `Cannon_Pivot` und `Cannon_Muzzle` bleiben unveränderte Anker. Unter `MuzzleGlow` existiert genau ein wiederverwendeter `PointLight` namens `CannonEvolutionLight`; Farbe, Helligkeit und Reichweite kommen aus der aktiven Stufe. Das Kanonenmodell repliziert `CannonEvolution`, `CannonEvolutionMinLevel` und `CannonEvolutionMaxLevel`.
+
+Normale `CannonTracer` verwenden die Stufen-Glow-Farbe und das Attribut `CannonEvolution`; Weakspot-Tracer bleiben rot und die Lebensdauer bleibt 0,15 Sekunden. Es gibt keine zusätzliche Licht- oder Effekt-Schleife pro Frame. Der Marktplatz zeigt aktuelle Stufe, Glow-Farbe und nächste Schwelle aus demselben Shared-Config. Details und Styles stehen in `docs/cannon_evolution_v1.md`.
+
 ## Boss-Arena
 
 | Name | Typ | Pflicht / Bedeutung |
