@@ -8,6 +8,7 @@ local CannonConfig = require(Shared.CannonConfig)
 local TurretMath = require(Shared.TurretMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
+local InventoryMath = require(Shared.InventoryMath)
 local FormationMath = require(Shared.FormationMath)
 local StationLayoutMath = require(Shared.StationLayoutMath)
 local TraitConfig = require(Shared.TraitConfig)
@@ -319,6 +320,7 @@ local function getInventorySnapshot(player)
 		equippedCount = equippedCount,
 		inventoryCount = #pets - equippedCount,
 		coins = data.coins,
+		eggs = InventoryMath.getEggSnapshot(data, EggTiers, GameConfig.Coop.MaxTier),
 		totalHatches = data.totalHatches,
 		rebirths = data.rebirths,
 	}

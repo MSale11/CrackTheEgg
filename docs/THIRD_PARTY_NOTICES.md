@@ -10,9 +10,9 @@
 
 ### Verwendung in diesem Projekt
 
-`src/client/GameHudClient.lua` ist eine **eigenständige Luau-Umsetzung**, die von der öffentlichen Produktbeschreibung und dem gewünschten dunklen, animierten HUD-Stil inspiriert ist. Es wurden **keine Originaldateien, Modelle, Texturen oder Skripte des Kits kopiert oder importiert**. Die sieben im Asset genannten Skripte, `HUDConfig`, Produkt-/Game-Pass-IDs und die fremde automatische Datenspeicherung werden nicht verwendet.
+`src/client/GameHudClient.lua` und `src/client/HudShellClient.lua` sind **eigenständige Luau-Umsetzungen**, die von der öffentlichen Produktbeschreibung und allgemeinen HUD-/Navigationsideen inspiriert sind. Es wurden **keine Originaldateien, Modelle, Texturen oder Skripte des Kits kopiert oder importiert**. Die sieben im Asset genannten Skripte, `HUDConfig`, Produkt-/Game-Pass-IDs und die fremde automatische Datenspeicherung werden nicht verwendet.
 
-Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, kompakte Aktionsleiste, Shop-Darstellung, Einstellungen, Animationen und Toasts. Permanente Navigationsmenüs und Vorteilskarten sind nicht Bestandteil der reduzierten Standardansicht. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung.
+Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, linke Navigation, Toolbar, Shop-Darstellung, Einstellungen, Animationen und Toasts. Vorteilskarten sind nicht Bestandteil der Standardansicht. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung; die neuen Quest-Tabs sind ausdrücklich deaktivierte Platzhalter und keine Übernahme fremder Reward-Systeme.
 
 Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhandenen server-autoritären Remotes und DataManager-Logik dieses Repositories abgesichert.
 
@@ -27,8 +27,8 @@ Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhan
 
 ### Abgrenzung und Verwendung
 
-Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: dunkle Panels, farbige Kopfleisten, kräftige Akzentfarben, konturierte Schrift und kompakte Karten. Die Umsetzungen in `src/client/GameHudClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette und eigene prozedurale Roblox-UI-Instanzen.
+Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: kräftige Cartoon-Farben, dunkle Konturen, farbige Verläufe, große Icons, Tabs und Karten-Raster. Die Umsetzungen in `src/client/GameHudClient.lua`, `src/client/HudShellClient.lua`, `src/client/InventoryClient.lua`, `src/client/PetIndexClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette, prozedurale Text-Icons und eigene Roblox-UI-Instanzen.
 
-Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Pet-Index, Tooltips, Turret-HUD und F3-Debug verwenden denselben eigenständigen Stil; keine Pack-Dateien oder Runtime-Asset-IDs werden dafür geladen.
+Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Collection, Quests, Tooltips, Turret-HUD und F3-Debug verwenden denselben eigenständigen Stil; keine Pack-Dateien oder Runtime-Asset-IDs werden dafür geladen.
 
 **Credit:** Simulator GUI Pack by **Vexyron_PluginDev** als Stilreferenz; die Implementierung in diesem Repository ist eigenständig.

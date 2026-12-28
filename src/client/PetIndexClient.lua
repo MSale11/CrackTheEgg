@@ -5,6 +5,8 @@ local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local InterfaceShellMath = require(Shared.InterfaceShellMath)
+local RebirthConfig = require(Shared.RebirthConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
@@ -23,6 +25,9 @@ local claimInFlight = false
 local initialized = false
 local render = nil
 local applySnapshot = nil
+local activeTab = 1
+local tabButtons = {}
+local tabList = nil
 
 local reasonMessages = {
 	InvalidData = "Index-Daten sind derzeit nicht verfügbar.",
@@ -208,6 +213,118 @@ local function createMilestoneRow(parent, milestone, index)
 	end)
 end
 
+local function getCollectionTabState(tabIndex)
+	return InterfaceShellMath.getCollectionTabState(
+		tabIndex,
+		latestSnapshot and latestSnapshot.rebirths or 0,
+		RebirthConfig.MaxRebirths
+	)
+end
+
+local function updateTabButtons()
+	for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do
+		local button = tabButtons[tabIndex]
+		if button then
+			local state = getCollectionTabState(tabIndex)
+			local selected = activeTab == tabIndex
+			if tabIndex == 1 then
+				button.Text = "PETS"
+			elseif state.State == "Locked" then
+				button.Text = string.format("R%d · OFF", state.Rebirth)
+			else
+				button.Text = string.format("R%d · BALD", state.Rebirth)
+			end
+			button.BackgroundColor3 = if not state.Unlocked then Color3.fromRGB(71, 85, 105) elseif selected then Color3.fromRGB(59, 130, 246) elseif state.State == "Placeholder" then Color3.fromRGB(124, 58, 237) else UIStyleClient.Colors.PanelLight
+			button.TextColor3 = if state.Unlocked and selected then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted
+			button.Active = state.Unlocked
+			button.Selectable = state.Unlocked
+			button.AutoButtonColor = false
+			local stroke = button:FindFirstChildOfClass("UIStroke")
+			if stroke and GuiService.SelectedObject ~= button then
+				stroke.Color = if selected and state.Unlocked then UIStyleClient.Colors.Cyan else UIStyleClient.Colors.Outline
+			end
+		end
+	end
+end
+
+local function setActiveTab(tabIndex)
+	local state = getCollectionTabState(tabIndex)
+	if activeTab == tabIndex or not state.Unlocked then
+		return
+	end
+	activeTab = tabIndex
+	list.CanvasPosition = Vector2.zero
+	updateTabButtons()
+	if render then
+		render()
+	end
+	if tabIndex == 1 then
+		setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
+	else
+		setStatus(string.format("Rebirth %d ist freigeschaltet · historische Sammlungs-Daten werden noch nicht gespeichert.", state.Rebirth))
+	end
+	if UserInputService.GamepadEnabled then
+		GuiService.SelectedObject = tabButtons[tabIndex] or closeButton
+	end
+end
+
+local function createTabButton(parent, tabIndex)
+	local button = Instance.new("TextButton")
+	button.Name = "Tab_Collection_" .. tostring(tabIndex)
+	button.Size = UDim2.new(0, 92, 1, 0)
+	button.BackgroundColor3 = UIStyleClient.Colors.PanelLight
+	button.BorderSizePixel = 0
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 11
+	button.TextColor3 = UIStyleClient.Colors.Muted
+	button.TextStrokeColor3 = UIStyleClient.Colors.Outline
+	button.TextStrokeTransparency = 0.1
+	button.LayoutOrder = tabIndex
+	button.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 9)
+	corner.Parent = button
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = UIStyleClient.Colors.Outline
+	stroke.Thickness = 3
+	stroke.Parent = button
+	tabButtons[tabIndex] = button
+	button.Activated:Connect(function()
+		setActiveTab(tabIndex)
+	end)
+	return button
+end
+
+local function renderRebirthPlaceholder()
+	local state = getCollectionTabState(activeTab)
+	summaryLabel.Text = string.format("REBIRTH %d · TAB FREIGESCHALTET · KEIN HISTORISCHER SNAPSHOT", state.Rebirth or activeTab - 1)
+	createSection(list, "REBIRTH-SAMMLUNG · DEAKTIVER DATEN-PLATZHALTER", 0)
+	local row = createRow(list, "RebirthPlaceholder", 116, 1, UIStyleClient.Colors.Purple)
+	createTextLabel(
+		row,
+		"Name",
+		"Noch keine historischen Sammlungs-Daten",
+		UDim2.new(0, 12, 0, 10),
+		UDim2.new(1, -24, 0, 28),
+		17,
+		Enum.Font.GothamBold,
+		UIStyleClient.Colors.Text
+	)
+	createTextLabel(
+		row,
+		"Details",
+		string.format(
+			"Rebirth %d schaltet diesen Tab frei. Das aktuelle Save enthält aber keine Snapshots früherer Runden; es werden keine Funde erfunden. Die echte persistente Sammlung bleibt im Pets-Tab verfügbar.",
+			state.Rebirth or activeTab - 1
+		),
+		UDim2.new(0, 12, 0, 42),
+		UDim2.new(1, -24, 0, 60),
+		12,
+		Enum.Font.Gotham,
+		UIStyleClient.Colors.Muted
+	)
+end
+
 local function renderContent()
 	if not list or not latestSnapshot then
 		return
@@ -219,6 +336,10 @@ local function renderContent()
 	layout.Padding = UDim.new(0, 7)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = list
+	if activeTab ~= 1 then
+		renderRebirthPlaceholder()
+		return
+	end
 	summaryLabel.Text = string.format(
 		"Sammlung %d / %d (%d %%) · Rebirth-Fortschritt %d / %d (%d %%)",
 		latestSnapshot.collectionCount,
@@ -294,6 +415,7 @@ local function renderContent()
 end
 
 render = function()
+	updateTabButtons()
 	renderContent()
 	if panel then
 		UIStyleClient.styleRenderedTree(panel)
@@ -309,6 +431,10 @@ function applySnapshot(snapshot)
 	for _, pet in ipairs(snapshot.pets) do
 		latestPetLookup[pet.petId] = pet
 	end
+	if not getCollectionTabState(activeTab).Unlocked then
+		activeTab = 1
+	end
+	updateTabButtons()
 	updateWall(snapshot)
 	if panel and panel.Visible then
 		render()
@@ -342,8 +468,13 @@ local function setOpen(open)
 		panel.Visible = true
 		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
 		GuiService.SelectedObject = closeButton
-		setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
 		render()
+		if activeTab == 1 then
+			setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
+		else
+			local state = getCollectionTabState(activeTab)
+			setStatus(string.format("Rebirth %d ist freigeschaltet · historische Sammlungs-Daten werden noch nicht gespeichert.", state.Rebirth))
+		end
 		task.spawn(refreshSnapshot)
 		return
 	end
@@ -377,7 +508,7 @@ local function createInterface()
 	panel.Active = true
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.new(0.5, 0, 0.5, 0)
-	panel.Size = UDim2.new(0.94, 0, 0.88, 0)
+	panel.Size = UDim2.new(0.94, 0, 0.92, 0)
 	panel.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
 	panel.BackgroundTransparency = 0.04
 	panel.BorderSizePixel = 0
@@ -393,7 +524,7 @@ local function createInterface()
 	local sizeConstraint = Instance.new("UISizeConstraint")
 	sizeConstraint.MaxSize = Vector2.new(850, 650)
 	sizeConstraint.Parent = panel
-	local title = createTextLabel(panel, "Title", "PET-INDEX", UDim2.new(0, 18, 0, 12), UDim2.new(1, -90, 0, 34), 24, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
+	local title = createTextLabel(panel, "Title", "COLLECTION", UDim2.new(0, 18, 0, 12), UDim2.new(1, -90, 0, 34), 24, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
 	title.TextYAlignment = Enum.TextYAlignment.Center
 	closeButton = Instance.new("TextButton")
 	closeButton.Name = "Close"
@@ -416,18 +547,38 @@ local function createInterface()
 	createTextLabel(
 		panel,
 		"Rules",
-		"5 / E / Esc / B: schließen · Persistente Sammlung + Rebirth-Fortschritt · Duplikate bleiben im Inventar",
-		UDim2.new(0, 18, 0, 82),
+		"5/E/Esc/B: schließen · Pets: echte persistente Sammlung · R1–R10: nach Rebirth freigeschaltet, Verlauf derzeit Platzhalter",
+		UDim2.new(0, 18, 0, 80),
 		UDim2.new(1, -36, 0, 22),
-		12,
+		11,
 		Enum.Font.Gotham,
 		Color3.fromRGB(148, 163, 184)
 	)
-	statusLabel = createTextLabel(panel, "Status", "", UDim2.new(0, 18, 0, 106), UDim2.new(1, -36, 0, 26), 12, Enum.Font.GothamBold, Color3.fromRGB(165, 180, 252))
+	statusLabel = createTextLabel(panel, "Status", "", UDim2.new(0, 18, 0, 104), UDim2.new(1, -36, 0, 24), 11, Enum.Font.GothamBold, Color3.fromRGB(165, 180, 252))
+	tabList = Instance.new("ScrollingFrame")
+	tabList.Name = "CollectionTabs"
+	tabList.Position = UDim2.new(0, 12, 0, 132)
+	tabList.Size = UDim2.new(1, -24, 0, 38)
+	tabList.BackgroundColor3 = UIStyleClient.Colors.Background
+	tabList.BackgroundTransparency = 0.15
+	tabList.BorderSizePixel = 0
+	tabList.ScrollBarThickness = 4
+	tabList.AutomaticCanvasSize = Enum.AutomaticSize.X
+	tabList.CanvasSize = UDim2.new()
+	tabList.Parent = panel
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabLayout.Padding = UDim.new(0, 6)
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabLayout.Parent = tabList
+	for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do
+		createTabButton(tabList, tabIndex)
+	end
+	updateTabButtons()
 	list = Instance.new("ScrollingFrame")
 	list.Name = "PetIndexList"
-	list.Position = UDim2.new(0, 12, 0, 138)
-	list.Size = UDim2.new(1, -24, 1, -150)
+	list.Position = UDim2.new(0, 12, 0, 178)
+	list.Size = UDim2.new(1, -24, 1, -190)
 	list.BackgroundColor3 = Color3.fromRGB(2, 6, 23)
 	list.BackgroundTransparency = 0.2
 	list.BorderSizePixel = 0

@@ -138,7 +138,7 @@ Das Ergebnis erbt den gemeinsamen `trait` und erhält das höchste `tier` sowie 
 { ok = boolean, inventory = InventorySnapshot?, reason = string? }
 ```
 
-Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich abgeleiteter Kampfwerte.
+Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich abgeleiteter Kampfwerte und des read-only `eggs`-Arrays für den Backpack-Tab. Die Ei-Zeilen werden serverseitig aus `DataManager` und `EggTiers` in Tier-Reihenfolge abgeleitet; der Request verändert keine Bestände oder Auswahl und das DataStore-Schema bleibt unverändert.
 
 ### `RequestState` — RemoteFunction
 
@@ -405,12 +405,21 @@ Jeder eigene `Slot_01` bis `Slot_10` besitzt einen `PetSlotPrompt` an seiner sic
     equippedCount = number,
     inventoryCount = number,
     coins = number,
+    eggs = {
+        {
+            eggId = string,
+            displayName = string,
+            tier = number,
+            count = number,
+            submitted = boolean,
+        },
+    },
     totalHatches = number,
     rebirths = number,
 }
 ```
 
-Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung, erfolgreicher Fusion, Rebirth und Monetarisierungs-Refresh gesendet. `damage` ist der Schaden pro Projektil vor Rebirth-, DoubleDamage-, Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock. `availableSlots` enthält die tatsächliche normale plus verifizierte Pass-Verfügbarkeit, während `unlockedSlots` ausschließlich den gratis Fortschritt bezeichnet.
+Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung, erfolgreicher Fusion, Rebirth und Monetarisierungs-Refresh gesendet. `damage` ist der Schaden pro Projektil vor Rebirth-, DoubleDamage-, Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock. `availableSlots` enthält die tatsächliche normale plus verifizierte Pass-Verfügbarkeit, während `unlockedSlots` ausschließlich den gratis Fortschritt bezeichnet. `eggs` enthält alle acht aktiven Egg-Tiers mit nichtnegativem ganzzahligem `count` und kennzeichnet über `submitted` den aktuell eingereichten Egg. Das Feld dient ausschließlich der Backpack-Anzeige; es gibt weiterhin keine Quest-Währung, Items oder Werkzeuge in diesem Snapshot.
 
 ### `LayerBroken` — RemoteEvent
 

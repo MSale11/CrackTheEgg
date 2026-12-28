@@ -3,17 +3,17 @@ local GuiService = game:GetService("GuiService")
 local UIStyleClient = {}
 
 local C = {
-	Background = Color3.fromRGB(5, 8, 18),
-	Panel = Color3.fromRGB(20, 27, 38),
-	PanelLight = Color3.fromRGB(38, 48, 64),
+	Background = Color3.fromRGB(12, 10, 28),
+	Panel = Color3.fromRGB(31, 27, 68),
+	PanelLight = Color3.fromRGB(68, 52, 120),
 	Cyan = Color3.fromRGB(45, 200, 255),
 	Purple = Color3.fromRGB(173, 93, 255),
 	Gold = Color3.fromRGB(255, 205, 74),
 	Green = Color3.fromRGB(74, 222, 128),
 	Red = Color3.fromRGB(255, 91, 97),
 	Text = Color3.fromRGB(255, 255, 255),
-	Muted = Color3.fromRGB(184, 196, 214),
-	Outline = Color3.fromRGB(226, 232, 240),
+	Muted = Color3.fromRGB(203, 213, 225),
+	Outline = Color3.fromRGB(17, 17, 27),
 }
 
 local styledButtons = setmetatable({}, { __mode = "k" })
@@ -61,8 +61,8 @@ local function styleStroke(instance, normalizeColors)
 	if stroke.Name == "SelectionFocusStroke" then
 		return
 	end
-	stroke.Thickness = 2
-	stroke.Transparency = 0.08
+	stroke.Thickness = 3
+	stroke.Transparency = 0
 	stroke.Enabled = true
 	if normalizeColors and not isDynamicStyleInstance(instance) then
 		stroke.Color = C.Outline
@@ -114,7 +114,7 @@ local function accentForButton(button)
 end
 
 local function styleButton(button, normalizeColors)
-	ensureCorner(button, 5)
+	ensureCorner(button, 10)
 	button.BorderSizePixel = 0
 	styleText(button, true)
 	styleStroke(button, normalizeColors)
@@ -131,7 +131,7 @@ local function styleFrame(frame, normalizeColors)
 	if frame.Name == "AccentHeader" or not frame:FindFirstChildOfClass("UIStroke") then
 		return
 	end
-	ensureCorner(frame, 6)
+	ensureCorner(frame, 12)
 	frame.BorderSizePixel = 0
 	styleStroke(frame, normalizeColors)
 	if normalizeColors and not styledFrames[frame] and not isDynamicStyleInstance(frame) then
@@ -143,7 +143,7 @@ local function styleFrame(frame, normalizeColors)
 end
 
 local function styleScrollingFrame(frame, normalizeColors)
-	ensureCorner(frame, 6)
+	ensureCorner(frame, 12)
 	frame.BorderSizePixel = 0
 	if normalizeColors then
 		frame.BackgroundColor3 = C.Background
@@ -167,7 +167,7 @@ function UIStyleClient.stylePanel(panel, accent, includeHeader)
 	panel.BackgroundColor3 = C.Panel
 	panel.BackgroundTransparency = 0.02
 	panel.BorderSizePixel = 0
-	ensureCorner(panel, 6)
+	ensureCorner(panel, 12)
 	styleStroke(panel, true)
 	styleGradient(panel, C.PanelLight, C.Panel, true)
 	if includeHeader ~= false then

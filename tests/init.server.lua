@@ -18,6 +18,8 @@ local InitGuard = require(Shared.InitGuard)
 local TraitConfig = require(Shared.TraitConfig)
 local TraitMath = require(Shared.TraitMath)
 local MenuInputMath = require(Shared.MenuInputMath)
+local InterfaceShellMath = require(Shared.InterfaceShellMath)
+local InventoryMath = require(Shared.InventoryMath)
 local FormationMath = require(Shared.FormationMath)
 local StationLayoutMath = require(Shared.StationLayoutMath)
 local RebirthConfig = require(Shared.RebirthConfig)
@@ -45,6 +47,8 @@ local FusionMathSpec = require(script:WaitForChild("FusionMath.spec"))
 local InitGuardSpec = require(script:WaitForChild("InitGuard.spec"))
 local TraitMathSpec = require(script:WaitForChild("TraitMath.spec"))
 local MenuInputMathSpec = require(script:WaitForChild("MenuInputMath.spec"))
+local InterfaceShellMathSpec = require(script:WaitForChild("InterfaceShellMath.spec"))
+local InventoryMathSpec = require(script:WaitForChild("InventoryMath.spec"))
 local FormationMathSpec = require(script:WaitForChild("FormationMath.spec"))
 local StationLayoutMathSpec = require(script:WaitForChild("StationLayoutMath.spec"))
 local RebirthMathSpec = require(script:WaitForChild("RebirthMath.spec"))
@@ -69,6 +73,8 @@ local suites = {
 	{ name = "InitGuard", tests = InitGuardSpec.run(InitGuard) },
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
 	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },
+	{ name = "InterfaceShellMath", tests = InterfaceShellMathSpec.run(InterfaceShellMath) },
+	{ name = "InventoryMath", tests = InventoryMathSpec.run(InventoryMath, EggTiers, GameConfig) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath) },
 	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig) },
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },

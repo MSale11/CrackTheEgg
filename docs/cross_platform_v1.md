@@ -24,12 +24,14 @@ Die Tastenbelegung ist ein dokumentierter Slice-Standard:
 
 Die Zahlentasten schließen ihr jeweils zugeordnetes offenes Menü auch bei GUI-Verarbeitung. Beim Öffnen gilt weiterhin `not gameProcessed`. `MarketplaceClient.toggleNearby` wird jetzt vom HUD und vom Hotkey gemeinsam verwendet. Fusion, Rebirth und Pet-Index bleiben optional über ihre vorhandenen `InitGuard`-Blöcke initialisiert. Serverseitige Aktions-, Distanz-, Coins- und Fortschrittsprüfungen bleiben unverändert; die Hotkeys erzeugen keine neuen Remotes oder Payloads.
 
-## Reduzierte Aktionsleiste und kompaktes HUD
+## UI-Shell und kompaktes HUD
 
-- Die Standardansicht besitzt keine permanenten seitlichen Navigations-, Vorteils- oder Debug-Fenster. `ActionDock` bündelt unten zentriert **Inventar**, **Marktplatz**, **Menü** und eine einzeilige Auto-Statusanzeige.
-- Die Einstellung **Kompaktes HUD** blendet `ActionDock` aus. Im kompakten Modus erscheint der kleine Button `CompactNavigation` mit **MENÜ** und stellt die Leiste durch `settings.Compact = false` wieder her.
-- Während eines gültigen Turret-Sitzes blendet `applyActionVisibility` sowohl `ActionDock` als auch `CompactNavigation` aus. Coins, Boss-HP, Turret-HUD und modale Menüs bleiben unverändert.
-- Der separate `InventoryToggle` ist ausgeblendet; das Inventar wird über die Aktionsleiste, **1/I/Y** oder einen Pet-Sockel geöffnet. `SliceDebugClient` ist standardmäßig unsichtbar und wird optional mit **F3** eingeblendet.
+- `HudShellClient` bündelt links **Backpack**, **Collection**, **Quests · bald** und **Shop**. Unten mittig liegt die `ToolToolbar` mit Auto-Status und fünf deaktivierten Werkzeug-Platzhaltern; unten rechts öffnet **Options** die vorhandenen Einstellungen.
+- Die Einstellung **Kompaktes HUD** blendet `MainNavigation`, `ToolToolbar` und `Options` aus. Im kompakten Modus erscheint `CompactNavigation` mit **MENÜ** und stellt sie durch `settings.Compact = false` wieder her.
+- Während eines gültigen Turret-Sitzes blendet `applyActionVisibility` Navigation, Toolbar, Options und `CompactNavigation` aus. Coins, der deaktivierte Quest-Währungsplatzhalter, Boss-HP, Turret-HUD und modale Menüs bleiben unverändert.
+- Options ist oberhalb der Toolbar und Toasts oberhalb von Options positioniert, damit sich die Bereiche auf schmalen Viewports nicht überdecken. Die linke Navigation skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln über `UIScale` und ein `ViewportSize`-Signal.
+- Der separate `InventoryToggle` bleibt ausgeblendet; das Inventar wird über **Backpack**, **1/I/Y** oder einen Pet-Sockel geöffnet. `SliceDebugClient` ist standardmäßig unsichtbar und wird optional mit **F3** eingeblendet.
+- Die sichtbaren Tool-Slots **1–5** sind deaktiviert und besitzen keine Input-Handler. Die vorhandenen Hotkeys **1 Inventar, 2 Markt, 3 Fusion, 4 Rebirth, 5 Index** bleiben deshalb unverändert; eine echte Werkzeug-Belegung ist ein separater System-Schritt.
 - Die Einstellung gilt nur für die aktuelle Client-Session.
 
 ## Gamepad-Fokusmarkierung

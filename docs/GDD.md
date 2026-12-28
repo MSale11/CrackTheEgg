@@ -31,7 +31,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 5. **Co-op-Brütpool-Identität:** Spieler legen Eier in einen gemeinsamen Brütslot; der gewichtete Durchschnitt macht jedes Lobby-Gefühl dynamisch und sozial.
 6. **Vom 0-Pet-Solo zum 10-Slot-Squad:** Die sichtbare Transformation von einer einsamen Kanone zu einem feuernden 10-Pet-Arsenal ist der zentrale Machtzuwachs.
 7. **Fairness-Versprechen:** Alle 10 Slots, alle Eggs und die Fusionen sind ohne Robux erspielbar; Geld kauft Komfort, Geschwindigkeit, Schutz vor Down-Averaging und Optik.
-8. **Tonalität & Stil:** Buntes, kontrastreiches Stylized-Low-Poly mit starken Neon-/Glow-Akzenten für Risse, Weakspots und Rarity-Explosionen.
+8. **Tonalität & Stil:** Buntes, kontrastreiches Stylized-Low-Poly mit starken Neon-/Glow-Akzenten für Risse, Weakspots und Rarity-Explosionen. Die owner-freigegebene UI-Shell überträgt diesen Anspruch mit kräftigen Cartoon-Verläufen, dunklen Konturen, großen prozeduralen Icons und klar lesbaren Tabs auf das HUD.
 9. **Modularität für Live-Ops:** Neue Egg-Tiers, Schalen-Typen, Traits und zeitlich begrenzte Event-Eier lassen sich rein über Konfig-Tabellen (`EggTiers.lua`) nachschieben.
 10. **Unique Selling Proposition (USP):** Die Kombination aus aktivem Geschütz-Weakspot-Aiming, mehrschichtiger Boss-Zerstörung und gemeinsamem Egg-Durchschnitt hebt das Spiel klar ab.
 
@@ -157,6 +157,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 8. **Pet-Pooling:** Objekt-Pooling für Projektile, Funken und Damage-Zahlen.
 9. **Logging & Telemetry:** Präfix-Logs (`[HatchPool]`, `[Cannon]`, `[Receipt]`) + Funnel-Events.
 10. **Fail-Safe Defaults:** Sicherer Fallback bei fehlenden Assets oder DataStore-Ausfällen.
+11. **Sprint-Update – UI-Shell:** `HudShellClient` ergänzt die linke Navigation für Backpack, Collection, Quests und Shop, eine ToolToolbar mit fünf deaktivierten Slots sowie Options unten rechts. Backpack nutzt echte Pet-/Ei-Daten; Collection nutzt die persistente Sammlung und schaltet R1–R10 nach Rebirth frei. Historische Rebirth-Daten, Quests, Items, Werkzeuge und die neue Quest-Währung bleiben ausdrücklich deaktivierte Platzhalter ohne neue Remotes oder DataStore-Migration. Details und offene Abnahme stehen in `docs/ui_shell_v1.md`.
 
 ## 11. Release-Checkliste & Sprint-Reihenfolge (v1.0)
 
