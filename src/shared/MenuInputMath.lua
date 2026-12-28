@@ -21,4 +21,8 @@ function MenuInputMath.shouldConfigureSeat(suspended)
 	return suspended ~= true
 end
 
+function MenuInputMath.shouldCorrectModalValue(activeMenu, currentValue, expectedValue)
+	return activeMenu ~= nil and currentValue ~= expectedValue
+end
+
 return MenuInputMath

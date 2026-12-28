@@ -87,6 +87,15 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] Drei Unit-Tests decken zentrierte Einzelreihe, Reihenbreite/Stationsabstand und ungültige Slot-Indizes ab; eine zusätzliche Layout-Prüfung kontrolliert Slot-, Stations-, Fusions- und Boss-Geometrie.
 - [ ] Studio-Sichtprüfung für alle zehn Sockel, Prompt-Erreichbarkeit, Fusionslab-Zugang, Bossgröße, Weakspot und Kanonenzielung.
 
+### CH-029 — Harte modale Maus-/Kamera-Sperre
+
+- [x] Die eigene Layer `ColossusHatchModalInput` mit `DisplayOrder = 35` und vollflächigem `ModalInputBlocker` fängt Klick-Eingaben unter Inventar, Einstellungen, Marktplatz und Fusionslab ab.
+- [x] Property-Listener auf `MouseBehavior`, `MouseIconEnabled`, `CameraMode` und `CameraType` korrigieren externe Änderungen nur während eines aktiven Menüs; es gibt bewusst keine Every-Frame-Schleife.
+- [x] Vor der Snapshot-Rückgabe werden sämtliche Modal-Listener getrennt, damit der vorherige Turret-/Gameplay-Zustand wiederhergestellt werden kann.
+- [x] `[ColossusHatch] Menu opened/closed` sowie `[ColossusHatch] Modal input corrected` protokollieren Ist-Werte und jede Korrektur für die weitere Studio-Diagnose.
+- [x] Ein fünfter `MenuInputMath`-Test deckt die Korrekturbedingung für aktive und geschlossene Menüs ab.
+- [ ] Studio-Test mit Output-Protokoll: Inventar und Marktplatz öffnen, Maus frei bewegen, Figur/Kamera kontrollieren, schließen und Prüfen, ob eine Korrektur-Logzeile erscheint.
+
 ## Verifikation CH-021
 
 - [x] 54 Standalone-Tests mit der Luau-CLI.
@@ -139,3 +148,13 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] 118 Requires in Source/Tests auflösbar, davon 47 skriptrelative Requires; 8 Client-Module und 7 direkte Client-Init-Requires.
 - [x] Rechnerische Layout-Prüfung: 117,02 Studs Reihenbreite, 2,98 Studs Stationsabstand, keine Slot-/Stations-/Fusions-Überschneidungen, Fusionslab innerhalb der Hauptplattform sowie 150 Studs Ei-Breite auf 180 Studs Bossplattform und Ei-Mitte Y = 123,5.
 - [ ] Roblox-Studio-Sicht- und Interaktionstest; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-029
+
+- [x] 72 Standalone-Tests mit der Luau-CLI, davon fünf `MenuInputMath`-Tests.
+- [x] Luau-Syntaxcheck für 44 Source-/Testdateien und `git diff --check`.
+- [x] Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx`.
+- [x] 118 Requires in Source/Tests auflösbar, davon 47 skriptrelative Requires; 8 Client-Module und 7 direkte Client-Init-Requires.
+- [x] Statische Modal-Prüfung: Blocker-Layer 35, vollflächiger aktiver Blocker, vier Property-Listener, Listener-Trennung vor Snapshot-Restore, kein Frame-Loop sowie Diagnose-Logs in der gebauten Place.
+- [x] Bestehende Layout- und Interaktionsprüfungen weiterhin erfolgreich.
+- [ ] Roblox-Studio-Test mit echtem Mausverhalten und Output-Protokoll; in der Linux-Sandbox nicht verfügbar.

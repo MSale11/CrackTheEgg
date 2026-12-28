@@ -49,6 +49,13 @@ function MenuInputMathSpec.run(MenuInputMath)
 		assertEqual(MenuInputMath.shouldConfigureSeat(true), false)
 	end
 
+	function tests.modalProtectionCorrectsOnlyDuringActiveMenu()
+		assertEqual(MenuInputMath.shouldCorrectModalValue("Inventory", "LockCenter", "Default"), true)
+		assertEqual(MenuInputMath.shouldCorrectModalValue("Inventory", "Default", "Default"), false)
+		assertEqual(MenuInputMath.shouldCorrectModalValue(nil, "LockCenter", "Default"), false)
+		assertEqual(MenuInputMath.shouldCorrectModalValue("Marketplace", false, true), true)
+	end
+
 	return tests
 end
 

@@ -8,6 +8,8 @@ Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload
 
 Solange ein Menü aktiv ist, bindet der Manager **E**, **Esc** und Gamepad **B** über `ContextActionService` und gibt `Enum.ContextActionResult.Sink` zurück. Der konsumierte Tastendruck löst daher keinen Welt-Prompt, Turret-Absteig oder Schuss aus. `TurretClient` blockiert während der Suspendierung zusätzlich Sitzkamera, Fadenkreuz, Feuern und Absteigen; ein währenddessen geänderter Sitzstatus wird beim Schließen nachgezogen. Die bereits vorhandenen Turret-Snapshots bleiben davon unberührt.
 
+Zusätzlich erzeugt der Manager die eigene Layer `ColossusHatchModalInput` mit `DisplayOrder = 35` und einem vollflächigen, aktiven `ModalInputBlocker`. Sie liegt über Turret HUD (30), aber unter Inventar (40), Einstellungen (45), Marktplatz (50) und Fusionslab (55). Property-Listener auf `MouseBehavior`, `MouseIconEnabled`, `CameraMode` und `CameraType` korrigieren externe Änderungen nur solange `activeMenu` gesetzt ist; es gibt keine RenderStepped-/Heartbeat-Schleife. Vor der Snapshot-Rückgabe werden diese Listener getrennt. `[ColossusHatch] Menu opened/closed` und `[ColossusHatch] Modal input corrected` protokollieren die tatsächlichen Werte für die Studio-Diagnose.
+
 ## Client -> Server
 
 ### `FireCannon` — RemoteEvent

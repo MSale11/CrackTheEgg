@@ -14,6 +14,9 @@ local activeMenu = nil
 local interfaceState = nil
 local closeHandlers = {}
 local closeActionBound = false
+local modalGui = nil
+local modalBlocker = nil
+local modalConnections = {}
 
 local function getCameraContext()
 	local camera = workspace.CurrentCamera
@@ -75,6 +78,118 @@ local function restoreInterfaceInput()
 	TurretClient.setInterfaceProtectionSuspended(false)
 end
 
+local function setModalBlockerVisible(visible)
+	if not modalGui then
+		modalGui = Instance.new("ScreenGui")
+		modalGui.Name = "ColossusHatchModalInput"
+		modalGui.ResetOnSpawn = false
+		modalGui.IgnoreGuiInset = true
+		modalGui.DisplayOrder = 35
+		modalGui.Parent = player:WaitForChild("PlayerGui")
+		modalBlocker = Instance.new("Frame")
+		modalBlocker.Name = "ModalInputBlocker"
+		modalBlocker.Size = UDim2.new(1, 0, 1, 0)
+		modalBlocker.BackgroundTransparency = 1
+		modalBlocker.BorderSizePixel = 0
+		modalBlocker.Active = true
+		modalBlocker.Visible = false
+		modalBlocker.Parent = modalGui
+	end
+	modalBlocker.Visible = visible == true
+end
+
+local function disconnectModalProtection()
+	for _, connection in ipairs(modalConnections) do
+		connection:Disconnect()
+	end
+	modalConnections = {}
+end
+
+local function protectModalProperty(getValue, setValue, expectedValue)
+	return function()
+		local currentValue = getValue()
+		if MenuInputMath.shouldCorrectModalValue(activeMenu, currentValue, expectedValue) then
+			print(string.format(
+				"[ColossusHatch] Modal input corrected for %s: %s -> %s",
+				tostring(activeMenu),
+				tostring(currentValue),
+				tostring(expectedValue)
+			))
+			setValue(expectedValue)
+		end
+	end
+end
+
+local function connectModalProtection()
+	disconnectModalProtection()
+	local function connect(instance, property, getValue, setValue, expectedValue)
+		local connection = instance:GetPropertyChangedSignal(property):Connect(
+			protectModalProperty(getValue, setValue, expectedValue)
+		)
+		table.insert(modalConnections, connection)
+	end
+	connect(
+		UserInputService,
+		"MouseBehavior",
+		function()
+			return UserInputService.MouseBehavior
+		end,
+		function(value)
+			UserInputService.MouseBehavior = value
+		end,
+		Enum.MouseBehavior.Default
+	)
+	connect(
+		UserInputService,
+		"MouseIconEnabled",
+		function()
+			return UserInputService.MouseIconEnabled
+		end,
+		function(value)
+			UserInputService.MouseIconEnabled = value
+		end,
+		true
+	)
+	connect(
+		player,
+		"CameraMode",
+		function()
+			return player.CameraMode
+		end,
+		function(value)
+			player.CameraMode = value
+		end,
+		Enum.CameraMode.Classic
+	)
+	local camera = workspace.CurrentCamera
+	if camera then
+		connect(
+			camera,
+			"CameraType",
+			function()
+				return camera.CameraType
+			end,
+			function(value)
+				camera.CameraType = value
+			end,
+			Enum.CameraType.Custom
+		)
+	end
+end
+
+local function logInputState(action, menuName)
+	local camera = workspace.CurrentCamera
+	print(string.format(
+		"[ColossusHatch] Menu %s: %s | CameraMode=%s | CameraType=%s | MouseBehavior=%s | MouseIconEnabled=%s",
+		action,
+		tostring(menuName),
+		tostring(player.CameraMode),
+		tostring(camera and camera.CameraType),
+		tostring(UserInputService.MouseBehavior),
+		tostring(UserInputService.MouseIconEnabled)
+	))
+end
+
 local function handleCloseAction(_, inputState)
 	if inputState == Enum.UserInputState.Begin and activeMenu then
 		local menuName = activeMenu
@@ -131,8 +246,11 @@ function MenuInputClient.open(menuName)
 	end
 	interfaceState = captureInterfaceState()
 	activeMenu = nextMenu
-	bindCloseAction()
+	connectModalProtection()
 	releaseInterfaceInput()
+	setModalBlockerVisible(true)
+	bindCloseAction()
+	logInputState("opened", menuName)
 	return true
 end
 
@@ -142,9 +260,14 @@ function MenuInputClient.close(menuName)
 		return false
 	end
 	activeMenu = nextMenu
+	disconnectModalProtection()
+	if modalBlocker then
+		modalBlocker.Visible = false
+	end
 	unbindCloseAction()
 	restoreInterfaceInput()
 	GuiService.AutoSelectGuiEnabled = false
+	logInputState("closed", menuName)
 	return true
 end
 
