@@ -345,6 +345,11 @@ local function updateSlotAttributes(player, station)
 	local data = DataManager.getData(player)
 	for slotIndex, slotModel in pairs(station.slotModels) do
 		local isUnlocked = PetCombatMath.isSlotUnlocked(data, slotIndex, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+		local equippedUid = data.slots.equipped[slotIndex] or data.slots.equipped[tostring(slotIndex)]
+		local hologram = slotModel:FindFirstChild("SlotHologram", true)
+		if hologram then
+			hologram.Visible = equippedUid == nil
+		end
 		slotModel:SetAttribute("Unlocked", isUnlocked)
 		local unlockText = if isUnlocked and slotIndex > (tonumber(data.slots.unlocked) or 0)
 			then "Team-Slots-Pass aktiv"
@@ -352,7 +357,6 @@ local function updateSlotAttributes(player, station)
 		slotModel:SetAttribute("UnlockText", unlockText)
 		local prompt = slotModel:FindFirstChild("PetSlotPrompt", true)
 		if prompt then
-			local equippedUid = data.slots.equipped[slotIndex] or data.slots.equipped[tostring(slotIndex)]
 			prompt.ActionText = if equippedUid then "Pet verwalten" elseif isUnlocked then "Pet einsetzen" else "Sockel ansehen"
 			prompt.ObjectText = string.format("Pet-Sockel %d", slotIndex)
 		end

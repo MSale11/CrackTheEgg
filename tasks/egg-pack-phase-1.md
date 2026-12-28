@@ -21,8 +21,9 @@ Owner-Entscheidungen: **acht echte Ei-Modelle mit den Exportnamen Commun/Rare/Gl
 - [x] IndexWall für 53 Einträge als kompaktes Raster mit maximal 18 Spalten und drei Reihen umgesetzt; aktive Meilensteine nutzen 42 Animals, die persistente Sammlung bleibt 53.
 - [x] Die aktuelle Boss-Schicht steht als eigenes, zentriertes Label unabhängig vom HP-Füllstand direkt auf dem Healthbar; Ei-Name und Tier bleiben im Titel.
 - [x] Die sieben dekorativen `Crack_…`-/`CrackBranch…`-Balken ab Schicht 2 entfernt; Weakspot-Anker, Energy-Nodes und echte Layer-Break-Debris-/Hitstop-Effekte bleiben erhalten.
+- [x] Das dekorative `SlotHologram` wird bei gespeicherter Slot-Belegung ausgeblendet und beim Ablegen wieder eingeblendet; Pet-Positionen und Gameplay-Anker bleiben unverändert.
 - [x] Sieben `EggTiers`-, sieben `AnimalCatalog`-, ein zusätzlicher Tier-8-, ein Turret-Server- und ein Legacy-Index-Test registriert; Gesamtstand 148 Tests.
-- [x] 83 Luau-Dateien, gezielter Analyzer, 291 Requires ohne fehlende Ziele, statischer Merge-/Export-Abgleich und Rojo-Build mit 703.110 Bytes erfolgreich geprüft.
+- [x] 83 Luau-Dateien, gezielter Analyzer, 291 Requires ohne fehlende Ziele, statischer Merge-/Export-Abgleich und Rojo-Build mit 703.241 Bytes erfolgreich geprüft.
 
 ## Offene Abnahme
 
@@ -30,6 +31,7 @@ Owner-Entscheidungen: **acht echte Ei-Modelle mit den Exportnamen Commun/Rare/Gl
 - [ ] Alle acht Ei-Meshes, Texturen, HUD-Namen, Layer-Unterkanten, Core-Anker und Weakspots in Roblox Studio sichtprüfen.
 - [ ] IndexWall-Raster, Legacy-Kennzeichnung und Claims bei 42 aktiven Animals sowie die persistente 53er-Sammlung in Studio prüfen.
 - [ ] Alle 42 Animal-Meshes und Varianten auf Darstellung, Ausrichtung, Sockelgröße und Tooltip prüfen.
+- [ ] SlotHologram in Studio prüfen: leerer Slot sichtbar, besetzter Slot unsichtbar sowie Unequip, Auto-Equip, Rebirth und Rejoin ohne Überlappung.
 - [ ] Migration mit einem echten vorhandenen DataStore und Rejoin einschließlich Legacy-Pets testen.
 - [ ] Echte Hatches aus jedem der acht Pools sowie Fusion und Auto-Equip mit Animal-IDs in Studio testen.
 - [ ] Instance Count, Speicher und FPS mit 1/2/4/8 Spielern auf Desktop und Mobile messen.
