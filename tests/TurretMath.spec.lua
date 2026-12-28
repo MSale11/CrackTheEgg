@@ -60,6 +60,17 @@ function TurretMathSpec.run(TurretMath)
 		assertEqual(TurretMath.isDismountComplete(nil, nil), true)
 	end
 
+	function tests.seatStateAcceptsEitherRobloxSeatIndicator()
+		local seat = {}
+		local humanoid = {}
+		assertEqual(TurretMath.isSeatedAtSeat(seat, humanoid, seat, humanoid), true)
+		assertEqual(TurretMath.isSeatedAtSeat(seat, nil, seat, humanoid), true)
+		assertEqual(TurretMath.isSeatedAtSeat(nil, humanoid, seat, humanoid), true)
+		assertEqual(TurretMath.isSeatedAtSeat(nil, nil, seat, humanoid), false)
+		assertEqual(TurretMath.isSeatedAtSeat({}, {}, seat, humanoid), false)
+		assertEqual(TurretMath.isSeatedAtSeat(seat, humanoid, nil, humanoid), false)
+	end
+
 	return tests
 end
 

@@ -45,6 +45,13 @@ function TurretMath.isDismountComplete(seatPart, occupant)
 	return seatPart == nil and occupant == nil
 end
 
+function TurretMath.isSeatedAtSeat(seatPart, occupant, expectedSeat, expectedHumanoid)
+	if expectedSeat == nil or expectedHumanoid == nil then
+		return false
+	end
+	return seatPart == expectedSeat or occupant == expectedHumanoid
+end
+
 function TurretMath.evaluateToggle(distance, maxDistance, isSeated, occupiedByOther)
 	if isSeated then
 		return "stand"

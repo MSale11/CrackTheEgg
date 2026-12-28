@@ -1,6 +1,6 @@
 # Rebirth v1 — owner-freigegebener Slice-Stand
 
-Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema bleibt **v1**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet.
+Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist **v2**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere v1-Daten werden migriert.
 
 ## Voraussetzung und Kosten
 
@@ -27,7 +27,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Alle Pets einschließlich Varianten und Traits werden gelöscht.
 - Alle Equipment-Zuordnungen in `slots.equipped` werden geleert.
 - Kanone: `caliber = 1`, `fireRate = 1`, `shellBreaker = 1`, `autoFire = 0`.
-- Eier: genau `3 Common Eggs` aus `GameConfig.StartingEggs`; andere Ei-Bestände werden entfernt.
+- Eier: genau `3 Commun Eggs` (`BasicEgg`) aus `GameConfig.StartingEggs`; andere Ei-Bestände werden entfernt.
 - `submittedEggId = GameConfig.StarterEggId`.
 - `autoRefill = true`.
 - Pet-Index: `petIndex.progress` und `petIndex.claimed` werden geleert, damit Meilensteine und Beispiel-Belohnungen erneut erspielt werden können.
@@ -77,7 +77,7 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebir
 
 ## Station und Bestätigungsfenster
 
-- Native `RebirthStation` bei `GameConfig.RebirthStation.Position = { X = -145, Y = 0, Z = 40 }`, symmetrisch zum Fusionslab.
+- Native `RebirthStation` bei `GameConfig.RebirthStation.Position = { X = -83.15, Y = 0, Z = 54.45 }`, symmetrisch zum Fusionslab auf dem 3/4-Service-Kreis.
 - `RebirthPrompt` an `RebirthConsole` unterstützt **E**, **Gamepad X** und Touch über `ClickablePrompt`, mit 8 Studs Reichweite.
 - `RebirthStationUI` verwendet **DisplayOrder 56**, ein aktives Panel und den zentralen `MenuInputClient`. Maus, Kamera und Turret-Suspendierung folgen damit dem bestätigten Modal-System.
 - Das Fenster zeigt Anforderungen, aktuelle/nächste Boni sowie Reset- und Behalten-Listen. Ein erster Klick schärft die Bestätigung, erst ein zweiter sendet `Rebirth`.

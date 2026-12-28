@@ -114,17 +114,28 @@ local function createBossVisual()
 	local model = Instance.new("Model")
 	model.Name = "EggBoss"
 	model:SetAttribute("VisualMultiplier", GameConfig.Boss.VisualMultiplier)
+	local egg = boss.eggId and EggTiers.getEgg(boss.eggId) or nil
+	if egg then
+		model:SetAttribute("EggId", egg.Id)
+		model:SetAttribute("EggTier", egg.Tier)
+		model:SetAttribute("EggName", egg.DisplayName)
+		model:SetAttribute("EggStyle", egg.Style)
+		model:SetAttribute("EggModel", egg.ModelName or "Procedural")
+	end
 	boss.layerModels = {}
 	local center = bossPosition()
 	for index in ipairs(boss.layers) do
 		local baseScale = GameConfig.Boss.BaseLayerScale - (index - 1) * GameConfig.Boss.LayerScaleStep
 		local scale = baseScale * GameConfig.Boss.VisualMultiplier
-		local layerModel = AssetFactory.createEggShell(index, scale)
+		local layerModel = AssetFactory.createEggShell(index, scale, egg)
 		layerModel.Parent = model
-		local layerCenter = Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + 2.05 * scale, center.Z)
+		local shellHeight = layerModel:GetAttribute("ShellHeight") or 4.1
+		local layerCenter = Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + shellHeight / 2 * scale, center.Z)
 		layerModel:PivotTo(CFrame.new(layerCenter))
 		boss.layerModels[index] = layerModel
 	end
+	local firstLayer = boss.layerModels[1]
+	model:SetAttribute("AssetStatus", firstLayer and firstLayer:GetAttribute("AssetStatus") or "ProceduralPlaceholder")
 	local core = Instance.new("Part")
 	core.Name = "Boss_CorePetAnchor"
 	core.Size = Vector3.new(0.5, 0.5, 0.5)
@@ -240,9 +251,15 @@ local function getStateForPlayer(player)
 	local target = getTargetInfo()
 	local layer = boss and boss.layers[boss.currentLayer]
 	local poolResult = if boss then HatchMath.calculatePool(boss.participants, GameConfig.Coop) else HatchMath.calculatePool(buildEntries(), GameConfig.Coop)
+	local egg = EggTiers.getEgg(data.submittedEggId)
+	if boss and boss.eggId then
+		egg = EggTiers.getEgg(boss.eggId)
+	end
 	return {
 		cycleId = boss and boss.cycleId or 0,
 		active = boss ~= nil and boss.active,
+		eggId = egg and egg.Id or GameConfig.StarterEggId,
+		eggName = egg and egg.DisplayName or "",
 		tier = boss and boss.tier or GameConfig.Coop.MinTier,
 		layer = boss and boss.currentLayer or 0,
 		layerCount = boss and #boss.layers or 0,
@@ -682,6 +699,7 @@ function HatchPoolService.startCycle()
 		cycleId = cycleCounter,
 		active = true,
 		transitioning = false,
+		eggId = tierConfig.EggId,
 		tier = poolResult.effectiveTier,
 		layers = layers,
 		layerModels = {},

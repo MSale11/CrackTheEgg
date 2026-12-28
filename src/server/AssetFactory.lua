@@ -1,4 +1,54 @@
+local AssetService = game:GetService("AssetService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local EggTiers = require(Shared.EggTiers)
+
 local AssetFactory = {}
+local meshPartCache = {}
+local surfaceAppearanceCache = {}
+
+local function meshPartFromAsset(assetId)
+	local cached = meshPartCache[assetId]
+	if cached ~= nil then
+		return if cached then cached:Clone() else nil
+	end
+	local ok, result = pcall(function()
+		return AssetService:CreateMeshPartAsync(Content.fromUri(assetId))
+	end)
+	if not ok then
+		meshPartCache[assetId] = false
+		warn("[AssetFactory] Mesh fallback for " .. assetId .. ": " .. tostring(result))
+		return nil
+	end
+	meshPartCache[assetId] = result
+	return result:Clone()
+end
+
+local function surfaceAppearanceFromAsset(cacheKey, content)
+	local cached = surfaceAppearanceCache[cacheKey]
+	if cached ~= nil then
+		return if cached then cached:Clone() else nil
+	end
+	local ok, result = pcall(function()
+		return AssetService:CreateSurfaceAppearanceAsync(content)
+	end)
+	if not ok and content.TexturePack then
+		ok, result = pcall(function()
+			return AssetService:CreateSurfaceAppearanceAsync({
+				ColorMap = content.ColorMap,
+				RoughnessMap = content.RoughnessMap,
+			})
+		end)
+	end
+	if not ok then
+		surfaceAppearanceCache[cacheKey] = false
+		warn("[AssetFactory] SurfaceAppearance fallback for " .. cacheKey .. ": " .. tostring(result))
+		return nil
+	end
+	surfaceAppearanceCache[cacheKey] = result
+	return result:Clone()
+end
 
 local C = {
 	Navy = Color3.fromRGB(23, 35, 60),
@@ -211,26 +261,138 @@ function AssetFactory.applyCannonSkin(model, skin)
 	return skin
 end
 
-function AssetFactory.createEggShell(layer, scale)
-	local model = Instance.new("Model")
-	model.Name = "ShellLayer_" .. tostring(layer) .. "_Model"
-	local shellColor = if layer == 1 then C.Gold elseif layer == 2 then C.IceDark else C.Purple
-	local accent = if layer == 1 then C.Orange elseif layer == 2 then C.Cyan else C.Magenta
-	local shell = ball(model, "ShellLayer_" .. tostring(layer), Vector3.new(2.5, 4.1, 2.5), Vector3.zero, shellColor, Enum.Material.Metal, 0.12)
-	ring(model, 1.12, -0.45, 12, 0.18, accent)
-	if layer >= 2 then
-		local cracks = {
+local eggStyles = {
+	Commun = { Shell = C.Cream, Accent = C.Green, Core = C.GreenDark, Pattern = "Spots", PatternAccent = C.GreenDark },
+	Rare = { Shell = C.IceDark, Accent = C.Cyan, Core = C.Blue, Pattern = "Waves", PatternAccent = C.White },
+	Glace = { Shell = C.White, Accent = C.Ice, Core = C.IceDark, Pattern = "Crystals", PatternAccent = C.IceDark },
+	Epique = { Shell = C.Gold, Accent = C.Orange, Core = C.Red, Pattern = "Flames", PatternAccent = C.Orange },
+	Lave = { Shell = C.Rock, Accent = C.Orange, Core = C.Navy, Pattern = "Lava", PatternAccent = C.Orange },
+	Legendaire = { Shell = C.Pink, Accent = C.Magenta, Core = C.Red, Pattern = "Hearts", PatternAccent = C.White },
+	Mythique = { Shell = C.Purple, Accent = C.Gold, Core = C.Navy, Pattern = "Stars", PatternAccent = C.Gold },
+	Galaxie = { Shell = C.Navy, Accent = C.Purple, Core = C.Black, Pattern = "Galaxy", PatternAccent = C.Cyan },
+}
+
+local function patternPart(model, shape, size, cframe, color, material)
+	local instance = part(model, "EggPattern", shape, size, cframe, color, material or Enum.Material.SmoothPlastic, 0, false)
+	instance.CanQuery = false
+	instance.CanTouch = false
+	instance:SetAttribute("BaseCanQuery", false)
+	return instance
+end
+
+local function patternBall(model, size, position, color, material)
+	return patternPart(model, Enum.PartType.Ball, size, CFrame.new(position), color, material)
+end
+
+local function patternBlock(model, size, cframe, color, material)
+	return patternPart(model, Enum.PartType.Block, size, cframe, color, material)
+end
+
+local function patternWedge(model, size, cframe, color, material)
+	local instance = wedge(model, "EggPattern", size, cframe, color, material or Enum.Material.SmoothPlastic, 0, false)
+	instance.CanQuery = false
+	instance.CanTouch = false
+	instance:SetAttribute("BaseCanQuery", false)
+	return instance
+end
+
+local function applyEggPattern(model, style)
+	local color = style.PatternAccent
+	if style.Pattern == "Spots" then
+		local positions = {
+			Vector3.new(-0.55, 0.85, 1.10),
+			Vector3.new(0.45, 1.15, 1.12),
+			Vector3.new(-0.20, 0.25, 1.30),
+			Vector3.new(0.60, -0.25, 1.15),
+			Vector3.new(-0.55, -0.85, 1.05),
+			Vector3.new(0.15, -1.25, 1.10),
+		}
+		for index, position in ipairs(positions) do
+			local size = 0.16 + 0.03 * (index % 3)
+			patternBall(model, Vector3.new(size, size, 0.08), position, color)
+		end
+	elseif style.Pattern == "Waves" then
+		for index = 0, 4 do
+			local x = (index - 2) * 0.42
+			local y = 0.55 + (index % 2) * 0.25
+			patternBlock(model, Vector3.new(0.42, 0.10, 0.08), CFrame.new(x, y, 1.30), color, Enum.Material.Neon)
+			patternBlock(model, Vector3.new(0.30, 0.10, 0.08), CFrame.new(x + 0.18, y - 0.18, 1.30), color, Enum.Material.Neon)
+		end
+	elseif style.Pattern == "Crystals" or style.Pattern == "Flames" then
+		for index = 0, 4 do
+			local side = index - 2
+			local height = if style.Pattern == "Crystals" then 0.55 else 0.68
+			patternWedge(model, Vector3.new(0.26, height, 0.18), CFrame.new(side * 0.35, 0.35 + 0.18 * (index % 2), 1.25) * CFrame.Angles(0.15 * side, 0, 0.20 * side), color, Enum.Material.Neon)
+		end
+	elseif style.Pattern == "Lava" then
+		local positions = {
 			Vector3.new(-0.65, 0.75, 1.12),
 			Vector3.new(-0.35, 0.15, 1.30),
 			Vector3.new(-0.55, -0.35, 1.35),
 			Vector3.new(-0.10, -0.90, 1.38),
 			Vector3.new(0.25, -1.45, 1.25),
 		}
-		for index, position in ipairs(cracks) do
-			block(model, "Crack_" .. tostring(index), Vector3.new(0.10, 0.42, 0.08), position, C.Navy, Enum.Material.SmoothPlastic)
+		for index, position in ipairs(positions) do
+			patternBlock(model, Vector3.new(0.10, 0.48, 0.08), CFrame.new(position) * CFrame.Angles(0, 0, 0.35 * (index % 2 * 2 - 1)), color, Enum.Material.Neon)
 		end
-		block(model, "CrackBranchA", Vector3.new(0.55, 0.08, 0.08), Vector3.new(-0.05, 0.05, 1.34), C.Navy, Enum.Material.SmoothPlastic)
-		block(model, "CrackBranchB", Vector3.new(0.45, 0.08, 0.08), Vector3.new(-0.35, -0.75, 1.30), C.Navy, Enum.Material.SmoothPlastic)
+	elseif style.Pattern == "Hearts" then
+		for _, position in ipairs({ Vector3.new(-0.45, 0.75, 1.25), Vector3.new(0.35, -0.15, 1.30), Vector3.new(0, -1.0, 1.20) }) do
+			patternBall(model, Vector3.new(0.20, 0.20, 0.10), position + Vector3.new(-0.10, 0.08, 0), color)
+			patternBall(model, Vector3.new(0.20, 0.20, 0.10), position + Vector3.new(0.10, 0.08, 0), color)
+			patternBlock(model, Vector3.new(0.26, 0.26, 0.08), CFrame.new(position + Vector3.new(0, -0.10, 0)) * CFrame.Angles(0, 0, math.pi / 4), color)
+		end
+	elseif style.Pattern == "Stars" then
+		for _, position in ipairs({ Vector3.new(-0.45, 0.75, 1.25), Vector3.new(0.40, 0.20, 1.30), Vector3.new(-0.20, -0.65, 1.30), Vector3.new(0.35, -1.20, 1.15) }) do
+			for rotation = 0, 2 do
+				patternBlock(model, Vector3.new(0.38, 0.10, 0.08), CFrame.new(position) * CFrame.Angles(0, 0, rotation * math.pi / 4), color, Enum.Material.Neon)
+			end
+		end
+	elseif style.Pattern == "Galaxy" then
+		for index = 0, 9 do
+			local angle = index * math.pi * 2 / 10
+			local size = 0.10 + 0.03 * (index % 3)
+			patternBall(model, Vector3.new(size, size, 0.08), Vector3.new(math.cos(angle) * 0.85, math.sin(angle) * 1.35, 1.12 + 0.18 * (index % 2)), color, Enum.Material.Neon)
+		end
+	end
+end
+
+local function importedEggShell(model, layer, egg)
+	local shell = meshPartFromAsset(egg.MeshId)
+	if not shell then
+		return nil
+	end
+	shell.Name = "ShellLayer_" .. tostring(layer)
+	shell.Size = Vector3.new(egg.ShellSize[1], egg.ShellSize[2], egg.ShellSize[3])
+	shell.CFrame = CFrame.new(Vector3.zero)
+	shell.TextureContent = Content.fromUri(egg.TextureId)
+	shell.Color = C.White
+	shell.Material = Enum.Material.SmoothPlastic
+	shell.Transparency = 0
+	shell.Anchored = true
+	shell.CanCollide = false
+	shell.CanQuery = true
+	shell.CanTouch = true
+	shell:SetAttribute("BaseTransparency", 0)
+	shell:SetAttribute("BaseCanQuery", true)
+	shell.Parent = model
+	return shell
+end
+
+function AssetFactory.createEggShell(layer, scale, egg)
+	local model = Instance.new("Model")
+	model.Name = "ShellLayer_" .. tostring(layer) .. "_Model"
+	local style = egg and eggStyles[egg.Style] or nil
+	local shellColor = if style then (if layer == 1 then style.Shell elseif layer == 2 then style.Accent else style.Core) else (if layer == 1 then C.Gold elseif layer == 2 then C.IceDark else C.Purple)
+	local accent = if style then style.PatternAccent else (if layer == 1 then C.Orange elseif layer == 2 then C.Cyan else C.Magenta)
+	local imported = egg and egg.MeshId and egg.TextureId and egg.ShellSize or nil
+	local shell = if imported then importedEggShell(model, layer, egg) else nil
+	if not shell then
+		imported = nil
+		shell = ball(model, "ShellLayer_" .. tostring(layer), Vector3.new(2.5, 4.1, 2.5), Vector3.zero, shellColor, Enum.Material.Metal, 0.12)
+	end
+	ring(model, 1.12, -0.45, 12, 0.18, accent)
+	if style and not imported then
+		applyEggPattern(model, style)
 	end
 	if layer == 2 then
 		for index = 0, 4 do
@@ -249,6 +411,15 @@ function AssetFactory.createEggShell(layer, scale)
 		end
 	end
 	anchor(model, "Boss_WeakspotAnchor", Vector3.new(0, 0, 1.35))
+	if egg then
+		model:SetAttribute("EggId", egg.Id)
+		model:SetAttribute("EggTier", egg.Tier)
+		model:SetAttribute("EggName", egg.DisplayName)
+		model:SetAttribute("EggStyle", egg.Style)
+		model:SetAttribute("EggModel", egg.ModelName or "Procedural")
+		model:SetAttribute("AssetStatus", if imported then "ImportedMesh" else "ProceduralPlaceholder")
+	end
+	model:SetAttribute("ShellHeight", if imported then egg.ShellSize[2] else 4.1)
 	model.PrimaryPart = shell
 	model:ScaleTo(scale or 3)
 	return model
@@ -263,10 +434,58 @@ local petStyles = {
 	VoidPup = { Body = C.Navy, Accent = C.Purple, Kind = "Void" },
 }
 
-function AssetFactory.createPet(petId, scale)
-	local style = petStyles[petId] or { Body = C.White, Accent = C.Purple, Kind = "Starter" }
+local function createImportedPet(model, definition, rarity, scale)
+	local variant = EggTiers.getModelVariant(definition, rarity)
+	local prefix = if variant == "Base" and definition.BaseColorMap then "Base" else "Special"
+	local color = EggTiers.ModelVariantColors[variant] or { 1, 1, 1 }
+	local mesh = meshPartFromAsset(definition.MeshId)
+	if not mesh then
+		return nil
+	end
+	mesh.Name = "AnimalMesh"
+	mesh.Size = Vector3.new(definition.Size[1], definition.Size[2], definition.Size[3])
+	mesh.CFrame = CFrame.new(Vector3.zero)
+	mesh.Color = C.White
+	mesh.Material = Enum.Material.SmoothPlastic
+	mesh.Anchored = true
+	mesh.CanCollide = false
+	mesh.CanQuery = true
+	mesh.CanTouch = false
+	mesh.Parent = model
+	local colorMap = definition[prefix .. "ColorMap"]
+	local appearance = surfaceAppearanceFromAsset(definition.MeshId .. ":" .. variant .. ":" .. prefix, {
+		ColorMap = Content.fromUri(colorMap),
+		RoughnessMap = Content.fromUri(definition[prefix .. "RoughnessMap"]),
+		TexturePack = Content.fromUri(definition[prefix .. "TexturePack"]),
+	})
+	if appearance then
+		appearance.Color = Color3.new(color[1], color[2], color[3])
+		appearance.Parent = mesh
+	else
+		mesh.TextureContent = Content.fromUri(colorMap)
+		mesh.Color = Color3.new(color[1], color[2], color[3])
+	end
+	model.PrimaryPart = mesh
+	model:SetAttribute("AssetStatus", "ImportedMesh")
+	model:SetAttribute("ModelVariant", variant)
+	model:SetAttribute("NativeSize", mesh.Size)
+	local nativeMaximum = math.max(definition.Size[1], definition.Size[2], definition.Size[3])
+	local targetMaximum = 1.6 + (definition.MinTier - 1) * 0.18
+	model:ScaleTo(scale * targetMaximum / nativeMaximum)
+	return model
+end
+
+function AssetFactory.createPet(petId, scale, rarity)
+	local definition = EggTiers.Pets[petId]
 	local model = Instance.new("Model")
 	model.Name = petId
+	if definition and definition.MeshId then
+		local imported = createImportedPet(model, definition, rarity, scale)
+		if imported then
+			return imported
+		end
+	end
+	local style = petStyles[petId] or { Body = C.White, Accent = C.Purple, Kind = "Starter" }
 	local body = ball(model, "Body", Vector3.new(1.64, 1.24, 2.1), Vector3.new(0, 0.95, 0.15), style.Body, Enum.Material.SmoothPlastic)
 	ball(model, "Chest", Vector3.new(1.04, 0.96, 0.84), Vector3.new(0, 1.0, -0.62), style.Accent, Enum.Material.SmoothPlastic)
 	ball(model, "Head", Vector3.new(1.24, 1.16, 1.16), Vector3.new(0, 1.55, -0.90), style.Body, Enum.Material.SmoothPlastic)
@@ -500,11 +719,21 @@ function AssetFactory.createIndexWall(petIds)
 	progress.TextColor3 = C.Cyan
 	progress.Text = "Sammlung 0 / 0 · Rebirth 0 / 0"
 	progress.Parent = signGui
+	local columnCount = math.min(#petIds, 18)
+	local rowCount = if columnCount > 0 then math.ceil(#petIds / columnCount) else 0
+	local compact = #petIds > 18
+	local socketSize = if compact then 1.5 else 2.3
+	local spacingX = if compact then 1.8 else 2.8
+	local spacingY = 1.9
 	for index, petId in ipairs(petIds) do
-		local x = (index - (#petIds + 1) / 2) * 2.8
-		local socket = block(model, string.format("IndexPetSocket_%02d", index), Vector3.new(2.3, 2.3, 0.25), Vector3.new(x, 6.1, 0.75), C.Purple, Enum.Material.Neon, 0.35)
+		local row = math.floor((index - 1) / columnCount)
+		local column = (index - 1) % columnCount
+		local itemsInRow = math.min(columnCount, #petIds - row * columnCount)
+		local x = (column - (itemsInRow - 1) / 2) * spacingX
+		local y = 6.1 + (row - (rowCount - 1) / 2) * spacingY
+		local socket = block(model, string.format("IndexPetSocket_%02d", index), Vector3.new(socketSize, socketSize, 0.25), Vector3.new(x, y, 0.75), C.Purple, Enum.Material.Neon, 0.35)
 		socket:SetAttribute("PetId", petId)
-		anchor(model, string.format("IndexPetAnchor_%02d", index), Vector3.new(x, 6.1, 0.45))
+		anchor(model, string.format("IndexPetAnchor_%02d", index), Vector3.new(x, y, 0.45))
 	end
 	block(model, "IndexWallConsole", Vector3.new(8, 2.2, 2), Vector3.new(0, 1.4, -5.5), C.Blue, Enum.Material.Metal, 0, true)
 	block(model, "IndexWallConsoleScreen", Vector3.new(7, 1.2, 0.18), Vector3.new(0, 1.7, -6.55), C.Gold, Enum.Material.Neon)

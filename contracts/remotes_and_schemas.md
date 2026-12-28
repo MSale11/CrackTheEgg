@@ -1,4 +1,4 @@
-# Remotes und DataStore-Schema v1
+# Remotes und DataStore-Schema v2
 
 Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload-Schlüssel werden zentral in `src/shared/Remotes.lua` definiert. Unbekannte oder falsch typisierte Payloads werden serverseitig verworfen.
 
@@ -214,6 +214,7 @@ Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Reques
             firstAcquiredAt = number?,
             hatchCount = number,
             progressDiscovered = boolean,
+            legacy = boolean,
         },
     },
     milestones = {
@@ -230,7 +231,7 @@ Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Reques
 }
 ```
 
-Liefert ausschließlich den eigenen Index. `collectionCount` beschreibt die persistente Sammlung, `progressCount` die verschiedenen Pet-IDs seit dem letzten Rebirth. Unentdeckte Pets werden vom Client als „???“ dargestellt. Die Beispiel-Meilensteine und Belohnungen stehen in `docs/pet_index_v1.md`.
+Liefert ausschließlich den eigenen Index. `collectionCount` beschreibt die persistente Sammlung aller 53 aktiven und Legacy-Pet-IDs, `progressCount` die verschiedenen aktiven Animal-IDs seit dem letzten Rebirth; `progressTotal` ist 42. Legacy-Funde bleiben in der Sammlung sichtbar, zählen aber nicht für neue Active-Pool-Meilensteine. Unentdeckte Pets werden vom Client als „???“ dargestellt. Die Beispiel-Meilensteine und Belohnungen stehen in `docs/pet_index_v1.md`.
 
 ### `ClaimPetIndexReward` — RemoteFunction
 
@@ -284,6 +285,8 @@ Liefert höchstens acht öffentlich sichtbare Rankings pro Kategorie. `sessionDa
 {
     cycleId = number,
     active = boolean,
+    eggId = string,
+    eggName = string,
     tier = number,
     layer = number,
     layerCount = number,
@@ -317,7 +320,7 @@ Liefert höchstens acht öffentlich sichtbare Rankings pro Kategorie. `sessionDa
 }
 ```
 
-State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets. `GameHudClient` verwendet sie für Coin-Anzeige, Boss-HP und Auto-Turret-Status; `MarketplaceClient` nutzt dieselben Daten für Turret-Upgrades sowie Coins, Fortschritt, `unlockedSlots` und die tatsächliche `availableSlots`-Menge im Pet-Sockel-Tab. `weakspotRadius` ist der serverseitig aus Basisradius und verifiziertem Super-Cannon-Pass abgeleitete effektive Radius; der Client berechnet keine Pass-Wirkung selbst. Für die Kaliber-Anzeige leitet es aus `caliber` und `CannonConfig.getEvolutionStage` die aktuelle Optik, Glow-Farbe und nächste Stufe ab; es besitzt keine eigene Evolutions-Autorität. Kauf- und Belohnungsänderungen bleiben serverseitig verbindlich.
+State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsrelevanten Serversecrets. `GameHudClient` verwendet sie für Coin-Anzeige, Ei-Name, Boss-HP und Auto-Turret-Status; `MarketplaceClient` nutzt dieselben Daten für Turret-Upgrades sowie Coins, Fortschritt, `unlockedSlots` und die tatsächliche `availableSlots`-Menge im Pet-Sockel-Tab. `weakspotRadius` ist der serverseitig aus Basisradius und verifiziertem Super-Cannon-Pass abgeleitete effektive Radius; der Client berechnet keine Pass-Wirkung selbst. Für die Kaliber-Anzeige leitet es aus `caliber` und `CannonConfig.getEvolutionStage` die aktuelle Optik, Glow-Farbe und nächste Stufe ab; es besitzt keine eigene Evolutions-Autorität. Kauf- und Belohnungsänderungen bleiben serverseitig verbindlich.
 
 ### `MarketplaceOpened` — RemoteEvent
 
@@ -447,6 +450,7 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
         collectionCount = number,
         progressCount = number,
         collectionTotal = number,
+        progressTotal = number,
     }?,
     revealPosition = Vector3?,
 }
@@ -521,13 +525,13 @@ Details zu Effekten, Cache-/Cooldown-Werten, Kontextangeboten und offenen Trial-
 
 `ReceiptHandler` nutzt ausschließlich `MarketplaceService.ProcessReceipt`. `receiptId` wird zusammen mit der Mutation in `processedReceipts` persisted. Bei unbekannter `productId`, fehlendem Spieler oder bereits verarbeitetem Receipt wird keine doppelte Belohnung vergeben. Die Product-ID wird ausschließlich über `MonetizationConfig.getProductByStoreId` aufgelöst; IDs 0 sind nicht auflösbar. Vor der Mutation werden Receipt, Spieler, Product und bei Instant Core-Crack der aktive Tier-Warning-Kontext geprüft. Save-Fehler rollen Receipt-Markierung und erfasste Produktfelder zurück und liefern `NotProcessedYet`/`SaveFailed`; bereits persistierte Receipts liefern `PurchaseGranted`/`AlreadyProcessed` ohne erneuten Grant. Receipt-IDs werden nicht protokolliert.
 
-## DataStore v1
+## DataStore v2
 
 Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConfig.DataStore`.
 
 ```lua
 {
-    version = 1,
+    version = 2,
     coins = number,
     shards = number,
     gems = number,
@@ -584,9 +588,13 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar, das optionale `petIndex` und die Monetarisierungsfelder benötigen keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`; fehlende Index- und Monetarisierungsfelder werden beim Laden ergänzt. Das optionale `trait` wird als String persisted; bei keinem Trait fehlt das Feld, weshalb bestehende v1-Daten kompatibel bleiben. DPS, Projektilschaden, Angriffsintervall, Pass-Effekte und die Rebirth-Multiplikatoren werden aus den Shared-Config-/Math-Modulen abgeleitet und nicht als Client-Autorität persistent gespeichert. `monetization.passes` wird nur zusammen mit der jeweils geprüften `passStoreIds`-ID verwendet. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Rebirth-, Hatch-Index-, Claim- und Receipt-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Ein Rebirth verändert nur die vorhandenen v1-Felder gemäß `docs/rebirth_v1.md` und `docs/pet_index_v1.md`; `rebirths` bleibt die persistente Grundlage der permanenten Boni, `petIndex.discovered` bleibt erhalten und `progress`/`claimed` werden geleert. `starterPackClaimed`, `starterLuckUntil`, `monetization`, `tierShield`, `pityCharm`, `serverLuckUntil` und `processedReceipts` bleiben beim Rebirth erhalten. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets`, erfasst keinen Index-Eintrag und verändert Coins oder `slots.equipped` nicht. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` Slot-Schlüssel gegen `availableSlots`, migriert fehlende Monetarisierungs-Subtabellen und `PetIndexMath.ensureData` unbekannte oder verwaiste Index-Einträge, ohne Inventar-Pets zu löschen.
+Das Inventar, das optionale `petIndex` und die Monetarisierungsfelder benötigen über das bereits erhöhte Schema v2 hinaus keine weitere Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`; fehlende Index- und Monetarisierungsfelder werden beim Laden ergänzt. Das optionale `trait` wird als String persisted; bei keinem Trait fehlt das Feld, weshalb bestehende v1-Daten kompatibel bleiben. DPS, Projektilschaden, Angriffsintervall, Pass-Effekte und die Rebirth-Multiplikatoren werden aus den Shared-Config-/Math-Modulen abgeleitet und nicht als Client-Autorität persistent gespeichert. `monetization.passes` wird nur zusammen mit der jeweils geprüften `passStoreIds`-ID verwendet. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Rebirth-, Hatch-Index-, Claim- und Receipt-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Ein Rebirth verändert nur die vorhandenen Felder gemäß `docs/rebirth_v1.md` und `docs/pet_index_v1.md`; `rebirths` bleibt die persistente Grundlage der permanenten Boni, `petIndex.discovered` bleibt erhalten und `progress`/`claimed` werden geleert. `starterPackClaimed`, `starterLuckUntil`, `monetization`, `tierShield`, `pityCharm`, `serverLuckUntil` und `processedReceipts` bleiben beim Rebirth erhalten. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets`, erfasst keinen Index-Eintrag und verändert Coins oder `slots.equipped` nicht. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` Slot-Schlüssel gegen `availableSlots`, migriert fehlende Monetarisierungs-Subtabellen und `PetIndexMath.ensureData` unbekannte oder verwaiste Index-Einträge, ohne Inventar-Pets zu löschen.
 
-`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v1. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
+Beim Laden migriert `EggTiers.migrateSaveData` idempotent `CommonEgg → BasicEgg`, `RareEgg → WaterEgg`, `EpicEgg → IceEgg`, `LegendaryEgg → FireEgg` und `MythicEgg → MagmaEgg`. Alte und neue Bestände werden addiert, `submittedEggId` folgt demselben Mapping und unbekannte Werte fallen auf `BasicEgg` zurück. Die stabilen IDs zeigen jetzt Commun/Rare/Glace/Epique/Lave/Legendaire/Mythique/Galaxie an; deshalb ist keine weitere Schema-Erhöhung nötig.
+
+Neue Hatches verwenden 42 Animal-`petId`-Werte aus disjunkten, größenbasierten Egg-Pools. Die elf alten Pup-IDs bleiben als `Legacy = true` in `EggTiers.Pets` gültig, damit vorhandene Inventare und Equipments lesbar bleiben, droppen aber nicht mehr. `rarity`, `tier` und `variant` bleiben die einzigen persistenten Pet-Klassifikationen. Die Optikvariante Base/Gold/Diamond/Rainbow wird aus `rarity` abgeleitet und nicht zusätzlich gespeichert. Details stehen in `docs/egg_tiers_v1.md` und `docs/animal_catalog_v1.md`.
+
+`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v2. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 
 ## Fail-Safe und Rejoin
 

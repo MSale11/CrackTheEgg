@@ -17,7 +17,7 @@ local PetIndexConfig = {
 			Shards = 0,
 			Gems = 0,
 			EggRewards = {
-				{ Id = "RareEgg", Count = 1 },
+				{ Id = "WaterEgg", Count = 1 },
 			},
 		},
 		{
@@ -37,18 +37,18 @@ local PetIndexConfig = {
 			Shards = 0,
 			Gems = 2,
 			EggRewards = {
-				{ Id = "EpicEgg", Count = 1 },
+				{ Id = "IceEgg", Count = 1 },
 			},
 		},
 		{
 			Id = "Discover11",
-			Name = "Vollständiger Index",
-			RequiredUnique = 11,
+			Name = "Vollständige Tier-Sammlung",
+			RequiredUnique = 42,
 			Coins = 500,
 			Shards = 250,
 			Gems = 5,
 			EggRewards = {
-				{ Id = "LegendaryEgg", Count = 1 },
+				{ Id = "FireEgg", Count = 1 },
 			},
 		},
 	},

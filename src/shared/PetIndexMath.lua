@@ -37,6 +37,28 @@ function PetIndexMath.getPetIds(eggTiers)
 	return petIds
 end
 
+function PetIndexMath.getActivePetIds(eggTiers)
+	local petIds = {}
+	for _, petId in ipairs(PetIndexMath.getPetIds(eggTiers)) do
+		local definition = eggTiers.Pets[petId]
+		if definition and definition.Legacy ~= true then
+			table.insert(petIds, petId)
+		end
+	end
+	return petIds
+end
+
+local function countActiveProgress(index, eggTiers)
+	local count = 0
+	for petId, value in pairs(index.progress) do
+		local definition = eggTiers.Pets[petId]
+		if value == true and definition and definition.Legacy ~= true then
+			count += 1
+		end
+	end
+	return count
+end
+
 function PetIndexMath.getMilestone(config, milestoneId)
 	if type(config) ~= "table" or type(config.Milestones) ~= "table" then
 		return nil
@@ -135,12 +157,14 @@ function PetIndexMath.getSnapshot(data, eggTiers, config)
 			discovered = discovered ~= nil,
 			firstAcquiredAt = discovered and discovered.firstAcquiredAt or nil,
 			hatchCount = discovered and discovered.hatchCount or 0,
-			progressDiscovered = index.progress[petId] == true,
+			progressDiscovered = index.progress[petId] == true and definition.Legacy ~= true,
+			legacy = definition.Legacy == true,
 		})
 	end
 	local collectionCount = countKeys(index.discovered)
-	local progressCount = countKeys(index.progress)
+	local progressCount = countActiveProgress(index, eggTiers)
 	local total = #petIds
+	local progressTotal = #PetIndexMath.getActivePetIds(eggTiers)
 	local milestones = {}
 	for _, milestone in ipairs(config.Milestones or {}) do
 		local claimed = index.claimed[milestone.Id] == true
@@ -162,8 +186,8 @@ function PetIndexMath.getSnapshot(data, eggTiers, config)
 		collectionTotal = total,
 		collectionPercent = if total > 0 then math.floor(100 * collectionCount / total + 0.5) else 0,
 		progressCount = progressCount,
-		progressTotal = total,
-		progressPercent = if total > 0 then math.floor(100 * progressCount / total + 0.5) else 0,
+		progressTotal = progressTotal,
+		progressPercent = if progressTotal > 0 then math.floor(100 * progressCount / progressTotal + 0.5) else 0,
 		pets = pets,
 		milestones = milestones,
 	}
@@ -191,8 +215,11 @@ function PetIndexMath.recordHatch(data, petId, acquiredAt, eggTiers, config)
 			existing.firstAcquiredAt = timestamp
 		end
 	end
-	local newProgressEntry = index.progress[petId] ~= true
-	index.progress[petId] = true
+	local active = eggTiers.Pets[petId].Legacy ~= true
+	local newProgressEntry = active and index.progress[petId] ~= true
+	if active then
+		index.progress[petId] = true
+	end
 	return {
 		ok = true,
 		petId = petId,
@@ -200,8 +227,9 @@ function PetIndexMath.recordHatch(data, petId, acquiredAt, eggTiers, config)
 		newProgressEntry = newProgressEntry,
 		hatchCount = index.discovered[petId].hatchCount,
 		collectionCount = countKeys(index.discovered),
-		progressCount = countKeys(index.progress),
+		progressCount = countActiveProgress(index, eggTiers),
 		collectionTotal = #PetIndexMath.getPetIds(eggTiers),
+		progressTotal = #PetIndexMath.getActivePetIds(eggTiers),
 	}
 end
 
@@ -217,7 +245,7 @@ function PetIndexMath.claimReward(data, milestoneId, eggTiers, config)
 	if index.claimed[milestoneId] then
 		return { ok = false, reason = "AlreadyClaimed" }
 	end
-	local progressCount = countKeys(index.progress)
+	local progressCount = countActiveProgress(index, eggTiers)
 	local requiredUnique = getRewardCount(milestone.RequiredUnique)
 	if not requiredUnique then
 		return { ok = false, reason = "InvalidReward" }

@@ -20,13 +20,13 @@ local function makeData()
 		pets = { { uid = "pet-1", petId = "StarterPup", variant = "Void", trait = "Volt" } },
 		slots = { unlocked = 6, equipped = { ["1"] = "pet-1" } },
 		cannon = { caliber = 4, fireRate = 3, shellBreaker = 2, autoFire = 1 },
-		eggs = { CommonEgg = 9, RareEgg = 2 },
-		submittedEggId = "RareEgg",
+		eggs = { BasicEgg = 9, WaterEgg = 2 },
+		submittedEggId = "WaterEgg",
 		autoRefill = false,
 		shards = 120,
 		gems = 7,
 		highestEggTier = 4,
-		pity = { CommonEgg = 12 },
+		pity = { BasicEgg = 12 },
 		consumables = { LuckBoost = 2 },
 		serverLuckUntil = 12345,
 		starterPackClaimed = true,
@@ -109,14 +109,14 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.cannon.shellBreaker, 1)
 		assertEqual(data.cannon.autoFire, 0)
 		assertEqual(data.eggs[GameConfig.StarterEggId], GameConfig.StartingEggs)
-		assertEqual(data.eggs.RareEgg, nil)
+		assertEqual(data.eggs.WaterEgg, nil)
 		assertEqual(data.submittedEggId, GameConfig.StarterEggId)
 		assertEqual(data.autoRefill, true)
 		assertEqual(data.shards, 120)
 		assertEqual(data.gems, 7)
 		assertEqual(data.totalHatches, 10)
 		assertEqual(data.highestEggTier, 4)
-		assertEqual(data.pity.CommonEgg, 12)
+		assertEqual(data.pity.BasicEgg, 12)
 		assertEqual(data.consumables.LuckBoost, 2)
 		assertEqual(data.serverLuckUntil, 12345)
 		assertEqual(data.starterPackClaimed, true)

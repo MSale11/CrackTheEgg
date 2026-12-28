@@ -79,7 +79,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 
 1. **Persönlicher Brütslot:** Jeder aktive Spieler besitzt genau einen Brütslot (`SubmittedEggId`), wechselbar für den nächsten Zyklus.
 2. **Auto-Refill-Funktion:** Legt nach jedem Hatch automatisch das nächste Ei desselben Tiers aus dem Inventar nach.
-3. **Tier-Index-Skala:** Jedes Ei *e* besitzt einen Integer-Wert *T(e)* ∈ {1, 2, 3, 4, 5}.
+3. **Tier-Index-Skala:** Jedes Ei *e* besitzt einen Integer-Wert *T(e)* ∈ {1, 2, 3, 4, 5, 6, 7, 8}. Die Owner-freigegebene Zuordnung zum tatsächlichen Studio-Export lautet **Commun (1), Rare (2), Glace (3), Epique (4), Lave (5), Legendaire (6), Mythique (7) und Galaxie (8)**. Die internen Save-IDs bleiben aus Migrationsgründen stabil.
 4. **Solo-Regel:** Bei einem Spieler gilt exakt Teff = T(e1).
 5. **Basis-Durchschnitt (UI-Transparenz):** Das HUD zeigt T̄ = (1 / |P|) · ∑ T(ei) als Orientierung.
 6. **Anti-Leech-Gewichtung:** wi = 0.7 · DamageSharei + 0.3 · (1 / |P|) (normiert auf ∑ wi = 1).
@@ -87,7 +87,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 8. **Down-Average-Ausgleich:** Bei T(ei) − Teff ≥ 1 erhält Spieler *i* Shards/Gems sowie +Pity-Punkte.
 9. **Mindestbeitrag:** Mindestens 1 gültiger Geschütz-/Pet-Treffer oder aktiver Brütslot-Einsatz für Hatch-Loot.
 10. **Disconnect- & Rejoin-Schutz:** Offene Einsätze/Rewards werden gepuffert und beim Rejoin gutgeschrieben.
-11. **Empty-Pool-Fallback:** Sind alle Slots leer, startet automatisch ein gratis Tier-1-Ei (Common Egg).
+11. **Empty-Pool-Fallback:** Sind alle Slots leer, startet automatisch ein gratis Tier-1-Ei (Commun, interne ID `BasicEgg`).
 
 ## 6. Geschütz-System (Aktiver Spieler-Beitrag)
 
@@ -114,6 +114,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 8. **Optionaler Timer:** Bonus-Timer für Extra-Shards ohne harten Totalverlust bei Ablauf.
 9. **Hatch-Celebration:** 3–5s Lichtstrahl & Pet-Projektion, danach nahtloser Next-Cycle.
 10. **Live-Ops-Skalierbarkeit:** Neue Event-Eier nutzen dieselbe Layer-Architektur über Konfig-Tabellen.
+11. **Acht-Eier-Paket:** Die acht oben genannten Ei-Typen verwenden die Mesh- und Textur-IDs aus dem Owner-bereitgestellten Studio-Export. Pro Layer wird ein echtes MeshPart mit den bestehenden PrimaryPart-, Weakspot-/Core-Ankern und der serverseitigen Layer-Sichtbarkeit erzeugt; Pack-URLs werden nicht zur Laufzeit über `InsertService` geladen.
 
 ## 8. 10-Slot-Team, Rarity, Traits & Elemente
 
@@ -128,6 +129,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 9. **Fusion:** 3× Normal → Shiny (1.6×); 3× Shiny → Void (2.8×).
 10. **Traits (max. 1/Pet):** Splitter (Splash), Shatter (+12 % Team-DMG, Cap 24 %), Volt (Chain), Greed (+20 % Coins), Overclock (+25 % Tempo).
 11. **Element-Dreieck:** Pyro > Cryo > Volt > Pyro (1.35×); Neutral/Void konstant 1.0×.
+12. **Animal-Lootpols:** Die 42 Tierarten aus dem Owner-bereitgestellten Animals-Export werden anhand ihres Bounding-Volumes aufsteigend auf die acht Eier verteilt: fünf Arten pro Tier 1–7 und sieben große Arten in Tier 8. Die Pools sind disjunkt. Die sechs Rarities bleiben pro Hatch-Instanz erhalten und wählen zusätzlich die Optik Base/Gold/Diamond/Rainbow. Die elf bisherigen Pup-Pets bleiben nur als Legacy-Bestand für vorhandene Inventare erhalten und droppen nicht mehr.
 
 ## 9. Monetarisierung (Idempotent & Fair)
 

@@ -1,0 +1,173 @@
+Single Source of Truth · 4-Agenten-Workflow (Mistral Vibe)
+
+# COLOSSUS HATCH – Master Game Design Document
+
+Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschicht-Ei-Boss, Co-op-Brütslot & 10-Slot-Team)
+
+|  |  |  |  |
+| --- | --- | --- | --- |
+| Plattform | Roblox (PC, Mobile, Tablet, Console) | Version | v1.0 Master-GDD |
+| Entwicklung | 4 Agents (PM, GD, AP, ENG/QA) + Luau | Zielgruppe | 7–16 Jahre (Co-op, RNG, Auto-Battler-Lite) |
+
+**Verbindliche Arbeitsgrundlage:** Dieses Dokument definiert Scope, Formeln, Benennungen und Abnahmekriterien für alle vier Agenten. Änderungen erfolgen ausschließlich über dokumentierte Sprint-Updates.
+
+## 0. Multi-Agent-Betriebshandbuch (Mistral Vibe – 4 Agents)
+
+| Agent | Kernverantwortung | Pflicht-Deliverables |
+| --- | --- | --- |
+| **Project Manager (PM)** | Scope-Kontrolle, Milestones, Sprint-Steuerung, Release-Gates, Change-Log | Sprint-Boards, Definition of Done (DoD), Risikoregister, Versionierung |
+| **Game Designer (GD)** | Core Loop, Balancing, Formeln, Rarity/Pity, 10-Slot-Progression, Fairness | `GameConfig.lua`, `EggTiers.lua`, `TraitConfig.lua`, `CannonConfig.lua` |
+| **Assets Producer (AP)** | 3D-Blocking, Schalen-Schichten, Pet-/Geschütz-Design, VFX/SFX, UI-Wireframes | Asset-Manifest, Naming-Conventions, Material-/Shader-Specs, Audio-Liste |
+| **Systems & QA (ENG/QA)** | Server-autoritäre Luau-Systeme, DataStore, Receipts, Anti-Cheat, Edge-Case-Tests | `DataManager.lua`, `HatchPoolService.lua`, `CannonService.lua`, QA-Protokolle |
+
+**Handoff-Regel:** GD liefert Konfig-Tabellen ohne Magic Numbers an ENG; AP liefert verbindliche Pivot-/Attachment-Namen an ENG; ENG liefert reproduzierbare Solo- und Co-op-Testläufe an PM/QA.
+
+## 1. High Concept & Vision
+
+1. **Elevator Pitch:** Ein kooperatives RNG-Auto-Battler- und Geschützspiel, bei dem Spieler ohne Pets auf einer schwebenden Plattform starten und ein gigantisches, mehrschichtiges Ei-Monument in der Ferne gemeinsam knacken.
+2. **Erste-Sekunde-Sichtachse (Visual Hook):** Beim Spawn blickt die Kamera sofort auf das eigene Geschütz, die 10 Pet-Sockel und den gigantischen Ei-Boss – null Text-Erklärung nötig.
+3. **Geschütz-als-Anker-Fantasie:** Statt eines passiven Clickers steuert der Spieler eine mächtige Kanone, die sowohl Solo-Start als auch späteres Weakspot-Teamplay trägt.
+4. **Ei-als-Boss-Twist:** Jeder Boss ist kein abstraktes Monster, sondern die physische Hülle der nächsten Belohnung – man „erkämpft“ sich das Schlüpfen.
+5. **Co-op-Brütpool-Identität:** Spieler legen Eier in einen gemeinsamen Brütslot; der gewichtete Durchschnitt macht jedes Lobby-Gefühl dynamisch und sozial.
+6. **Vom 0-Pet-Solo zum 10-Slot-Squad:** Die sichtbare Transformation von einer einsamen Kanone zu einem feuernden 10-Pet-Arsenal ist der zentrale Machtzuwachs.
+7. **Fairness-Versprechen:** Alle 10 Slots, alle Eggs und die Fusionen sind ohne Robux erspielbar; Geld kauft Komfort, Geschwindigkeit, Schutz vor Down-Averaging und Optik.
+8. **Tonalität & Stil:** Buntes, kontrastreiches Stylized-Low-Poly mit starken Neon-/Glow-Akzenten für Risse, Weakspots und Rarity-Explosionen.
+9. **Modularität für Live-Ops:** Neue Egg-Tiers, Schalen-Typen, Traits und zeitlich begrenzte Event-Eier lassen sich rein über Konfig-Tabellen (`EggTiers.lua`) nachschieben.
+10. **Unique Selling Proposition (USP):** Die Kombination aus aktivem Geschütz-Weakspot-Aiming, mehrschichtiger Boss-Zerstörung und gemeinsamem Egg-Durchschnitt hebt das Spiel klar ab.
+
+## 2. Zielgruppen, Plattformen & KPIs (v1.0)
+
+1. **Kern-Zielgruppe:** Roblox-Spieler zwischen 7 und 16 Jahren mit Vorliebe für Pet-Sammlungen, RNG-Spannung, sichtbares Wachstum und kurze Co-op-Runden.
+2. **Sekundär-Zielgruppe:** YouTube-/TikTok-Creator (kurze, clipbare Momente durch Godly-Hatches, Riesen-Ei-Explosionen und Server-Broadcasts).
+3. **Desktop-Steuerung:** Maus-Aim auf Weakspots, Linksklick/Halten zum Feuern, optionaler Auto-Fire-/Auto-Aim-Toggle (`F`-Taste), Hotkeys `1–5` für UI-Menüs.
+4. **Mobile/Tablet-Steuerung:** Großer Touch-Feuer-Button rechts, automatische Zielhilfe auf den nächsten aktiven Weakspot, einklappbare Seiten-Buttons für hohe Sichtfläche.
+5. **Console/Gamepad-Steuerung:** `R2/RT` zum Feuern, rechter Stick zum Zielen, D-Pad für Stationen/Schnell-UI, klarer Fokus-Rahmen auf jedem Button.
+6. **Ziel-Session-Länge:** 20–40 Minuten durch den ständigen Wechsel aus aktivem Knacken, Hatch-Spannung und nächsten Slot-/Geschütz-Zielen.
+7. **FTUE-Zielwert (2-Min.-Retention):** Mindestens 60 % aller neuen Spieler sollen das erste Ei innerhalb von 120 Sekunden knacken und ihren ersten Pet-Slot füllen.
+8. **Langzeit-Retention-Ziele:** D1 ≥ 25 %, D7 ≥ 12 %, D30 ≥ 4 %.
+9. **Monetarisierungs-Zielwerte:** Conversion Rate ≥ 3 % (Erstkäufer), Fokus auf günstige Einstiegsangebote (39 Robux) und wiederkehrende Server-Boosts.
+10. **Performance-Budget:** Mindestens 60 FPS auf Mittelklasse-Desktops und stabile 30–45 FPS auf Mobilgeräten (strenge Limits für Partikel und Projektile).
+
+## 3. Welt, Level-Design & Kamera-Regie
+
+1. **Hauptplattform (Hub):** Schwebende, klar strukturierte Insel mit heller Bodenplatte, Sicherheitsgeländern und klaren Führungslinien zum Geschütz und zu den Seitenstationen.
+2. **Spieler-Station (`CannonPad`):** Individuelle Plattform-Bucht pro Spieler (Standard: 6–8 Plätze pro Server), sauber ausgerichtet in einem Halbkreis auf das Riesenei.
+3. **10-Slot-Team-Formation (`PetFormation`):** Fest definierte, leicht gebogene Sockel-Reihe (`Slot_01` bis `Slot_10`) links und rechts neben dem Geschütz; gesperrte Slots zeigen Schloss und Freischalt-Zahl.
+4. **Brütslot-Konsole (`HatchConsole`):** Interaktives Podest direkt neben dem Geschütz mit schwebender Vorschau des aktuell eingelegten Eis und Live-Anzeige von T̄ und Teff.
+5. **Ei-Boss-Arena (Ferne):** Gigantischer, leicht rotierender Ei-Monolith auf einer abgesetzten Energie-Insel; Distanz so gewählt, dass Geschosse ca. 0.4–0.7s fliegen.
+6. **Fusion-Station (`FusionStation`):** Rechts auf der Hub-Plattform gelegen; zeigt visuell 3 Eingangs-Podeste und 1 schwebendes Ergebnis-Podest (Normal → Shiny → Void).
+7. **Index- & Collection-Wand (`IndexWall`):** Zeigt alle entdeckten Pets als Silhouetten oder 3D-Icons mit Prozent-Fortschritt und Meilenstein-Belohnungen.
+8. **Damage- & Hatch-Leaderboard:** Große, von überall lesbare Tafeln für Top Boss Damage (Session), Total Hatches und Highest Egg Tier.
+9. **Beleuchtung & Atmosphäre:** Dynamischer Lichtwechsel je nach aktiver Ei-Schicht (Kalk = warmes Gold, Kristall = kühles Cyan, Core-Shell = Violett/Rot).
+10. **Kamera-Regie:** 1.5s-Intro-Schwenk beim Join vom Geschütz zum Riesenei; Mikro-Shake bei Layer-Break; Zoom-Fokus beim Hatch-Klimax.
+11. **Audio-Raumplanung:** Klarer Kontrast zwischen Schalen-Aufprall, Kristall-Ping, Weakspot-Crit-Chime und Hatch-Fanfare.
+
+## 4. Core Gameplay Loop (0-Pet-Start bis 10-Slot-Squad)
+
+1. **Sekunde 0–10 (Instant Action):** Spieler spawnt direkt am Geschütz, sieht die große HP-Bar des ersten Eis und kann sofort schießen.
+2. **Sekunde 10–45 (Erste Schicht):** Das Basis-Geschütz knackt `ShellLayer_1`; Coin- und Funkenregen bestätigen den Fortschritt.
+3. **Sekunde 45–120 (Erster Hatch):** Nach Bruch der letzten Schicht schlüpft das erste Starter-Pet und fliegt direkt in `Slot_01`.
+4. **Brütslot bestücken:** Nach dem ersten Hatch wählt der Spieler ein Ei aus dem Inventar oder nutzt den Standard-Einsatz.
+5. **Erstes Team (Slots 1–3):** Durch die nächsten 2–3 schnellen Hatches entsteht ein echtes 3er-Pet-Team mit automatischem Feuer.
+6. **Geschütz- & Pet-Synergie:** Treffer auf leuchtende Weakspots markieren das Ziel kurzzeitig und geben Pets +15 % Crit-Chance.
+7. **Layer-Break-Belohnungsschleife:** Jede gebrochene Schicht zahlt sofort Coins/Shards aus.
+8. **Hatch-Klimax & Reveal:** Bei 0 HP zerspringt die letzte Schale, ein Lichtstrahl steigt auf, jeder Beteiligte erhält seinen persönlichen Pet-Reveal.
+9. **Reinvestition:** Coins fließen in Geschütz-Upgrades und höhere Eier; Doppelte werden zu Shiny/Void fusioniert.
+10. **Mid-/Endgame-Spiral:** Höhere Egg-Tiers verlangen bessere Traits/Elemente und mehr Slots; Rebirths liefern permanente Multiplikatoren.
+
+## 5. Co-op-Brütslot & Durchschnittsberechnung
+
+1. **Persönlicher Brütslot:** Jeder aktive Spieler besitzt genau einen Brütslot (`SubmittedEggId`), wechselbar für den nächsten Zyklus.
+2. **Auto-Refill-Funktion:** Legt nach jedem Hatch automatisch das nächste Ei desselben Tiers aus dem Inventar nach.
+3. **Tier-Index-Skala:** Jedes Ei *e* besitzt einen Integer-Wert *T(e)* ∈ {1, 2, 3, 4, 5}.
+4. **Solo-Regel:** Bei einem Spieler gilt exakt Teff = T(e1).
+5. **Basis-Durchschnitt (UI-Transparenz):** Das HUD zeigt T̄ = (1 / |P|) · ∑ T(ei) als Orientierung.
+6. **Anti-Leech-Gewichtung:** wi = 0.7 · DamageSharei + 0.3 · (1 / |P|) (normiert auf ∑ wi = 1).
+7. **Effektiver Tier-Wert:** Teff = round(∑ wi · T(ei)) bestimmt serverseitig die aktive Loot-Tabelle.
+8. **Down-Average-Ausgleich:** Bei T(ei) − Teff ≥ 1 erhält Spieler *i* Shards/Gems sowie +Pity-Punkte.
+9. **Mindestbeitrag:** Mindestens 1 gültiger Geschütz-/Pet-Treffer oder aktiver Brütslot-Einsatz für Hatch-Loot.
+10. **Disconnect- & Rejoin-Schutz:** Offene Einsätze/Rewards werden gepuffert und beim Rejoin gutgeschrieben.
+11. **Empty-Pool-Fallback:** Sind alle Slots leer, startet automatisch ein gratis Tier-1-Ei (Common Egg).
+
+## 6. Geschütz-System (Aktiver Spieler-Beitrag)
+
+1. **Basis-Zustand:** Standard-Kanone ab Sekunde 1 (Caliber Lv.1, FireRate Lv.1, unbegrenzte Munition).
+2. **Schadens-Skalierung (`Caliber`):** Exponentieller Grundschaden pro Schuss mit weicher Kostenkurve bis Level 15.
+3. **Feuerraten-Skalierung (`FireRate`):** Verkürzt den serverseitig validierten Cooldown (z. B. 0.8s → 0.25s).
+4. **Schalenbrecher (`ShellBreaker`):** Bonusschaden gegen äußere Schichten (`ShellLayer_1` & `ShellLayer_2`).
+5. **Weakspot-Mechanik:** Leuchtende Riss-Punkte auf der Schale gewähren 1.5×–2.5× kritischen Schaden.
+6. **Team-Markierung:** Weakspot-Treffer geben eigenen und verbündeten Pets für 3s +15 % Crit-Chance.
+7. **Auto-Fire vs. Manual:** Auto-Fire hält Komfort hoch; manuelles Weakspot-Aiming belohnt Präzision.
+8. **Visuelle Evolutionsstufen:** Alle 10 Stufen wechselt Optik/Glow (Bronze → Stahl → Plasma → Void).
+9. **Server-Validierung:** Client sendet Ziel/Weakspot-ID; Server prüft Cooldown, Sichtlinie und Distanz.
+10. **Rolle im Endgame:** Bleibt durch Weakspot-Mark, ShellBreaker und Super-Cannon-Burst relevant.
+
+## 7. Mehrschicht-Ei-Boss & Progression
+
+1. **Schichten-Konzept:** 3 (Low-Tier) bis 5 (High-Tier) konzentrische Schalen (`ShellLayer_1`–`ShellLayer_5`).
+2. **Schicht 1 – Kalk/Stein:** Niedrige HP, neutrales Element, lernt Aiming & Weakspots.
+3. **Schicht 2 – Metall/Kristall:** Mittlere HP, Element-Multiplikator, ShellBreaker-Nutzen.
+4. **Schicht 3+ – Energie/Obsidian:** Hohe HP, Armor-Crack-Phasen, dramatischer Licht-/Audio-Wechsel.
+5. **HP-Skalierung:** HP(Teff, N) = BaseHP(Teff) · (1 + 0.18 · max(0, N − 1)), N gedeckelt auf 8.
+6. **Layer-Break-Explosion:** Trümmerflug, 0.15s Hitstop/Shake und sofortige Coin-Auszahlung.
+7. **Armor-Crack-Fenster:** Nach jedem Layer-Break +25 % Team-Schaden für 4 Sekunden.
+8. **Optionaler Timer:** Bonus-Timer für Extra-Shards ohne harten Totalverlust bei Ablauf.
+9. **Hatch-Celebration:** 3–5s Lichtstrahl & Pet-Projektion, danach nahtloser Next-Cycle.
+10. **Live-Ops-Skalierbarkeit:** Neue Event-Eier nutzen dieselbe Layer-Architektur über Konfig-Tabellen.
+
+## 8. 10-Slot-Team, Rarity, Traits & Elemente
+
+1. **Slot 1:** Nach erstem Hatch automatisch frei und belegt.
+2. **Slots 2 & 3:** Über frühe Layer-Breaks bzw. 250 / 750 Coins.
+3. **Slots 4–6:** Über Hatch-Meilensteine (10 / 35 / 75) oder Rebirth 1.
+4. **Slots 7 & 8:** Über Rebirth 2 bzw. Gruppenbeitritt/Quest.
+5. **Slots 9 & 10:** Rebirth 4 & 6 oder vorzeitig via Game Pass (+2 Team Slots).
+6. **Auto-Equip-Best:** Sortiert automatisch die 10 DPS-stärksten Pets (inkl. Element-Bonus).
+7. **Rarity-Basis:** Common (60 %), Rare (25 %), Epic (10 %), Legendary (4 %), Mythic (0.9 %), Godly (0.1 %).
+8. **Pity-System:** Soft Pity ab 50 Rolls (+2 % Luck/Roll); Hard Pity bei 150 Rolls (mind. Legendary).
+9. **Fusion:** 3× Normal → Shiny (1.6×); 3× Shiny → Void (2.8×).
+10. **Traits (max. 1/Pet):** Splitter (Splash), Shatter (+12 % Team-DMG, Cap 24 %), Volt (Chain), Greed (+20 % Coins), Overclock (+25 % Tempo).
+11. **Element-Dreieck:** Pyro > Cryo > Volt > Pyro (1.35×); Neutral/Void konstant 1.0×.
+
+## 9. Monetarisierung (Idempotent & Fair)
+
+1. **Starter Pack (39 Robux):** Geschütz-Skin + 15 Min. 2x Luck + Start-Pet.
+2. **Game Pass – +2 Team Slots:** Abkürzung zum 10er-Cap (weiterhin gratis erspielbar).
+3. **Game Pass – Auto-Hatch & Auto-Refill:** Automatisches Nachlegen und Skip von Reveals.
+4. **Game Pass – Super Cannon:** Skin, größere Weakspot-Hitbox, +20 % ShellBreaker.
+5. **Game Pass – 2x Coins:** Verdoppelt Coins aus Layer-Breaks und Kills.
+6. **Game Pass – 2x Damage:** Verdoppelt kombinierten Geschütz- und Pet-Schaden.
+7. **Dev Product – Tier-Shield / Pity-Charm:** Schützt vor Down-Average-Verlust im Co-op.
+8. **Dev Product – Server Luck Boost:** 15 Min. Server-Glück mit Dankes-Banner.
+9. **Dev Product – Instant Core-Crack:** Orbital-Finisher auf die aktuelle Schale.
+10. **Kontext-Angebote:** Nur bei passendem Anlass (gesperrter Slot, volles Inventar, Tier-Warnung).
+11. **Idempotenz:** `ProcessReceipt` über persistierte `ProcessedReceipts`.
+
+## 10. Technische Architektur & Asset-Vertrag
+
+1. **Single Source of Truth:** `ReplicatedStorage/Shared/` (`GameConfig`, `EggTiers`, `TraitConfig`, `CannonConfig`).
+2. **Reine Logik:** `HatchMath.lua` und `BossMath.lua` ohne Roblox-Side-Effects.
+3. **Server-Kern:** `DataManager`, `HatchPoolService`, `CannonService`, `TeamService`, `ReceiptHandler`.
+4. **Client-Präsentation:** `CannonClient`, `PetVisualizer`, `HatchRevealClient`, `HudController`.
+5. **Remote-Disziplin:** Zentrale `Remotes.lua` mit Schema-Validierung und Debounce.
+6. **DataStore-Sicherheit:** Schema-Versionierung, Retry-Backoff, Session-Lock-Prinzip, `BindToClose`.
+7. **3D-Anker:** `Cannon_Muzzle`, `Cannon_Pivot`, `Slot_01`–`Slot_10`, `ShellLayer_1`–`ShellLayer_5`, `Boss_WeakspotAnchor`, `Boss_CorePetAnchor`.
+8. **Pet-Pooling:** Objekt-Pooling für Projektile, Funken und Damage-Zahlen.
+9. **Logging & Telemetry:** Präfix-Logs (`[HatchPool]`, `[Cannon]`, `[Receipt]`) + Funnel-Events.
+10. **Fail-Safe Defaults:** Sicherer Fallback bei fehlenden Assets oder DataStore-Ausfällen.
+
+## 11. Release-Checkliste & Sprint-Reihenfolge (v1.0)
+
+1. **Sprint 1 – Konfig & Datenbasis:** Shared-Module ohne Magic Numbers freigegeben.
+2. **Sprint 2 – Vertical Slice:** 0-Pet-Geschütz, 1 Ei (3 Schalen), Solo-Hatch, `DataManager`.
+3. **Sprint 3 – 10-Slot-Team & Co-op-Pool:** Gewichteter Durchschnitt, Ausgleich, `Slot_01`–`Slot_10`, Auto-Equip.
+4. **Sprint 4 – Progression & Synergien:** Fusion (Shiny/Void), Traits, Elemente, Rebirths, Index.
+5. **Sprint 5 – Asset-Polish & Juice:** Schalen-Texturen, Partikel, Audio-Mix, Geschütz-Stufen.
+6. **Sprint 6 – UI/UX Cross-Platform:** Desktop-, Mobile- und Gamepad-Tests.
+7. **Sprint 7 – Monetarisierung & Receipts:** Passes/Products verknüpft, Idempotenz verifiziert.
+8. **Sprint 8 – QA & Exploit-Tests:** 1/2/4/8 Spieler, Disconnect im Hatch, Remote-Spam, Leer-Inventar.
+9. **Sprint 9 – Store-Präsenz & Launch-Prep:** Thumbnail (Sichtachse), Icon, Beschreibung, 2 Promo-Codes.
+10. **Sprint 10 – Post-Launch Week-1-Plan:** FTUE/D1-Monitoring, Hotfix-Puffer, Update 1.1 (Event-Egg + Trait).
+
+COLOSSUS HATCH – Master GDD v1.0
+Page 1 of 1

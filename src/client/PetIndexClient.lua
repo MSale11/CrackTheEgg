@@ -30,7 +30,7 @@ local reasonMessages = {
 	Unavailable = "Der Pet-Index ist derzeit nicht verfügbar.",
 	UnknownMilestone = "Unbekannter Meilenstein.",
 	AlreadyClaimed = "Diese Belohnung wurde in der aktuellen Rebirth-Runde bereits abgeholt.",
-	MilestoneLocked = "Für diesen Meilenstein fehlen noch verschiedene Pets in der aktuellen Rebirth-Runde.",
+	MilestoneLocked = "Für diesen Meilenstein fehlen noch verschiedene aktive Animals in der aktuellen Rebirth-Runde.",
 	TooFar = "Geh näher an die IndexWall-Konsole.",
 	ClaimInFlight = "Eine Belohnung wird bereits verarbeitet.",
 }
@@ -155,7 +155,7 @@ local function createMilestoneRow(parent, milestone, index)
 	createTextLabel(
 		row,
 		"Name",
-		string.format("%s · %d verschiedene Pets", milestone.name, milestone.requiredUnique),
+		string.format("%s · %d verschiedene aktive Animals", milestone.name, milestone.requiredUnique),
 		UDim2.new(0, 12, 0, 7),
 		UDim2.new(1, -156, 0, 24),
 		15,
@@ -227,7 +227,15 @@ function render()
 		latestSnapshot.progressTotal,
 		latestSnapshot.progressPercent
 	)
-	createSection(list, "PET-SAMMLUNG · NUR BOSS-EI-HATCHES", 0)
+	createSection(
+		list,
+		string.format(
+			"PET-SAMMLUNG · %d AKTIVE ANIMALS + %d LEGACY",
+			latestSnapshot.progressTotal,
+			latestSnapshot.collectionTotal - latestSnapshot.progressTotal
+		),
+		0
+	)
 	for index, pet in ipairs(latestSnapshot.pets) do
 		local accent = if pet.discovered then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(71, 85, 105)
 		local row = createRow(list, "Pet_" .. pet.petId, 62, index, accent)
@@ -246,7 +254,9 @@ function render()
 		createTextLabel(
 			row,
 			"Name",
-			if pet.discovered then pet.displayName else "??? · Unentdeckt",
+			if pet.discovered
+				then pet.displayName .. (if pet.legacy then " · Legacy" else "")
+				else if pet.legacy then "??? · Legacy" else "??? · Unentdeckt",
 			UDim2.new(0, 60, 0, 7),
 			UDim2.new(1, -72, 0, 23),
 			15,
@@ -256,7 +266,11 @@ function render()
 		createTextLabel(
 			row,
 			"Details",
-			if pet.discovered
+			if pet.legacy
+				then if pet.discovered
+					then string.format("%s · %d Hatch%s · Legacy-Bestand, kein Active-Pool-Fortschritt", pet.element, pet.hatchCount, if pet.hatchCount == 1 then "" else "es")
+					else "Legacy-Pet aus altem Bestand; nicht in aktiven Egg-Pools"
+				elseif pet.discovered
 				then string.format(
 					"%s · %d Hatch%s · Diese Rebirth: %s",
 					pet.element,

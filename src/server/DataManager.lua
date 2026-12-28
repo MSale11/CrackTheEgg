@@ -86,11 +86,15 @@ end
 local function migrateData(oldData)
 	local isNew = type(oldData) ~= "table"
 	local data = if isNew then defaultData() else deepCopy(oldData)
+	EggTiers.migrateSaveData(data, GameConfig.StarterEggId)
 	local defaults = defaultData()
 	if not isNew then
 		defaults.eggs = {}
 	end
 	fillMissing(data, defaults)
+	if type(data.eggs) ~= "table" then
+		data.eggs = deepCopy(defaults.eggs)
+	end
 	if type(data.monetization) ~= "table" then
 		data.monetization = deepCopy(defaults.monetization)
 	end

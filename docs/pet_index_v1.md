@@ -16,21 +16,21 @@ Dieses Dokument ergänzt `docs/GDD.md` um die für CH-024 vom Owner vorgegebenen
 Es gibt zwei bewusst getrennte Werte:
 
 1. **Persistente Sammlung:** Alle jemals entdeckten Pet-IDs mit `firstAcquiredAt` und `hatchCount`. Sie bleibt bei Rebirth erhalten.
-2. **Rebirth-Fortschritt:** Die verschiedenen Pet-IDs, die seit dem letzten Rebirth durch Hatches entdeckt wurden, plus die in dieser Runde bereits beanspruchten Meilensteine. Beides wird bei Rebirth geleert.
+2. **Rebirth-Fortschritt:** Die verschiedenen aktiven Animal-IDs, die seit dem letzten Rebirth durch Hatches entdeckt wurden, plus die in dieser Runde bereits beanspruchten Meilensteine. Beides wird bei Rebirth geleert. Die elf Legacy-Pets bleiben in der persistenten Sammlung und an der IndexWall sichtbar, zählen aber nicht für diesen aktiven Fortschritt.
 
-Dadurch können Meilensteine und ihre Belohnungen nach einem Rebirth erneut erspielt werden. Eine bereits bekannte Art zählt nach dem Reset wieder für den Fortschritt, ihr persistenter Hatch-Zähler läuft jedoch weiter. Die prozentuale Gesamtsammlung bleibt sichtbar, während der separate Rebirth-Prozentsatz bei 0 % startet.
+Dadurch können Meilensteine und ihre Belohnungen nach einem Rebirth erneut erspielt werden. Eine bereits bekannte aktive Art zählt nach dem Reset wieder für den Fortschritt, ihr persistenter Hatch-Zähler läuft jedoch weiter. Die prozentuale Gesamtsammlung über 53 Einträge bleibt sichtbar, während der separate Rebirth-Prozentsatz über 42 aktive Animals bei 0 % startet. Ein Legacy-Hatch aus einem alten pending Reward darf weiterhin die Sammlung ergänzen, erzeugt aber keinen neuen Active-Pool-Fortschritt.
 
 ## Beispiel-Meilensteine und Belohnungen
 
-Gezählt werden verschiedene Pet-IDs im aktuellen Rebirth-Fortschritt, nicht die Inventarmenge und nicht Duplikate.
+Gezählt werden verschiedene aktive Animal-IDs im aktuellen Rebirth-Fortschritt, nicht die Inventarmenge, Legacy-Pets und nicht Duplikate.
 
-| Meilenstein | Verschiedene Pets | Beispiel-Belohnung |
+| Meilenstein | Verschiedene aktive Animals | Beispiel-Belohnung |
 | --- | ---: | --- |
 | Erster Fund | 1 | 100 Coins |
-| Kleiner Schwarm | 3 | 1 RareEgg |
+| Kleiner Schwarm | 3 | 1 WaterEgg (Rare) |
 | Wachsende Sammlung | 5 | 250 Coins + 100 Shards |
-| Seltene Runde | 8 | 1 EpicEgg + 2 Gems |
-| Vollständiger Index | 11 | 500 Coins + 250 Shards + 5 Gems + 1 LegendaryEgg |
+| Seltene Runde | 8 | 1 IceEgg (Glace) + 2 Gems |
+| Vollständige Tier-Sammlung | 42 | 500 Coins + 250 Shards + 5 Gems + 1 FireEgg (Epique) |
 
 Die Belohnungen werden manuell an der IndexWall abgeholt. `ClaimPetIndexReward` prüft Payload, Stationsnähe und eine In-Flight-Sperre. Fortschritt, unbekannt/gesperrter Meilenstein und bereits erfolgter Claim werden **erneut innerhalb von `DataManager.updatePlayer`** validiert; Claim-Markierung und sämtliche Coins, Shards, Gems und Eier werden in derselben Mutation geschrieben. Ein doppelter Request zahlt daher nichts zweimal aus. Erfolg löst zusätzlich `StateChanged`, `InventoryChanged` und `PetIndexChanged` aus, damit HUD, Inventar und Index dieselben aktuellen Werte anzeigen.
 
@@ -38,7 +38,7 @@ Ablehnungsgründe sind `InvalidPayload`, `InvalidData`, `InvalidReward`, `Unavai
 
 ## Persistenz
 
-`petIndex` ist eine abwärtskompatible optionale Erweiterung des bestehenden DataStore-Schemas v1; ein Versionsbump ist nicht erforderlich:
+`petIndex` ist eine abwärtskompatible optionale Erweiterung des DataStore-Schemas v2; ältere v1-Daten werden beim Laden migriert:
 
 ```lua
 petIndex = {
@@ -57,15 +57,15 @@ petIndex = {
 
 ## IndexWall und Client
 
-- Native `IndexWall` bei `GameConfig.PetIndexStation.Position = { X = 0, Y = 0, Z = 145 }`, hinter dem Marktplatz und mit positivem Abstand zur hinteren Pet-Reihe.
+- Native `IndexWall` bei `GameConfig.PetIndexStation.Position = { X = -63.64, Y = 0, Z = -43.64 }` am linken vorderen Ende des 3/4-Service-Kreises; der Sektor zum Ei bleibt frei.
 - `PetIndexPrompt` an `IndexWallConsole` unterstützt **E**, **Gamepad X** und Touch über `ClickablePrompt`, mit 8 Studs Reichweite.
-- Elf native `IndexPetSocket_01` bis `IndexPetSocket_11` besitzen ein `PetId`-Attribut und zugehörige `IndexPetAnchor_01` bis `IndexPetAnchor_11`.
+- 53 native `IndexPetSocket_01` bis `IndexPetSocket_53` besitzen ein `PetId`-Attribut und zugehörige `IndexPetAnchor_01` bis `IndexPetAnchor_53`. Der erweiterte Katalog wird in höchstens drei zentrierten Reihen mit je maximal 18 kompakten Sockeln auf dem vorhandenen Panel dargestellt.
 - Jeder Client aktualisiert aus seinem eigenen Server-Snapshot lokal die Sockelfarben und `IndexWallProgress`. Dadurch sieht jeder Spieler seinen eigenen Sammlungsstand an derselben physischen Wand.
 - `PetIndexUI` verwendet **DisplayOrder 57**, ein aktives Panel und den zentralen `MenuInputClient`. Es zeigt „???“ für unentdeckte Arten, Details für entdeckte Arten, beide Fortschrittswerte und alle Claim-Buttons.
 - **E**, **Esc**, Gamepad **B** und der X-Button schließen das Fenster und stellen den vorherigen Maus-/Kamera-Zustand wieder her.
 
 ## Verifikation und offener Playtest
 
-`tests/PetIndexMath.spec.lua` enthält zehn Tests für Konfiguration, Erst- und Duplikat-Hatches, Snapshot-Zustände, alle Belohnungsarten, doppelte/gesperrte/unbekannte Claims, unbekannte Pets, Migration und den echten Rebirth-Reset. Die bestehenden Rebirth-Tests prüfen die neuen Reset-Felder ebenfalls.
+`tests/PetIndexMath.spec.lua` enthält elf Tests für Konfiguration, Erst- und Duplikat-Hatches, Snapshot-Zustände, alle Belohnungsarten, doppelte/gesperrte/unbekannte Claims, unbekannte Pets, Migration und den echten Rebirth-Reset. Die bestehenden Rebirth-Tests prüfen die neuen Reset-Felder ebenfalls.
 
 Offen bleiben der echte Roblox-Studio-Test für Hatch-Erfassung, Duplikate und Fusion, Wandanzeige, Claims, Maus/Kamera/WASD, Gamepad/Touch, Rebirth-Wiederholung und Persistenz nach Rejoin sowie ein echter DataStore-/Co-op-Test und ein Balancing-Feedback zu den Beispielwerten.

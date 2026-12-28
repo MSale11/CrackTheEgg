@@ -220,7 +220,7 @@ function PetCombatMath.calculateStats(pet, definition, config, traitConfig)
 		return nil
 	end
 	local combatConfig = config.PetCombat
-	local tier = math.clamp(math.floor(tonumber(pet.tier) or 1), 1, 5)
+	local tier = math.clamp(math.floor(tonumber(pet.tier) or 1), 1, config.Coop.MaxTier)
 	local tierMultiplier = 1 + (tier - 1) * combatConfig.TierDamageStep
 	local rarityMultiplier = combatConfig.RarityMultipliers[pet.rarity] or 1
 	local variantMultiplier = 1

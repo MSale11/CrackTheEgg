@@ -11,6 +11,7 @@ local TraitConfig = require("../src/shared/TraitConfig")
 local TraitMath = require("../src/shared/TraitMath")
 local MenuInputMath = require("../src/shared/MenuInputMath")
 local FormationMath = require("../src/shared/FormationMath")
+local StationLayoutMath = require("../src/shared/StationLayoutMath")
 local RebirthConfig = require("../src/shared/RebirthConfig")
 local RebirthMath = require("../src/shared/RebirthMath")
 local PetIndexConfig = require("../src/shared/PetIndexConfig")
@@ -25,6 +26,8 @@ local EffectPoolMath = require("../src/shared/EffectPoolMath")
 local TelemetryMath = require("../src/shared/TelemetryMath")
 local MonetizationConfig = require("../src/shared/MonetizationConfig")
 local MonetizationMath = require("../src/shared/MonetizationMath")
+local EggTiersSpec = require("../tests/EggTiers.spec")
+local AnimalCatalogSpec = require("../tests/AnimalCatalog.spec")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
@@ -35,6 +38,7 @@ local InitGuardSpec = require("../tests/InitGuard.spec")
 local TraitMathSpec = require("../tests/TraitMath.spec")
 local MenuInputMathSpec = require("../tests/MenuInputMath.spec")
 local FormationMathSpec = require("../tests/FormationMath.spec")
+local StationLayoutMathSpec = require("../tests/StationLayoutMath.spec")
 local RebirthMathSpec = require("../tests/RebirthMath.spec")
 local PetIndexMathSpec = require("../tests/PetIndexMath.spec")
 local LeaderboardMathSpec = require("../tests/LeaderboardMath.spec")
@@ -46,6 +50,8 @@ local TelemetryMathSpec = require("../tests/TelemetryMath.spec")
 local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
 
 local suites = {
+	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
+	{ name = "AnimalCatalog", tests = AnimalCatalogSpec.run(EggTiers) },
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },
@@ -56,6 +62,7 @@ local suites = {
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
 	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath) },
+	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig) },
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },

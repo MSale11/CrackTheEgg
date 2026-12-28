@@ -9,6 +9,7 @@ local TurretMath = require(Shared.TurretMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local FormationMath = require(Shared.FormationMath)
+local StationLayoutMath = require(Shared.StationLayoutMath)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
@@ -399,13 +400,14 @@ local function spawnPetVisual(station, slotIndex, pet)
 	if existing then
 		return existing
 	end
-	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.PetVisualScale)
+	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.PetVisualScale, pet.rarity or "Common")
 	visual.Name = visualName
 	visual:SetAttribute("PetUid", pet.uid)
 	visual:SetAttribute("PetId", pet.petId)
 	visual:SetAttribute("PetRarity", pet.rarity or "Common")
 	visual:SetAttribute("PetTier", pet.tier or 1)
 	visual:SetAttribute("PetVariant", pet.variant or "Normal")
+	visual:SetAttribute("PetModelVariant", visual:GetAttribute("ModelVariant") or "Procedural")
 	if pet.trait then
 		visual:SetAttribute("PetTrait", pet.trait)
 	end
@@ -416,7 +418,13 @@ local function spawnPetVisual(station, slotIndex, pet)
 	visual:SetAttribute("PetDamage", stats.DamagePerProjectile)
 	visual:SetAttribute("PetAttackInterval", stats.AttackInterval)
 	visual.Parent = anchor
-	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, 1.15 * GameConfig.Slots.VisualScale, 0))
+	local petLift = GameConfig.Slots.PetLift * GameConfig.Slots.VisualScale
+	local yOffset = 1.15 * GameConfig.Slots.VisualScale + petLift
+	if visual:GetAttribute("AssetStatus") == "ImportedMesh" then
+		local _, boundingSize = visual:GetBoundingBox()
+		yOffset = boundingSize.Y / 2 + 0.25 * GameConfig.Slots.VisualScale + petLift
+	end
+	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, yOffset, 0))
 	return visual
 end
 
@@ -518,13 +526,8 @@ function TeamService.createStation(player)
 	ensureWorld()
 	stationCount += 1
 	local index = (stationCount - 1) % GameConfig.MaxPlayers
-	local column = index % 2
-	local row = math.floor(index / 2)
-	local origin = Vector3.new(
-		(column - 0.5) * GameConfig.Station.ColumnSpacing,
-		0,
-		(row - 1.5) * GameConfig.Station.RowSpacing + GameConfig.Station.CenterZ
-	)
+	local originOffset = StationLayoutMath.getPlayerOrigin(index, GameConfig.Station)
+	local origin = Vector3.new(originOffset.X, originOffset.Y, originOffset.Z)
 
 	local model = Instance.new("Model")
 	model.Name = "CannonPad_" .. tostring(userId)
@@ -685,7 +688,7 @@ function TeamService.getPetProjectilePosition(player, slotIndex, petUid)
 	if visual and visual.PrimaryPart then
 		return visual.PrimaryPart.Position
 	end
-	return anchor.Position + Vector3.new(0, 1.15 * GameConfig.Slots.VisualScale, 0)
+	return anchor.Position + Vector3.new(0, (1.15 + GameConfig.Slots.PetLift) * GameConfig.Slots.VisualScale, 0)
 end
 
 function TeamService.aimCannon(player, targetPosition)
@@ -697,7 +700,10 @@ function TeamService.isPlayerSeated(player)
 	local station = stations[player.UserId]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	return station ~= nil and humanoid ~= nil and humanoid.SeatPart == station.seat and station.seat.Occupant == humanoid
+	if not station or not humanoid then
+		return false
+	end
+	return TurretMath.isSeatedAtSeat(humanoid.SeatPart, station.seat.Occupant, station.seat, humanoid)
 end
 
 local function waitForSeated(player)
@@ -753,7 +759,7 @@ function TeamService.toggleSeat(player)
 	local action, reason = TurretMath.evaluateToggle(
 		(root.Position - station.seat.Position).Magnitude,
 		GameConfig.Turret.SeatDistance,
-		humanoid.SeatPart == station.seat,
+		TeamService.isPlayerSeated(player),
 		station.seat.Occupant ~= nil and station.seat.Occupant ~= humanoid
 	)
 	if action == "stand" then

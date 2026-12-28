@@ -144,3 +144,25 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [x] Alle bisherigen Interaktions-, Layout-, Modal-, Rebirth-, Pet-Index-, Leaderboard-, Juice-, Pooling-, Evolutions-, Join-Intro-, Cross-Platform- und Trait-Prüfungen bestanden; `docs/GDD.md` blieb unverändert.
 - [x] Vollständiges Diff-Review und Secret-Scan über alle 21 geänderten/neuen CH-039-Dateien ohne Befund.
 - [ ] Roblox-Studio-Logprüfung für Neuer-Spieler-FTUE innerhalb/außerhalb von 120 Sekunden, Rejoin sowie Log-Volumen und Performance mit 1/2/4/8 Spielern; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation Main-HUD Simulator-Stil
+
+- [x] Owner-Umfang auf das Main-HUD begrenzt: Coins, Boss-HP/Schicht, ActionDock, Einstellungen und Toasts; alle anderen Client-Menüs bleiben unverändert.
+- [x] Eigenständige COLOSSUS-HATCH-Palette mit Navy-Panels, off-white Rahmen, `AccentHeader`, Akzent-Buttons, Textkonturen und prozeduralem `CoinBadge` umgesetzt.
+- [x] HP-Verlauf folgt weiterhin Cyan/Gold/Rot; Toasts blenden Panel, Rahmen, Kopfleiste, Text und Textkontur gemeinsam ein und aus.
+- [x] Öffentliche Store-Beschreibung und Vorschaubild von Simulator GUI Pack nur als Stilreferenz ausgewertet; keine Pack-Dateien, Decals, Skripte, exakten Layouts oder Runtime-Asset-IDs übernommen.
+- [x] 148 Standalone-Tests, Syntaxprüfung für 83 Luau-Dateien und 291 Requires ohne fehlende Ziele erfolgreich.
+- [x] Statische HUD-Prüfung für Stil-Helper, bestehende Events, Schichtanzeige, fehlende Pack-Runtime-ID und Client-Scope bestanden; Merge-/Export-Validierung ebenfalls grün.
+- [x] Rojo-Build erfolgreich mit 705.305 Bytes und `git diff --check` ohne Befund.
+- [ ] Roblox-Studio-Sichtprüfung auf Desktop, Mobile und Gamepad: Lesbarkeit, Coin-Badge, HP-/Schichtanzeige, ActionDock, Einstellungen, Toast-Fades, kompaktes HUD und unveränderte Turret-Sicht.
+
+## Verifikation gemeinsames 3/4-Stationslayout
+
+- [x] Owner-Entscheid „Gemeinsames Layout“ umgesetzt: fünf Service-Stationen auf einem 3/4-Kreis mit 90 Studs Radius um Z = 20; der Viertelkreis zwischen 225° und 315° bleibt zum Ei nach −Z frei.
+- [x] Leaderboard vorn rechts, Fusion rechts, Marktplatz hinten, Rebirth links und IndexWall vorn links; `StationLayoutMath` berechnet Kreis- und Spieler-Origins testbar.
+- [x] Acht Spieler-Stationen auf angepassten Reihen Z = −130, −90, 5 und 85 verteilt; alter RowSpacing-/CenterZ-Fallback bleibt getestet.
+- [x] Fünf neue `StationLayoutMath`-Tests für Ringpositionen, Ei-Sektor, Spieler-Reihen, Legacy-Fallback und Plattformgrenzen registriert; Gesamtstand 153 Tests.
+- [x] Orientierte Grundrissprüfung einschließlich IndexWall-Konsole: keine Überschneidungen, 4,99 Studs minimaler Service-/Spieler-Abstand, 57,39 Studs minimaler Service-Abstand und 2,98 Studs zwischen benachbarten Spieler-Stationen.
+- [x] Maximaler tatsächlicher Flächenradius 170,45 Studs bei 180 Studs Plattformradius; alle aktuellen Positionshinweise und der Marktplatz-Wegweiser aktualisiert, historische Sprint-Dokumente und `docs/GDD.prev.md` unverändert.
+- [x] 85 Luau-Dateien syntaxgeprüft, 296 Requires ohne fehlende Ziele, gezielter Analyzer und Merge-/Export-Validierung erfolgreich; Rojo-Build mit 711.753 Bytes.
+- [ ] Roblox-Studio-Abnahme mit 1/2/4/8 Spielern: Kreiswirkung, freier Ei-Blick, Laufwege, Prompt-Erreichbarkeit, Sichtlinien, Pet-Tooltips sowie Turret- und Projektile-Verhalten an allen Stationen.

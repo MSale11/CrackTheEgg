@@ -1,11 +1,11 @@
 local GameConfig = {
-	Version = 1,
+	Version = 2,
 	MaxPlayers = 8,
 	World = {
 		MainPlatformRadius = 180,
 	},
-	StarterEggId = "CommonEgg",
-	FreeFallbackEggId = "CommonEgg",
+	StarterEggId = "BasicEgg",
+	FreeFallbackEggId = "BasicEgg",
 	StartingEggs = 3,
 
 	Boss = {
@@ -23,7 +23,7 @@ local GameConfig = {
 		AimTolerance = 10,
 		WeakspotRadius = 5,
 		MaxAimDistance = 500,
-		Position = { X = 0, Y = 123.5, Z = -330 },
+		Position = { X = 0, Y = 99.5, Z = -330 },
 		PlatformPosition = { X = 0, Y = 0, Z = -330 },
 		PlatformRadius = 90,
 		BaseLayerScale = 3,
@@ -33,8 +33,18 @@ local GameConfig = {
 
 	Station = {
 		ColumnSpacing = 120,
-		RowSpacing = 75,
-		CenterZ = -15,
+		RowOffsets = { -130, -90, 5, 85 },
+		ServiceRing = {
+			Radius = 90,
+			CenterZ = 20,
+		},
+		ServiceAngles = {
+			Leaderboard = -45,
+			Fusion = 22.5,
+			Marketplace = 90,
+			Rebirth = 157.5,
+			PetIndex = 225,
+		},
 	},
 
 	Gamepad = {
@@ -59,27 +69,27 @@ local GameConfig = {
 	},
 
 	Marketplace = {
-		Position = { X = 0, Y = 0, Z = 70 },
+		Position = { X = 0, Y = 0, Z = 110 },
 		PromptDistance = 8,
 	},
 
 	FusionStation = {
-		Position = { X = 145, Y = 0, Z = 40 },
+		Position = { X = 83.15, Y = 0, Z = 54.45 },
 		PromptDistance = 8,
 	},
 
 	RebirthStation = {
-		Position = { X = -145, Y = 0, Z = 40 },
+		Position = { X = -83.15, Y = 0, Z = 54.45 },
 		PromptDistance = 8,
 	},
 
 	PetIndexStation = {
-		Position = { X = 0, Y = 0, Z = 145 },
+		Position = { X = -63.64, Y = 0, Z = -43.64 },
 		PromptDistance = 8,
 	},
 
 	Leaderboards = {
-		Position = { X = 0, Y = 0, Z = -90 },
+		Position = { X = 63.64, Y = 0, Z = -43.64 },
 		RefreshInterval = 0.5,
 		MaxEntries = 8,
 	},
@@ -106,7 +116,7 @@ local GameConfig = {
 		DamageWeight = 0.7,
 		ParticipationWeight = 0.3,
 		MinTier = 1,
-		MaxTier = 5,
+		MaxTier = 8,
 		DownAverageShardsPerTier = 5,
 		DownAveragePity = 1,
 	},
@@ -137,6 +147,7 @@ local GameConfig = {
 		PassSlots = { 9, 10 },
 		VisualScale = 5.5,
 		PetVisualScale = 0.85 * 5.5,
+		PetLift = 0.60,
 		ColumnSpacing = 12,
 		FormationZOffset = 12,
 		TooltipDistance = 120,
