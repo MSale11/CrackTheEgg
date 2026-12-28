@@ -505,7 +505,10 @@ function TeamService.isPlayerSeated(player)
 	local station = stations[player.UserId]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	return station ~= nil and humanoid ~= nil and humanoid.SeatPart == station.seat and station.seat.Occupant == humanoid
+	if not station or not humanoid then
+		return false
+	end
+	return TurretMath.isSeatedAtSeat(humanoid.SeatPart, station.seat.Occupant, station.seat, humanoid)
 end
 
 local function waitForSeated(player)
@@ -561,7 +564,7 @@ function TeamService.toggleSeat(player)
 	local action, reason = TurretMath.evaluateToggle(
 		(root.Position - station.seat.Position).Magnitude,
 		GameConfig.Turret.SeatDistance,
-		humanoid.SeatPart == station.seat,
+		TeamService.isPlayerSeated(player),
 		station.seat.Occupant ~= nil and station.seat.Occupant ~= humanoid
 	)
 	if action == "stand" then

@@ -45,12 +45,23 @@ function TurretMath.isDismountComplete(seatPart, occupant)
 	return seatPart == nil and occupant == nil
 end
 
+function TurretMath.isSeatedAtSeat(seatPart, occupant, expectedSeat, expectedHumanoid)
+	if expectedSeat == nil or expectedHumanoid == nil then
+		return false
+	end
+	return seatPart == expectedSeat or occupant == expectedHumanoid
+end
+
 function TurretMath.isOwnTurretSeat(seatName, parentName, userId)
 	return seatName == "TurretSeat" and parentName == "CannonPad_" .. tostring(userId)
 end
 
 function TurretMath.shouldUseFirstPerson(seated, interfaceProtectionSuspended)
 	return seated == true and interfaceProtectionSuspended ~= true
+end
+
+function TurretMath.hasSeatContext(serverSeated, ownSeat)
+	return serverSeated == true or ownSeat == true
 end
 
 function TurretMath.evaluateToggle(distance, maxDistance, isSeated, occupiedByOther)

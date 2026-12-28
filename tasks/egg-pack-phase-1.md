@@ -16,9 +16,9 @@ Owner-Entscheidungen: **acht echte Ei-Modelle mit den Exportnamen Commun/Rare/Gl
 - [x] Rarity-basierte Optik Base/Gold/Diamond/Rainbow mit Fallbacks für Hamster, Crab und Snail umgesetzt.
 - [x] Pro sichtbarem Animal nur ein MeshPart mit SurfaceAppearance statt des vollständigen Rigs geladen; offizielle AssetService-APIs, lazy Template-Caches, TextureContent-Fallback, größenbasierte Sockel-Normalisierung und Bounding-Box-Positionierung ergänzt.
 - [x] Pet-Tier-Schaden auf `GameConfig.Coop.MaxTier = 8` korrigiert.
-- [x] Turret-Kamera auf den eigenen `TurretSeat` am Humanoid abgestimmt; Sitzwechsel aktualisieren sofort und First Person wird während des Sitzens gegen Third-Person-Überschreibungen abgesichert.
-- [x] Sieben `EggTiers`-, sieben `AnimalCatalog`-, ein zusätzlicher Tier-8- und zwei Turret-Kamera-Tests registriert; Gesamtstand 71 Tests.
-- [x] 36 Luau-Dateien, gezielter Analyzer, 114 Requires, statischer RBXM-Abgleich und Rojo-Build mit 418.727 Bytes erfolgreich geprüft.
+- [x] Turret-Sitz und Kamera entkoppelt: Der Server akzeptiert `SeatPart` oder `Occupant`, der Client Server- oder physischen Sitz; Absteigen, Feuern und First Person bleiben bei Replikationsverzögerungen nutzbar.
+- [x] Sieben `EggTiers`-, sieben `AnimalCatalog`-, ein zusätzlicher Tier-8- und vier Turret-Sitz-/Kamera-Tests registriert; Gesamtstand 73 Tests.
+- [x] 36 Luau-Dateien, gezielter Analyzer, 114 Requires, statischer RBXM-Abgleich und Rojo-Build mit 420.432 Bytes erfolgreich geprüft.
 
 ## Offene Abnahme
 

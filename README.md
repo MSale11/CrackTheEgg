@@ -67,7 +67,7 @@ Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Fa
 
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die Specs für `EggTiers`, `AnimalCatalog`, `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath` und `FusionMath` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 71 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `EggTiers`, `AnimalCatalog`, `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath` und `FusionMath` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 73 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua

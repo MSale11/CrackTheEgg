@@ -60,6 +60,17 @@ function TurretMathSpec.run(TurretMath)
 		assertEqual(TurretMath.isDismountComplete(nil, nil), true)
 	end
 
+	function tests.seatStateAcceptsEitherRobloxSeatIndicator()
+		local seat = {}
+		local humanoid = {}
+		assertEqual(TurretMath.isSeatedAtSeat(seat, humanoid, seat, humanoid), true)
+		assertEqual(TurretMath.isSeatedAtSeat(seat, nil, seat, humanoid), true)
+		assertEqual(TurretMath.isSeatedAtSeat(nil, humanoid, seat, humanoid), true)
+		assertEqual(TurretMath.isSeatedAtSeat(nil, nil, seat, humanoid), false)
+		assertEqual(TurretMath.isSeatedAtSeat({}, {}, seat, humanoid), false)
+		assertEqual(TurretMath.isSeatedAtSeat(seat, humanoid, nil, humanoid), false)
+	end
+
 	function tests.ownTurretSeatDetection()
 		assertEqual(TurretMath.isOwnTurretSeat("TurretSeat", "CannonPad_42", 42), true)
 		assertEqual(TurretMath.isOwnTurretSeat("TurretSeat", "CannonPad_42", 7), false)
@@ -72,6 +83,13 @@ function TurretMathSpec.run(TurretMath)
 		assertEqual(TurretMath.shouldUseFirstPerson(true, true), false)
 		assertEqual(TurretMath.shouldUseFirstPerson(false, false), false)
 		assertEqual(TurretMath.shouldUseFirstPerson(nil, false), false)
+	end
+
+	function tests.seatContextAcceptsServerOrPhysicalSeat()
+		assertEqual(TurretMath.hasSeatContext(true, false), true)
+		assertEqual(TurretMath.hasSeatContext(false, true), true)
+		assertEqual(TurretMath.hasSeatContext(false, false), false)
+		assertEqual(TurretMath.hasSeatContext(nil, nil), false)
 	end
 
 	return tests
