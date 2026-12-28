@@ -8,6 +8,7 @@ local EggTiers = require(Shared.EggTiers)
 local GameConfig = require(Shared.GameConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local UIStyleClient = require(script.Parent.UIStyleClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local FusionClient = {}
@@ -430,7 +431,7 @@ local function createPetRow(parent, pet, index)
 	return row
 end
 
-renderFusion = function()
+local function renderFusionContent()
 	if not list then
 		return
 	end
@@ -456,6 +457,13 @@ renderFusion = function()
 	end
 	if panel.Visible and UserInputService.GamepadEnabled and not GuiService.SelectedObject then
 		GuiService.SelectedObject = firstAction or closeButton
+	end
+end
+
+renderFusion = function()
+	renderFusionContent()
+	if panel then
+		UIStyleClient.styleRenderedTree(panel)
 	end
 end
 
@@ -828,6 +836,7 @@ local function createInterface()
 		Color3.fromRGB(148, 163, 184)
 	)
 	footer.AnchorPoint = Vector2.new(0, 1)
+	UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Purple)
 end
 
 function FusionClient.init()

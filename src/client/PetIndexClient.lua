@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local UIStyleClient = require(script.Parent.UIStyleClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local PetIndexClient = {}
@@ -207,7 +208,7 @@ local function createMilestoneRow(parent, milestone, index)
 	end)
 end
 
-function render()
+local function renderContent()
 	if not list or not latestSnapshot then
 		return
 	end
@@ -289,6 +290,13 @@ function render()
 	createSection(list, "REBIRTH-MEILENSTEINE · NACH REBIRTH ERNEUT ERSPIELBAR", 999)
 	for index, milestone in ipairs(latestSnapshot.milestones) do
 		createMilestoneRow(list, milestone, index)
+	end
+end
+
+render = function()
+	renderContent()
+	if panel then
+		UIStyleClient.styleRenderedTree(panel)
 	end
 end
 
@@ -427,6 +435,7 @@ local function createInterface()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.CanvasSize = UDim2.new()
 	list.Parent = panel
+	UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
 
 function PetIndexClient.setOpen(open)

@@ -11,6 +11,21 @@
         },
         "BossPlatform": {
           "$path": "assets/runtime/BossPlatform.model.json"
+        },
+        "Marketplace": {
+          "$path": "assets/runtime/Marketplace.model.json"
+        },
+        "FusionStation": {
+          "$path": "assets/runtime/FusionStation.model.json"
+        },
+        "RebirthStation": {
+          "$path": "assets/runtime/RebirthStation.model.json"
+        },
+        "IndexWall": {
+          "$path": "assets/runtime/IndexWall.model.json"
+        },
+        "Leaderboard": {
+          "$path": "assets/runtime/Leaderboard.model.json"
         }
       }
     },

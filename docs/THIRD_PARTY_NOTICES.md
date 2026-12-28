@@ -27,8 +27,8 @@ Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhan
 
 ### Abgrenzung und Verwendung
 
-Für die Main-HUD-Stilphase wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: dunkle Panels, farbige Kopfleisten, kräftige Akzentfarben, konturierte Schrift und eine kompakte Aktionsleiste. Die Umsetzung in `src/client/GameHudClient.lua` verwendet eine eigene COLOSSUS-HATCH-Palette und eigene prozedurale Roblox-UI-Instanzen.
+Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: dunkle Panels, farbige Kopfleisten, kräftige Akzentfarben, konturierte Schrift und kompakte Karten. Die Umsetzungen in `src/client/GameHudClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette und eigene prozedurale Roblox-UI-Instanzen.
 
-Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Pet-Index und Tooltips bleiben in dieser Phase unverändert.
+Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Pet-Index, Tooltips, Turret-HUD und F3-Debug verwenden denselben eigenständigen Stil; keine Pack-Dateien oder Runtime-Asset-IDs werden dafür geladen.
 
 **Credit:** Simulator GUI Pack by **Vexyron_PluginDev** als Stilreferenz; die Implementierung in diesem Repository ist eigenständig.

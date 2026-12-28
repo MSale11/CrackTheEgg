@@ -4,6 +4,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
+local UIStyleClient = require(script.Parent.UIStyleClient)
 
 local SliceDebugClient = {}
 local player = Players.LocalPlayer
@@ -197,6 +198,7 @@ local function createDebugGui()
 		end
 	end)
 	task.spawn(refresh)
+	UIStyleClient.styleScreen(gui, debugFrame, UIStyleClient.Colors.Purple)
 end
 
 function SliceDebugClient.toggle()

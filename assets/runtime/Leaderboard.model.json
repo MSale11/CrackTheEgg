@@ -1,0 +1,851 @@
+{
+  "ClassName": "Model",
+  "Properties": {
+    "Attributes": {
+      "StationType": {
+        "String": "Leaderboard"
+      },
+      "StaticWorld": {
+        "Bool": true
+      }
+    }
+  },
+  "Children": [
+    {
+      "Name": "LeaderboardBase",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          48,
+          0.6,
+          8
+        ],
+        "CFrame": [
+          63.64,
+          0.3,
+          -43.64,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [],
+      "attributes": {
+        "Rojo_Id": "LeaderboardPrimaryPart"
+      }
+    },
+    {
+      "Name": "LeaderboardRoof",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          48,
+          0.6,
+          2
+        ],
+        "CFrame": [
+          64.46472194406168,
+          14.0,
+          -44.20553842927171,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardAnchor",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          60.341112223753264,
+          1.5,
+          -41.37784628291315,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.6,
+          15,
+          0.6
+        ],
+        "CFrame": [
+          76.90656738803939,
+          7.5,
+          -26.061655659914678,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.6,
+          15,
+          0.6
+        ],
+        "CFrame": [
+          52.02287650008398,
+          7.5,
+          -62.349421198628754,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "DamageBoard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          15.2,
+          12,
+          0.8
+        ],
+        "CFrame": [
+          73.92569778443995,
+          7.5,
+          -31.292756538920635,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "DamageBoardText",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          14.4,
+          11.2,
+          0.12
+        ],
+        "CFrame": [
+          73.52983125129035,
+          7.5,
+          -31.02129809287021,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "Neon",
+        "Transparency": 0.1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.1
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "DamageBoardSurface",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "DamageBoardTitle",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "TOP BOSS DAMAGE · SESSION",
+                "TextColor3": [
+                  0.9686274509803922,
+                  0.7843137254901961,
+                  0.2627450980392157
+                ],
+                "TextScaled": true,
+                "TextWrapped": false,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Position": {
+                  "UDim2": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0.02,
+                      0
+                    ]
+                  ]
+                },
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      0.12,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            },
+            {
+              "Name": "DamageBoardList",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "Noch keine Einträge",
+                "TextColor3": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Left",
+                "TextYAlignment": "Top",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Position": {
+                  "UDim2": [
+                    [
+                      0.03,
+                      0
+                    ],
+                    [
+                      0.16,
+                      0
+                    ]
+                  ]
+                },
+                "Size": {
+                  "UDim2": [
+                    [
+                      0.94,
+                      0
+                    ],
+                    [
+                      0.8,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "HatchBoard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          15.2,
+          12,
+          0.8
+        ],
+        "CFrame": [
+          64.87708291609252,
+          7.5,
+          -44.488307643907575,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "HatchBoardText",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          14.4,
+          11.2,
+          0.12
+        ],
+        "CFrame": [
+          64.48121638294292,
+          7.5,
+          -44.21684919785715,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.15294117647058825,
+          0.8980392156862745,
+          0.9490196078431372
+        ],
+        "Material": "Neon",
+        "Transparency": 0.1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.1
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "HatchBoardSurface",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "HatchBoardTitle",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "TOTAL HATCHES",
+                "TextColor3": [
+                  0.9686274509803922,
+                  0.7843137254901961,
+                  0.2627450980392157
+                ],
+                "TextScaled": true,
+                "TextWrapped": false,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Position": {
+                  "UDim2": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0.02,
+                      0
+                    ]
+                  ]
+                },
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      0.12,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            },
+            {
+              "Name": "HatchBoardList",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "Noch keine Einträge",
+                "TextColor3": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Left",
+                "TextYAlignment": "Top",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Position": {
+                  "UDim2": [
+                    [
+                      0.03,
+                      0
+                    ],
+                    [
+                      0.16,
+                      0
+                    ]
+                  ]
+                },
+                "Size": {
+                  "UDim2": [
+                    [
+                      0.94,
+                      0
+                    ],
+                    [
+                      0.8,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "TierBoard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          15.2,
+          12,
+          0.8
+        ],
+        "CFrame": [
+          55.828468047745105,
+          7.5,
+          -57.68385874889451,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "TierBoardText",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          14.4,
+          11.2,
+          0.12
+        ],
+        "CFrame": [
+          55.4326015145955,
+          7.5,
+          -57.412400302844084,
+          -0.5655384292717139,
+          0.0,
+          0.8247219440616835,
+          0.0,
+          1.0,
+          0.0,
+          -0.8247219440616835,
+          0.0,
+          -0.5655384292717139
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.1
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "TierBoardSurface",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "TierBoardTitle",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "HIGHEST EGG TIER",
+                "TextColor3": [
+                  0.9686274509803922,
+                  0.7843137254901961,
+                  0.2627450980392157
+                ],
+                "TextScaled": true,
+                "TextWrapped": false,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Position": {
+                  "UDim2": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0.02,
+                      0
+                    ]
+                  ]
+                },
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      0.12,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            },
+            {
+              "Name": "TierBoardList",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "Noch keine Einträge",
+                "TextColor3": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Left",
+                "TextYAlignment": "Top",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Position": {
+                  "UDim2": [
+                    [
+                      0.03,
+                      0
+                    ],
+                    [
+                      0.16,
+                      0
+                    ]
+                  ]
+                },
+                "Size": {
+                  "UDim2": [
+                    [
+                      0.94,
+                      0
+                    ],
+                    [
+                      0.8,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes": {
+    "Rojo_Target_PrimaryPart": "LeaderboardPrimaryPart"
+  }
+}
