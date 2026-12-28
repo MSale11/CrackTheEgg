@@ -11,6 +11,7 @@ local TraitConfig = require("../src/shared/TraitConfig")
 local TraitMath = require("../src/shared/TraitMath")
 local MenuInputMath = require("../src/shared/MenuInputMath")
 local FormationMath = require("../src/shared/FormationMath")
+local StationLayoutMath = require("../src/shared/StationLayoutMath")
 local RebirthConfig = require("../src/shared/RebirthConfig")
 local RebirthMath = require("../src/shared/RebirthMath")
 local PetIndexConfig = require("../src/shared/PetIndexConfig")
@@ -37,6 +38,7 @@ local InitGuardSpec = require("../tests/InitGuard.spec")
 local TraitMathSpec = require("../tests/TraitMath.spec")
 local MenuInputMathSpec = require("../tests/MenuInputMath.spec")
 local FormationMathSpec = require("../tests/FormationMath.spec")
+local StationLayoutMathSpec = require("../tests/StationLayoutMath.spec")
 local RebirthMathSpec = require("../tests/RebirthMath.spec")
 local PetIndexMathSpec = require("../tests/PetIndexMath.spec")
 local LeaderboardMathSpec = require("../tests/LeaderboardMath.spec")
@@ -60,6 +62,7 @@ local suites = {
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
 	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath) },
+	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig) },
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },

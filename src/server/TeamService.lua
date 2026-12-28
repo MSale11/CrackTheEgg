@@ -9,6 +9,7 @@ local TurretMath = require(Shared.TurretMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local FormationMath = require(Shared.FormationMath)
+local StationLayoutMath = require(Shared.StationLayoutMath)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
@@ -525,13 +526,8 @@ function TeamService.createStation(player)
 	ensureWorld()
 	stationCount += 1
 	local index = (stationCount - 1) % GameConfig.MaxPlayers
-	local column = index % 2
-	local row = math.floor(index / 2)
-	local origin = Vector3.new(
-		(column - 0.5) * GameConfig.Station.ColumnSpacing,
-		0,
-		(row - 1.5) * GameConfig.Station.RowSpacing + GameConfig.Station.CenterZ
-	)
+	local originOffset = StationLayoutMath.getPlayerOrigin(index, GameConfig.Station)
+	local origin = Vector3.new(originOffset.X, originOffset.Y, originOffset.Z)
 
 	local model = Instance.new("Model")
 	model.Name = "CannonPad_" .. tostring(userId)

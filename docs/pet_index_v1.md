@@ -57,7 +57,7 @@ petIndex = {
 
 ## IndexWall und Client
 
-- Native `IndexWall` bei `GameConfig.PetIndexStation.Position = { X = 0, Y = 0, Z = 145 }`, hinter dem Marktplatz und mit positivem Abstand zur hinteren Pet-Reihe.
+- Native `IndexWall` bei `GameConfig.PetIndexStation.Position = { X = -63.64, Y = 0, Z = -43.64 }` am linken vorderen Ende des 3/4-Service-Kreises; der Sektor zum Ei bleibt frei.
 - `PetIndexPrompt` an `IndexWallConsole` unterstützt **E**, **Gamepad X** und Touch über `ClickablePrompt`, mit 8 Studs Reichweite.
 - 53 native `IndexPetSocket_01` bis `IndexPetSocket_53` besitzen ein `PetId`-Attribut und zugehörige `IndexPetAnchor_01` bis `IndexPetAnchor_53`. Der erweiterte Katalog wird in höchstens drei zentrierten Reihen mit je maximal 18 kompakten Sockeln auf dem vorhandenen Panel dargestellt.
 - Jeder Client aktualisiert aus seinem eigenen Server-Snapshot lokal die Sockelfarben und `IndexWallProgress`. Dadurch sieht jeder Spieler seinen eigenen Sammlungsstand an derselben physischen Wand.

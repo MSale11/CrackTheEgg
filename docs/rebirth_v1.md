@@ -77,7 +77,7 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebir
 
 ## Station und Bestätigungsfenster
 
-- Native `RebirthStation` bei `GameConfig.RebirthStation.Position = { X = -145, Y = 0, Z = 40 }`, symmetrisch zum Fusionslab.
+- Native `RebirthStation` bei `GameConfig.RebirthStation.Position = { X = -83.15, Y = 0, Z = 54.45 }`, symmetrisch zum Fusionslab auf dem 3/4-Service-Kreis.
 - `RebirthPrompt` an `RebirthConsole` unterstützt **E**, **Gamepad X** und Touch über `ClickablePrompt`, mit 8 Studs Reichweite.
 - `RebirthStationUI` verwendet **DisplayOrder 56**, ein aktives Panel und den zentralen `MenuInputClient`. Maus, Kamera und Turret-Suspendierung folgen damit dem bestätigten Modal-System.
 - Das Fenster zeigt Anforderungen, aktuelle/nächste Boni sowie Reset- und Behalten-Listen. Ein erster Klick schärft die Bestätigung, erst ein zweiter sendet `Rebirth`.

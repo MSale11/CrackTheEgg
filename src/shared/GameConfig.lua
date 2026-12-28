@@ -33,8 +33,18 @@ local GameConfig = {
 
 	Station = {
 		ColumnSpacing = 120,
-		RowSpacing = 75,
-		CenterZ = -15,
+		RowOffsets = { -130, -90, 5, 85 },
+		ServiceRing = {
+			Radius = 90,
+			CenterZ = 20,
+		},
+		ServiceAngles = {
+			Leaderboard = -45,
+			Fusion = 22.5,
+			Marketplace = 90,
+			Rebirth = 157.5,
+			PetIndex = 225,
+		},
 	},
 
 	Gamepad = {
@@ -59,27 +69,27 @@ local GameConfig = {
 	},
 
 	Marketplace = {
-		Position = { X = 0, Y = 0, Z = 70 },
+		Position = { X = 0, Y = 0, Z = 110 },
 		PromptDistance = 8,
 	},
 
 	FusionStation = {
-		Position = { X = 145, Y = 0, Z = 40 },
+		Position = { X = 83.15, Y = 0, Z = 54.45 },
 		PromptDistance = 8,
 	},
 
 	RebirthStation = {
-		Position = { X = -145, Y = 0, Z = 40 },
+		Position = { X = -83.15, Y = 0, Z = 54.45 },
 		PromptDistance = 8,
 	},
 
 	PetIndexStation = {
-		Position = { X = 0, Y = 0, Z = 145 },
+		Position = { X = -63.64, Y = 0, Z = -43.64 },
 		PromptDistance = 8,
 	},
 
 	Leaderboards = {
-		Position = { X = 0, Y = 0, Z = -90 },
+		Position = { X = 63.64, Y = 0, Z = -43.64 },
 		RefreshInterval = 0.5,
 		MaxEntries = 8,
 	},

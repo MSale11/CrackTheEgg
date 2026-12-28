@@ -252,7 +252,7 @@ end
 
 local function openMarketplace()
 	if not MarketplaceClient.toggleNearby() then
-		showToast("Gehe zum Marktplatz bei Z = 70 und drücke E oder Taste 2.", "info")
+		showToast("Gehe zum Marktplatz und drücke E oder Taste 2.", "info")
 	end
 end
 
