@@ -8,6 +8,7 @@ local EggTiers = require(Shared.EggTiers)
 local GameConfig = require(Shared.GameConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local FusionClient = {}
 local player = Players.LocalPlayer
@@ -835,6 +836,13 @@ function FusionClient.init()
 	end
 	createInterface()
 	MenuInputClient.register("Fusion", setOpen)
+	GamepadNavigationClient.register("Fusion", function()
+		if not isNearFusionStation() then
+			return false
+		end
+		setOpen(true)
+		return true
+	end)
 	Remotes.waitFor("FusionStationOpened").OnClientEvent:Connect(function()
 		setOpen(true)
 	end)

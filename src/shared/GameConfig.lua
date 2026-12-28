@@ -37,6 +37,15 @@ local GameConfig = {
 		CenterZ = -15,
 	},
 
+	Gamepad = {
+		DpadWorldActions = {
+			Up = "Marketplace",
+			Right = "Fusion",
+			Down = "PetIndex",
+			Left = "Rebirth",
+		},
+	},
+
 	Turret = {
 		SeatDistance = 8,
 		RequireSeatToFire = true,

@@ -8,6 +8,7 @@ local GameConfig = require(Shared.GameConfig)
 local RebirthConfig = require(Shared.RebirthConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local RebirthClient = {}
 local player = Players.LocalPlayer
@@ -383,6 +384,13 @@ function RebirthClient.init()
 	end
 	createInterface()
 	MenuInputClient.register("Rebirth", setOpen)
+	GamepadNavigationClient.register("Rebirth", function()
+		if not isNearRebirthStation() then
+			return false
+		end
+		setOpen(true)
+		return true
+	end)
 	Remotes.waitFor("RebirthStationOpened").OnClientEvent:Connect(function()
 		setOpen(true)
 	end)

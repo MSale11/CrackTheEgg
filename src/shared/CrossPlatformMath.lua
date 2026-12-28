@@ -33,4 +33,26 @@ function CrossPlatformMath.isWeakspotAssistActive(screenX, screenY, viewportX, v
 	return normalizedDistance <= maximum
 end
 
+local worldDirections = {
+	Up = true,
+	Right = true,
+	Down = true,
+	Left = true,
+}
+
+function CrossPlatformMath.getWorldAction(direction, mapping)
+	if type(direction) ~= "string" or type(mapping) ~= "table" or not worldDirections[direction] then
+		return nil
+	end
+	local action = mapping[direction]
+	if type(action) ~= "string" or action == "" then
+		return nil
+	end
+	return action
+end
+
+function CrossPlatformMath.shouldHandleWorldDPad(gamepadEnabled, menuOpen, gameProcessed, seated)
+	return gamepadEnabled == true and menuOpen ~= true and gameProcessed ~= true and seated ~= true
+end
+
 return CrossPlatformMath

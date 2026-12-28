@@ -33,6 +33,37 @@ function CrossPlatformMathSpec.run(CrossPlatformMath, GameConfig)
 		assertEqual(CrossPlatformMath.isWeakspotAssistActive(251, 250, 500, 500, true, 0), false)
 	end
 
+	function tests.dpadMappingContainsFourUniqueStationActions()
+		local mapping = GameConfig.Gamepad.DpadWorldActions
+		assertEqual(CrossPlatformMath.getWorldAction("Up", mapping), "Marketplace")
+		assertEqual(CrossPlatformMath.getWorldAction("Right", mapping), "Fusion")
+		assertEqual(CrossPlatformMath.getWorldAction("Down", mapping), "PetIndex")
+		assertEqual(CrossPlatformMath.getWorldAction("Left", mapping), "Rebirth")
+		local seen = {}
+		for _, direction in ipairs({ "Up", "Right", "Down", "Left" }) do
+			local action = CrossPlatformMath.getWorldAction(direction, mapping)
+			assertEqual(seen[action], nil)
+			seen[action] = true
+		end
+	end
+
+	function tests.dpadMappingRejectsUnknownDirectionsAndInvalidActions()
+		local mapping = GameConfig.Gamepad.DpadWorldActions
+		assertEqual(CrossPlatformMath.getWorldAction("Diagonal", mapping), nil)
+		assertEqual(CrossPlatformMath.getWorldAction(nil, mapping), nil)
+		assertEqual(CrossPlatformMath.getWorldAction("Up", nil), nil)
+		assertEqual(CrossPlatformMath.getWorldAction("Up", { Up = "" }), nil)
+		assertEqual(CrossPlatformMath.getWorldAction("Up", { Up = 42 }), nil)
+	end
+
+	function tests.worldDpadRequiresUnprocessedGamepadInputOutsideMenusAndSeats()
+		assertEqual(CrossPlatformMath.shouldHandleWorldDPad(true, false, false, false), true)
+		assertEqual(CrossPlatformMath.shouldHandleWorldDPad(false, false, false, false), false)
+		assertEqual(CrossPlatformMath.shouldHandleWorldDPad(true, true, false, false), false)
+		assertEqual(CrossPlatformMath.shouldHandleWorldDPad(true, false, true, false), false)
+		assertEqual(CrossPlatformMath.shouldHandleWorldDPad(true, false, false, true), false)
+	end
+
 	return tests
 end
 

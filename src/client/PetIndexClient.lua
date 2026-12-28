@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local PetIndexClient = {}
 local player = Players.LocalPlayer
@@ -424,6 +425,13 @@ function PetIndexClient.init()
 	end
 	createInterface()
 	MenuInputClient.register("PetIndex", setOpen)
+	GamepadNavigationClient.register("PetIndex", function()
+		if not isNearIndexWall() then
+			return false
+		end
+		setOpen(true)
+		return true
+	end)
 	Remotes.waitFor("PetIndexStationOpened").OnClientEvent:Connect(function()
 		setOpen(true)
 	end)

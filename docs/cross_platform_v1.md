@@ -37,11 +37,27 @@ Die Zahlentasten schließen ihr jeweils zugeordnetes offenes Menü auch bei GUI-
 - Beim Auswahlwechsel oder Schließen werden Farbe, Dicke, Transparenz und `Enabled` des ursprünglichen Rahmens wiederhergestellt; ein eigens erzeugter Fokus-Rahmen wird zerstört.
 - Die vorhandene Gamepad-Navigation und die `AutoSelectGuiEnabled`-/`SelectedObject`-Logik der einzelnen Menüs bleiben bestehen. Die Markierung verändert keine Kamera-, Maus- oder Serverdaten.
 
+## D-pad-Weltbelegung und Schnellzugriff
+
+Der Owner hat die Belegungswahl an den Game Dev Agent delegiert. Der festgelegte Slice-Standard ist:
+
+| D-pad | Aktion außerhalb geöffneter Menüs | Zugangsregel |
+| --- | --- | --- |
+| **Up** | Marktplatz öffnen | Nur in der bisherigen Marktplatz-Nähe (`PromptDistance + 2`) |
+| **Right** | Fusionslab öffnen | Nur in der bisherigen Fusionsstation-Nähe |
+| **Down** | Pet-Index öffnen | Nur in der bisherigen IndexWall-Nähe |
+| **Left** | Rebirth-Fenster öffnen | Nur in der bisherigen Rebirth-Station-Nähe; der Reset bleibt eine separate Zwei-Klick-Bestätigung |
+
+Links/rechts folgt der Weltposition von Rebirth (−X) und Fusion (+X); Up/Down priorisiert den häufigen Upgrade-Zugang vor der Sammlung. **Inventar bleibt auf 1/I/Gamepad Y**, alle bisherigen Hotkeys sowie E-/X-/Touch-Prompts bleiben zusätzlich erhalten. Das D-pad schließt keine Menüs; dafür bleibt **B** zuständig.
+
+`GamepadNavigationClient` bündelt die vier Richtungen und ruft nur registrierte Client-Handler auf. Die Weltbelegung wird ausschließlich bei aktivem Gamepad, ohne `gameProcessed`, ohne aktives `MenuInputClient`-Menü und ohne `Humanoid.SeatPart` ausgeführt. Sie verwendet `InputBegan`, aber kein `ContextActionService` und kein `Sink`: Innerhalb geöffneter Menüs kehrt der Handler sofort zurück, sodass die vorhandene `GuiService`-Navigation unverändert bleibt. Rechte/linke Sticks, Kamera, Charakterbewegung, **X/Y/B**, **R2** und das Feuern erhalten keine neuen Bindungen. Es gibt keine Kamera-, Maus- oder `Workspace.TimeScale`-Schreibzugriffe und keine Frame-Schleife.
+
+Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen Remotes oder Payloads. Erfolglose Nähe-Prüfungen erzeugen einen HUD-Hinweis; ein nicht initialisiertes optionales Modul meldet seinen Schnellzugriff als vorübergehend nicht verfügbar. Die serverseitigen Distanz-, Aktions-, Coins- und Fortschrittsprüfungen bleiben unverändert.
+
 ## Bewusst offen
 
-- **D-pad-Weltbelegung:** Außerhalb geöffneter Menüs ist nicht festgelegt, welche Station oder Schnellaktion auf D-pad Up/Down/Left/Right liegen soll. Eine eigene Belegung könnte Kamera, Bewegung oder Menünavigation kollidieren und wird deshalb nicht eigenmächtig eingeführt. Innerhalb der Menüs bleibt die vorhandene Gamepad-Navigation unverändert.
-- **Geräte-Abnahme:** Touch-Assist-Radius, Hotkey-Erreichbarkeit, kompakte Darstellung, Fokus-Kontrast und Framezeit müssen auf echten Desktop-, Mobil- und Gamepad-Geräten in Roblox Studio getestet werden. Die Linux-Sandbox kann diese Laufzeit- und FPS-Prüfung nicht ersetzen.
+- **Geräte-Abnahme:** Touch-Assist-Radius, Hotkey- und D-pad-Erreichbarkeit, Nähe-Hinweise, kompakte Darstellung, Fokus-Kontrast, unveränderte Menünavigation und Framezeit müssen auf echten Desktop-, Mobil- und Gamepad-Geräten in Roblox Studio getestet werden. Die Linux-Sandbox kann diese Laufzeit- und FPS-Prüfung nicht ersetzen.
 
 ## Verifikation
 
-`tests/CrossPlatformMath.spec.lua` enthält drei Tests für Radius und Sichtbarkeit, Normalisierung durch die kleinere Viewport-Dimension sowie ungültige Geometrie. Statische Prüfungen kontrollieren außerdem alle fünf Hotkeys und Nähe-Regeln, die optionalen Client-Guards, Compact-Restore, Fokus-Erzeugung/-Wiederherstellung und das Fehlen einer Fokus-Frame-Schleife. Der aktuelle Stand umfasst **110 bestandene Standalone-Tests**, **69 fehlerfrei kompilierte Luau-Dateien**, **196 auflösbare Requires** und einen erfolgreichen Rojo-Build mit **549.359 Bytes**; alle bisherigen Regressionstests bestehen ebenfalls.
+`tests/CrossPlatformMath.spec.lua` enthält sechs Tests: drei für Touch-Radius/Sichtbarkeit, Viewport-Normalisierung und ungültige Geometrie sowie drei für die vier eindeutigen D-pad-Aktionen, ungültige Richtungen/Handler und die Welt-Input-Sperren. Statische Prüfungen kontrollieren außerdem alle fünf Hotkeys und Nähe-Regeln, die optionalen Client-Guards, Compact-Restore, Fokus-Erzeugung/-Wiederherstellung, die vier D-pad-Registrierungen samt Nähe, fehlendes `ContextActionService`/`Sink` und unveränderte Sticks/X/Y/B/R2. Der aktuelle Stand umfasst **113 bestandene Standalone-Tests**, **70 fehlerfrei kompilierte Luau-Dateien**, **205 auflösbare Requires** (davon 89 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **555.401 Bytes**; alle bisherigen Regressionstests bestehen ebenfalls.

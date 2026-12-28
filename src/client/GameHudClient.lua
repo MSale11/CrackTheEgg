@@ -10,6 +10,7 @@ local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local InventoryClient = require(script.Parent.InventoryClient)
 local MarketplaceClient = require(script.Parent.MarketplaceClient)
+local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 local PetTooltipClient = require(script.Parent.PetTooltipClient)
 
 local GameHudClient = {}
@@ -388,7 +389,7 @@ local function createMainInterface()
 	end)
 	local helpButton = makeButton(navigationPanel, "Help", "STEUERUNG / HILFE", UDim2.new(0, 12, 0, 180), UDim2.new(1, -24, 0, 38), C.Cyan)
 	helpButton.Activated:Connect(function()
-		showToast("1 Inventar · 2 Marktplatz · 3 Fusion · 4 Rebirth · 5 Index · E = Stationen/Turret · LMB/F/R2 = feuern", "info")
+		showToast("1 Inventar · 2 Marktplatz · 3 Fusion · 4 Rebirth · 5 Index · D-pad: ↑ Markt · → Fusion · ↓ Index · ← Rebirth · LMB/F/R2 = feuern", "info")
 	end)
 
 	compactNavigationButton = makeButton(gui, "CompactNavigation", "MENÜ", UDim2.new(0, 16, 0, 96), UDim2.new(0, 72, 0, 38), C.Purple)
@@ -482,6 +483,9 @@ function GameHudClient.init()
 	initialized = true
 	createInterface()
 	MenuInputClient.register("Settings", setSettingsOpen)
+	GamepadNavigationClient.NotificationRequested.Event:Connect(function(message)
+		showToast(tostring(message), "info")
+	end)
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(applyState)
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(function(inventory)
 		if type(inventory) == "table" and inventory.coins ~= nil then

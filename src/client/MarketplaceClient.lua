@@ -9,6 +9,7 @@ local GameConfig = require(Shared.GameConfig)
 local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local MarketplaceClient = {
 	PurchaseCompleted = Instance.new("BindableEvent"),
@@ -654,6 +655,7 @@ function MarketplaceClient.init()
 	initialized = true
 	createInterface()
 	MenuInputClient.register("Marketplace", setOpen)
+	GamepadNavigationClient.register("Marketplace", MarketplaceClient.toggleNearby)
 	Remotes.waitFor("MarketplaceOpened").OnClientEvent:Connect(function()
 		setOpen(true)
 	end)
