@@ -491,6 +491,9 @@ function GameHudClient.init()
 		if result.trait then
 			message ..= string.format(" · Trait: %s", result.trait)
 		end
+		if result.index and result.index.ok and result.index.newProgressEntry then
+			message ..= string.format(" · Index %d/%d", result.index.progressCount, result.index.collectionTotal)
+		end
 		showToast(message, "success")
 	end)
 	MarketplaceClient.PurchaseCompleted.Event:Connect(function(result)

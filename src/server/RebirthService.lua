@@ -8,6 +8,7 @@ local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
+local PetIndexService = require(script.Parent.PetIndexService)
 
 local RebirthService = {}
 local remotes = {}
@@ -70,6 +71,7 @@ local function requestRebirth(player, payload)
 	local sideEffectsOk, sideEffectsErr = pcall(function()
 		HatchPoolService.handleRebirth(player)
 		TeamService.refreshAfterRebirth(player)
+		PetIndexService.notifyChanged(player)
 		task.spawn(DataManager.savePlayer, player)
 		remotes.Notice:FireClient(player, {
 			code = "RebirthComplete",

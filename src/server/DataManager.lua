@@ -5,7 +5,10 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local EggTiers = require(Shared.EggTiers)
 local PetCombatMath = require(Shared.PetCombatMath)
+local PetIndexConfig = require(Shared.PetIndexConfig)
+local PetIndexMath = require(Shared.PetIndexMath)
 
 local DataManager = {}
 local sessions = {}
@@ -54,6 +57,11 @@ local function defaultData()
 		pityCharm = 0,
 		serverLuckUntil = 0,
 		processedReceipts = {},
+		petIndex = {
+			discovered = {},
+			progress = {},
+			claimed = {},
+		},
 		pendingRewards = {},
 	}
 end
@@ -78,6 +86,7 @@ local function migrateData(oldData)
 	end
 	fillMissing(data, defaults)
 	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots)
+	PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
 	data.version = GameConfig.Version
 	return data
 end

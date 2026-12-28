@@ -31,6 +31,11 @@ local function makeData()
 		serverLuckUntil = 12345,
 		processedReceipts = { ["receipt-1"] = true },
 		pendingRewards = {},
+		petIndex = {
+			discovered = { StarterPup = { firstAcquiredAt = 1, hatchCount = 2 } },
+			progress = { StarterPup = true },
+			claimed = { Discover1 = true },
+		},
 	}
 end
 
@@ -107,6 +112,9 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.consumables.LuckBoost, 2)
 		assertEqual(data.serverLuckUntil, 12345)
 		assertEqual(data.processedReceipts["receipt-1"], true)
+		assertEqual(data.petIndex.discovered.StarterPup.hatchCount, 2)
+		assertEqual(data.petIndex.progress.StarterPup, nil)
+		assertEqual(data.petIndex.claimed.Discover1, nil)
 		assertNear(result.damageMultiplier, 1.10)
 		assertNear(result.coinMultiplier, 1.05)
 	end

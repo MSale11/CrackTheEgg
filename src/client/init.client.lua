@@ -25,3 +25,8 @@ InitGuard.runOptional("RebirthClient", function()
 	local RebirthClient = require(script.RebirthClient)
 	RebirthClient.init()
 end, warn)
+
+InitGuard.runOptional("PetIndexClient", function()
+	local PetIndexClient = require(script.PetIndexClient)
+	PetIndexClient.init()
+end, warn)

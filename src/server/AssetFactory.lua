@@ -362,6 +362,53 @@ function AssetFactory.createRebirthStation()
 	return model
 end
 
+function AssetFactory.createIndexWall(petIds)
+	local model = Instance.new("Model")
+	model.Name = "IndexWall"
+	model:SetAttribute("StationType", "PetIndex")
+	local base = block(model, "IndexWallBase", Vector3.new(36, 0.6, 8), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "IndexWallPost", Vector3.new(0.6, 12, 0.6), Vector3.new(side * 16, 6, 1), C.Gold, Enum.Material.Metal)
+	end
+	block(model, "IndexWallPanel", Vector3.new(34, 10, 0.8), Vector3.new(0, 6.5, 1.5), C.Navy, Enum.Material.Metal)
+	local sign = block(model, "IndexWallSign", Vector3.new(32, 8.5, 0.12), Vector3.new(0, 6.5, 1.02), C.Blue, Enum.Material.Neon, 0.25)
+	local signGui = Instance.new("SurfaceGui")
+	signGui.Name = "IndexWallSignText"
+	signGui.Face = Enum.NormalId.Front
+	signGui.Parent = sign
+	local title = Instance.new("TextLabel")
+	title.Name = "IndexWallTitle"
+	title.BackgroundTransparency = 1
+	title.Position = UDim2.new(0, 0, 0, 0)
+	title.Size = UDim2.new(1, 0, 0.2, 0)
+	title.Font = Enum.Font.GothamBold
+	title.TextScaled = true
+	title.TextColor3 = C.Gold
+	title.Text = "PET INDEX · HATCH COLLECTION"
+	title.Parent = signGui
+	local progress = Instance.new("TextLabel")
+	progress.Name = "IndexWallProgress"
+	progress.BackgroundTransparency = 1
+	progress.Position = UDim2.new(0, 0, 0.82, 0)
+	progress.Size = UDim2.new(1, 0, 0.16, 0)
+	progress.Font = Enum.Font.GothamBold
+	progress.TextScaled = true
+	progress.TextColor3 = C.Cyan
+	progress.Text = "Sammlung 0 / 0 · Rebirth 0 / 0"
+	progress.Parent = signGui
+	for index, petId in ipairs(petIds) do
+		local x = (index - (#petIds + 1) / 2) * 2.8
+		local socket = block(model, string.format("IndexPetSocket_%02d", index), Vector3.new(2.3, 2.3, 0.25), Vector3.new(x, 6.1, 0.75), C.Purple, Enum.Material.Neon, 0.35)
+		socket:SetAttribute("PetId", petId)
+		anchor(model, string.format("IndexPetAnchor_%02d", index), Vector3.new(x, 6.1, 0.45))
+	end
+	block(model, "IndexWallConsole", Vector3.new(8, 2.2, 2), Vector3.new(0, 1.4, -5.5), C.Blue, Enum.Material.Metal, 0, true)
+	block(model, "IndexWallConsoleScreen", Vector3.new(7, 1.2, 0.18), Vector3.new(0, 1.7, -6.55), C.Gold, Enum.Material.Neon)
+	anchor(model, "IndexWallAnchor", Vector3.new(0, 1.5, -7))
+	model.PrimaryPart = base
+	return model
+end
+
 local function createPlatform(name, radius, topColor, accentColor, material, withSpawn)
 	local thickness = 2
 	local model = Instance.new("Model")

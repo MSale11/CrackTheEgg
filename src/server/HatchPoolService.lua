@@ -16,6 +16,7 @@ local RebirthMath = require(Shared.RebirthMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
+local PetIndexService = require(script.Parent.PetIndexService)
 local AssetFactory = require(script.Parent.AssetFactory)
 
 local HatchPoolService = {}
@@ -254,12 +255,10 @@ local function queueBroadcast()
 end
 
 local function grantReward(player, reward)
-	DataManager.updatePlayer(player, function(data)
-		data.shards += reward.compensationShards
-		data.pity = reward.pityAfter
-		data.totalHatches += 1
-		data.highestEggTier = math.max(data.highestEggTier, reward.tier)
-	end)
+	local indexResult = PetIndexService.recordHatch(player, reward)
+	if not indexResult or not indexResult.ok then
+		error("Invalid hatch index reward: " .. tostring(indexResult and indexResult.reason))
+	end
 	local slot = TeamService.addPet(player, {
 		uid = reward.petUid,
 		petId = reward.petId,
@@ -270,7 +269,9 @@ local function grantReward(player, reward)
 		acquiredAt = reward.acquiredAt,
 	})
 	reward.slot = slot
+	reward.index = indexResult
 	remotes.HatchResult:FireClient(player, reward)
+	PetIndexService.notifyChanged(player)
 	task.spawn(DataManager.savePlayer, player)
 end
 
@@ -701,6 +702,9 @@ function HatchPoolService.init()
 		broadcastState()
 	end)
 	TeamService.FormationChanged.Event:Connect(function()
+		broadcastState()
+	end)
+	TeamService.CurrencyChanged.Event:Connect(function()
 		broadcastState()
 	end)
 	Players.PlayerAdded:Connect(function(player)

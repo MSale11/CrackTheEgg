@@ -16,6 +16,7 @@ local AssetFactory = require(script.Parent.AssetFactory)
 local TeamService = {
 	SeatingChanged = Instance.new("BindableEvent"),
 	FormationChanged = Instance.new("BindableEvent"),
+	CurrencyChanged = Instance.new("BindableEvent"),
 }
 local stations = {}
 local remotes = {}
@@ -165,6 +166,44 @@ function TeamService.getRebirthPrompt()
 	return rebirthStation:FindFirstChild("RebirthPrompt", true)
 end
 
+local function ensurePetIndexStation()
+	local root = ensureWorld()
+	local indexWall = root:FindFirstChild("IndexWall")
+	if not indexWall then
+		local petIds = {}
+		for petId in pairs(EggTiers.Pets) do
+			table.insert(petIds, petId)
+		end
+		table.sort(petIds)
+		indexWall = AssetFactory.createIndexWall(petIds)
+		local position = GameConfig.PetIndexStation.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		indexWall.Parent = root
+		indexWall:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+	end
+	local indexPrompt = indexWall:FindFirstChild("PetIndexPrompt", true)
+	if not indexPrompt then
+		indexPrompt = Instance.new("ProximityPrompt")
+		indexPrompt.Name = "PetIndexPrompt"
+		indexPrompt.ActionText = "Pet-Index öffnen"
+		indexPrompt.ObjectText = "Sammlung und Meilensteine"
+		indexPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		indexPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		indexPrompt.ClickablePrompt = true
+		indexPrompt.HoldDuration = 0
+		indexPrompt.MaxActivationDistance = GameConfig.PetIndexStation.PromptDistance
+		indexPrompt.RequiresLineOfSight = false
+		indexPrompt.Enabled = true
+		indexPrompt.Parent = indexWall:FindFirstChild("IndexWallConsole", true) or indexWall.PrimaryPart
+	end
+	return indexWall
+end
+
+function TeamService.getPetIndexPrompt()
+	local indexWall = ensurePetIndexStation()
+	return indexWall:FindFirstChild("PetIndexPrompt", true)
+end
+
 function TeamService.getStationModels()
 	local models = {}
 	for _, station in pairs(stations) do
@@ -256,6 +295,11 @@ local function broadcastInventory(player)
 end
 
 function TeamService.notifyInventoryChanged(player)
+	broadcastInventory(player)
+end
+
+function TeamService.notifyCurrencyChanged(player)
+	TeamService.CurrencyChanged:Fire(player)
 	broadcastInventory(player)
 end
 

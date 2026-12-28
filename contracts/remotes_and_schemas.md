@@ -4,11 +4,11 @@ Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload
 
 ## Modale Client-Eingaben
 
-`MenuInputClient` ist die einzige Instanz für Menü-Kamera und Maus. Beim Öffnen sichert sie `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled`, suspendiert über `TurretClient.setInterfaceProtectionSuspended(true)` die Turret-Korrektur und verwendet Classic/Custom mit `MouseBehavior.Default` sowie sichtbarem Cursor. Beim Schließen stellt sie genau diesen Snapshot wieder her. Inventar, Marktplatz, Fusionslab, Rebirth und Einstellungen registrieren eigene Close-Handler; ein Menüwechsel schließt den vorherigen Besitzer, bevor der neue Snapshot erfasst wird.
+`MenuInputClient` ist die einzige Instanz für Menü-Kamera und Maus. Beim Öffnen sichert sie `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled`, suspendiert über `TurretClient.setInterfaceProtectionSuspended(true)` die Turret-Korrektur und verwendet Classic/Custom mit `MouseBehavior.Default` sowie sichtbarem Cursor. Beim Schließen stellt sie genau diesen Snapshot wieder her. Inventar, Marktplatz, Fusionslab, Rebirth, Pet-Index und Einstellungen registrieren eigene Close-Handler; ein Menüwechsel schließt den vorherigen Besitzer, bevor der neue Snapshot erfasst wird.
 
 Solange ein Menü aktiv ist, bindet der Manager **E**, **Esc** und Gamepad **B** über `ContextActionService` und gibt `Enum.ContextActionResult.Sink` zurück. Der konsumierte Tastendruck löst daher keinen Welt-Prompt, Turret-Absteig oder Schuss aus. `TurretClient` blockiert während der Suspendierung zusätzlich Sitzkamera, Fadenkreuz, Feuern und Absteigen; ein währenddessen geänderter Sitzstatus wird beim Schließen nachgezogen. Die bereits vorhandenen Turret-Snapshots bleiben davon unberührt.
 
-Zusätzlich erzeugt der Manager die eigene Layer `ColossusHatchModalInput` mit `DisplayOrder = 35` und einem vollflächigen, aktiven `ModalInputBlocker`. Sie liegt über Turret HUD (30), aber unter Inventar (40), Einstellungen (45), Marktplatz (50), Fusionslab (55) und Rebirth (56). Property-Listener auf `MouseBehavior`, `MouseIconEnabled`, `CameraMode` und `CameraType` korrigieren externe Änderungen nur solange `activeMenu` gesetzt ist; es gibt keine RenderStepped-/Heartbeat-Schleife. Vor der Snapshot-Rückgabe werden diese Listener getrennt. `[ColossusHatch] Menu opened/closed` und `[ColossusHatch] Modal input corrected` protokollieren die tatsächlichen Werte für die Studio-Diagnose.
+Zusätzlich erzeugt der Manager die eigene Layer `ColossusHatchModalInput` mit `DisplayOrder = 35` und einem vollflächigen, aktiven `ModalInputBlocker`. Sie liegt über Turret HUD (30), aber unter Inventar (40), Einstellungen (45), Marktplatz (50), Fusionslab (55), Rebirth (56) und Pet-Index (57). Property-Listener auf `MouseBehavior`, `MouseIconEnabled`, `CameraMode` und `CameraType` korrigieren externe Änderungen nur solange `activeMenu` gesetzt ist; es gibt keine RenderStepped-/Heartbeat-Schleife. Vor der Snapshot-Rückgabe werden diese Listener getrennt. `[ColossusHatch] Menu opened/closed` und `[ColossusHatch] Modal input corrected` protokollieren die tatsächlichen Werte für die Studio-Diagnose.
 
 ## Client -> Server
 
@@ -183,7 +183,71 @@ Die Antwort wird serverseitig aus `DataManager.getData`, `RebirthConfig`, `Rebir
 { ok = false, reason = string, requiredHatches = number?, coinCost = number? }
 ```
 
-Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Requests pro UserId und validiert Zyklus, `pendingRewards`, Maximum, lebenslange Hatches und Coins erneut innerhalb von `DataManager.updatePlayer`. Erst danach setzt `RebirthMath.applyRebirth` genau die in `docs/rebirth_v1.md` freigegebenen Felder zurück. Erfolg aktualisiert Pool, eigene Pet-Visuals, `InventoryChanged` und `StateChanged`, sendet eine `RebirthComplete`-Notice und startet den normalen Save-Prozess. Gründe sind `InvalidPayload`, `InvalidData`, `Unavailable`, `TooFar`, `RebirthInFlight`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired` und `NotEnoughCoins`.
+Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Requests pro UserId und validiert Zyklus, `pendingRewards`, Maximum, lebenslange Hatches und Coins erneut innerhalb von `DataManager.updatePlayer`. Erst danach setzt `RebirthMath.applyRebirth` genau die in `docs/rebirth_v1.md` freigegebenen Felder zurück. Erfolg aktualisiert Pool, eigene Pet-Visuals, `InventoryChanged`, `StateChanged` und `PetIndexChanged`, sendet eine `RebirthComplete`-Notice und startet den normalen Save-Prozess. Dabei bleibt `petIndex.discovered` erhalten, während `petIndex.progress` und `petIndex.claimed` gemäß `docs/pet_index_v1.md` geleert werden. Gründe sind `InvalidPayload`, `InvalidData`, `Unavailable`, `TooFar`, `RebirthInFlight`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired` und `NotEnoughCoins`.
+
+### `RequestPetIndex` — RemoteFunction
+
+```lua
+-- Request: {}
+-- Response
+{
+    ok = boolean,
+    rebirths = number,
+    collectionCount = number,
+    collectionTotal = number,
+    collectionPercent = number,
+    progressCount = number,
+    progressTotal = number,
+    progressPercent = number,
+    pets = {
+        {
+            petId = string,
+            displayName = string,
+            element = string,
+            discovered = boolean,
+            firstAcquiredAt = number?,
+            hatchCount = number,
+            progressDiscovered = boolean,
+        },
+    },
+    milestones = {
+        {
+            id = string,
+            name = string,
+            requiredUnique = number,
+            rewardText = string,
+            unlocked = boolean,
+            claimed = boolean,
+            canClaim = boolean,
+        },
+    },
+}
+```
+
+Liefert ausschließlich den eigenen Index. `collectionCount` beschreibt die persistente Sammlung, `progressCount` die verschiedenen Pet-IDs seit dem letzten Rebirth. Unentdeckte Pets werden vom Client als „???“ dargestellt. Die Beispiel-Meilensteine und Belohnungen stehen in `docs/pet_index_v1.md`.
+
+### `ClaimPetIndexReward` — RemoteFunction
+
+```lua
+-- Request
+{ milestoneId = string }
+-- Erfolg
+{
+    ok = true,
+    milestoneId = string,
+    rewardText = string,
+    coins = number,
+    shards = number,
+    gems = number,
+    eggRewards = { { Id = string, Count = number } },
+    progressCount = number,
+    snapshot = PetIndexSnapshot,
+}
+-- Ablehnung
+{ ok = false, reason = string, requiredUnique = number?, progressCount = number? }
+```
+
+Der Server prüft Payload, Nähe zum `PetIndexPrompt` und eine In-Flight-Sperre. `PetIndexMath.claimReward` validiert Meilenstein, Unique-Fortschritt und bisherigen Claim erneut innerhalb von `DataManager.updatePlayer`; Claim-Markierung und alle Belohnungen werden atomar geschrieben. Erfolg löst über `TeamService.notifyCurrencyChanged` zusätzlich `StateChanged` und `InventoryChanged` sowie `PetIndexChanged`, eine Notice und den Save-Prozess aus. Gründe sind `InvalidPayload`, `InvalidData`, `InvalidReward`, `Unavailable`, `UnknownMilestone`, `AlreadyClaimed`, `MilestoneLocked`, `TooFar` und `ClaimInFlight`.
 
 ## Server -> Client
 
@@ -250,6 +314,22 @@ Wird von `FusionService` bei `FusionPrompt.Triggered` ausschließlich an den aus
 
 Wird von `RebirthService` bei `RebirthPrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `RebirthClient` öffnet daraufhin `RebirthStationUI` über `MenuInputClient` und lädt den Status über `RequestRebirthStatus`; zusätzlich existiert derselbe reichweitengeprüfte E-Öffnungsweg wie am Fusionslab. Das Event enthält keine Reset- oder Bonus-Daten. Die eigentliche Mutation läuft ausschließlich über `Rebirth` mit erneuter Distanz-, In-Flight- und Datenprüfung. Das Fenster verwendet DisplayOrder 56 und eine Zwei-Klick-Bestätigung; **E**, **Esc**, Gamepad **B** oder X schließen es über den zentralen modalen Manager.
 
+### `PetIndexStationOpened` — RemoteEvent
+
+```lua
+-- Keine Payload
+```
+
+Wird von `PetIndexService` bei `PetIndexPrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `PetIndexClient` öffnet `PetIndexUI` über `MenuInputClient` und lädt den eigenen Snapshot über `RequestPetIndex`; ein reichweitengeprüfter E-Fallback existiert ebenfalls. Claims laufen ausschließlich über `ClaimPetIndexReward` mit erneuter Distanz- und Datenprüfung.
+
+### `PetIndexChanged` — RemoteEvent
+
+```lua
+-- Payload: PetIndexSnapshot wie bei RequestPetIndex
+```
+
+Wird nach jedem berechtigten Hatch einschließlich offline nachgereichter Rewards, nach jedem erfolgreichen Claim und nach Rebirth ausschließlich an den jeweiligen Eigentümer gesendet. Der Client aktualisiert damit das offene Fenster sowie lokal die `IndexPetSocket`-Farben und `IndexWallProgress` an der physischen Wand. Das Event enthält keine fremden Spielerdaten und erlaubt keine Mutation.
+
 ### `PetStationOpened` — RemoteEvent
 
 ```lua
@@ -313,8 +393,20 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
     compensationShards = number,
     compensationPity = number,
     pityAfter = number,
+    index = {
+        ok = true,
+        petId = string,
+        newCollectionEntry = boolean,
+        newProgressEntry = boolean,
+        hatchCount = number,
+        collectionCount = number,
+        progressCount = number,
+        collectionTotal = number,
+    }?,
 }
 ```
+
+`index` wird nach dem berechtigten Hatch von `PetIndexService.recordHatch` erzeugt und vom HUD für den Fortschritts-Toast verwendet. Die Erfassung verändert `data.pets` nicht; Duplikate bleiben für Fusionen erhalten. Offline-Rewards durchlaufen beim Join denselben Pfad genau einmal.
 
 `trait` ist optional und fehlt bei einem Pet ohne Trait. Der Server rollt pro berechtigtem Hatch mit 10 % Chance einen gleichverteilten Trait aus `TraitConfig.Order`; der Client kann weder Trait noch Reward vorgeben. Dieselbe Regel und alle Kampfwerte sind in `docs/traits_v1.md` festgelegt.
 
@@ -374,6 +466,13 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
     pityCharm = number,
     serverLuckUntil = number,
     processedReceipts = { [receiptId] = true },
+    petIndex = {
+        discovered = {
+            [petId] = { firstAcquiredAt = number, hatchCount = number },
+        },
+        progress = { [petId] = true },
+        claimed = { [milestoneId] = true },
+    },
     pendingRewards = { HatchResult },
     session = {
         id = string,
@@ -382,13 +481,13 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. Das optionale `trait` wird als String persisted; bei keinem Trait fehlt das Feld, weshalb bestehende v1-Daten kompatibel bleiben. DPS, Projektilschaden, Angriffsintervall und die Rebirth-Multiplikatoren werden aus `EggTiers`, `TraitConfig`, `RebirthConfig`, `RebirthMath` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions- und Rebirth-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Ein Rebirth verändert nur die vorhandenen v1-Felder gemäß `docs/rebirth_v1.md`; insbesondere bleibt `rebirths` die einzige persistente Grundlage der permanenten Boni. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets` und fügt das neue Ergebnis hinzu; Coins und `slots.equipped` werden dabei nicht verändert. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
+Das Inventar und das optionale `petIndex` benötigen keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`; fehlende Index-Felder werden beim Laden ergänzt. Das optionale `trait` wird als String persisted; bei keinem Trait fehlt das Feld, weshalb bestehende v1-Daten kompatibel bleiben. DPS, Projektilschaden, Angriffsintervall und die Rebirth-Multiplikatoren werden aus `EggTiers`, `TraitConfig`, `RebirthConfig`, `RebirthMath` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Rebirth-, Hatch-Index- und Claim-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Ein Rebirth verändert nur die vorhandenen v1-Felder gemäß `docs/rebirth_v1.md` und `docs/pet_index_v1.md`; `rebirths` bleibt die persistente Grundlage der permanenten Boni, `petIndex.discovered` bleibt erhalten und `progress`/`claimed` werden geleert. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets`, erfasst keinen Index-Eintrag und verändert Coins oder `slots.equipped` nicht. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` Slot-Schlüssel und `PetIndexMath.ensureData` unbekannte oder verwaiste Index-Einträge, ohne Inventar-Pets zu löschen.
 
 `session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v1. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 
 ## Fail-Safe und Rejoin
 
 - Studio nutzt defaultmäßig In-Memory-Daten; ein DataStore-Fehler darf den Slice nicht stoppen.
-- Offene Hatch-Rewards werden in `pendingRewards` gepuffert und beim nächsten Join vom Server angewendet; solange sie offen sind, wird ein Rebirth mit `RewardsPending` abgelehnt.
+- Offene Hatch-Rewards werden in `pendingRewards` gepuffert und beim nächsten Join über denselben `grantReward`-Pfad einschließlich Pet-Index genau einmal angewendet; solange sie offen sind, wird ein Rebirth mit `RewardsPending` abgelehnt.
 - Autosave, `PlayerRemoving` und `BindToClose` verwenden denselben Speichervorgang.
 - Vor produktivem Launch sind DataStore-Retry, Lock-Timeout und Receipt-Idempotenz mit echten Services zu testen.

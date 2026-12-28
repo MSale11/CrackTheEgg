@@ -30,6 +30,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Eier: genau `3 Common Eggs` aus `GameConfig.StartingEggs`; andere Ei-Bestände werden entfernt.
 - `submittedEggId = GameConfig.StarterEggId`.
 - `autoRefill = true`.
+- Pet-Index: `petIndex.progress` und `petIndex.claimed` werden geleert, damit Meilensteine und Beispiel-Belohnungen erneut erspielt werden können.
 
 ## Bewusst erhalten
 
@@ -39,6 +40,9 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Pity und Consumables.
 - `serverLuckUntil`.
 - `processedReceipts`.
+- Die persistente Pet-Index-Sammlung `petIndex.discovered` einschließlich `firstAcquiredAt` und `hatchCount`.
+
+Details zur wiederholbaren Index-Progression stehen in `docs/pet_index_v1.md`.
 
 Offene `pendingRewards` verhindern den Rebirth, statt still gelöscht zu werden.
 

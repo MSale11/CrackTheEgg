@@ -51,9 +51,18 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 
 ### CH-024 — Pet-Index
 
-- [ ] Erfassungsregel festlegen: beim Hatch, beim ersten Equip oder beim Fusionieren eintragen und ob Duplikate/Varianzen getrennt zählen.
-- [ ] Belohnungen und Meilensteine sowie eine mögliche Wechselwirkung mit Rebirths festlegen.
-- [ ] Erst danach Index-Datenmodell, IndexWall-Anker, UI und Tests implementieren.
+- [x] Owner-Regel umsetzen: Erfassung ausschließlich beim berechtigten Hatch nach der Boss-Ei-Zerstörung; Equip, Ansehen und Fusion erfassen nichts.
+- [x] Online- und Offline-Rewards verwenden denselben `grantReward`-Pfad und werden genau einmal erfasst; `acquiredAt` bleibt der ursprüngliche Hatch-Zeitpunkt.
+- [x] Duplikate bleiben mit eigener UID für Fusionen im Inventar und erhöhen nur den persistenten Hatch-Zähler der Pet-Art, nicht den Unique-Rebirth-Fortschritt.
+- [x] Beispiel-Balancing in `docs/pet_index_v1.md` und `PetIndexConfig` festlegen: 1/3/5/8/11 verschiedene Pets mit 100 Coins, RareEgg, 250 Coins + 100 Shards, EpicEgg + 2 Gems sowie 500 Coins + 250 Shards + 5 Gems + LegendaryEgg.
+- [x] Persistente Sammlung von Rebirth-Fortschritt trennen: `discovered` bleibt erhalten, `progress` und `claimed` werden bei Rebirth geleert und können erneut erspielt werden.
+- [x] `petIndex` als abwärtskompatible optionale v1-Erweiterung mit DataManager-Migration und Normalisierung persistieren.
+- [x] `PetIndexService` mit Stationsnähe, In-Flight-Sperre und atomarer Claim-Mutation innerhalb von `DataManager.updatePlayer` implementieren; doppelte Claims zahlen nichts zweimal.
+- [x] Native IndexWall bei Z = 145 mit elf Pet-Sockeln/Ankern, Fortschrittsanzeige und E-/Gamepad-X-/Touch-Prompt ergänzen; Sockelfarben und Fortschritt werden pro Client aus dem Server-Snapshot aktualisiert.
+- [x] `PetIndexUI` mit „???“-Silhouetten, Pet-Details, Sammlungs-/Rebirth-Prozentwerten und Claim-Buttons über den zentralen `MenuInputClient` implementieren.
+- [x] Zehn neue Index-Tests sowie erweiterte Rebirth-Tests decken Hatch, Duplikate, Migration, alle Reward-Typen, Claim-Ablehnungen und Rebirth-Wiederholung ab.
+- [ ] Studio-Playtest: Hatch-/Offline-Erfassung, Duplikate und Fusion, Wandanzeige, Claims, Maus/Kamera/WASD, Gamepad/Touch, Rebirth-Wiederholung und Rejoin-Persistenz prüfen.
+- [ ] Owner-Balancing-Feedback zu den Beispielwerten sowie echter DataStore-/Co-op-Test.
 
 ### CH-025 — Hotfix: Core-Init ohne optionale Fusion
 
@@ -177,3 +186,15 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] Rechnerische Layout-Prüfung: Rebirth-Eckenradius 162,46 Studs auf der 180-Studs-Hauptplattform, 258,75 Studs Abstand zum Fusionslab und 17,49 Studs Abstand zur Pet-Formation; bestehende Layout-, Interaktions- und Modal-Prüfungen bleiben erfolgreich.
 - [x] Secret-Scan über alle 23 geänderten/neuen Dateien ohne Befund.
 - [ ] Roblox-Studio-, UI-, echter DataStore- und Mehrspieler-Test; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-024
+
+- [x] 90 Standalone-Tests mit der Luau-CLI, davon zehn neue `PetIndexMath`-Tests und erweiterte Rebirth-Reset-Prüfungen.
+- [x] Luau-Syntaxcheck für 54 Source-/Testdateien, Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx` und `git diff --check`.
+- [x] 156 Requires in Source/Tests auflösbar, davon 62 skriptrelative Requires; 10 Client-Module und 9 direkte Client-Init-Requires; gebaute Place 487.530 Bytes.
+- [x] Index-Static-Check: vier Remotes, Hatch-only-Erfassung einschließlich Offline-Pfad, Fusion-Ausschluss, unverändertes Inventar, atomare Claims mit In-Flight-/Distanz-Schutz, StateChanged/InventoryChanged und Save-Prozess.
+- [x] Rebirth-Index-Prüfung: persistente Sammlung, geleerter Fortschritt und geleerte Claims sowie anschließender `PetIndexChanged`-Broadcast.
+- [x] IndexWall-/UI-Prüfung: elf Pet-Sockel, lokale Fortschrittsanzeige, `MenuInputClient`, DisplayOrder 57 und kein modaler Bypass.
+- [x] Rechnerische Layout-Prüfung: maximaler Wandradius 151,55 Studs auf der Hauptplattform, 20,49 Studs Abstand zur hinteren Pet-Reihe und 61 Studs zum Marktplatz; alle Bestandsvalidatoren bleiben erfolgreich.
+- [x] Secret-Scan über alle 27 geänderten/neuen Dateien ohne Befund.
+- [ ] Roblox-Studio-, UI-, echter DataStore-, Co-op- und Balancing-Test; in der Linux-Sandbox nicht verfügbar.

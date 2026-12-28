@@ -61,6 +61,11 @@ local GameConfig = {
 		PromptDistance = 8,
 	},
 
+	PetIndexStation = {
+		Position = { X = 0, Y = 0, Z = 145 },
+		PromptDistance = 8,
+	},
+
 	PetCombat = {
 		TierDamageStep = 0.15,
 		TickInterval = 0.1,
