@@ -24,6 +24,7 @@ local bossHpLabel = nil
 local bossLayerLabel = nil
 local bossTotalLabel = nil
 local bossFill = nil
+local bossFillGradient = nil
 local actionDock = nil
 local compactNavigationButton = nil
 local autoStatusLabel = nil
@@ -41,16 +42,17 @@ local settings = {
 }
 
 local C = {
-	Background = Color3.fromRGB(5, 10, 24),
-	Panel = Color3.fromRGB(15, 23, 42),
-	PanelLight = Color3.fromRGB(30, 41, 59),
-	Cyan = Color3.fromRGB(39, 229, 242),
-	Purple = Color3.fromRGB(139, 92, 246),
-	Gold = Color3.fromRGB(247, 200, 67),
-	Green = Color3.fromRGB(52, 211, 153),
-	Red = Color3.fromRGB(248, 113, 113),
-	Text = Color3.fromRGB(248, 250, 252),
-	Muted = Color3.fromRGB(148, 163, 184),
+	Background = Color3.fromRGB(5, 8, 18),
+	Panel = Color3.fromRGB(20, 27, 38),
+	PanelLight = Color3.fromRGB(38, 48, 64),
+	Cyan = Color3.fromRGB(45, 200, 255),
+	Purple = Color3.fromRGB(173, 93, 255),
+	Gold = Color3.fromRGB(255, 205, 74),
+	Green = Color3.fromRGB(74, 222, 128),
+	Red = Color3.fromRGB(255, 91, 97),
+	Text = Color3.fromRGB(255, 255, 255),
+	Muted = Color3.fromRGB(184, 196, 214),
+	Outline = Color3.fromRGB(226, 232, 240),
 }
 
 local OPEN_TWEEN = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -77,9 +79,9 @@ end
 
 local function addStroke(instance, color, thickness)
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = color or C.Purple
-	stroke.Thickness = thickness or 1
-	stroke.Transparency = 0.35
+	stroke.Color = color or C.Outline
+	stroke.Thickness = thickness or 2
+	stroke.Transparency = 0.08
 	stroke.Parent = instance
 	return stroke
 end
@@ -105,6 +107,8 @@ local function makeLabel(parent, name, text, position, size, textSize, font, col
 	label.Font = font or Enum.Font.Gotham
 	label.TextSize = textSize or 14
 	label.TextColor3 = color or C.Text
+	label.TextStrokeColor3 = C.Background
+	label.TextStrokeTransparency = 0.20
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextWrapped = true
@@ -119,36 +123,48 @@ local function makePanel(parent, name, position, size, color, accent)
 	frame.Position = position
 	frame.Size = size
 	frame.BackgroundColor3 = color or C.Panel
-	frame.BackgroundTransparency = 0.08
+	frame.BackgroundTransparency = 0.02
 	frame.BorderSizePixel = 0
 	frame.Parent = parent
-	addCorner(frame, 10)
-	addStroke(frame, accent or C.Purple, 1)
+	addCorner(frame, 6)
+	addStroke(frame, C.Outline, 2)
 	addGradient(frame, C.PanelLight, color or C.Panel)
+	local header = Instance.new("Frame")
+	header.Name = "AccentHeader"
+	header.BackgroundColor3 = accent or C.Cyan
+	header.BackgroundTransparency = 0
+	header.BorderSizePixel = 0
+	header.Size = UDim2.new(1, 0, 0, 5)
+	header.Parent = frame
+	addCorner(header, 3)
 	return frame
 end
 
 local function makeButton(parent, name, text, position, size, accent)
+	local buttonAccent = accent or C.Cyan
 	local button = Instance.new("TextButton")
 	button.Name = name
 	button.Position = position
 	button.Size = size
-	button.BackgroundColor3 = C.PanelLight
-	button.BackgroundTransparency = 0.08
+	button.BackgroundColor3 = buttonAccent
+	button.BackgroundTransparency = 0.02
 	button.BorderSizePixel = 0
+	button.AutoButtonColor = false
 	button.Font = Enum.Font.GothamBold
 	button.TextSize = 14
 	button.TextColor3 = C.Text
+	button.TextStrokeColor3 = C.Background
+	button.TextStrokeTransparency = 0.10
 	button.Text = text
 	button.Parent = parent
-	addCorner(button, 8)
-	addStroke(button, accent or C.Cyan, 1)
-	addGradient(button, accent or C.Cyan, C.PanelLight)
+	addCorner(button, 5)
+	addStroke(button, C.Outline, 2)
+	addGradient(button, buttonAccent, buttonAccent:Lerp(C.Panel, 0.45))
 	button.MouseEnter:Connect(function()
 		tween(button, FAST_TWEEN, { BackgroundTransparency = 0 })
 	end)
 	button.MouseLeave:Connect(function()
-		tween(button, FAST_TWEEN, { BackgroundTransparency = 0.08 })
+		tween(button, FAST_TWEEN, { BackgroundTransparency = 0.02 })
 	end)
 	return button
 end
@@ -179,6 +195,14 @@ local function showToast(message, kind)
 	local accent = if kind == "success" then C.Green elseif kind == "error" then C.Red elseif kind == "warning" then C.Gold else C.Cyan
 	local frame = makePanel(toastList, "Toast", UDim2.new(), UDim2.new(1, 0, 0, 56), C.Panel, accent)
 	frame.BackgroundTransparency = 1
+	local header = frame:FindFirstChild("AccentHeader")
+	local frameStroke = frame:FindFirstChildOfClass("UIStroke")
+	if header then
+		header.BackgroundTransparency = 1
+	end
+	if frameStroke then
+		frameStroke.Transparency = 1
+	end
 	frame.LayoutOrder = toastSerial
 	toastSerial += 1
 	local accentBar = Instance.new("Frame")
@@ -189,6 +213,7 @@ local function showToast(message, kind)
 	accentBar.Parent = frame
 	local messageLabel = makeLabel(frame, "Message", tostring(message), UDim2.new(0, 14, 0, 6), UDim2.new(1, -24, 1, -12), 13, Enum.Font.Gotham, C.Text)
 	messageLabel.TextTransparency = 1
+	messageLabel.TextStrokeTransparency = 1
 	messageLabel.TextYAlignment = Enum.TextYAlignment.Top
 	table.insert(activeToasts, frame)
 	if #activeToasts > 4 then
@@ -197,14 +222,26 @@ local function showToast(message, kind)
 	end
 	tween(frame, OPEN_TWEEN, { BackgroundTransparency = 0.05 })
 	tween(accentBar, OPEN_TWEEN, { BackgroundTransparency = 0 })
-	tween(messageLabel, OPEN_TWEEN, { TextTransparency = 0 })
+	tween(messageLabel, OPEN_TWEEN, { TextTransparency = 0, TextStrokeTransparency = 0.20 })
+	if header then
+		tween(header, OPEN_TWEEN, { BackgroundTransparency = 0 })
+	end
+	if frameStroke then
+		tween(frameStroke, OPEN_TWEEN, { Transparency = 0.08 })
+	end
 	task.delay(3.4, function()
 		if not frame.Parent then
 			return
 		end
 		local animation = tween(frame, OPEN_TWEEN, { BackgroundTransparency = 1 })
 		tween(accentBar, OPEN_TWEEN, { BackgroundTransparency = 1 })
-		tween(messageLabel, OPEN_TWEEN, { TextTransparency = 1 })
+		tween(messageLabel, OPEN_TWEEN, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		if header then
+			tween(header, OPEN_TWEEN, { BackgroundTransparency = 1 })
+		end
+		if frameStroke then
+			tween(frameStroke, OPEN_TWEEN, { Transparency = 1 })
+		end
 		if animation then
 			animation.Completed:Wait()
 		end
@@ -295,6 +332,12 @@ local function updateBoss(state)
 	local maxHP = tonumber(state.maxHP) or 1
 	local ratio = math.clamp(hp / maxHP, 0, 1)
 	local color = if ratio > 0.5 then C.Cyan elseif ratio > 0.25 then C.Gold else C.Red
+	if bossFillGradient then
+		bossFillGradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, color),
+			ColorSequenceKeypoint.new(1, color:Lerp(C.Panel, 0.35)),
+		})
+	end
 	local eggName = string.upper(tostring(state.eggName or "COLOSSUS EGG"))
 	bossTitle.Text = string.format("%s  ·  TIER %d", eggName, state.tier or 1)
 	bossHpLabel.Text = string.format("%.0f / %.0f HP", hp, maxHP)
@@ -340,8 +383,20 @@ local function createMainInterface()
 	local gui = makeScreen("ColossusHatchMainHUD", 10)
 	local cashPanel = makePanel(gui, "Cash", UDim2.new(1, -16, 0, 16), UDim2.new(0, 190, 0, 56), C.Panel, C.Gold)
 	cashPanel.AnchorPoint = Vector2.new(1, 0)
-	makeLabel(cashPanel, "Caption", "COINS", UDim2.new(0, 14, 0, 5), UDim2.new(1, -28, 0, 16), 10, Enum.Font.GothamBold, C.Gold)
-	cashLabel = makeLabel(cashPanel, "Value", "0", UDim2.new(0, 14, 0, 23), UDim2.new(1, -28, 0, 28), 22, Enum.Font.GothamBold, C.Text)
+	makeLabel(cashPanel, "Caption", "COINS", UDim2.new(0, 14, 0, 7), UDim2.new(1, -64, 0, 16), 10, Enum.Font.GothamBold, C.Gold)
+	cashLabel = makeLabel(cashPanel, "Value", "0", UDim2.new(0, 14, 0, 24), UDim2.new(1, -64, 0, 28), 22, Enum.Font.GothamBold, C.Text)
+	local coinBadge = Instance.new("Frame")
+	coinBadge.Name = "CoinBadge"
+	coinBadge.BackgroundColor3 = C.Gold
+	coinBadge.BorderSizePixel = 0
+	coinBadge.Position = UDim2.new(1, -46, 0, 12)
+	coinBadge.Size = UDim2.new(0, 32, 0, 32)
+	coinBadge.Parent = cashPanel
+	addCorner(coinBadge, 8)
+	addStroke(coinBadge, C.Outline, 2)
+	local coinLetter = makeLabel(coinBadge, "Letter", "C", UDim2.new(), UDim2.new(1, 0, 1, 0), 18, Enum.Font.GothamBold, C.Background)
+	coinLetter.TextXAlignment = Enum.TextXAlignment.Center
+	coinLetter.TextStrokeTransparency = 1
 
 	bossPanel = makePanel(gui, "BossHP", UDim2.new(0.5, 0, 0, 16), UDim2.new(0.34, 0, 0, 82), C.Panel, C.Cyan)
 	bossPanel.AnchorPoint = Vector2.new(0.5, 0)
@@ -360,17 +415,18 @@ local function createMainInterface()
 	bar.Size = UDim2.new(1, -28, 0, 18)
 	bar.Parent = bossPanel
 	addCorner(bar, 8)
+	addStroke(bar, C.Outline, 1)
 	bossFill = Instance.new("Frame")
 	bossFill.BackgroundColor3 = C.Cyan
 	bossFill.BorderSizePixel = 0
 	bossFill.Size = UDim2.new(1, 0, 1, 0)
 	bossFill.Parent = bar
 	addCorner(bossFill, 8)
-	addGradient(bossFill, C.Cyan, C.Purple)
+	bossFillGradient = addGradient(bossFill, C.Cyan, C.Cyan:Lerp(C.Panel, 0.35))
 	bossLayerLabel = makeLabel(bar, "Layer", "SCHICHT 0/0", UDim2.new(0, 8, 0, 0), UDim2.new(1, -16, 1, 0), 11, Enum.Font.GothamBold, C.Text)
 	bossLayerLabel.TextXAlignment = Enum.TextXAlignment.Center
 	bossLayerLabel.TextStrokeColor3 = C.Background
-	bossLayerLabel.TextStrokeTransparency = 0.25
+	bossLayerLabel.TextStrokeTransparency = 0.10
 	bossTotalLabel = makeLabel(bossPanel, "Total", "", UDim2.new(0, 14, 0, 60), UDim2.new(1, -28, 0, 16), 11, Enum.Font.Gotham, C.Muted)
 
 	actionDock = makePanel(gui, "ActionDock", UDim2.new(0.5, 0, 1, -16), UDim2.new(0.9, 0, 0, 82), C.Panel, C.Cyan)
@@ -446,7 +502,7 @@ local function createSettingsInterface()
 	info.TextYAlignment = Enum.TextYAlignment.Top
 	local help = makeLabel(settingsPanel, "Help", "STEUERUNG\n1/I Inventar · 2 Markt · 3 Fusion · 4 Rebirth · 5 Index\nE interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug", UDim2.new(0, 20, 0, 278), UDim2.new(1, -40, 0, 68), 12, Enum.Font.Gotham, C.Text)
 	help.TextYAlignment = Enum.TextYAlignment.Top
-	local credit = makeLabel(settingsPanel, "Credit", "Design inspiriert von UIverse Main HUD Kit (Free) by BeePlayz000.\nEigene Luau-Umsetzung · keine Original-Skripte oder Asset-Dateien.", UDim2.new(0, 20, 0, 356), UDim2.new(1, -40, 0, 58), 11, Enum.Font.Gotham, C.Gold)
+	local credit = makeLabel(settingsPanel, "Credit", "UIverse Main HUD Kit (Free) by BeePlayz000 · Simulator GUI Pack by Vexyron_PluginDev (nur Stilreferenz).\nEigene Luau-Umsetzung · keine Original-Skripte, Decals oder Asset-Dateien.", UDim2.new(0, 20, 0, 356), UDim2.new(1, -40, 0, 58), 11, Enum.Font.Gotham, C.Gold)
 	credit.TextYAlignment = Enum.TextYAlignment.Top
 end
 

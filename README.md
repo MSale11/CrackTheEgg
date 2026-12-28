@@ -53,15 +53,15 @@ Die acht Stationen stehen in einem 2×4-Raster. Die zehn Slots pro Station sind 
 
 ## Reduziertes Main-HUD
 
-`GameHudClient` ergänzt eine eigenständige, animierte HUD-Ebene im dunklen Neon-Design ohne permanente seitliche Fenster:
+`GameHudClient` ergänzt eine eigenständige, animierte HUD-Ebene im eigenen Simulator-Card-Design ohne permanente seitliche Fenster. Dunkle Navy-Panels, off-white Rahmen, farbige Kopfleisten, kräftige Akzent-Buttons und konturierte Schrift werden ausschließlich prozedural mit Roblox-UI-Instanzen erzeugt:
 
-- **Oben:** ein kompakter Coin-Zähler rechts sowie Ei-Name und Boss-HP mit Tier, Schicht, aktueller Schicht-HP und Gesamt-HP in der Mitte.
+- **Oben:** ein kompakter Coin-Zähler mit eigenem Gold-Badge rechts sowie Ei-Name und Boss-HP mit Tier, Schicht, aktueller Schicht-HP und Gesamt-HP in der Mitte. Der HP-Verlauf wechselt weiterhin zwischen Cyan, Gold und Rot.
 - **Unten:** eine zentrale Aktionsleiste mit **Inventar**, **Marktplatz** und **Menü** sowie einer einzeiligen Auto-Turret-Statusanzeige. Der Marktplatz-Button öffnet das Menü in Stand-Nähe; andernfalls zeigt er den Weg zu **Z = 70 / E**.
 - **Turret-Sitz:** Die Aktionsleiste wird ausgeblendet, damit First-Person, Fadenkreuz und Feuern freie Sicht behalten.
 - **Einstellungen:** HUD-Animationen, Pet-Tooltips, kompaktes HUD, Kamera-Hinweis, Steuerungshilfe und Quellencredit erscheinen nur im geöffneten Menü.
 - **Toasts:** Server-Notices, Schicht-Breaks, Hatch-Ergebnisse und erfolgreiche Upgrade-Käufe erscheinen temporär oberhalb der Aktionsleiste.
 
-Die frühere linke Navigation, die rechte Vorteilskarte, das Branding-Panel und der separate Inventar-Button sind nicht mehr Bestandteil der Standardansicht. Inventar, Marktplatz, Fusionslab, Rebirth und Pet-Index verwenden weiterhin dieselbe Optik. Käufe und Inventar-Änderungen aktualisieren auch den Coin-Zähler. Die Umsetzung enthält **keine Originaldateien oder Skripte** des Kits; Quelle und Credit stehen in [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md): **UIverse Main HUD Kit (Free) by BeePlayz000**.
+Die frühere linke Navigation, die rechte Vorteilskarte, das Branding-Panel und der separate Inventar-Button sind nicht mehr Bestandteil der Standardansicht. **Inventar, Marktplatz, Fusionslab, Rebirth, Pet-Index und Tooltips bleiben in dieser Main-HUD-Phase bewusst unverändert.** Käufe und Inventar-Änderungen aktualisieren auch den Coin-Zähler. Die Umsetzung enthält **keine Originaldateien, Decals oder Skripte** der Referenz-Packs; Quellen und Credits stehen in [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md): **UIverse Main HUD Kit (Free) by BeePlayz000** sowie **Simulator GUI Pack by Vexyron_PluginDev** ausschließlich als öffentliche Stilreferenz.
 
 ## Pet-Kampf und Balancing
 
