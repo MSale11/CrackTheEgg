@@ -623,6 +623,20 @@ function TeamService.getMuzzlePosition(player)
 	return TeamService.createStation(player).muzzle.Position
 end
 
+function TeamService.getHatchRevealPosition(player)
+	local station = TeamService.createStation(player)
+	local anchor = station.model:FindFirstChild("SubmittedEggAnchor", true)
+	if anchor then
+		return anchor.Position + Vector3.new(0, 3, 0)
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root then
+		return root.Position + Vector3.new(0, 4, 0)
+	end
+	return station.model:GetPivot().Position + Vector3.new(0, 4, 0)
+end
+
 function TeamService.getSlotAnchor(player, slotIndex)
 	return TeamService.createStation(player).slots[slotIndex]
 end

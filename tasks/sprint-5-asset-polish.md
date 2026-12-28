@@ -24,9 +24,27 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 
 ### CH-031 — Layer-Break- und Hatch-Juice
 
-- [ ] Konkrete native Umsetzung für 0,15 s Hitstop/Shake, Trümmerflug, Hatch-Lichtstrahl, Pet-Projektion und Zoom-Fokus separat festlegen.
-- [ ] Dynamische Schichtbeleuchtung und Audio-Mix mit tatsächlich verfügbaren Assets beziehungsweise Owner-freigegebenen Slice-Defaults umsetzen.
-- [ ] Geschütz-Evolutionsstufen Bronze → Stahl → Plasma → Void und Performance-Budget mit Studio-Messungen abnehmen.
+- [x] Native Debris-Bursts vor dem Schalen-Löschen mit 10 Fragmenten, deterministischen Flugvektoren, 0,15 s Debris-Hitstop und maximal 8 aktiven Bursts beziehungsweise 80 Fragmenten umsetzen.
+- [x] Additiven Client-Shake über 0,15 s ohne Änderungen an CameraMode, CameraType, CameraSubject, MouseBehavior, MouseIconEnabled oder Workspace.TimeScale implementieren; Menüs verwerfen Effekte und effektfreie Frames kehren sofort zurück.
+- [x] Genau einen 100-Studs-Hatch-Strahl sowie maximal 8 schwebende/rotierende Pet-Projektionen über 3 Sekunden mit Cleanup und Caps ergänzen.
+- [x] Nur aktuelle Online-Hatches erhalten `revealPosition`, Pet-Projektion und 0,9-s-Zoom; offline abgeholte Rewards erzeugen keine nachträglichen Effekte.
+- [x] Dynamische PointLight-Wechsel für Neutral/Cryo/Volt/Pyro/Void mit Flash und Generation-Token beim Zyklusstart und Layer-Wechsel implementieren.
+- [x] Alle VFX-Aufrufe mit `pcall` kapseln, damit Presentation-Fehler weder Schaden noch Rewards oder Next-Cycle abbrechen.
+- [x] Fünf neue `JuiceMath`-Tests für Styles, Shake, Zoom, Debris-Vektoren und Modal-/Ablaufsperren ergänzen; Regeln und Caps in `docs/juice_v1.md` dokumentieren.
+- [ ] Studio-Sichtprüfung für Debris, Shake, Strahl, Projektion, Zoom, Lichtwechsel und Menü-/Turret-Rückgabe.
+- [ ] Performance-Messung mit 1/2/4/8 Spielern gegen 60 FPS Desktop und 30–45 FPS mobil.
+
+### CH-032 — Audio-Mix
+
+- [ ] Echte Audio-Assets oder freigegebene Roblox-Asset-IDs für Schalen-Aufprall, Kristall-Ping, Weakspot-Chime und Hatch-Fanfare bereitstellen; das Starterpack enthält keine Sounds.
+- [ ] Lautstärke, Abstände, gleichzeitige Wiedergabe-Caps und Mix-Regeln mit dem Owner festlegen und erst danach `Sound`-Instanzen implementieren.
+- [ ] Studio-Audio- und Performance-Test mit mehreren gleichzeitigen Layer-Breaks und Hatches.
+
+### CH-033 — Geschütz-Stufen und Join-Intro
+
+- [ ] Owner-Metrik für „alle 10 Stufen“ festlegen: Caliber allein oder Summe der Upgrade-Level; aktuelle Maxima sind Caliber 15, FireRate 15 und ShellBreaker 5.
+- [ ] Erst nach dieser Entscheidung Bronze → Stahl → Plasma → Void mit erreichbaren Schwellen, Optik/Glow und Performance-Messung implementieren.
+- [ ] Den optionalen 1,5-s-Join-Schwenk separat gegen den bestätigten Kamera-/Maus-/Turret-State abstimmen und im Studio abnehmen.
 
 ## Verifikation CH-030
 
@@ -39,3 +57,14 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [x] Rechnerische Layout-Prüfung: maximaler Radius 97,02 Studs auf der Hauptplattform, 16,99 Studs Abstand zur vorderen und 40,99 Studs zur hinteren Pet-Reihe.
 - [x] Secret-Scan über alle 19 geänderten/neuen Dateien ohne Befund.
 - [ ] Roblox-Studio-, echter DataStore- und Mehrspieler-Test; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-031
+
+- [x] 99 Standalone-Tests mit der Luau-CLI, davon fünf neue `JuiceMath`-Tests.
+- [x] Luau-Syntaxcheck für 63 Source-/Testdateien, Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx` und `git diff --check`.
+- [x] 182 Requires in Source/Tests auflösbar, davon 75 skriptrelative Requires; 12 Client-Module und 11 direkte Client-Init-Requires; gebaute Place 522.457 Bytes.
+- [x] Juice-Server-Check: maximal 8 Debris-Bursts à 10 Teile, maximal 8 Pet-Reveals, ein Hatch-Strahl, 0,15-s-Hitstop und fünf Schicht-Styles.
+- [x] Ablauf-Prüfung: Debris vor dem Schalen-Löschen, Online-Reveal mit `revealPosition`, keine nachträglichen Offline-Effekte und fail-safe VFX-Wrapper.
+- [x] Client-Prüfung: additiver CFrame-Shake/Zoom, Modal-Clear, Idle-Return sowie keine Kamera-/Maus-Property- oder TimeScale-Schreibzugriffe.
+- [x] Secret-Scan über alle 18 geänderten/neuen Dateien ohne Befund; `docs/GDD.md` blieb unverändert.
+- [ ] Roblox-Studio-Sicht-, Audio- und Performance-Test; in der Linux-Sandbox nicht verfügbar.

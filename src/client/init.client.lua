@@ -35,3 +35,8 @@ InitGuard.runOptional("LeaderboardClient", function()
 	local LeaderboardClient = require(script.LeaderboardClient)
 	LeaderboardClient.init()
 end, warn)
+
+InitGuard.runOptional("JuiceClient", function()
+	local JuiceClient = require(script.JuiceClient)
+	JuiceClient.init()
+end, warn)

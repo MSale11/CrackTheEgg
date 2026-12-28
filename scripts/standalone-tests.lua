@@ -16,6 +16,8 @@ local RebirthMath = require("../src/shared/RebirthMath")
 local PetIndexConfig = require("../src/shared/PetIndexConfig")
 local PetIndexMath = require("../src/shared/PetIndexMath")
 local LeaderboardMath = require("../src/shared/LeaderboardMath")
+local JuiceConfig = require("../src/shared/JuiceConfig")
+local JuiceMath = require("../src/shared/JuiceMath")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
@@ -29,6 +31,7 @@ local FormationMathSpec = require("../tests/FormationMath.spec")
 local RebirthMathSpec = require("../tests/RebirthMath.spec")
 local PetIndexMathSpec = require("../tests/PetIndexMath.spec")
 local LeaderboardMathSpec = require("../tests/LeaderboardMath.spec")
+local JuiceMathSpec = require("../tests/JuiceMath.spec")
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
@@ -44,6 +47,7 @@ local suites = {
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },
+	{ name = "JuiceMath", tests = JuiceMathSpec.run(JuiceMath, JuiceConfig) },
 }
 
 local total = 0

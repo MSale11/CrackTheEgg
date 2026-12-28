@@ -18,6 +18,7 @@ local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
 local PetIndexService = require(script.Parent.PetIndexService)
 local LeaderboardService = require(script.Parent.LeaderboardService)
+local JuiceService = require(script.Parent.JuiceService)
 local AssetFactory = require(script.Parent.AssetFactory)
 
 local HatchPoolService = {}
@@ -38,6 +39,27 @@ end
 
 local function getBossModel()
 	return getWorld():FindFirstChild("EggBoss")
+end
+
+local function presentLayerBreak(layerModel, element)
+	local ok, err = pcall(JuiceService.layerBroken, layerModel, element)
+	if not ok then
+		warn("[Juice] Layer break presentation failed: " .. tostring(err))
+	end
+end
+
+local function presentLayerElement(element)
+	local ok, err = pcall(JuiceService.setLayerElement, element)
+	if not ok then
+		warn("[Juice] Layer light update failed: " .. tostring(err))
+	end
+end
+
+local function presentHatchCelebration()
+	local ok, err = pcall(JuiceService.playHatchCelebration)
+	if not ok then
+		warn("[Juice] Hatch celebration presentation failed: " .. tostring(err))
+	end
 end
 
 local function setLayerVisible(layerModel, visible)
@@ -255,7 +277,7 @@ local function queueBroadcast()
 	end)
 end
 
-local function grantReward(player, reward)
+local function grantReward(player, reward, presentReveal)
 	local indexResult = PetIndexService.recordHatch(player, reward)
 	if not indexResult or not indexResult.ok then
 		error("Invalid hatch index reward: " .. tostring(indexResult and indexResult.reason))
@@ -270,6 +292,14 @@ local function grantReward(player, reward)
 		trait = reward.trait,
 		acquiredAt = reward.acquiredAt,
 	})
+	if presentReveal then
+		local ok, result = pcall(JuiceService.playPetReveal, player, reward)
+		if ok then
+			reward.revealPosition = result
+		else
+			warn("[Juice] Pet reveal presentation failed: " .. tostring(result))
+		end
+	end
 	reward.slot = slot
 	reward.index = indexResult
 	remotes.HatchResult:FireClient(player, reward)
@@ -292,6 +322,7 @@ local function finishHatch()
 	local finished = boss
 	finished.transitioning = true
 	finished.active = false
+	presentHatchCelebration()
 	local ok, err = pcall(function()
 		local poolResult = HatchMath.calculatePool(finished.participants, GameConfig.Coop)
 		local tierConfig = EggTiers.getTier(poolResult.effectiveTier)
@@ -329,7 +360,7 @@ local function finishHatch()
 					pityAfter = pityAfter,
 				}
 				if player and entry.connected then
-					grantReward(player, reward)
+					grantReward(player, reward, true)
 					DataManager.updatePlayer(player, function(data)
 						if data.autoRefill and (data.eggs[entry.eggId] or 0) > 0 then
 							entry.free = false
@@ -372,6 +403,7 @@ local function handleLayerBreak(player)
 	end)
 	local layerModel = boss.layerModels[brokenLayer]
 	if layerModel then
+		presentLayerBreak(layerModel, boss.layers[brokenLayer].element or "Neutral")
 		layerModel:Destroy()
 		boss.layerModels[brokenLayer] = nil
 	end
@@ -390,6 +422,7 @@ local function handleLayerBreak(player)
 
 	boss.currentLayer += 1
 	boss.armorCrackUntil = os.clock() + GameConfig.Boss.ArmorCrackDuration
+	presentLayerElement(boss.layers[boss.currentLayer].element or "Neutral")
 	updateWeakspotAnchor()
 	broadcastState()
 end
@@ -574,6 +607,7 @@ function HatchPoolService.startCycle()
 		startedAt = os.clock(),
 	}
 	createBossVisual()
+	presentLayerElement(boss.layers[boss.currentLayer].element or "Neutral")
 	broadcastState()
 end
 

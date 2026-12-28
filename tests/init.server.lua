@@ -24,6 +24,8 @@ local RebirthMath = require(Shared.RebirthMath)
 local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
 local LeaderboardMath = require(Shared.LeaderboardMath)
+local JuiceConfig = require(Shared.JuiceConfig)
+local JuiceMath = require(Shared.JuiceMath)
 local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
 local BossMathSpec = require(script:WaitForChild("BossMath.spec"))
 local CannonConfigSpec = require(script:WaitForChild("CannonConfig.spec"))
@@ -37,6 +39,7 @@ local FormationMathSpec = require(script:WaitForChild("FormationMath.spec"))
 local RebirthMathSpec = require(script:WaitForChild("RebirthMath.spec"))
 local PetIndexMathSpec = require(script:WaitForChild("PetIndexMath.spec"))
 local LeaderboardMathSpec = require(script:WaitForChild("LeaderboardMath.spec"))
+local JuiceMathSpec = require(script:WaitForChild("JuiceMath.spec"))
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
@@ -52,6 +55,7 @@ local suites = {
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },
+	{ name = "JuiceMath", tests = JuiceMathSpec.run(JuiceMath, JuiceConfig) },
 }
 
 local total = 0

@@ -406,6 +406,8 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
 { cycleId = number, layer = number, nextLayer = number?, coinsAwarded = number }
 ```
 
+`LayerBroken` löst weiterhin HUD-Feedback aus und startet zusätzlich den 0,15-sekündigen additiven Kamera-Shake in `JuiceClient`. Der Server erstellt den Debris-Burst vor dem Schalen-Löschen und damit vor diesem Event; Coins und Schaden bleiben unverändert serverseitig.
+
 ### `HatchResult` — RemoteEvent
 
 ```lua
@@ -432,8 +434,11 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
         progressCount = number,
         collectionTotal = number,
     }?,
+    revealPosition = Vector3?,
 }
 ```
+
+`revealPosition` wird nur für aktuelle Online-Hatches von `JuiceService.playPetReveal` gesetzt und von `JuiceClient` für den 0,9-sekündigen Zoom verwendet. Offline abgeholte Rewards enthalten dieses Feld nicht und lösen keine nachträgliche Projektion oder Kamera-Bewegung aus.
 
 `index` wird nach dem berechtigten Hatch von `PetIndexService.recordHatch` erzeugt und vom HUD für den Fortschritts-Toast verwendet. Die Erfassung verändert `data.pets` nicht; Duplikate bleiben für Fusionen erhalten. Offline-Rewards durchlaufen beim Join denselben Pfad genau einmal.
 
