@@ -21,6 +21,7 @@ local cashLabel = nil
 local bossPanel = nil
 local bossTitle = nil
 local bossHpLabel = nil
+local bossLayerLabel = nil
 local bossTotalLabel = nil
 local bossFill = nil
 local actionDock = nil
@@ -295,8 +296,9 @@ local function updateBoss(state)
 	local ratio = math.clamp(hp / maxHP, 0, 1)
 	local color = if ratio > 0.5 then C.Cyan elseif ratio > 0.25 then C.Gold else C.Red
 	local eggName = string.upper(tostring(state.eggName or "COLOSSUS EGG"))
-	bossTitle.Text = string.format("%s  ·  TIER %d  ·  SCHICHT %d/%d", eggName, state.tier or 1, state.layer or 0, state.layerCount or 0)
+	bossTitle.Text = string.format("%s  ·  TIER %d", eggName, state.tier or 1)
 	bossHpLabel.Text = string.format("%.0f / %.0f HP", hp, maxHP)
+	bossLayerLabel.Text = string.format("SCHICHT %d/%d", state.layer or 0, state.layerCount or 0)
 	bossTotalLabel.Text = string.format("Gesamt-HP: %.0f  ·  Pets: %d", state.totalHP or 0, state.petCount or 0)
 	tween(bossFill, FAST_TWEEN, {
 		Size = UDim2.new(ratio, 0, 1, 0),
@@ -365,6 +367,10 @@ local function createMainInterface()
 	bossFill.Parent = bar
 	addCorner(bossFill, 8)
 	addGradient(bossFill, C.Cyan, C.Purple)
+	bossLayerLabel = makeLabel(bar, "Layer", "SCHICHT 0/0", UDim2.new(0, 8, 0, 0), UDim2.new(1, -16, 1, 0), 11, Enum.Font.GothamBold, C.Text)
+	bossLayerLabel.TextXAlignment = Enum.TextXAlignment.Center
+	bossLayerLabel.TextStrokeColor3 = C.Background
+	bossLayerLabel.TextStrokeTransparency = 0.25
 	bossTotalLabel = makeLabel(bossPanel, "Total", "", UDim2.new(0, 14, 0, 60), UDim2.new(1, -28, 0, 16), 11, Enum.Font.Gotham, C.Muted)
 
 	actionDock = makePanel(gui, "ActionDock", UDim2.new(0.5, 0, 1, -16), UDim2.new(0.9, 0, 0, 82), C.Panel, C.Cyan)
