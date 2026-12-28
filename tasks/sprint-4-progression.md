@@ -23,10 +23,15 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 
 ### CH-022 — Traits
 
-- [ ] Vergabe- und Entfernungsregeln mit dem Owner festlegen: zufällige Chance, gezielter Kauf, Fusionsvererbung oder eine Kombination.
-- [ ] Definieren, ob ein vorhandener Trait beim Fusionieren erhalten bleibt, überschrieben wird oder das Rezept blockiert; das GDD legt nur „maximal ein Trait pro Pet“ fest.
-- [ ] Konkrete Werte und Stacking-Regeln für Splitter, Shatter, Volt, Greed und Overclock als verbindliche Ergänzung oder ausdrücklich gekennzeichnete Slice-Defaults festlegen.
-- [ ] Erst danach DataStore-Schema, Server-Berechnung, Inventar-Anzeige und Tests implementieren.
+- [x] Owner-freigegebene Vergabe festlegen: 10 % Chance pro berechtigtem Hatch, gleichverteilt auf Splitter, Shatter, Volt, Greed und Overclock; maximal ein Trait pro Pet, kein Kauf und keine separate Entfernung im Slice.
+- [x] Fusion verdrahten: Alle drei Eingangspets brauchen denselben Trait einschließlich „kein Trait“; das Ergebnis erbt ihn, `MixedTraits` und `InvalidTrait` werden serverseitig innerhalb der Datenmutation abgelehnt.
+- [x] Werte und Stacking in `docs/traits_v1.md` von den Grundwerten aus dem GDD abgrenzen: Splitter 50 %/4 Studs, Shatter +12 % teamweit bis +24 %, Volt 60 %/8 Studs auf ein Ziel, Greed nicht stapelbare +20 % Layer-Coins und Overclock +25 % Tempo/DPS.
+- [x] Für den Single-Boss-Slice den owner-freigegebenen Fallback umsetzen: Ohne Zusatzziel +50 % Splitter beziehungsweise +60 % Volt auf das Primärziel; mit Zusatzziel stattdessen normale Splash-/Kettenwirkung.
+- [x] Optionales `pets[].trait` ohne Schema-Bump persistieren; Hatch-Roll, Reward, Offline-Reward, Equip-Prüfung, Schaden, Coins und Fusion bleiben server-autoritär.
+- [x] Shatter auf Kanonen- und Pet-Schaden anwenden, Receipt-Schaden ausnehmen; Greed vor der Coin-Gutschrift berechnen und Overclock einschließlich Auto-Equip-Ranking berücksichtigen.
+- [x] `InventoryChanged`, `HatchResult`, Fusionsantworten, Inventar, Fusionsvorschau, Hatch-Toast, `PetTrait`-Attribute und Tooltips um die Anzeige ergänzen.
+- [x] Acht neue Unit-Tests für Roll, Stats, Equip-/Cap-Prüfung, Zielwahl/Fallback, Auto-Equip sowie Fusionsvererbung und Ablehnungen ergänzen.
+- [ ] Studio-Playtest: Hatch-Vergabe und Anzeige, alle fünf Effekte, Fusion mit/ohne Trait, Team-Stacking, Persistenz nach Rejoin sowie Maus/Gamepad/Touch an Inventar und Fusionsfenster prüfen.
 
 ### CH-023 — Rebirths
 
@@ -57,7 +62,7 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] `FusionClient` besitzt einen zusätzlichen Reichweiten-Öffnungsweg für **E** an einer sichtbaren Station; ein Duplicate-Open-Guard verhindert doppelte Kamera-/Maus-Snapshots durch Prompt und Fallback.
 - [x] Das Fenster zeigt links `InventoryPane` und rechts `FusionDropZone` mit drei `PreviewSlot`-Plätzen sowie `ResultPreview` für nächste Variante, Multiplikator, höchstes Tier und höchste Rarity.
 - [x] Ein eigener `FusionDragGhost` mit gefilterten globalen Maus-/Touch-Events überträgt Pets in die Drop-Zone; `UIListLayout` überschreibt dabei keine Drag-Positionen.
-- [x] Normaler Klick und Gamepad-Auswahl bleiben erhalten; ausgerüstete Pets, gemischte Pet-ID/Variante, `Void` und eine vierte Auswahl werden weiterhin abgelehnt und serverseitig erneut geprüft.
+- [x] Normaler Klick und Gamepad-Auswahl bleiben erhalten; ausgerüstete Pets, gemischte Pet-ID/Variante/Traits, `Void` und eine vierte Auswahl werden weiterhin abgelehnt und serverseitig erneut geprüft.
 - [ ] Studio-Test: Fenster über Prompt und Fallback öffnen, drei Pets ziehen und alternativ klicken, Ergebnisvorschau prüfen, fusionieren sowie Cursor/Kamera nach dem Schließen kontrollieren.
 
 ## Verifikation CH-021
@@ -85,3 +90,12 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] 98 Requires davon 41 skriptrelativ auflösbar; 7 Client-Module.
 - [x] Statische Prüfung von Parent-vor-Pivot, E/X/Touch-Prompt, Reichweiten-Fallback, Duplicate-Open-Guard, Inventar-/Drop-Zone, drei Vorschau-Plätzen, Ergebnisanzeige und eigenem Drag-Ghost.
 - [ ] Roblox-Studio-Interaktionstest für Öffnen, Ziehen, Klicken, Fusion und Cursor-Rückgabe; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-022
+
+- [x] 64 Standalone-Tests mit der Luau-CLI, davon acht neue Trait-/Fusions-Tests.
+- [x] Luau-Syntaxcheck für 39 Source-/Testdateien und `git diff --check`.
+- [x] Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx`.
+- [x] 107 Requires in Source/Tests auflösbar, davon 42 skriptrelative Requires; 7 Client-Module; `TraitConfig` und `TraitMath` sind in der gebauten Place enthalten.
+- [x] Statische Prüfung von Hatch-Vergabe und Reward, Greed, Shatter inklusive Receipt-Ausnahme, Splitter-/Volt-Zielplan, Overclock, Auto-Equip, atomarer Fusion sowie Inventar-/Tooltip-/HUD-Anzeigen.
+- [ ] Roblox-Studio-, UI-, echter DataStore- und Mehrspieler-Test; in der Linux-Sandbox nicht verfügbar.

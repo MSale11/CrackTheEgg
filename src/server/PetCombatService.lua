@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local PetCombatMath = require(Shared.PetCombatMath)
+local TraitConfig = require(Shared.TraitConfig)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
@@ -96,7 +97,7 @@ local function firePlayerPets(player, data, target, now)
 		local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
 		local pet = PetCombatMath.findPet(data, petUid)
 		local definition = pet and EggTiers.Pets[pet.petId] or nil
-		local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig) or nil
+		local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig, TraitConfig) or nil
 		if
 			index
 			and index <= unlocked

@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
+local TraitConfig = require(Shared.TraitConfig)
 
 local PetTooltipClient = {}
 local player = Players.LocalPlayer
@@ -60,6 +61,7 @@ local function renderTooltip(target, slot)
 	end
 
 	local lines = {}
+	local extraHeight = 0
 	local unlocked = ownSlot and slot:GetAttribute("Unlocked") == true
 	if ownSlot then
 		local status = if unlocked then "Freigeschaltet" else "Gesperrt"
@@ -74,6 +76,15 @@ local function renderTooltip(target, slot)
 		local dps = tonumber(target:GetAttribute("PetDPS")) or definition.BaseDPS
 		table.insert(lines, definition.DisplayName)
 		table.insert(lines, string.format("%s  |  Tier %d  |  %s", rarity, tier, variant))
+		local trait = target:GetAttribute("PetTrait")
+		if trait then
+			local traitDefinition = TraitConfig.Traits[trait]
+			table.insert(lines, "Trait: " .. (traitDefinition and traitDefinition.DisplayName or trait))
+			if traitDefinition then
+				table.insert(lines, traitDefinition.Description)
+				extraHeight += 24
+			end
+		end
 		local combatLine = string.format("%s  |  DPS %.1f", definition.Element, dps)
 		if not ownSlot then
 			combatLine = combatLine .. string.format("  |  Slot %d", slotIndex)
@@ -88,7 +99,7 @@ local function renderTooltip(target, slot)
 	end
 
 	content.Text = table.concat(lines, "\n")
-	panel.Size = UDim2.new(0, 420, 0, math.max(92, 26 + #lines * 24))
+	panel.Size = UDim2.new(0, 420, 0, math.max(92, 26 + #lines * 24 + extraHeight))
 	panel.Visible = true
 end
 

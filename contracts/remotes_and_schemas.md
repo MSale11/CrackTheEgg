@@ -77,7 +77,7 @@ Entfernt ausschließlich die Slot-Zuordnung und das 3D-Pet-Modell. Das Pet bleib
 { ok = boolean, equippedCount = number?, targetElement = string?, reason = string? }
 ```
 
-Der Client liefert keine Pets, Stats oder Ziel-Elemente. `HatchPoolService` übergibt das serverseitig aktive Layer-Element an `TeamService.autoEquipBest`; ohne aktiven Boss wird `Neutral` verwendet. `PetCombatMath.rankPetsForTarget` sortiert eigene, gültige und eindeutige Pets nach `calculateStats(...).DPS × BossMath.elementMultiplier(...)`. Tier, Rarity und Variante sind damit enthalten; temporäre Armor-Crack- und Weakspot-Team-Buffs sind für alle Pets gleich und werden für die Rangfolge nicht berücksichtigt. Bei gleichem Ziel-DPS entscheidet die UID aufsteigend. `buildBestEquipment` belegt höchstens die freigeschalteten Slots ab 1 und lässt übrige Plätze leer. Die Mutation validiert den aktuellen Datenstand erneut, ersetzt nur `slots.equipped`, aktualisiert die eigenen `PetVisual`-Modelle und speichert über den vorhandenen DataManager-Prozess. `InventoryChanged` und `FormationChanged` aktualisieren Client und State. Fehlergründe sind `InvalidPayload`, `NoUnlockedSlots`, `NoPets` und `Unavailable`.
+Der Client liefert keine Pets, Stats oder Ziel-Elemente. `HatchPoolService` übergibt das serverseitig aktive Layer-Element an `TeamService.autoEquipBest`; ohne aktiven Boss wird `Neutral` verwendet. `PetCombatMath.rankPetsForTarget` sortiert eigene, gültige und eindeutige Pets nach `calculateStats(...).DPS × BossMath.elementMultiplier(...)`. Tier, Rarity, Variante und Overclock sind damit enthalten; temporäre Armor-Crack- und Weakspot-Team-Buffs sind für alle Pets gleich und werden für die Rangfolge nicht berücksichtigt. Bei gleichem Ziel-DPS entscheidet die UID aufsteigend. `buildBestEquipment` belegt höchstens die freigeschalteten Slots ab 1 und lässt übrige Plätze leer. Die Mutation validiert den aktuellen Datenstand erneut, ersetzt nur `slots.equipped`, aktualisiert die eigenen `PetVisual`-Modelle und speichert über den vorhandenen DataManager-Prozess. `InventoryChanged` und `FormationChanged` aktualisieren Client und State. Fehlergründe sind `InvalidPayload`, `NoUnlockedSlots`, `NoPets` und `Unavailable`.
 
 ### `UnlockSlot` — RemoteFunction
 
@@ -104,6 +104,7 @@ Es darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCos
         rarity = string,
         tier = number,
         variant = "Shiny" | "Void",
+        trait = string?,
         acquiredAt = number,
     },
 }
@@ -111,9 +112,9 @@ Es darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCos
 { ok = false, reason = string }
 ```
 
-Die Fusion ist ein Slice-Default für die beiden verbindlichen GDD-Rezepte `3× Normal → Shiny` und `3× Shiny → Void`. Alle drei Eingangspets müssen dieselbe `petId` und `variant` besitzen, dem anfragenden Spieler gehören und dürfen nicht in `slots.equipped` zugeordnet sein. Es gibt keinen Coin-Preis. `Void` ist die Endstufe. Der Server prüft zusätzlich die Nähe zum `FusionPrompt` und wertet Besitz, Anzahl, Eindeutigkeit, Variante, Ausrüstung, Tier und Rarity **erneut innerhalb von `DataManager.updatePlayer`** aus. Erst danach ersetzt `FusionMath.applyFusion` die drei Pets durch ein Ergebnis mit serverseitig erzeugter GUID und `os.time()`; gleichzeitige Requests können dieselben Pets daher nicht doppelt verbrauchen.
+Die Fusion ist ein Slice-Default für die beiden verbindlichen GDD-Rezepte `3× Normal → Shiny` und `3× Shiny → Void`. Alle drei Eingangspets müssen dieselbe `petId`, `variant` und denselben `trait` besitzen (drei Pets ohne Trait sind kompatibel), dem anfragenden Spieler gehören und dürfen nicht in `slots.equipped` zugeordnet sein. Es gibt keinen Coin-Preis. `Void` ist die Endstufe. Der Server prüft zusätzlich die Nähe zum `FusionPrompt` und wertet Besitz, Anzahl, Eindeutigkeit, Variante, Trait, Ausrüstung, Tier und Rarity **erneut innerhalb von `DataManager.updatePlayer`** aus. Erst danach ersetzt `FusionMath.applyFusion` die drei Pets durch ein Ergebnis mit serverseitig erzeugter GUID und `os.time()`; gleichzeitige Requests können dieselben Pets daher nicht doppelt verbrauchen.
 
-Das Ergebnis erhält das höchste `tier` und die höchste `rarity` nach `EggTiers.Rarities` aus den Eingangspets. Es bleibt zunächst nicht ausgerüstet im Inventar; vorhandene `slots.equipped`-Zuordnungen bleiben unverändert. Nach Erfolg werden `InventoryChanged` gesendet und die Daten über den normalen Save-Prozess persisted. Ablehnungsgründe sind `InvalidPayload`, `InvalidResult`, `InvalidPetUids`, `InvalidCount`, `DuplicatePetUid`, `UidConflict`, `UnknownPet`, `MaxVariant`, `MixedPets`, `PetEquipped`, `InvalidRarity`, `InvalidData`, `TooFar` und `Unavailable`.
+Das Ergebnis erbt den gemeinsamen `trait` und erhält das höchste `tier` sowie die höchste `rarity` nach `EggTiers.Rarities` aus den Eingangspets. Es bleibt zunächst nicht ausgerüstet im Inventar; vorhandene `slots.equipped`-Zuordnungen bleiben unverändert. Nach Erfolg werden `InventoryChanged` gesendet und die Daten über den normalen Save-Prozess persisted. Ablehnungsgründe sind `InvalidPayload`, `InvalidResult`, `InvalidPetUids`, `InvalidCount`, `DuplicatePetUid`, `UidConflict`, `UnknownPet`, `MaxVariant`, `MixedPets`, `MixedTraits`, `InvalidTrait`, `PetEquipped`, `InvalidRarity`, `InvalidData`, `TooFar` und `Unavailable`.
 
 ### `RequestInventory` — RemoteFunction
 
@@ -200,6 +201,7 @@ Wird von `FusionService` bei `FusionPrompt.Triggered` ausschließlich an den aus
             rarity = string,
             tier = number,
             variant = "Normal" | "Shiny" | "Void",
+            trait = string?,
             acquiredAt = number,
             slotIndex = number?,
             dps = number,
@@ -217,7 +219,7 @@ Wird von `FusionService` bei `FusionPrompt.Triggered` ausschließlich an den aus
 }
 ```
 
-Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung und erfolgreicher Fusion gesendet. `damage` ist der Schaden pro Projektil vor Element-, Armor-Crack- und Team-Mark-Multiplikatoren.
+Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung und erfolgreicher Fusion gesendet. `damage` ist der Schaden pro Projektil vor Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock.
 
 ### `LayerBroken` — RemoteEvent
 
@@ -236,12 +238,15 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
     tier = number,
     slot = number?,
     variant = "Normal" | "Shiny" | "Void",
+    trait = string?,
     acquiredAt = number,
     compensationShards = number,
     compensationPity = number,
     pityAfter = number,
 }
 ```
+
+`trait` ist optional und fehlt bei einem Pet ohne Trait. Der Server rollt pro berechtigtem Hatch mit 10 % Chance einen gleichverteilten Trait aus `TraitConfig.Order`; der Client kann weder Trait noch Reward vorgeben. Dieselbe Regel und alle Kampfwerte sind in `docs/traits_v1.md` festgelegt.
 
 ### `Notice` — RemoteEvent
 
@@ -251,7 +256,7 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
 
 ## Serverseitiges Pet-Feuer
 
-Für Pet-Projektile existiert bewusst kein Client-Remote. `PetCombatService` liest serverseitig die gültigen Equipments, erzeugt die sichtbaren Projektile und plant den Aufprall nach `Distanz / ProjectileSpeed`. `HatchPoolService.recordPetShot` prüft beim Aufprall erneut Zyklus, Schicht, verbundenen Spieler, Pet-Besitz, freigeschalteten Slot und aktuelle Equip-Zuordnung. Erst danach werden Stats, Element, Armor Crack und Weakspot-Team-Markierung angewendet. Bei vielen Treffern werden State-Broadcasts auf 100 ms gebündelt.
+Für Pet-Projektile existiert bewusst kein Client-Remote. `PetCombatService` liest serverseitig die gültigen Equipments, erzeugt die sichtbaren Projektile und plant den Aufprall nach `Distanz / ProjectileSpeed`. `HatchPoolService.recordPetShot` prüft beim Aufprall erneut Zyklus, Schicht, verbundenen Spieler, Pet-Besitz, freigeschalteten Slot und aktuelle Equip-Zuordnung. Erst danach werden Stats einschließlich Overclock, Element, Armor Crack und Weakspot-Team-Markierung angewendet. Splitter/Volt wählen über `TraitMath.getBonusTargets` Zusatzziele oder den dokumentierten Primärziel-Fallback; Shatter multipliziert Kanonen- und Pet-Schaden teamweit bis +24 %. Receipt-Schaden ist davon ausgenommen. Greed verändert die Layer-Break-Coins vor der Gutschrift um nicht stapelbare +20 %. Bei vielen Treffern werden State-Broadcasts auf 100 ms gebündelt. Alle Werte und der Single-Boss-Fallback stehen in `docs/traits_v1.md`.
 
 ## Receipt-Verarbeitung
 
@@ -281,6 +286,7 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
             rarity = string,
             tier = number,
             variant = "Normal" | "Shiny" | "Void",
+            trait = string?,
             acquiredAt = number,
         },
     },
@@ -306,7 +312,7 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock- und Fusions-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets` und fügt das neue Ergebnis hinzu; Coins und `slots.equipped` werden dabei nicht verändert. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
+Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. Das optionale `trait` wird als String persisted; bei keinem Trait fehlt das Feld, weshalb bestehende v1-Daten kompatibel bleiben. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers`, `TraitConfig` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock- und Fusions-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets` und fügt das neue Ergebnis hinzu; Coins und `slots.equipped` werden dabei nicht verändert. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
 
 `session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v1. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 

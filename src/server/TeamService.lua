@@ -7,6 +7,7 @@ local EggTiers = require(Shared.EggTiers)
 local TurretMath = require(Shared.TurretMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
+local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local AssetFactory = require(script.Parent.AssetFactory)
@@ -159,7 +160,7 @@ local function findEquippedSlot(data, petUid)
 end
 
 local function getPetStats(pet)
-	return PetCombatMath.calculateStats(pet, EggTiers.Pets[pet.petId], GameConfig)
+	return PetCombatMath.calculateStats(pet, EggTiers.Pets[pet.petId], GameConfig, TraitConfig)
 end
 
 local function getInventorySnapshot(player)
@@ -182,6 +183,7 @@ local function getInventorySnapshot(player)
 				rarity = pet.rarity or "Common",
 				tier = pet.tier or 1,
 				variant = pet.variant or "Normal",
+				trait = pet.trait,
 				acquiredAt = pet.acquiredAt or 0,
 				slotIndex = slotIndex,
 				dps = stats.DPS,
@@ -271,6 +273,9 @@ local function spawnPetVisual(station, slotIndex, pet)
 	visual:SetAttribute("PetRarity", pet.rarity or "Common")
 	visual:SetAttribute("PetTier", pet.tier or 1)
 	visual:SetAttribute("PetVariant", pet.variant or "Normal")
+	if pet.trait then
+		visual:SetAttribute("PetTrait", pet.trait)
+	end
 	visual:SetAttribute("SlotIndex", slotIndex)
 	visual:SetAttribute("OwnerUserId", station.model:GetAttribute("OwnerUserId"))
 	local stats = getPetStats(pet)
@@ -718,7 +723,8 @@ function TeamService.autoEquipBest(player, targetInfo)
 			EggTiers.Pets,
 			GameConfig,
 			targetElement,
-			BossMath.elementMultiplier
+			BossMath.elementMultiplier,
+			TraitConfig
 		)
 		if unlocked <= 0 then
 			result = { ok = false, reason = "NoUnlockedSlots" }

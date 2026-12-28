@@ -180,10 +180,11 @@ local function createPetRow(parent, pet, index)
 	statsLabel.TextYAlignment = Enum.TextYAlignment.Top
 	statsLabel.TextWrapped = true
 	statsLabel.Text = string.format(
-		"%s | Tier %d | %s\n%s | DPS %.1f | Schlag %.1f | %.2fs",
+		"%s | Tier %d | %s | Trait: %s\n%s | DPS %.1f | Schlag %.1f | %.2fs",
 		pet.rarity,
 		pet.tier,
 		pet.variant,
+		pet.trait or "Keiner",
 		pet.element,
 		pet.dps,
 		pet.damage,

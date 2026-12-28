@@ -13,7 +13,7 @@ local function rarityRank(definitions, rarity)
 	return 0
 end
 
-function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newUid)
+function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newUid, traitDefinitions)
 	if
 		type(data) ~= "table"
 		or type(data.pets) ~= "table"
@@ -21,6 +21,8 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 		or type(definitions) ~= "table"
 		or type(definitions.Pets) ~= "table"
 		or type(config) ~= "table"
+		or type(traitDefinitions) ~= "table"
+		or type(traitDefinitions.Traits) ~= "table"
 	then
 		return failure("InvalidPayload")
 	end
@@ -59,6 +61,10 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 		table.insert(selected, pet)
 	end
 	local first = selected[1]
+	local trait = first.trait
+	if trait ~= nil and not traitDefinitions.Traits[trait] then
+		return failure("InvalidTrait")
+	end
 	local variant = first.variant or "Normal"
 	local fusionConfig = config.Hatch.Fusion
 	local expectedCount = nil
@@ -89,6 +95,12 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 	local highestRarityRank = 0
 	local resultRarity = first.rarity or "Common"
 	for _, pet in ipairs(selected) do
+		if pet.trait ~= nil and not traitDefinitions.Traits[pet.trait] then
+			return failure("InvalidTrait")
+		end
+		if pet.trait ~= trait then
+			return failure("MixedTraits")
+		end
 		if pet.petId ~= petId or (pet.variant or "Normal") ~= variant then
 			return failure("MixedPets")
 		end
@@ -116,6 +128,7 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 			rarity = resultRarity,
 			tier = highestTier,
 			variant = nextVariant,
+			trait = trait,
 			acquiredAt = now,
 		},
 	}

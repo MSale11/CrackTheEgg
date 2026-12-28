@@ -42,6 +42,8 @@ local reasonMessages = {
 	UnknownPet = "Mindestens ein Pet ist nicht mehr im Inventar",
 	MaxVariant = "Void ist die höchste Fusionsstufe",
 	MixedPets = "Alle Pets brauchen dieselbe Pet-ID und Variante",
+	MixedTraits = "Alle Pets brauchen denselben Trait (oder keinen)",
+	InvalidTrait = "Unbekannter Trait",
 	PetEquipped = "Lege ausgerüstete Pets zuerst im Inventar ab",
 	InvalidRarity = "Eine Pet-Seltenheit ist ungültig",
 	InvalidData = "Die Pet-Daten wurden nicht verändert",
@@ -122,15 +124,16 @@ local function updateSelectionSummary()
 	if first then
 		local variant = first.variant or "Normal"
 		selectionLabel.Text = string.format(
-			"%d/%d ausgewählt  |  %s  |  %s → %s",
+			"%d/%d ausgewählt  |  %s  |  %s → %s  |  Trait: %s",
 			#selectedUids,
 			required,
 			first.displayName or first.petId,
 			variant,
-			getNextVariant(variant)
+			getNextVariant(variant),
+			first.trait or "Keiner"
 		)
 	else
-		selectionLabel.Text = string.format("0/%d ausgewählt  |  Gleiche Pet-ID und Variante", required)
+		selectionLabel.Text = string.format("0/%d ausgewählt  |  Gleiche Pet-ID, Variante und Traits", required)
 	end
 	local ready = latestInventory ~= nil and #selectedUids == required and not fusionInFlight
 	fuseButton.Active = ready
@@ -179,7 +182,9 @@ local function selectPet(uid, onlyAdd)
 	else
 		local first = findPet(selectedUids[1])
 		local firstVariant = first and first.variant or "Normal"
-		if first and (first.petId ~= pet.petId or firstVariant ~= variant) then
+		if first and first.trait ~= pet.trait then
+			setStatus(reasonMessages.MixedTraits)
+		elseif first and (first.petId ~= pet.petId or firstVariant ~= variant) then
 			setStatus(reasonMessages.MixedPets)
 		elseif #selectedUids >= getRequiredCount() then
 			setStatus(reasonMessages.InvalidCount)
@@ -200,12 +205,13 @@ local function renderPreview()
 		if label then
 			if pet then
 				label.Text = string.format(
-					"%d  %s\n%s · Tier %d\n%s",
+					"%d  %s\n%s · Tier %d\n%s · Trait: %s",
 					index,
 					pet.displayName or pet.petId,
 					pet.variant,
 					pet.tier,
-					pet.rarity
+					pet.rarity,
+					pet.trait or "Keiner"
 				)
 			else
 				label.Text = string.format("%d\nLEER", index)
@@ -246,22 +252,24 @@ local function renderPreview()
 	local missing = getRequiredCount() - #selectedUids
 	if missing > 0 then
 		resultLabel.Text = string.format(
-			"ERGEBNIS: %s ×%.1f\nNoch %d Pets · Tier %d · %s",
+			"ERGEBNIS: %s ×%.1f\nNoch %d Pets · Tier %d · %s\nTrait: %s",
 			nextVariant,
 			multiplier,
 			missing,
 			highestTier,
-			highestRarity
+			highestRarity,
+			first.trait or "Keiner"
 		)
 		resultLabel.TextColor3 = Color3.fromRGB(39, 229, 242)
 	else
 		resultLabel.Text = string.format(
-			"BEREIT: %s ×%.1f\n%s · Tier %d · %s",
+			"BEREIT: %s ×%.1f\n%s · Tier %d · %s\nTrait: %s",
 			nextVariant,
 			multiplier,
 			first.displayName or first.petId,
 			highestTier,
-			highestRarity
+			highestRarity,
+			first.trait or "Keiner"
 		)
 		resultLabel.TextColor3 = Color3.fromRGB(247, 200, 67)
 	end
@@ -316,7 +324,7 @@ local function updatePetDrag(input)
 	local pet = findPet(activeDrag.uid)
 	if dragGhost then
 		dragGhost.Visible = true
-		dragGhost.Text = pet and string.format("%s · %s", pet.displayName or pet.petId, pet.variant) or activeDrag.uid
+		dragGhost.Text = pet and string.format("%s · %s · %s", pet.displayName or pet.petId, pet.variant, pet.trait or "Kein Trait") or activeDrag.uid
 		dragGhost.Position = UDim2.fromOffset(input.Position.X + 14, input.Position.Y + 14)
 	end
 	setDropZoneActive(isPositionInside(input.Position, dropZone))
@@ -381,10 +389,11 @@ local function createPetRow(parent, pet, index)
 		row,
 		"Stats",
 		string.format(
-			"%s  |  %s  |  %s\nDPS %.1f  |  Schlag %.1f  |  %.2fs",
+			"%s  |  %s  |  %s  |  Trait: %s\nDPS %.1f  |  Schlag %.1f  |  %.2fs",
 			pet.variant,
 			pet.element,
 			slotText,
+			pet.trait or "Keiner",
 			pet.dps or 0,
 			pet.damage or 0,
 			pet.attackInterval or 0
@@ -507,11 +516,12 @@ local function performFusion()
 			local definition = result and EggTiers.Pets[result.petId] or nil
 			if result then
 				setStatus(string.format(
-					"%s fusioniert! %s · Tier %d · %s liegt jetzt im Inventar.",
+					"%s fusioniert! %s · Tier %d · %s · Trait: %s. Liegt jetzt im Inventar.",
 					definition and definition.DisplayName or result.petId,
 					result.rarity,
 					result.tier,
-					result.variant
+					result.variant,
+					result.trait or "Keiner"
 				))
 			end
 		end

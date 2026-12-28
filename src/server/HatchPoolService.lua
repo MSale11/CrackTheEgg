@@ -9,6 +9,8 @@ local CannonConfig = require(Shared.CannonConfig)
 local HatchMath = require(Shared.HatchMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
+local TraitConfig = require(Shared.TraitConfig)
+local TraitMath = require(Shared.TraitMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -256,6 +258,7 @@ local function grantReward(player, reward)
 		rarity = reward.rarity,
 		tier = reward.tier,
 		variant = reward.variant,
+		trait = reward.trait,
 		acquiredAt = reward.acquiredAt,
 	})
 	reward.slot = slot
@@ -298,6 +301,7 @@ local function finishHatch()
 			local rarity = HatchMath.rollRarity(random:NextNumber() * 100, pity, luckBonus, EggTiers.Rarities, GameConfig.Hatch)
 			local pityAfter = HatchMath.nextPity(pity, rarity, EggTiers.Rarities, GameConfig.Hatch) + compensation.pity
 			local petId = tierConfig.PetIds[random:NextInteger(1, #tierConfig.PetIds)]
+			local trait = TraitConfig.rollTrait(random:NextNumber(), random:NextInteger(1, #TraitConfig.Order))
 			local reward = {
 				cycleId = finished.cycleId,
 				petUid = HttpService:GenerateGUID(false),
@@ -305,6 +309,7 @@ local function finishHatch()
 				rarity = rarity,
 				tier = poolResult.effectiveTier,
 				variant = "Normal",
+				trait = trait,
 				acquiredAt = os.time(),
 				compensationShards = compensation.shards,
 				compensationPity = compensation.pity,
@@ -337,6 +342,8 @@ local function handleLayerBreak(player)
 	local tierConfig = EggTiers.getTier(boss.tier)
 	local coinsAwarded = tierConfig.LayerCoinReward
 	DataManager.updatePlayer(player, function(data)
+		local hasGreed = PetCombatMath.hasEquippedTrait(data, "Greed", GameConfig.Slots.MaxSlots)
+		coinsAwarded = math.floor(coinsAwarded * TraitMath.getCoinMultiplier(hasGreed, TraitConfig) + 0.5)
 		data.coins += coinsAwarded
 		data.shards += tierConfig.LayerShardReward
 	end)
@@ -364,7 +371,18 @@ local function handleLayerBreak(player)
 	broadcastState()
 end
 
-function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier, isWeakspot)
+local function getShatterMultiplier()
+	local count = 0
+	for _, player in ipairs(Players:GetPlayers()) do
+		local ok, data = pcall(DataManager.getData, player)
+		if ok then
+			count += PetCombatMath.countEquippedTraits(data, "Shatter", GameConfig.Slots.MaxSlots)
+		end
+	end
+	return TraitMath.getShatterMultiplier(count, TraitConfig)
+end
+
+function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier, isWeakspot, applyTeamTraits)
 	if not boss or not boss.active then
 		return false, 0
 	end
@@ -379,6 +397,9 @@ function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier,
 	if isWeakspot then
 		damage *= CannonConfig.WeakspotMultiplier
 		boss.weakspotMarkUntil = now + GameConfig.Boss.WeakspotMarkDuration
+	end
+	if applyTeamTraits ~= false then
+		damage *= getShatterMultiplier()
 	end
 	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
 	layer.hp = remaining
@@ -413,31 +434,68 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
 	end
 	local pet = PetCombatMath.findPet(data, petUid)
 	local definition = pet and EggTiers.Pets[pet.petId] or nil
-	local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig) or nil
+	local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig, TraitConfig) or nil
 	if not stats or not definition then
 		return false, 0
 	end
 	local layer = boss.layers[layerIndex]
 	local now = os.clock()
-	local damage = stats.DamagePerProjectile
-	damage *= BossMath.elementMultiplier(definition.Element, layer.element or "Neutral", GameConfig.Hatch.Elements)
-	damage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
+	local baseDamage = stats.DamagePerProjectile
+	baseDamage *= BossMath.elementMultiplier(definition.Element, layer.element or "Neutral", GameConfig.Hatch.Elements)
+	baseDamage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
 	if now < boss.weakspotMarkUntil then
-		damage *= 1 + GameConfig.Boss.WeakspotTeamCritBonus
+		baseDamage *= 1 + GameConfig.Boss.WeakspotTeamCritBonus
 	end
-	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
+	local targets = {
+		{
+			id = "boss",
+			distance = 0,
+			layer = layer,
+			isPrimary = true,
+			onBreak = function()
+				handleLayerBreak(player)
+			end,
+		},
+	}
+	local bonuses = TraitMath.getBonusTargets(pet.trait, "boss", targets, TraitConfig)
+	local primaryBonus = 0
+	local secondaryBonuses = {}
+	for _, bonus in ipairs(bonuses) do
+		if bonus.fallback and bonus.target.id == "boss" then
+			primaryBonus += baseDamage * bonus.multiplier
+		else
+			table.insert(secondaryBonuses, bonus)
+		end
+	end
+	local shatterMultiplier = getShatterMultiplier()
+	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, (baseDamage + primaryBonus) * shatterMultiplier)
 	layer.hp = remaining
 	entry.damage = (entry.damage or 0) + dealt
+	local totalDealt = dealt
 	if broken then
 		handleLayerBreak(player)
-	else
-		queueBroadcast()
+		return true, totalDealt
 	end
-	return true, dealt
+	for _, bonus in ipairs(secondaryBonuses) do
+		local targetLayer = bonus.target.layer
+		if targetLayer and targetLayer.hp > 0 then
+			local secondaryRemaining, secondaryDealt, secondaryBroken =
+				BossMath.damageLayer(targetLayer.hp, baseDamage * bonus.multiplier * shatterMultiplier)
+			targetLayer.hp = secondaryRemaining
+			entry.damage += secondaryDealt
+			totalDealt += secondaryDealt
+			if secondaryBroken then
+				bonus.target.onBreak()
+				return true, totalDealt
+			end
+		end
+	end
+	queueBroadcast()
+	return true, totalDealt
 end
 
 function HatchPoolService.applyReceiptDamage(player, amount)
-	return HatchPoolService.recordShot(player, amount, 1, false)
+	return HatchPoolService.recordShot(player, amount, 1, false, false)
 end
 
 local function countCyclePets(entries)

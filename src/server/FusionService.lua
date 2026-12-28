@@ -5,6 +5,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local FusionMath = require(Shared.FusionMath)
+local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -35,7 +36,8 @@ local function fusePets(player, payload)
 				EggTiers,
 				GameConfig,
 				os.time(),
-				HttpService:GenerateGUID(false)
+				HttpService:GenerateGUID(false),
+				TraitConfig
 			)
 			if not evaluation.ok then
 				response = evaluation

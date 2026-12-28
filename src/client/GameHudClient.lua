@@ -470,7 +470,11 @@ function GameHudClient.init()
 		showToast(string.format("Schicht %d gebrochen!", result.layer or 0), "success")
 	end)
 	Remotes.waitFor("HatchResult").OnClientEvent:Connect(function(result)
-		showToast("Neues Pet: " .. tostring(result.petId or "Unbekannt"), "success")
+		local message = "Neues Pet: " .. tostring(result.petId or "Unbekannt")
+		if result.trait then
+			message ..= string.format(" · Trait: %s", result.trait)
+		end
+		showToast(message, "success")
 	end)
 	MarketplaceClient.PurchaseCompleted.Event:Connect(function(result)
 		local message = if result.slotIndex then string.format("Pet-Sockel %d freigeschaltet", result.slotIndex) else "Turret-Upgrade · Level " .. tostring(result.level or "?")

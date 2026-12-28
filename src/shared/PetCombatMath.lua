@@ -100,6 +100,35 @@ function PetCombatMath.countEquippedPets(data, maxSlots)
 	return count
 end
 
+function PetCombatMath.countEquippedTraits(data, traitId, maxSlots)
+	if type(traitId) ~= "string" or type(data) ~= "table" or type(data.slots) ~= "table" or type(data.slots.equipped) ~= "table" then
+		return 0
+	end
+	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, maxSlots)
+	local counted = {}
+	local count = 0
+	for slotIndex, petUid in pairs(data.slots.equipped) do
+		local index = PetCombatMath.normalizeSlotIndex(slotIndex, maxSlots)
+		local pet = PetCombatMath.findPet(data, petUid)
+		if
+			index
+			and index <= unlocked
+			and pet
+			and pet.trait == traitId
+			and not counted[petUid]
+			and PetCombatMath.isPetEquipped(data, index, petUid, maxSlots)
+		then
+			counted[petUid] = true
+			count += 1
+		end
+	end
+	return count
+end
+
+function PetCombatMath.hasEquippedTrait(data, traitId, maxSlots)
+	return PetCombatMath.countEquippedTraits(data, traitId, maxSlots) > 0
+end
+
 function PetCombatMath.normalizeEquipment(data, maxSlots)
 	if type(data) ~= "table" or type(data.pets) ~= "table" or type(data.slots) ~= "table" then
 		return
@@ -128,7 +157,7 @@ function PetCombatMath.normalizeEquipment(data, maxSlots)
 	data.slots.equipped = equipped
 end
 
-function PetCombatMath.calculateStats(pet, definition, config)
+function PetCombatMath.calculateStats(pet, definition, config, traitConfig)
 	if type(pet) ~= "table" or type(definition) ~= "table" then
 		return nil
 	end
@@ -142,9 +171,13 @@ function PetCombatMath.calculateStats(pet, definition, config)
 	elseif pet.variant == "Void" then
 		variantMultiplier = config.Hatch.Fusion.VoidMultiplier
 	end
+	local tempoMultiplier = 1
+	if type(traitConfig) == "table" and type(traitConfig.Traits) == "table" and pet.trait == "Overclock" then
+		tempoMultiplier = traitConfig.Traits.Overclock.TempoMultiplier
+	end
 	local baseDPS = math.max(0, tonumber(definition.BaseDPS) or 0)
-	local dps = baseDPS * tierMultiplier * rarityMultiplier * variantMultiplier
-	local attackInterval = math.max(0.1, tonumber(definition.AttackInterval) or 1)
+	local dps = baseDPS * tierMultiplier * rarityMultiplier * variantMultiplier * tempoMultiplier
+	local attackInterval = math.max(0.1, (tonumber(definition.AttackInterval) or 1) / tempoMultiplier)
 	local projectileSize = math.clamp(
 		combatConfig.ProjectileBaseSize + math.sqrt(dps) * combatConfig.ProjectileDPSScale,
 		combatConfig.ProjectileBaseSize,
@@ -158,10 +191,11 @@ function PetCombatMath.calculateStats(pet, definition, config)
 		TierMultiplier = tierMultiplier,
 		RarityMultiplier = rarityMultiplier,
 		VariantMultiplier = variantMultiplier,
+		TempoMultiplier = tempoMultiplier,
 	}
 end
 
-function PetCombatMath.rankPetsForTarget(data, definitions, config, targetElement, elementMultiplier)
+function PetCombatMath.rankPetsForTarget(data, definitions, config, targetElement, elementMultiplier, traitConfig)
 	local ranked = {}
 	if type(data) ~= "table" or type(data.pets) ~= "table" or type(definitions) ~= "table" or type(elementMultiplier) ~= "function" then
 		return ranked
@@ -170,7 +204,7 @@ function PetCombatMath.rankPetsForTarget(data, definitions, config, targetElemen
 	for _, pet in ipairs(data.pets) do
 		if type(pet) == "table" and type(pet.uid) == "string" and not seen[pet.uid] then
 			local definition = definitions[pet.petId]
-			local stats = PetCombatMath.calculateStats(pet, definition, config)
+			local stats = PetCombatMath.calculateStats(pet, definition, config, traitConfig)
 			if definition and stats then
 				seen[pet.uid] = true
 				local multiplier = tonumber(elementMultiplier(definition.Element, targetElement or "Neutral", config.Hatch.Elements)) or 1
@@ -192,12 +226,12 @@ function PetCombatMath.rankPetsForTarget(data, definitions, config, targetElemen
 	return ranked
 end
 
-function PetCombatMath.buildBestEquipment(data, definitions, config, targetElement, elementMultiplier)
+function PetCombatMath.buildBestEquipment(data, definitions, config, targetElement, elementMultiplier, traitConfig)
 	local unlocked = 0
 	if type(data) == "table" and type(data.slots) == "table" then
 		unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, config.Slots.MaxSlots)
 	end
-	local ranked = PetCombatMath.rankPetsForTarget(data, definitions, config, targetElement, elementMultiplier)
+	local ranked = PetCombatMath.rankPetsForTarget(data, definitions, config, targetElement, elementMultiplier, traitConfig)
 	local equipped = {}
 	for index = 1, math.min(unlocked, #ranked) do
 		equipped[index] = ranked[index].uid
