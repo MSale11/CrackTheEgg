@@ -177,5 +177,22 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 9. **Sprint 9 – Store-Präsenz & Launch-Prep:** Thumbnail (Sichtachse), Icon, Beschreibung, 2 Promo-Codes.
 10. **Sprint 10 – Post-Launch Week-1-Plan:** FTUE/D1-Monitoring, Hotfix-Puffer, Update 1.1 (Event-Egg + Trait).
 
+## 12. Sprint-Update – Studio-World, UI & Lesbarkeit
+
+### 12.1 Verbindliche Ergänzung zum aktuellen Slice
+
+1. **Statische Studio-World:** `StarterPlatform`, `BossPlatform`, `Marketplace`, `FusionStation`, `RebirthStation`, `IndexWall` und `Leaderboard` liegen als Rojo-JSON-Modelle unter `assets/runtime/` vor. Sie sind vor dem Play-Test unter `Workspace/ColossusHatch-World` sichtbar und editierbar und enthalten die jeweils erforderlichen Anker, SurfaceGuis, ProximityPrompts und PrimaryPart-Referenzen.
+2. **Runtime-Wiederverwendung:** `TeamService` verwendet vorhandene Studio-Modelle wieder und erzeugt ausschließlich fehlende Modelle oder Prompts als Fallback. Dadurch entstehen keine doppelten Service-Stationen; Käufe, Fusion, Rebirth, Claims, Schaden und DataStore bleiben serverseitig autoritativ.
+3. **Service-Layout:** Die fünf Service-Stationen bleiben auf dem freigegebenen 3/4-Kreis mit Radius 90 um Z = 20 angeordnet. Der Sektor von 225° bis 315° bleibt zum Ei nach −Z offen. Die Spieler-Stationen bleiben in zwei Spalten auf den Reihen Z = −130, −90, 5 und 85; das Layout wird durch das UI-Update nicht verändert.
+4. **Gemeinsamer UI-Stil:** `src/client/UIStyleClient.lua` überträgt das Simulator-Card-Design auf Inventar, Marktplatz, Fusion, Rebirth, Pet-Index, Tooltips, Turret-HUD und das optionale F3-Debug-Fenster. Dynamische Listen werden nach jedem Render nachgestylt; Instanznamen, Events, Layout, Interaktionsflags, Statusfarben und der Cyan-Gamepad-Fokus bleiben erhalten.
+5. **IndexWall-Lesbarkeit:** Die physische Wandbeschriftung verwendet `CanvasSize = 1024 × 256`, `TextScaled = false`, **48 px** für `IndexWallTitle` und **36 px** für `IndexWallProgress` sowie eine dunkle Textkontur. Dieselben Werte gelten im statischen Modell und im Runtime-Fallback.
+6. **Bewusste Runtime-Grenze:** Spieler-CannonPads, Pets und der zyklusabhängige `EggBoss` werden weiterhin zur Runtime erzeugt. Diese Ergänzung ändert keine Ei-/Animal-Asset-IDs und lädt keine Pack-Dateien oder neuen Runtime-Assets.
+
+### 12.2 Offene Abnahme und nächster GDD-Schritt
+
+1. **Sprint 8 – QA & Exploit-Tests:** Als nächster Release-Schritt sind 1/2/4/8-Spieler-Läufe, Disconnect/Rejoin während des Hatches, Remote-Spam, leeres Inventar und die echte DataStore-Migration zu prüfen. Die Linux-Sandbox ersetzt diese Studio- und Mehrspieler-Tests nicht.
+2. **Studio- und Geräteabnahme:** Zu prüfen sind der Edit-Modus ohne Play, Prompt-Erreichbarkeit und fehlende Duplikate, alle Menü- und Fokus-Pfade auf Desktop/Mobile/Gamepad, die Lesbarkeit der IndexWall aus der normalen Spielperspektive sowie Pet-Lift und Turret-Setzen/Zielen/Feuern/Absteigen.
+3. **Performance und Asset-Abnahme:** Instance Count, Speicher und FPS sind mit 1/2/4/8 Spielern zu messen. Echte Ei-/Animal-Darstellung, Rig-Animationen und der Audio-Mix bleiben separate Abnahme- beziehungsweise Owner-Entscheidungen und werden nicht stillschweigend als abgeschlossen angenommen.
+
 COLOSSUS HATCH – Master GDD v1.0
 Page 1 of 1
