@@ -122,7 +122,7 @@ processedReceipts = { [receiptId] = true },
 
 ## Verifikation und offene Abnahme
 
-Automatisiert geprüft werden deaktivierte IDs, Multiplikatoren, nicht stapelnde Luck-Quellen, Auto-Refill, Starter-Pack-Einmaligkeit und UID-Duplikate, Down-Average-Priorität und Consumption, Kontextstatus sowie normale/nicht zusammenhängende Pass-Slots inklusive Normalisierung und Auto-Equip. Der finale Kandidat-Lauf umfasst **131 Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module**, einen erfolgreichen Shared-Luau-Analyzer-Lauf, **14 grüne statische Validatoren** und einen Rojo-Build mit **645.633 Bytes**.
+Automatisiert geprüft werden deaktivierte IDs, Multiplikatoren, nicht stapelnde Luck-Quellen, Auto-Refill, Starter-Pack-Einmaligkeit und UID-Duplikate, Down-Average-Priorität und Consumption, Kontextstatus sowie normale/nicht zusammenhängende Pass-Slots inklusive Normalisierung und Auto-Equip. Der finale Kandidat-Lauf umfasst **131 Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module**, einen erfolgreichen Shared-Luau-Analyzer-Lauf, **14 grüne statische Validatoren** und einen Rojo-Build mit **645.968 Bytes**.
 
 Weiterhin offen und nicht als bestanden auszugeben:
 

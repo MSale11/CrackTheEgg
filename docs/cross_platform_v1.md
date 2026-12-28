@@ -24,11 +24,13 @@ Die Tastenbelegung ist ein dokumentierter Slice-Standard:
 
 Die Zahlentasten schließen ihr jeweils zugeordnetes offenes Menü auch bei GUI-Verarbeitung. Beim Öffnen gilt weiterhin `not gameProcessed`. `MarketplaceClient.toggleNearby` wird jetzt vom HUD und vom Hotkey gemeinsam verwendet. Fusion, Rebirth und Pet-Index bleiben optional über ihre vorhandenen `InitGuard`-Blöcke initialisiert. Serverseitige Aktions-, Distanz-, Coins- und Fortschrittsprüfungen bleiben unverändert; die Hotkeys erzeugen keine neuen Remotes oder Payloads.
 
-## Einklappbare Seitennavigation
+## Reduzierte Aktionsleiste und kompaktes HUD
 
-- Die Einstellung **Kompaktes HUD** blendet jetzt sowohl `Navigation` als auch `Offers` aus, nicht mehr nur die Vorteilskarte.
-- Im kompakten Modus erscheint der kleine Button `CompactNavigation` mit der Beschriftung **MENÜ**. Er stellt die vollständige Navigation durch `settings.Compact = false` wieder her.
-- Branding, Coins, Boss-HP, Turret-HUD und modale Menüs bleiben sichtbar. Die Einstellung gilt wie bisher nur für die aktuelle Client-Session.
+- Die Standardansicht besitzt keine permanenten seitlichen Navigations-, Vorteils- oder Debug-Fenster. `ActionDock` bündelt unten zentriert **Inventar**, **Marktplatz**, **Menü** und eine einzeilige Auto-Statusanzeige.
+- Die Einstellung **Kompaktes HUD** blendet `ActionDock` aus. Im kompakten Modus erscheint der kleine Button `CompactNavigation` mit **MENÜ** und stellt die Leiste durch `settings.Compact = false` wieder her.
+- Während eines gültigen Turret-Sitzes blendet `applyActionVisibility` sowohl `ActionDock` als auch `CompactNavigation` aus. Coins, Boss-HP, Turret-HUD und modale Menüs bleiben unverändert.
+- Der separate `InventoryToggle` ist ausgeblendet; das Inventar wird über die Aktionsleiste, **1/I/Y** oder einen Pet-Sockel geöffnet. `SliceDebugClient` ist standardmäßig unsichtbar und wird optional mit **F3** eingeblendet.
+- Die Einstellung gilt nur für die aktuelle Client-Session.
 
 ## Gamepad-Fokusmarkierung
 
@@ -60,4 +62,4 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 
 ## Verifikation
 
-`tests/CrossPlatformMath.spec.lua` enthält sechs Tests: drei für Touch-Radius/Sichtbarkeit, Viewport-Normalisierung und ungültige Geometrie sowie drei für die vier eindeutigen D-pad-Aktionen, ungültige Richtungen/Handler und die Welt-Input-Sperren. Statische Prüfungen kontrollieren außerdem alle fünf Hotkeys und Nähe-Regeln, die optionalen Client-Guards, Compact-Restore, Fokus-Erzeugung/-Wiederherstellung, die vier D-pad-Registrierungen samt Nähe, fehlendes `ContextActionService`/`Sink` und unveränderte Sticks/X/Y/B/R2. Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **645.633 Bytes**; alle bisherigen Regressionstests bestehen ebenfalls.
+`tests/CrossPlatformMath.spec.lua` enthält sechs Tests: drei für Touch-Radius/Sichtbarkeit, Viewport-Normalisierung und ungültige Geometrie sowie drei für die vier eindeutigen D-pad-Aktionen, ungültige Richtungen/Handler und die Welt-Input-Sperren. Statische Prüfungen kontrollieren außerdem alle fünf Hotkeys und Nähe-Regeln, die optionalen Client-Guards, Aktionsleisten-/Compact-Restore, ausgeblendete Dauer-Overlays und F3-Debug, Fokus-Erzeugung/-Wiederherstellung, die vier D-pad-Registrierungen samt Nähe, fehlendes `ContextActionService`/`Sink` und unveränderte Sticks/X/Y/B/R2. Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **645.968 Bytes**; alle bisherigen Regressionstests bestehen ebenfalls.

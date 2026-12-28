@@ -47,6 +47,6 @@ Es gibt bewusst kein Event für jeden Cannon- oder Pet-Schuss. Dadurch bleibt di
 
 ## Verifikation und offene Abnahme
 
-Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **645.633 Bytes**. Vier `TelemetryMath`-Tests decken Sanitizing, First-Markierung, FTUE-Grenzen und Funnel-Fortschritt ab. Der Static-Check kontrolliert Präfixe, Event-Reihenfolge, Online-only-Hatches, Actual-Formation, Receipt-Pfade, sensitive Felder und das Fehlen externer Aufrufe.
+Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **645.968 Bytes**. Vier `TelemetryMath`-Tests decken Sanitizing, First-Markierung, FTUE-Grenzen und Funnel-Fortschritt ab. Der Static-Check kontrolliert Präfixe, Event-Reihenfolge, Online-only-Hatches, Actual-Formation, Receipt-Pfade, sensitive Felder und das Fehlen externer Aufrufe.
 
 Offen bleiben die Sichtprüfung der JSON-Zeilen in Roblox Studio, ein echter Neuer-Spieler-FTUE innerhalb/außerhalb von 120 Sekunden, Rejoin-Verhalten sowie Log-Volumen und Performance mit 1/2/4/8 Spielern. Ein externer Export ist ausdrücklich nicht Teil dieser Owner-Entscheidung.

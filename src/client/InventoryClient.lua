@@ -410,7 +410,7 @@ local function createInterface()
 	toggleButton.Activated:Connect(function()
 		InventoryClient.toggle()
 	end)
-	toggleButton.Visible = true
+	toggleButton.Visible = false
 
 	panel = Instance.new("Frame")
 	panel.Name = "InventoryPanel"
