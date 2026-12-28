@@ -21,8 +21,9 @@ local function isNearStation(player)
 end
 
 local function fusePets(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("FusePets")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "FusePets")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	if not isNearStation(player) then
 		return { ok = false, reason = "TooFar" }

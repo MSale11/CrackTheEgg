@@ -106,6 +106,7 @@ Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `Egg
 - Hard Pity: Auswahl nur noch aus Legendary, Mythic und Godly mit ihren relativen Basisgewichten.
 - Soft Pity/Luck: multiplikativer Bonus auf Nicht-Common-Gewichte; die genaue Balancing-Kurve ist ein Slice-Default.
 - Hatch-Celebration im Slice: 3 Sekunden.
+- Sprint-8-QA-Slice: Strikte Payload-Schemata und Token Buckets schützen alle 19 Client→Server-Remotes; `CannonMath` revalidiert Upgrades atomar, der Turret-Toggle besitzt eine In-Flight-Sperre und `DataManager` serialisiert Saves mit Mutationsrevisionen. Die 19 neuen Tests ergeben 172 Standalone-Tests; DataStore-Schema v2, Spielwerte, Lootpols und Layout bleiben unverändert. Echte Mehrspieler-, DataStore-, Receipt-, Geräte- und FPS-Abnahmen bleiben offen. Details stehen in [`qa_exploit_v1.md`](qa_exploit_v1.md).
 
 ## Bewusst nicht im aktuellen Stand
 

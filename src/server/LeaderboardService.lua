@@ -82,8 +82,9 @@ local function broadcast()
 end
 
 local function requestSnapshot(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("RequestLeaderboards")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "RequestLeaderboards")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	local ok, result = pcall(LeaderboardService.getSnapshot)
 	if ok then

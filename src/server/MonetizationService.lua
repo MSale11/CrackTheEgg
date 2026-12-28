@@ -215,8 +215,9 @@ local function refreshPlayer(player, force, bypassThrottle)
 end
 
 local function promptPurchase(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("PromptMonetizationPurchase")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "PromptMonetizationPurchase")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	if not isNearMarketplace(player) then
 		return { ok = false, reason = "TooFar" }
@@ -261,15 +262,17 @@ local function promptPurchase(player, payload)
 end
 
 local function requestCatalog(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("RequestMonetizationCatalog")) then
-		return { ok = false, reason = "InvalidPayload", offers = {} }
+	local valid, reason = Remotes.validateRequest(player, payload, "RequestMonetizationCatalog")
+	if not valid then
+		return { ok = false, reason = reason, offers = {} }
 	end
 	return getCatalog(player)
 end
 
 local function refreshCatalog(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("RefreshMonetization")) then
-		return { ok = false, reason = "InvalidPayload", offers = {} }
+	local valid, reason = Remotes.validateRequest(player, payload, "RefreshMonetization")
+	if not valid then
+		return { ok = false, reason = reason, offers = {} }
 	end
 	refreshPlayer(player, true)
 	return getCatalog(player)

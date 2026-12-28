@@ -171,5 +171,13 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 9. **Sprint 9 – Store-Präsenz & Launch-Prep:** Thumbnail (Sichtachse), Icon, Beschreibung, 2 Promo-Codes.
 10. **Sprint 10 – Post-Launch Week-1-Plan:** FTUE/D1-Monitoring, Hotfix-Puffer, Update 1.1 (Event-Egg + Trait).
 
+### 11.1 Sprint-8-Zwischenstand – automatisierte QA & Exploit-Härtung
+
+1. **Remote-Grenzen:** `RemoteMath` und `Remotes.validateRequest` lassen nur deklarierte Payload-Felder zu, prüfen endliche Zahlen/Vektoren, Stringlängen und dichte Arrays. Alle 19 Client→Server-Remotes verwenden diesen Pfad; `FusePets.petUids` ist auf höchstens drei String-UIDs begrenzt.
+2. **Spam-Schutz:** Serverseitige Token Buckets gelten pro UserId und Remote. Standard sind 20/s mit Burst 40; FireCannon 30/s/60, Turret-Toggle 4/s/8, Rebirth-Status 2/s/4 und Monetization-Refresh 1/s/2. Bestehende Gameplay-Cooldowns und der serverseitige Auto-Turret bleiben davon getrennt.
+3. **Atomare Aktionen:** `CannonMath` revalidiert Level, Kosten und Coins innerhalb der Upgrade-Mutation. Der gesamte Turret-Toggle besitzt eine Fehler-sichere In-Flight-Sperre; nicht-endliche Distanzen werden mit `InvalidDistance` abgelehnt.
+4. **Save-Serialisierung:** `DataManager` verhindert überlappende Saves pro Session und hält `dirty` bei neueren Mutationen während eines `UpdateAsync` gesetzt. Release verwendet denselben Pfad; Revision und Locks bleiben flüchtig und DataStore-Schema v2 unverändert.
+5. **Nachweis und offene Abnahme:** 19 neue Tests ergeben 172 Standalone-Tests; 92 Luau-Dateien, der CI-Source-Check für 19 Remotes, Require-Auflösung und Rojo-Build sind grün. Details stehen in `docs/qa_exploit_v1.md` und `tasks/sprint-8-qa.md`. Echte 1/2/4/8-Spieler-Läufe, Disconnect/Rejoin, DataStore-/Receipt-Fehlerfälle, Remote-Spam aus manipulierten Clients und Geräte-/FPS-Tests bleiben ausdrücklich offen.
+
 COLOSSUS HATCH – Master GDD v1.0
 Page 1 of 1

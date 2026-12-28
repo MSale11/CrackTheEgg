@@ -46,5 +46,8 @@ jobs:
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
 
+      - name: Check Sprint 8 source contracts
+        run: python3 scripts/validate_sprint8.py
+
       - name: Build place with Rojo
         run: rojo build default.project.json -o /tmp/ColossusHatch.rbxlx

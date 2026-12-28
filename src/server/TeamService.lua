@@ -6,6 +6,7 @@ local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local CannonConfig = require(Shared.CannonConfig)
 local TurretMath = require(Shared.TurretMath)
+local RemoteMath = require(Shared.RemoteMath)
 local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local FormationMath = require(Shared.FormationMath)
@@ -26,6 +27,7 @@ local stations = {}
 local remotes = {}
 local world = nil
 local stationCount = 0
+local seatInFlight = {}
 
 local function bossPosition()
 	local position = GameConfig.Boss.Position
@@ -763,7 +765,7 @@ local function restoreAfterDismount(station, humanoid, root)
 	humanoid:ChangeState(Enum.HumanoidStateType.Running)
 end
 
-function TeamService.toggleSeat(player)
+local function toggleSeatInternal(player)
 	local station = TeamService.createStation(player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -808,6 +810,20 @@ function TeamService.toggleSeat(player)
 		return { ok = false, reason = "SeatCooldown" }
 	end
 	return { ok = true, seated = true }
+end
+
+function TeamService.toggleSeat(player)
+	local userId = player.UserId
+	if not RemoteMath.beginRequest(seatInFlight, userId) then
+		return { ok = false, reason = "SeatInFlight" }
+	end
+	local ok, result = pcall(toggleSeatInternal, player)
+	RemoteMath.endRequest(seatInFlight, userId)
+	if not ok then
+		warn("[Team] Seat toggle rejected: " .. tostring(result))
+		return { ok = false, reason = "Unavailable" }
+	end
+	return result
 end
 
 function TeamService.addPet(player, pet)
@@ -1006,8 +1022,9 @@ function TeamService.init()
 	remotes.Notice = Remotes.get("Notice")
 
 	local function invoke(player, payload, name, callback)
-		if not Remotes.validate(payload, Remotes.getDefinition(name)) then
-			return { ok = false, reason = "InvalidPayload" }
+		local valid, reason = Remotes.validateRequest(player, payload, name)
+		if not valid then
+			return { ok = false, reason = reason }
 		end
 		local ok, result = pcall(callback, player, payload)
 		if ok then

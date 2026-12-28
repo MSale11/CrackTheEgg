@@ -47,8 +47,9 @@ local function isNearStation(player)
 end
 
 local function requestSnapshot(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("RequestPetIndex")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "RequestPetIndex")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	local ok, result = pcall(getSnapshot, player)
 	if ok then
@@ -59,8 +60,9 @@ local function requestSnapshot(player, payload)
 end
 
 local function claimReward(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("ClaimPetIndexReward")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "ClaimPetIndexReward")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	if not isNearStation(player) then
 		return { ok = false, reason = "TooFar" }

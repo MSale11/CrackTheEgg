@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local CannonConfig = require(Shared.CannonConfig)
+local CannonMath = require(Shared.CannonMath)
 local BossMath = require(Shared.BossMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
@@ -20,13 +21,6 @@ local lastShots = {}
 local lastAutoShots = {}
 local lastAutoTick = 0
 local remotes = {}
-
-local upgradeKeys = {
-	Caliber = "caliber",
-	FireRate = "fireRate",
-	ShellBreaker = "shellBreaker",
-	AutoFire = "autoFire",
-}
 
 local function spawnTracer(startPosition, endPosition, isWeakspot, evolutionStage)
 	local distance = (endPosition - startPosition).Magnitude
@@ -76,9 +70,16 @@ local function fire(player, payload, automatic)
 			remotes.Notice:FireClient(player, { code = code, message = message })
 		end
 	end
-	if not Remotes.validate(payload, Remotes.getDefinition("FireCannon")) then
-		reject("InvalidPayload", "Ungültige Schussanfrage")
-		return
+	if automatic then
+		if not Remotes.validate(payload, Remotes.getDefinition("FireCannon")) then
+			return
+		end
+	else
+		local valid, reason = Remotes.validateRequest(player, payload, "FireCannon")
+		if not valid then
+			reject(reason, if reason == "RateLimited" then "Zu viele Schussanfragen" else "Ungültige Schussanfrage")
+			return
+		end
 	end
 	local seated = TeamService.isPlayerSeated(player)
 	if not automatic and GameConfig.Turret.RequireSeatToFire and not seated then
@@ -144,35 +145,36 @@ local function fire(player, payload, automatic)
 end
 
 local function upgrade(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("UpgradeCannon")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "UpgradeCannon")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
-	local key = upgradeKeys[payload.upgrade]
-	if not key then
-		return { ok = false, reason = "UnknownUpgrade" }
+	local response = nil
+	local ok, err = pcall(function()
+		DataManager.updatePlayer(player, function(current)
+			response = CannonMath.applyUpgrade(current, payload.upgrade, CannonConfig)
+		end)
+	end)
+	if not ok then
+		warn("[Cannon] Upgrade rejected: " .. tostring(err))
+		return { ok = false, reason = "Unavailable" }
+	end
+	if not response then
+		return { ok = false, reason = "Unavailable" }
+	end
+	if not response.ok then
+		return response
 	end
 	local data = DataManager.getData(player)
-	local currentLevel = data.cannon[key]
-	local cost = CannonConfig.getUpgradeCost(payload.upgrade, currentLevel)
-	if not cost then
-		return { ok = false, reason = "MaxLevel" }
-	end
-	if data.coins < cost then
-		return { ok = false, reason = "NotEnoughCoins", cost = cost }
-	end
-	DataManager.updatePlayer(player, function(current)
-		current.coins -= cost
-		current.cannon[key] += 1
-	end)
-	if key == "caliber" then
+	if response.key == "caliber" then
 		local visualOk, visualErr = pcall(TeamService.applyCannonEvolution, player, data.cannon.caliber)
 		if not visualOk then
 			warn("[Cannon] Evolution presentation failed: " .. tostring(visualErr))
 		end
 	end
 	task.spawn(DataManager.savePlayer, player)
-	TelemetryService.recordUpgrade(player, key, data.cannon[key], cost)
-	return { ok = true, level = data.cannon[key], cost = cost }
+	TelemetryService.recordUpgrade(player, response.key, response.level, response.cost)
+	return { ok = true, level = response.level, cost = response.cost }
 end
 
 local function fireAutomaticPlayers()

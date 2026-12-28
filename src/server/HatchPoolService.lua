@@ -718,15 +718,17 @@ function HatchPoolService.startCycle()
 end
 
 function HatchPoolService.autoEquipBest(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("AutoEquipBest")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "AutoEquipBest")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	return TeamService.autoEquipBest(player, getTargetInfo())
 end
 
 function HatchPoolService.submitEgg(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("SubmitEgg")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "SubmitEgg")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	local egg = EggTiers.getEgg(payload.eggId)
 	if not egg then
@@ -848,7 +850,11 @@ function HatchPoolService.init()
 		warn("[HatchPool] Submit rejected: " .. tostring(result))
 		return { ok = false, reason = "Unavailable" }
 	end
-	remotes.RequestState.OnServerInvoke = function(player)
+	remotes.RequestState.OnServerInvoke = function(player, payload)
+		local valid = Remotes.validateRequest(player, payload, "RequestState")
+		if not valid then
+			return nil
+		end
 		local ok, result = pcall(getStateForPlayer, player)
 		if ok then
 			return result

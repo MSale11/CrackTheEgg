@@ -26,6 +26,15 @@ function TurretMathSpec.run(TurretMath)
 		assertEqual(reason, "TooFar")
 	end
 
+	function tests.rejectNonFiniteDistance()
+		local action, reason = TurretMath.evaluateToggle(0 / 0, 8, false, false)
+		assertEqual(action, nil)
+		assertEqual(reason, "InvalidDistance")
+		action, reason = TurretMath.evaluateToggle(3, math.huge, false, false)
+		assertEqual(action, nil)
+		assertEqual(reason, "InvalidDistance")
+	end
+
 	function tests.rejectOccupiedByOther()
 		local action, reason = TurretMath.evaluateToggle(3, 8, false, true)
 		assertEqual(action, nil)

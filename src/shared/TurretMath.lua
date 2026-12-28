@@ -53,13 +53,23 @@ function TurretMath.isSeatedAtSeat(seatPart, occupant, expectedSeat, expectedHum
 end
 
 function TurretMath.evaluateToggle(distance, maxDistance, isSeated, occupiedByOther)
+	local safeDistance = tonumber(distance)
+	local safeMaxDistance = tonumber(maxDistance)
+	if
+		not isFiniteNumber(safeDistance)
+		or not isFiniteNumber(safeMaxDistance)
+		or safeDistance < 0
+		or safeMaxDistance < 0
+	then
+		return nil, "InvalidDistance"
+	end
 	if isSeated then
 		return "stand"
 	end
 	if occupiedByOther then
 		return nil, "SeatOccupied"
 	end
-	if distance > maxDistance then
+	if safeDistance > safeMaxDistance then
 		return nil, "TooFar"
 	end
 	return "sit"

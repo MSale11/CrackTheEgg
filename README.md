@@ -107,6 +107,14 @@ Sprint 7 ist als serverseitige Config-first-Mechanik umgesetzt, aber **nicht als
 
 Details, Datenfelder und offene Trial-/Refund-/Live-Tests stehen in [`docs/monetization_v1.md`](docs/monetization_v1.md) und [`tasks/sprint-7-monetization.md`](tasks/sprint-7-monetization.md).
 
+### Sprint 8 — QA & Exploit-Härtung
+
+Der automatisierte Sprint-8-Slice härtet die Server-Grenzen, ohne Egg-Tiers, Animal-Lootpols, Rarities, Stats, Preise, Store-IDs oder das freigegebene Stationslayout zu verändern. `RemoteMath` akzeptiert nur deklarierte Payload-Felder, endliche Zahlen/Vektoren, begrenzte Strings und dichte Arrays; alle **19 Client→Server-Remotes** verwenden `Remotes.validateRequest`. Pro UserId und Remote begrenzen Token Buckets Remote-Spam, während bestehende Gameplay-Cooldowns und der serverseitige Auto-Turret getrennt bleiben.
+
+`CannonMath` revalidiert Level, Kosten und Coins innerhalb der Upgrade-Mutation. Der gesamte Turret-Toggle ist mit einer Fehler-sicheren In-Flight-Sperre geschützt und nicht-endliche Distanzen werden abgelehnt. `DataManager` serialisiert Saves pro Session über `UpdateAsync` und hält `dirty` gesetzt, wenn während des Saves neuere Mutationen auftreten; Release verwendet denselben Pfad. Revision und Locks bleiben flüchtig, das DataStore-Schema bleibt v2.
+
+**172 Standalone-Tests**, der CI-Source-Check für alle 19 Remotes, 92 syntaktisch geprüfte Luau-Dateien, Require-Auflösung und Rojo-Build sind grün. Echte 1/2/4/8-Spieler-Läufe, manipulierte Clients, Disconnect/Rejoin, DataStore-/Receipt-Fehlerfälle und Hardware-/FPS-Tests bleiben offen. Details stehen in [`docs/qa_exploit_v1.md`](docs/qa_exploit_v1.md) und [`tasks/sprint-8-qa.md`](tasks/sprint-8-qa.md).
+
 ### Caliber-basierte Geschütz-Evolution
 
 Die Kanonen-Evolutionsstufe und normale Tracer-Farbe verwenden ausschließlich das serverseitige Caliber-Level: **Bronze 1–4, Stahl 5–9, Plasma 10–14 und Void ab 15**. Diese kompakten Schwellen sind eine ausdrückliche Owner-Entscheidung für den Slice, weil das GDD gleichzeitig „alle 10 Stufen“ und ein Caliber-Maxlevel von 15 nennt. Schaden, Kosten und Maxlevel bleiben unverändert. Körperfarbe, Material, Glow, ein wiederverwendeter Muzzle-PointLight und normale Tracer wechseln mit der Stufe; Weakspot-Tracer bleiben rot. Verifizierte Starter-/Super-Cannon-Skins können als separates Overlay Körper und Glow überschreiben, ohne Stufe oder Tracer-Regel zu ändern. Join/Rejoin, Caliber-Käufe, Monetarisierungs-Refresh und der Rebirth-Reset synchronisieren die Darstellung. Details stehen in [`docs/cannon_evolution_v1.md`](docs/cannon_evolution_v1.md).
@@ -121,7 +129,7 @@ Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Fa
 
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die Specs für `EggTiers`, `AnimalCatalog`, `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath`, `FusionMath`, `TraitMath`, `MenuInputMath`, `FormationMath`, `RebirthMath`, `PetIndexMath`, `LeaderboardMath`, `JuiceMath`, `JoinIntroMath`, `CrossPlatformMath`, `EffectPoolMath`, `TelemetryMath`, `MonetizationMath` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 148 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `EggTiers`, `AnimalCatalog`, `HatchMath`, `BossMath`, `CannonConfig`, `CannonMath`, `RemoteMath`, `DataStoreMath`, `TurretMath`, `PetCombatMath`, `FusionMath`, `TraitMath`, `MenuInputMath`, `FormationMath`, `StationLayoutMath`, `RebirthMath`, `PetIndexMath`, `LeaderboardMath`, `JuiceMath`, `JoinIntroMath`, `CrossPlatformMath`, `EffectPoolMath`, `TelemetryMath`, `MonetizationMath` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst **172 Standalone-Tests**. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua
@@ -133,7 +141,7 @@ Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGua
 
 ### GitHub Actions
 
-`.github/workflows/ci.yml` prüft Pull Requests, Pushes auf `main` und manuelle Workflow-Starts mit **Luau 0.751** und **Rojo 7.8.1**. Der Workflow kompiliert alle Lua-/Luau-Dateien, führt die Standalone-Tests aus und baut die Place-Datei. Er benötigt nur `contents: read`, lädt keine Artifacts hoch und ersetzt keine Roblox-Studio-, DataStore- oder Co-op-Integrationstests.
+`.github/workflows/ci.yml` prüft Pull Requests, Pushes auf `main` und manuelle Workflow-Starts mit **Luau 0.751** und **Rojo 7.8.1**. Der Workflow kompiliert alle Lua-/Luau-Dateien, führt die Standalone-Tests und `python3 scripts/validate_sprint8.py` für die 19 Remote-/Mutationsverträge aus und baut die Place-Datei. Er benötigt nur `contents: read`, lädt keine Artifacts hoch und ersetzt keine Roblox-Studio-, DataStore- oder Co-op-Integrationstests.
 
 ## Daten und Konfiguration
 
@@ -151,13 +159,14 @@ Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGua
 - `docs/join_intro_v1.md` dokumentiert Intro-Timing, Anker, additive Kameraführung, Abbruchregeln und Zustandsschutz.
 - `docs/cross_platform_v1.md` dokumentiert Touch-Assist, Hotkeys 1–5, Compact-Navigation, Gamepad-Fokus und die vier näheabhängigen D-pad-Weltaktionen.
 - `docs/monetization_v1.md` dokumentiert Offers, Store-ID-0-Verhalten, Prompt-/Receipt-Autorität, Pass-Effekte, Datenfelder und offene Store-/Live-Abnahmen.
+- `docs/qa_exploit_v1.md` dokumentiert Sprint-8-Payloadprüfungen, Rate Limits, atomare Mutationen, Save-Serialisierung und offene Live-Abnahmen.
 - `contracts/` definiert Asset-Anker, Remotes und das DataStore-Schema v2.
 - `src/shared/` enthält seiteneffektfreie Konfiguration und Berechnungsmodule.
 - `src/server/` enthält die server-autoritären Services.
 - `src/client/` enthält ausschließlich Debug-Hooks und Präsentation.
 
-In Studio wird standardmäßig ein flüchtiger In-Memory-DataStore verwendet. Für einen Live-Server ist `GameConfig.DataStore.EnabledInStudio` bzw. die produktive DataStore-Konfiguration zu prüfen. Vor produktiver Verwendung müssen Session-Lock, Retry-Verhalten und `BindToClose` mit echten DataStores getestet werden.
+In Studio wird standardmäßig ein flüchtiger In-Memory-DataStore verwendet. Saves werden pro Session serialisiert; eine Mutationsrevision verhindert, dass ein älterer Save ein neueres `dirty`-Flag löscht. Für einen Live-Server ist `GameConfig.DataStore.EnabledInStudio` bzw. die produktive DataStore-Konfiguration zu prüfen. Vor produktiver Verwendung müssen Session-Lock, serialisierte Saves, Retry-Verhalten und `BindToClose` mit echten DataStores getestet werden.
 
 ## Aktueller Scope
 
-Enthalten sind der Vertical Slice, die Team-/Co-op-Funktionen aus Sprint 3, Fusion, Traits, Rebirths und Pet-Index aus Sprint 4, Leaderboards, Juice, Pooling, Telemetry, Caliber-Evolutionen und Join-Intro aus Sprint 5, die Cross-Platform-Verbesserungen aus Sprint 6 sowie die **Config-first-Mechanik aus Sprint 7** und die acht echten Eier mit 42 Animals in größenbasierten Lootpols. Dazu gehören Co-op-Pool-Mathematik, zehn Slot-Modelle mit passabhängiger `availableSlots`-Menge, Inventar und Auto-Equip, Normal/Shiny/Void-Fusionen, fünf Traits, permanente Rebirth-Boni, Index-Meilensteine, Rankings, lokale Telemetry, Kamera-/Layer-Effekte und die serverseitig geprüften Monetarisierungs-Remotes. Audio-Mix, Rig-Animationen der Animals, echte Geräte-/Studio-Tests, **echte Game-Pass-/Product-IDs und Store-Käufe**, Trial-/Refund-Regeln, alternative Gruppen-/Quest-Freischaltungen, das Fein-Balancing der Index-Beispiele sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/egg-pack-phase-1.md`, `tasks/sprint-1-vertical-slice.md`, `tasks/sprint-3-team-and-coop.md`, `tasks/sprint-4-progression.md`, `tasks/sprint-5-asset-polish.md`, `tasks/sprint-6-cross-platform.md` und `tasks/sprint-7-monetization.md`.
+Enthalten sind der Vertical Slice, die Team-/Co-op-Funktionen aus Sprint 3, Fusion, Traits, Rebirths und Pet-Index aus Sprint 4, Leaderboards, Juice, Pooling, Telemetry, Caliber-Evolutionen und Join-Intro aus Sprint 5, die Cross-Platform-Verbesserungen aus Sprint 6 sowie die **Config-first-Mechanik aus Sprint 7**, den automatisierten **Sprint-8-QA-/Exploit-Härtungs-Slice** und die acht echten Eier mit 42 Animals in größenbasierten Lootpols. Dazu gehören Co-op-Pool-Mathematik, zehn Slot-Modelle mit passabhängiger `availableSlots`-Menge, Inventar und Auto-Equip, Normal/Shiny/Void-Fusionen, fünf Traits, permanente Rebirth-Boni, Index-Meilensteine, Rankings, lokale Telemetry, Kamera-/Layer-Effekte und die serverseitig geprüften Monetarisierungs-Remotes. Audio-Mix, Rig-Animationen der Animals, echte Geräte-/Studio-Tests, **echte Game-Pass-/Product-IDs und Store-Käufe**, Trial-/Refund-Regeln, alternative Gruppen-/Quest-Freischaltungen, das Fein-Balancing der Index-Beispiele sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/egg-pack-phase-1.md`, `tasks/sprint-1-vertical-slice.md`, `tasks/sprint-3-team-and-coop.md`, `tasks/sprint-4-progression.md`, `tasks/sprint-5-asset-polish.md`, `tasks/sprint-6-cross-platform.md`, `tasks/sprint-7-monetization.md` und `tasks/sprint-8-qa.md`.

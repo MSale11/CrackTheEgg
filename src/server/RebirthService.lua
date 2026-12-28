@@ -31,8 +31,9 @@ local function isNearStation(player)
 end
 
 local function requestStatus(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("RequestRebirthStatus")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "RequestRebirthStatus")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	local ok, result = pcall(getStatus, player)
 	if ok then
@@ -43,8 +44,9 @@ local function requestStatus(player, payload)
 end
 
 local function requestRebirth(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("Rebirth")) then
-		return { ok = false, reason = "InvalidPayload" }
+	local valid, reason = Remotes.validateRequest(player, payload, "Rebirth")
+	if not valid then
+		return { ok = false, reason = reason }
 	end
 	if not isNearStation(player) then
 		return { ok = false, reason = "TooFar" }

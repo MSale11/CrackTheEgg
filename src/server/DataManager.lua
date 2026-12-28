@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
+local DataStoreMath = require(Shared.DataStoreMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
@@ -139,15 +140,13 @@ local function retry(operation)
 	return false, lastError
 end
 
-local function saveSession(userId, session)
-	if session.readOnly then
-		return true
-	end
+local function saveSessionLocked(userId, session)
 	if not store then
-		session.dirty = false
+		DataStoreMath.completeSave(session, DataStoreMath.getRevision(session), true)
 		return true
 	end
 
+	local revision = DataStoreMath.getRevision(session)
 	local outgoing = deepCopy(session.data)
 	outgoing.session = {
 		id = session.sessionId,
@@ -168,12 +167,36 @@ local function saveSession(userId, session)
 		end)
 	end)
 	if ok then
-		session.dirty = false
 		session.data.session = nil
+		DataStoreMath.completeSave(session, revision, true)
 	else
+		DataStoreMath.completeSave(session, revision, false)
 		warn("[DataManager] Save failed for " .. tostring(userId) .. ": " .. tostring(err))
 	end
 	return ok
+end
+
+local function saveSession(userId, session, allowClosing)
+	if session.readOnly then
+		return true
+	end
+	while not DataStoreMath.tryBeginSave(session, allowClosing) do
+		if session.closing == true and allowClosing ~= true then
+			return false
+		end
+		if sessions[userId] ~= session and allowClosing ~= true then
+			return false
+		end
+		task.wait(0.01)
+	end
+	local ok, result = pcall(saveSessionLocked, userId, session)
+	DataStoreMath.endSave(session)
+	if not ok then
+		DataStoreMath.completeSave(session, DataStoreMath.getRevision(session), false)
+		warn("[DataManager] Save failed for " .. tostring(userId) .. ": " .. tostring(result))
+		return false
+	end
+	return result == true
 end
 
 function DataManager.init()
@@ -276,6 +299,7 @@ function DataManager.loadPlayer(player)
 	sessions[userId] = {
 		data = data,
 		sessionId = sessionId,
+		revision = 0,
 		dirty = false,
 		readOnly = readOnly,
 	}
@@ -292,7 +316,7 @@ function DataManager.updatePlayer(playerOrUserId, mutator)
 	local userId = getUserId(playerOrUserId)
 	local session = assert(sessions[userId], "Player data is not loaded: " .. tostring(userId))
 	mutator(session.data)
-	session.dirty = true
+	DataStoreMath.recordMutation(session)
 	return session.data
 end
 
@@ -311,7 +335,9 @@ function DataManager.releasePlayer(player)
 	if not session then
 		return true
 	end
-	if not saveSession(userId, session) then
+	session.closing = true
+	if not saveSession(userId, session, true) then
+		session.closing = false
 		return false
 	end
 
