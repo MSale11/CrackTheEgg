@@ -1,13 +1,14 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CannonConfig = require(Shared.CannonConfig)
 local GameConfig = require(Shared.GameConfig)
 local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
-local TurretClient = require(script.Parent.TurretClient)
+local MenuInputClient = require(script.Parent.MenuInputClient)
 
 local MarketplaceClient = {
 	PurchaseCompleted = Instance.new("BindableEvent"),
@@ -24,7 +25,7 @@ local refreshMarketplace = nil
 local renderMarketplace = nil
 local tabButtons = {}
 local activeTab = "Turret"
-local interfaceState = nil
+local closeButton = nil
 
 local upgradeDefinitions = {
 	{ id = "Caliber", stateKey = "caliber", displayName = "Kaliber", description = "Erhöht den Schaden pro Schuss." },
@@ -488,86 +489,29 @@ refreshMarketplace = function()
 	end
 end
 
-local function getInterfaceCameraContext()
-	local camera = workspace.CurrentCamera
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	return camera, humanoid, root
-end
-
-local function captureInterfaceState()
-	local camera = workspace.CurrentCamera
-	interfaceState = {
-		CameraMode = player.CameraMode,
-		CameraType = camera and camera.CameraType or nil,
-		CameraSubject = camera and camera.CameraSubject or nil,
-		MouseBehavior = UserInputService.MouseBehavior,
-		MouseIconEnabled = UserInputService.MouseIconEnabled,
-	}
-end
-
-local function releaseInterfaceInput()
-	TurretClient.setInterfaceProtectionSuspended(true)
-	player.CameraMode = Enum.CameraMode.Classic
-	local camera, humanoid, root = getInterfaceCameraContext()
-	if camera then
-		camera.CameraType = Enum.CameraType.Custom
-		camera.CameraSubject = humanoid or root or camera.CameraSubject
-	end
-	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-	UserInputService.MouseIconEnabled = true
-end
-
-local function restoreInterfaceInput()
-	local state = interfaceState
-	if state then
-		local camera, humanoid, root = getInterfaceCameraContext()
-		if state.CameraMode then
-			player.CameraMode = state.CameraMode
-		end
-		if camera then
-			if state.CameraType then
-				camera.CameraType = state.CameraType
-			end
-			local subject = state.CameraSubject
-			if subject and subject.Parent then
-				camera.CameraSubject = subject
-			else
-				camera.CameraSubject = humanoid or root or camera.CameraSubject
-			end
-		end
-		if state.MouseBehavior then
-			UserInputService.MouseBehavior = state.MouseBehavior
-		end
-		if state.MouseIconEnabled ~= nil then
-			UserInputService.MouseIconEnabled = state.MouseIconEnabled
-		end
-	end
-	interfaceState = nil
-	TurretClient.setInterfaceProtectionSuspended(false)
-end
-
 local function setOpen(open)
-	local wasOpen = panel.Visible
 	if open then
-		if not wasOpen then
-			captureInterfaceState()
+		if panel.Visible then
+			return
 		end
-		releaseInterfaceInput()
-	else
-		panel.Visible = false
-		if wasOpen or interfaceState then
-			restoreInterfaceInput()
-		end
+		MenuInputClient.open("Marketplace")
+		panel.Visible = true
+		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
+		GuiService.SelectedObject = closeButton
+		setStatus(if activeTab == "PetSlots" then "Sockel 2/3 mit Coins freischalten · Reihenfolge beachten." else "Wähle ein Turret-Upgrade.")
+		coinsLabel.Text = "Coins: ..."
+		clearList()
+		updateTabButtons()
+		task.spawn(refreshMarketplace)
 		return
 	end
-	panel.Visible = true
-	setStatus(if activeTab == "PetSlots" then "Sockel 2/3 mit Coins freischalten · Reihenfolge beachten." else "Wähle ein Turret-Upgrade.")
-	coinsLabel.Text = "Coins: ..."
-	clearList()
-	updateTabButtons()
-	task.spawn(refreshMarketplace)
+	if not panel.Visible and not MenuInputClient.isOpen("Marketplace") then
+		return
+	end
+	panel.Visible = false
+	GuiService.AutoSelectGuiEnabled = false
+	GuiService.SelectedObject = nil
+	MenuInputClient.close("Marketplace")
 end
 
 function MarketplaceClient.setOpen(open)
@@ -584,6 +528,7 @@ local function createInterface()
 
 	panel = Instance.new("Frame")
 	panel.Name = "MarketplacePanel"
+	panel.Active = true
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.new(0.5, 0, 0.5, 0)
 	panel.Size = UDim2.new(0.9, 0, 0.84, 0)
@@ -612,7 +557,7 @@ local function createInterface()
 
 	local title = createTextLabel(panel, "Title", "UPGRADE MARKT", UDim2.new(0, 16, 0, 12), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold)
 	title.TextColor3 = Color3.fromRGB(247, 200, 67)
-	local closeButton = Instance.new("TextButton")
+	closeButton = Instance.new("TextButton")
 	closeButton.Name = "Close"
 	closeButton.AnchorPoint = Vector2.new(1, 0)
 	closeButton.Position = UDim2.new(1, -16, 0, 12)
@@ -652,7 +597,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"Käufe und Freischaltungen prüft der Server gegen Coins, Reihenfolge und Fortschritt.",
+		"E / Esc / B: schließen · Käufe prüft der Server gegen Coins, Reihenfolge und Fortschritt.",
 		UDim2.new(0, 16, 1, -12),
 		UDim2.new(1, -32, 0, 24),
 		12,
@@ -668,6 +613,7 @@ function MarketplaceClient.init()
 	end
 	initialized = true
 	createInterface()
+	MenuInputClient.register("Marketplace", setOpen)
 	Remotes.waitFor("MarketplaceOpened").OnClientEvent:Connect(function()
 		setOpen(true)
 	end)

@@ -21,6 +21,7 @@ local Remotes = {
 		{ Name = "FusePets", Kind = "RemoteFunction", Schema = { petUids = "table" } },
 		{ Name = "MarketplaceOpened", Kind = "RemoteEvent" },
 		{ Name = "FusionStationOpened", Kind = "RemoteEvent" },
+		{ Name = "PetStationOpened", Kind = "RemoteEvent" },
 		{ Name = "InventoryChanged", Kind = "RemoteEvent" },
 		{ Name = "StateChanged", Kind = "RemoteEvent" },
 		{ Name = "LayerBroken", Kind = "RemoteEvent" },

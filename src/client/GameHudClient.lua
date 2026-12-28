@@ -2,10 +2,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local Remotes = require(Shared.Remotes)
+local MenuInputClient = require(script.Parent.MenuInputClient)
 local InventoryClient = require(script.Parent.InventoryClient)
 local MarketplaceClient = require(script.Parent.MarketplaceClient)
 local PetTooltipClient = require(script.Parent.PetTooltipClient)
@@ -23,6 +25,7 @@ local bossFill = nil
 local offersPanel = nil
 local autoStatusLabel = nil
 local settingsPanel = nil
+local settingsCloseButton = nil
 local toastList = nil
 local settingButtons = {}
 local activeToasts = {}
@@ -240,14 +243,26 @@ local function setSettingsOpen(open)
 	if not settingsPanel then
 		return
 	end
-	settingsPanel.Visible = open
 	if open then
+		if settingsPanel.Visible then
+			return
+		end
+		MenuInputClient.open("Settings")
+		settingsPanel.Visible = true
+		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
+		GuiService.SelectedObject = settingsCloseButton
 		applySettings()
-		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-		UserInputService.MouseIconEnabled = true
 		settingsPanel.BackgroundTransparency = 1
 		tween(settingsPanel, OPEN_TWEEN, { BackgroundTransparency = 0.04 })
+		return
 	end
+	if not settingsPanel.Visible and not MenuInputClient.isOpen("Settings") then
+		return
+	end
+	settingsPanel.Visible = false
+	GuiService.AutoSelectGuiEnabled = false
+	GuiService.SelectedObject = nil
+	MenuInputClient.close("Settings")
 end
 
 local function updateCash(coins)
@@ -372,10 +387,10 @@ local function createMainInterface()
 	end)
 	local helpButton = makeButton(leftMenu, "Help", "STEUERUNG / HILFE", UDim2.new(0, 12, 0, 180), UDim2.new(1, -24, 0, 38), C.Cyan)
 	helpButton.Activated:Connect(function()
-		showToast("E = Turret/Marktplatz · LMB/F = feuern · I = Inventar", "info")
+		showToast("E = Turret/Marktplatz/Fusion/Pets · I = Inventar · Esc = Menü schließen · LMB/F = feuern", "info")
 	end)
 
-	offersPanel = makePanel(gui, "Offers", UDim2.new(1, -16, 0, 96), UDim2.new(0, 280, 0, 208), C.Panel, C.Green)
+	offersPanel = makePanel(gui, "Offers", UDim2.new(1, -16, 0, 136), UDim2.new(0, 280, 0, 208), C.Panel, C.Green)
 	offersPanel.AnchorPoint = Vector2.new(1, 0)
 	makeLabel(offersPanel, "Title", "DEINE VORTEILE", UDim2.new(0, 14, 0, 10), UDim2.new(1, -28, 0, 22), 13, Enum.Font.GothamBold, C.Muted)
 	autoStatusLabel = makeLabel(offersPanel, "AutoStatus", "AUTO-TURRET · INAKTIV", UDim2.new(0, 14, 0, 40), UDim2.new(1, -28, 0, 46), 13, Enum.Font.GothamBold, C.Gold)
@@ -390,13 +405,14 @@ local function createSettingsInterface()
 	local gui = makeScreen("ColossusHatchSettings", 45)
 	settingsPanel = makePanel(gui, "SettingsPanel", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.82, 0, 0.72, 0), C.Panel, C.Purple)
 	settingsPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+	settingsPanel.Active = true
 	settingsPanel.Visible = false
 	local constraint = Instance.new("UISizeConstraint")
 	constraint.MaxSize = Vector2.new(600, 460)
 	constraint.Parent = settingsPanel
 	makeLabel(settingsPanel, "Title", "EINSTELLUNGEN", UDim2.new(0, 20, 0, 16), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold, C.Text)
-	local closeButton = makeButton(settingsPanel, "Close", "X", UDim2.new(1, -62, 0, 16), UDim2.new(0, 42, 0, 32), C.Red)
-	closeButton.Activated:Connect(function()
+	settingsCloseButton = makeButton(settingsPanel, "Close", "X", UDim2.new(1, -62, 0, 16), UDim2.new(0, 42, 0, 32), C.Red)
+	settingsCloseButton.Activated:Connect(function()
 		setSettingsOpen(false)
 	end)
 	settingButtons.Animations = makeButton(settingsPanel, "Animations", "HUD-Animationen: AN", UDim2.new(0, 20, 0, 70), UDim2.new(1, -40, 0, 40), C.Cyan)
@@ -457,6 +473,7 @@ function GameHudClient.init()
 	end
 	initialized = true
 	createInterface()
+	MenuInputClient.register("Settings", setSettingsOpen)
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(applyState)
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(function(inventory)
 		if type(inventory) == "table" and inventory.coins ~= nil then

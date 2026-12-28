@@ -1,3 +1,4 @@
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
@@ -6,7 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EggTiers = require(Shared.EggTiers)
 local GameConfig = require(Shared.GameConfig)
 local Remotes = require(Shared.Remotes)
-local TurretClient = require(script.Parent.TurretClient)
+local MenuInputClient = require(script.Parent.MenuInputClient)
 
 local FusionClient = {}
 local player = Players.LocalPlayer
@@ -23,7 +24,6 @@ local closeButton = nil
 local latestInventory = nil
 local selectedUids = {}
 local selectedLookup = {}
-local interfaceState = nil
 local initialized = false
 local fusionInFlight = false
 local activeDrag = nil
@@ -531,66 +531,6 @@ local function performFusion()
 	end)
 end
 
-local function getInterfaceCameraContext()
-	local camera = workspace.CurrentCamera
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	return camera, humanoid, root
-end
-
-local function captureInterfaceState()
-	local camera = workspace.CurrentCamera
-	interfaceState = {
-		CameraMode = player.CameraMode,
-		CameraType = camera and camera.CameraType or nil,
-		CameraSubject = camera and camera.CameraSubject or nil,
-		MouseBehavior = UserInputService.MouseBehavior,
-		MouseIconEnabled = UserInputService.MouseIconEnabled,
-	}
-end
-
-local function releaseInterfaceInput()
-	TurretClient.setInterfaceProtectionSuspended(true)
-	player.CameraMode = Enum.CameraMode.Classic
-	local camera, humanoid, root = getInterfaceCameraContext()
-	if camera then
-		camera.CameraType = Enum.CameraType.Custom
-		camera.CameraSubject = humanoid or root or camera.CameraSubject
-	end
-	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-	UserInputService.MouseIconEnabled = true
-end
-
-local function restoreInterfaceInput()
-	local state = interfaceState
-	if state then
-		local camera, humanoid, root = getInterfaceCameraContext()
-		if state.CameraMode then
-			player.CameraMode = state.CameraMode
-		end
-		if camera then
-			if state.CameraType then
-				camera.CameraType = state.CameraType
-			end
-			local subject = state.CameraSubject
-			if subject and subject.Parent then
-				camera.CameraSubject = subject
-			else
-				camera.CameraSubject = humanoid or root or camera.CameraSubject
-			end
-		end
-		if state.MouseBehavior then
-			UserInputService.MouseBehavior = state.MouseBehavior
-		end
-		if state.MouseIconEnabled ~= nil then
-			UserInputService.MouseIconEnabled = state.MouseIconEnabled
-		end
-	end
-	interfaceState = nil
-	TurretClient.setInterfaceProtectionSuspended(false)
-end
-
 local function isNearFusionStation()
 	local world = workspace:FindFirstChild("ColossusHatch-World")
 	local station = world and world:FindFirstChild("FusionStation") or nil
@@ -601,21 +541,22 @@ local function isNearFusionStation()
 end
 
 local function setOpen(open)
-	local wasOpen = panel.Visible
-	if open and wasOpen then
-		return
-	end
 	if open then
-		captureInterfaceState()
+		if panel.Visible then
+			return
+		end
+		MenuInputClient.open("Fusion")
 		selectedUids = {}
 		selectedLookup = {}
-		releaseInterfaceInput()
 		panel.Visible = true
 		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
 		GuiService.SelectedObject = closeButton
 		setStatus("Ziehe drei passende Pets in die Vorschau oder klicke sie an.")
 		renderFusion()
 		task.spawn(refreshInventory)
+		return
+	end
+	if not panel.Visible and not MenuInputClient.isOpen("Fusion") then
 		return
 	end
 	activeDrag = nil
@@ -627,9 +568,7 @@ local function setOpen(open)
 	panel.Visible = false
 	GuiService.AutoSelectGuiEnabled = false
 	GuiService.SelectedObject = nil
-	if wasOpen or interfaceState then
-		restoreInterfaceInput()
-	end
+	MenuInputClient.close("Fusion")
 end
 
 function FusionClient.setOpen(open)
@@ -646,6 +585,7 @@ local function createInterface()
 
 	panel = Instance.new("Frame")
 	panel.Name = "FusionStationPanel"
+	panel.Active = true
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.new(0.5, 0, 0.5, 0)
 	panel.Size = UDim2.new(0.92, 0, 0.86, 0)
@@ -825,7 +765,7 @@ local function createInterface()
 	local dropHint = createTextLabel(
 		dropZone,
 		"DropHint",
-		"Pets hier ablegen\nGleiche Pet-ID + Variante",
+		"Pets hier ablegen\nGleiche Pet-ID + Variante + Trait",
 		UDim2.new(0, 12, 1, -58),
 		UDim2.new(1, -24, 0, 44),
 		12,
@@ -894,15 +834,13 @@ function FusionClient.init()
 		return
 	end
 	createInterface()
+	MenuInputClient.register("Fusion", setOpen)
 	Remotes.waitFor("FusionStationOpened").OnClientEvent:Connect(function()
 		setOpen(true)
 	end)
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(applyInventory)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		if panel.Visible then
-			if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then
-				setOpen(false)
-			end
 			return
 		end
 		if not gameProcessed and input.KeyCode == Enum.KeyCode.E and isNearFusionStation() then

@@ -225,12 +225,33 @@ function TeamService.notifyInventoryChanged(player)
 	broadcastInventory(player)
 end
 
+local function connectSlotPrompt(owner, slotIndex, prompt)
+	prompt.Triggered:Connect(function(player)
+		if player.UserId ~= owner.UserId then
+			if remotes.Notice then
+				remotes.Notice:FireClient(player, { code = "WrongStation", message = "Das ist nicht dein Pet-Sockel." })
+			end
+			return
+		end
+		if remotes.PetStationOpened then
+			remotes.PetStationOpened:FireClient(player, { slotIndex = slotIndex })
+		end
+	end)
+end
+
 local function updateSlotAttributes(player, station)
 	local data = DataManager.getData(player)
 	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
 	for slotIndex, slotModel in pairs(station.slotModels) do
-		slotModel:SetAttribute("Unlocked", slotIndex <= unlocked)
+		local isUnlocked = slotIndex <= unlocked
+		slotModel:SetAttribute("Unlocked", isUnlocked)
 		slotModel:SetAttribute("UnlockText", PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
+		local prompt = slotModel:FindFirstChild("PetSlotPrompt", true)
+		if prompt then
+			local equippedUid = data.slots.equipped[slotIndex] or data.slots.equipped[tostring(slotIndex)]
+			prompt.ActionText = if equippedUid then "Pet verwalten" elseif isUnlocked then "Pet einsetzen" else "Sockel ansehen"
+			prompt.ObjectText = string.format("Pet-Sockel %d", slotIndex)
+		end
 	end
 end
 
@@ -405,6 +426,19 @@ function TeamService.createStation(player)
 		)
 		movePrimaryPartTo(slotModel, slotPosition)
 		slots[slotIndex] = slotModel:FindFirstChild("PetAnchor", true)
+		local slotPrompt = Instance.new("ProximityPrompt")
+		slotPrompt.Name = "PetSlotPrompt"
+		slotPrompt.ActionText = "Pet verwalten"
+		slotPrompt.ObjectText = string.format("Pet-Sockel %d", slotIndex)
+		slotPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		slotPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		slotPrompt.ClickablePrompt = true
+		slotPrompt.HoldDuration = 0
+		slotPrompt.MaxActivationDistance = GameConfig.Slots.InteractionDistance
+		slotPrompt.RequiresLineOfSight = false
+		slotPrompt.Enabled = true
+		slotPrompt.Parent = slotModel.PrimaryPart or slots[slotIndex]
+		connectSlotPrompt(player, slotIndex, slotPrompt)
 	end
 
 	local seat = Instance.new("Seat")
@@ -795,6 +829,8 @@ function TeamService.init()
 	remotes.UnlockSlot = Remotes.get("UnlockSlot")
 	remotes.RequestInventory = Remotes.get("RequestInventory")
 	remotes.InventoryChanged = Remotes.get("InventoryChanged")
+	remotes.PetStationOpened = Remotes.get("PetStationOpened")
+	remotes.Notice = Remotes.get("Notice")
 
 	local function invoke(player, payload, name, callback)
 		if not Remotes.validate(payload, Remotes.getDefinition(name)) then

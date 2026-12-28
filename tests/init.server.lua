@@ -17,6 +17,7 @@ local FusionMath = require(Shared.FusionMath)
 local InitGuard = require(Shared.InitGuard)
 local TraitConfig = require(Shared.TraitConfig)
 local TraitMath = require(Shared.TraitMath)
+local MenuInputMath = require(Shared.MenuInputMath)
 local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
 local BossMathSpec = require(script:WaitForChild("BossMath.spec"))
 local CannonConfigSpec = require(script:WaitForChild("CannonConfig.spec"))
@@ -25,6 +26,7 @@ local PetCombatMathSpec = require(script:WaitForChild("PetCombatMath.spec"))
 local FusionMathSpec = require(script:WaitForChild("FusionMath.spec"))
 local InitGuardSpec = require(script:WaitForChild("InitGuard.spec"))
 local TraitMathSpec = require(script:WaitForChild("TraitMath.spec"))
+local MenuInputMathSpec = require(script:WaitForChild("MenuInputMath.spec"))
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
@@ -35,6 +37,7 @@ local suites = {
 	{ name = "FusionMath", tests = FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig) },
 	{ name = "InitGuard", tests = InitGuardSpec.run(InitGuard) },
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
+	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },
 }
 
 local total = 0

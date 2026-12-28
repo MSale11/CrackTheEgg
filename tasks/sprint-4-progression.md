@@ -65,6 +65,18 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] Normaler Klick und Gamepad-Auswahl bleiben erhalten; ausgerüstete Pets, gemischte Pet-ID/Variante/Traits, `Void` und eine vierte Auswahl werden weiterhin abgelehnt und serverseitig erneut geprüft.
 - [ ] Studio-Test: Fenster über Prompt und Fallback öffnen, drei Pets ziehen und alternativ klicken, Ergebnisvorschau prüfen, fusionieren sowie Cursor/Kamera nach dem Schließen kontrollieren.
 
+### CH-027 — Modale Menüs und Stationszugriffe
+
+- [x] `FusionClient` lädt `Players` ausdrücklich über `game:GetService`; der optionale Client-Init scheitert nicht mehr an einer unbekannten globalen Variable.
+- [x] `MenuInputClient` besitzt als einzige Menüinstanz Kamera-/Maus-Snapshots, gibt beim Öffnen einen freien Cursor aus und stellt beim Schließen den vorherigen Zustand wieder her.
+- [x] Inventar, Marktplatz, Fusionslab und Einstellungen registrieren sich am selben Manager; ein Menüwechsel schließt den vorherigen Besitzer kontrolliert.
+- [x] `ContextActionService` konsumiert **E**, **Esc** und Gamepad **B** während eines offenen Menüs, damit dieselbe Taste weder Welt-Prompts noch Turret-Aktionen erneut auslöst.
+- [x] `TurretClient` suspendiert Sitzkamera, Fadenkreuz, Feuern und Absteigen während der Menüöffnung und synchronisiert einen währenddessen geänderten Sitzstatus beim Schließen.
+- [x] Inventar öffnet über **I**, Gamepad **Y**, den sichtbaren HUD-Button oder einen eigenen Pet-Sockel; **E/Esc/B** und der X-Button schließen es.
+- [x] Eigene `Slot_01` bis `Slot_10` besitzen `PetSlotPrompt` für **E**, Gamepad **X** und Touch; `PetStationOpened` übergibt den validierten Slot an das Inventar und fremde Stationen werden serverseitig abgewiesen.
+- [x] Vier Unit-Tests decken idempotentes Öffnen, Menüwechsel, owner-bezogenes Schließen und die Sitz-Suspendierung ab.
+- [ ] Studio-Regressionstest für Maus, Kamera, WASD, Gamepad und Touch an Marktplatz, Fusionslab, Inventar, Einstellungen, Turret und eigenen/fremden Pet-Sockeln.
+
 ## Verifikation CH-021
 
 - [x] 54 Standalone-Tests mit der Luau-CLI.
@@ -99,3 +111,12 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] 107 Requires in Source/Tests auflösbar, davon 42 skriptrelative Requires; 7 Client-Module; `TraitConfig` und `TraitMath` sind in der gebauten Place enthalten.
 - [x] Statische Prüfung von Hatch-Vergabe und Reward, Greed, Shatter inklusive Receipt-Ausnahme, Splitter-/Volt-Zielplan, Overclock, Auto-Equip, atomarer Fusion sowie Inventar-/Tooltip-/HUD-Anzeigen.
 - [ ] Roblox-Studio-, UI-, echter DataStore- und Mehrspieler-Test; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-027
+
+- [x] 68 Standalone-Tests mit der Luau-CLI, davon vier neue `MenuInputMath`-Regressionstests.
+- [x] Luau-Syntaxcheck für 42 Source-/Testdateien, Client-Service-Prüfung und `git diff --check`.
+- [x] Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx`.
+- [x] 115 Requires in Source/Tests auflösbar, davon 46 skriptrelative Requires; 8 Client-Module und 7 direkte Client-Init-Requires.
+- [x] Statische Prüfung von `Players`/`GuiService`-Services, zentralem Snapshot-Manager, konsumierten Schließ-Tasten, Turret-Suspendierung, Menüregistrierungen sowie Podest-Prompt/Remote/Slot-Übergabe.
+- [ ] Roblox-Studio-Interaktionstest mit echter Maus, Kamera, Gamepad und Touch; in der Linux-Sandbox nicht verfügbar.

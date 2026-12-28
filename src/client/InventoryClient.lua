@@ -5,11 +5,14 @@ local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
+local MenuInputClient = require(script.Parent.MenuInputClient)
 
 local InventoryClient = {}
 local player = Players.LocalPlayer
 local latestInventory = nil
+local selectedSlotIndex = nil
 local panel = nil
 local toggleButton = nil
 local closeButton = nil
@@ -47,10 +50,14 @@ end
 
 local function sendPetAction(pet)
 	local remoteName = if pet.slotIndex then "UnequipPet" else "EquipPet"
+	local payload = { petUid = pet.uid }
+	if remoteName == "EquipPet" and selectedSlotIndex then
+		payload.slotIndex = selectedSlotIndex
+	end
 	setStatus(if pet.slotIndex then "Pet wird abgelegt ..." else "Pet wird ausgerüstet ...")
 	task.spawn(function()
 		local ok, response = pcall(function()
-			return Remotes.waitFor(remoteName):InvokeServer({ petUid = pet.uid })
+			return Remotes.waitFor(remoteName):InvokeServer(payload)
 		end)
 		if not ok then
 			setStatus("Verbindungsfehler: " .. tostring(response))
@@ -61,7 +68,7 @@ local function sendPetAction(pet)
 			setStatus(reasonMessages[reason] or tostring(reason))
 			return
 		end
-		setStatus(if pet.slotIndex then "Pet liegt jetzt im Inventar." else "Pet feuert jetzt vom Podest.")
+		setStatus(if pet.slotIndex then "Pet liegt jetzt im Inventar." elseif selectedSlotIndex then string.format("Pet feuert jetzt von Sockel %d.", selectedSlotIndex) else "Pet feuert jetzt vom Podest.")
 		if refreshInventory then
 			task.spawn(refreshInventory)
 		end
@@ -321,18 +328,38 @@ refreshInventory = function()
 end
 
 local function setOpen(open)
-	panel.Visible = open
-	GuiService.AutoSelectGuiEnabled = open and UserInputService.GamepadEnabled
-	toggleButton.Text = if open then "Inventar schließen" else string.format("Inventar (%d)", latestInventory and latestInventory.inventoryCount or 0)
 	if open then
-		renderInventory()
+		if panel.Visible then
+			return
+		end
+		MenuInputClient.open("Inventory")
+		panel.Visible = true
+		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
 		GuiService.SelectedObject = closeButton
+		renderInventory()
+		if selectedSlotIndex then
+			setStatus(string.format("Sockel %d ausgewählt · %s", selectedSlotIndex, PetCombatMath.getSlotUnlockText(selectedSlotIndex, GameConfig)))
+		else
+			setStatus("Wähle ein Pet zum Ausrüsten oder ein ausgerüstetes Pet zum Ablegen.")
+		end
+		task.spawn(refreshInventory)
 	else
+		if not panel.Visible and not MenuInputClient.isOpen("Inventory") then
+			return
+		end
+		panel.Visible = false
+		GuiService.AutoSelectGuiEnabled = false
 		GuiService.SelectedObject = nil
+		MenuInputClient.close("Inventory")
+		selectedSlotIndex = nil
 	end
+	toggleButton.Text = if open then "Inventar schließen" else string.format("Inventar (%d)", latestInventory and latestInventory.inventoryCount or 0)
 end
 
 function InventoryClient.toggle()
+	if not panel.Visible then
+		selectedSlotIndex = nil
+	end
 	setOpen(not panel.Visible)
 end
 
@@ -347,7 +374,7 @@ local function createInterface()
 	toggleButton = Instance.new("TextButton")
 	toggleButton.Name = "InventoryToggle"
 	toggleButton.AnchorPoint = Vector2.new(1, 0)
-	toggleButton.Position = UDim2.new(1, -16, 0, 16)
+	toggleButton.Position = UDim2.new(1, -16, 0, 88)
 	toggleButton.Size = UDim2.new(0, 174, 0, 40)
 	toggleButton.BackgroundColor3 = Color3.fromRGB(79, 70, 229)
 	toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -356,12 +383,13 @@ local function createInterface()
 	toggleButton.Text = "Inventar (0)"
 	toggleButton.Parent = gui
 	toggleButton.Activated:Connect(function()
-		setOpen(not panel.Visible)
+		InventoryClient.toggle()
 	end)
-	toggleButton.Visible = false
+	toggleButton.Visible = true
 
 	panel = Instance.new("Frame")
 	panel.Name = "InventoryPanel"
+	panel.Active = true
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.new(0.5, 0, 0.5, 0)
 	panel.Size = UDim2.new(0.88, 0, 0.78, 0)
@@ -511,7 +539,7 @@ local function createInterface()
 	footer.TextSize = 12
 	footer.TextColor3 = Color3.fromRGB(148, 163, 184)
 	footer.TextXAlignment = Enum.TextXAlignment.Left
-	footer.Text = "Auto-Equip nutzt DPS + aktuellen Element-Bonus. Ablegen entfernt nur die Podest-Zuordnung."
+	footer.Text = "I / E / Esc: schließen · Auto-Equip nutzt DPS + Element-Bonus · Ablegen entfernt nur die Podest-Zuordnung."
 	footer.Parent = panel
 end
 
@@ -521,16 +549,31 @@ function InventoryClient.init()
 	end
 	initialized = true
 	createInterface()
+	MenuInputClient.register("Inventory", setOpen)
 	GuiService.AutoSelectGuiEnabled = false
 	GuiService.SelectedObject = nil
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(applyInventory)
-	UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if input.KeyCode == Enum.KeyCode.ButtonY and (not gameProcessed or panel.Visible) then
-			setOpen(not panel.Visible)
+	Remotes.waitFor("PetStationOpened").OnClientEvent:Connect(function(payload)
+		if type(payload) ~= "table" then
 			return
 		end
-		if not gameProcessed and input.KeyCode == Enum.KeyCode.I then
-			setOpen(not panel.Visible)
+		local slotIndex = PetCombatMath.normalizeSlotIndex(payload.slotIndex, GameConfig.Slots.MaxSlots)
+		if not slotIndex then
+			return
+		end
+		selectedSlotIndex = slotIndex
+		setOpen(true)
+		setStatus(string.format("Sockel %d ausgewählt · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig)))
+	end)
+	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if input.KeyCode == Enum.KeyCode.I or input.KeyCode == Enum.KeyCode.ButtonY then
+			if panel.Visible or not gameProcessed then
+				if not panel.Visible then
+					selectedSlotIndex = nil
+				end
+				setOpen(not panel.Visible)
+			end
+			return
 		end
 	end)
 	task.spawn(refreshInventory)

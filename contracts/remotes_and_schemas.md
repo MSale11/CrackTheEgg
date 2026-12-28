@@ -2,6 +2,12 @@
 
 Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload-Schlüssel werden zentral in `src/shared/Remotes.lua` definiert. Unbekannte oder falsch typisierte Payloads werden serverseitig verworfen.
 
+## Modale Client-Eingaben
+
+`MenuInputClient` ist die einzige Instanz für Menü-Kamera und Maus. Beim Öffnen sichert sie `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled`, suspendiert über `TurretClient.setInterfaceProtectionSuspended(true)` die Turret-Korrektur und verwendet Classic/Custom mit `MouseBehavior.Default` sowie sichtbarem Cursor. Beim Schließen stellt sie genau diesen Snapshot wieder her. Inventar, Marktplatz, Fusionslab und Einstellungen registrieren eigene Close-Handler; ein Menüwechsel schließt den vorherigen Besitzer, bevor der neue Snapshot erfasst wird.
+
+Solange ein Menü aktiv ist, bindet der Manager **E**, **Esc** und Gamepad **B** über `ContextActionService` und gibt `Enum.ContextActionResult.Sink` zurück. Der konsumierte Tastendruck löst daher keinen Welt-Prompt, Turret-Absteig oder Schuss aus. `TurretClient` blockiert während der Suspendierung zusätzlich Sitzkamera, Fadenkreuz, Feuern und Absteigen; ein währenddessen geänderter Sitzstatus wird beim Schließen nachgezogen. Die bereits vorhandenen Turret-Snapshots bleiben davon unberührt.
+
 ## Client -> Server
 
 ### `FireCannon` — RemoteEvent
@@ -178,7 +184,7 @@ State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsre
 -- Keine Payload
 ```
 
-Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Menü mit den Tabs **TURRET-UPGRADES** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt sowie `unlockedSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; Sockel 2/3 verwenden `UnlockSlot`. Level, Kosten, Reihenfolge, Fortschritt und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` aktualisiert die offene Sockel-Anzeige nach einer Freischaltung. Das Öffnen sichert zusätzlich den Kamera-/Maus-Snapshot, suspendiert die Turret-Property-Korrektur und erzwingt Classic/Custom mit freiem Cursor; das Schließen stellt den Snapshot wieder her.
+Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Menü mit den Tabs **TURRET-UPGRADES** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt sowie `unlockedSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; Sockel 2/3 verwenden `UnlockSlot`. Level, Kosten, Reihenfolge, Fortschritt und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` aktualisiert die offene Sockel-Anzeige nach einer Freischaltung. Das Öffnen verwendet den zentralen `MenuInputClient`-Snapshot mit Classic/Custom, freiem Cursor und suspendierter Turret-Korrektur. **E**, **Esc**, Gamepad **B** oder der X-Button schließen das Menü und stellen den Snapshot wieder her.
 
 ### `FusionStationOpened` — RemoteEvent
 
@@ -187,6 +193,14 @@ Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an de
 ```
 
 Wird von `FusionService` bei `FusionPrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `FusionClient` öffnet daraufhin `FusionStationUI` und lädt das Inventar über `RequestInventory`; nachfolgende `InventoryChanged`-Events aktualisieren die Auswahl. Das Event enthält keine Pet-, Fusion- oder Reward-Daten. Der eigentliche Verbrauch läuft ausschließlich über den server-autoritären `FusePets`-RemoteFunction inklusive erneuter Distanz- und Datenprüfung.
+
+### `PetStationOpened` — RemoteEvent
+
+```lua
+{ slotIndex = number }
+```
+
+Jeder eigene `Slot_01` bis `Slot_10` besitzt einen `PetSlotPrompt` an seiner sichtbaren Basis mit **E**, Gamepad **X**, `ClickablePrompt = true`, `MaxActivationDistance = GameConfig.Slots.InteractionDistance = 8` und `RequiresLineOfSight = false`. `TeamService.connectSlotPrompt` prüft beim `Triggered` die Eigentümer-UserId; fremde Stationen erzeugen nur eine `WrongStation`-Notice. Für den Eigentümer sendet der Server `PetStationOpened` mit dem Slot. `InventoryClient` validiert den Index erneut gegen `GameConfig.Slots.MaxSlots`, öffnet das Inventar über den modalen Input-Manager und verwendet den Slot als optionales Ziel des vorhandenen `EquipPet`-Requests. Besitz, Freischaltung, Belegung und die eigentliche Equip-Mutation bleiben serverseitig verbindlich.
 
 ### `InventoryChanged` — RemoteEvent
 

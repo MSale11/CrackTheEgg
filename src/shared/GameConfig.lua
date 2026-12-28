@@ -111,6 +111,7 @@ local GameConfig = {
 		RowSpacing = 18,
 		FormationZOffset = 12,
 		TooltipDistance = 120,
+		InteractionDistance = 8,
 		UnlockCosts = {
 			[2] = 250,
 			[3] = 750,
