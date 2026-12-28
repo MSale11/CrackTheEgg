@@ -1,6 +1,5 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -11,6 +10,10 @@ local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
+local AssetFactory = require(script.Parent.AssetFactory)
+local EffectPoolService = require(script.Parent.EffectPoolService)
+local TelemetryService = require(script.Parent.TelemetryService)
+local MonetizationService = require(script.Parent.MonetizationService)
 
 local CannonService = {}
 local lastShots = {}
@@ -25,19 +28,31 @@ local upgradeKeys = {
 	AutoFire = "autoFire",
 }
 
-local function spawnTracer(startPosition, endPosition, isWeakspot)
+local function spawnTracer(startPosition, endPosition, isWeakspot, evolutionStage)
 	local distance = (endPosition - startPosition).Magnitude
-	local tracer = Instance.new("Part")
-	tracer.Name = "CannonTracer"
-	tracer.Anchored = true
-	tracer.CanCollide = false
-	tracer.CanQuery = false
+	local entry = EffectPoolService.acquire("CannonTracer", GameConfig.Turret.TracerPoolSize, function()
+		local tracer = Instance.new("Part")
+		tracer.Name = "CannonTracer"
+		tracer.Anchored = true
+		tracer.CanCollide = false
+		tracer.CanQuery = false
+		tracer.CanTouch = false
+		tracer.Material = Enum.Material.Neon
+		return tracer
+	end)
+	if not entry then
+		error("Cannon tracer pool unavailable")
+	end
+	local generation = entry.Generation
+	local tracer = entry.Instance
 	tracer.Size = Vector3.new(0.15, 0.15, distance)
 	tracer.CFrame = CFrame.new((startPosition + endPosition) / 2, endPosition)
-	tracer.Color = if isWeakspot then Color3.fromRGB(248, 113, 113) else Color3.fromRGB(250, 204, 21)
-	tracer.Material = Enum.Material.Neon
+	tracer.Color = if isWeakspot then Color3.fromRGB(248, 113, 113) else AssetFactory.getCannonEvolutionColor(evolutionStage)
+	tracer:SetAttribute("CannonEvolution", evolutionStage.Id)
 	tracer.Parent = workspace
-	Debris:AddItem(tracer, 0.15)
+	task.delay(GameConfig.Turret.TracerLifetime, function()
+		EffectPoolService.release(entry, generation)
+	end)
 end
 
 local function hasLineOfSight(player, startPosition, targetPosition, targetModel)
@@ -112,11 +127,20 @@ local function fire(player, payload, automatic)
 	end
 
 	shotHistory[player.UserId] = now
-	local isWeakspot = not automatic and weakspotDistance <= GameConfig.Boss.WeakspotRadius
+	local weakspotRadius = MonetizationService.getWeakspotRadius(player)
+	local isWeakspot = not automatic and weakspotDistance <= weakspotRadius
 	local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
 	local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
-	spawnTracer(muzzle, payload.aimPosition, isWeakspot)
-	HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot)
+		* MonetizationService.getShellBreakerMultiplier(player)
+	local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)
+	local tracerOk, tracerErr = pcall(spawnTracer, muzzle, payload.aimPosition, isWeakspot, evolutionStage)
+	if not tracerOk then
+		warn("[Cannon] Tracer presentation failed: " .. tostring(tracerErr))
+	end
+	local shotOk, dealt = HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition)
+	if shotOk then
+		TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
+	end
 end
 
 local function upgrade(player, payload)
@@ -140,7 +164,14 @@ local function upgrade(player, payload)
 		current.coins -= cost
 		current.cannon[key] += 1
 	end)
+	if key == "caliber" then
+		local visualOk, visualErr = pcall(TeamService.applyCannonEvolution, player, data.cannon.caliber)
+		if not visualOk then
+			warn("[Cannon] Evolution presentation failed: " .. tostring(visualErr))
+		end
+	end
 	task.spawn(DataManager.savePlayer, player)
+	TelemetryService.recordUpgrade(player, key, data.cannon[key], cost)
 	return { ok = true, level = data.cannon[key], cost = cost }
 end
 

@@ -36,4 +36,4 @@ Quelle und Credit: [UIverse Main HUD Kit (Free) by BeePlayz000](../docs/THIRD_PA
 4. Fehlende optionale VFX/SFX nicht durch Fehler im Core Loop ersetzen; der Fail-Safe bleibt aktiv.
 5. Bei externen Assets zuerst Lizenz, kommerzielle Nutzung und Weitergaberechte prüfen. Originaldateien nicht ungeprüft in ein öffentliches Repository committen.
 
-Weitere finale VFX- und Audio-Assets sowie Rigging und Animationen sind für spätere Asset-Polish-Sprints vorgesehen. Das grundlegende UIverse-inspirierte HUD ist bereits in `src/client/` integriert.
+Die nativen Layer-Break- und Hatch-Effekte sind bereits in `src/server/JuiceService.lua` und `src/client/JuiceClient.lua` integriert; Regeln und Caps stehen in [`docs/juice_v1.md`](../docs/juice_v1.md). Weitere finale VFX- und Audio-Assets sowie Rigging und Animationen bleiben für spätere Asset-Polish-Sprints offen. Das grundlegende UIverse-inspirierte HUD ist bereits in `src/client/` integriert.

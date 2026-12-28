@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
@@ -8,6 +9,7 @@ local SliceDebugClient = {}
 local player = Players.LocalPlayer
 local stateLabel = nil
 local seatButton = nil
+local debugFrame = nil
 
 local function setMessage(message)
 	if stateLabel then
@@ -111,18 +113,31 @@ local function button(parent, name, text, position, callback)
 	return instance
 end
 
+local function setOpen(open)
+	if not debugFrame then
+		return
+	end
+	debugFrame.Visible = open
+	if open then
+		task.spawn(refresh)
+	end
+end
+
 local function createDebugGui()
 	local playerGui = player:WaitForChild("PlayerGui")
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "ColossusHatchDebug"
 	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 15
 	gui.Parent = playerGui
 
 	local frame = Instance.new("Frame")
+	debugFrame = frame
 	frame.Size = UDim2.new(0, 260, 0, 300)
 	frame.Position = UDim2.new(0, 16, 1, -316)
 	frame.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
 	frame.BackgroundTransparency = 0.15
+	frame.Visible = false
 	frame.Parent = gui
 	local frameCorner = Instance.new("UICorner")
 	frameCorner.CornerRadius = UDim.new(0, 10)
@@ -139,9 +154,24 @@ local function createDebugGui()
 	frameGradient.Rotation = 90
 	frameGradient.Parent = frame
 
+	local closeButton = Instance.new("TextButton")
+	closeButton.Name = "Close"
+	closeButton.AnchorPoint = Vector2.new(1, 0)
+	closeButton.Position = UDim2.new(1, -8, 0, 8)
+	closeButton.Size = UDim2.new(0, 28, 0, 28)
+	closeButton.BackgroundColor3 = Color3.fromRGB(100, 116, 139)
+	closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	closeButton.Font = Enum.Font.GothamBold
+	closeButton.TextSize = 14
+	closeButton.Text = "X"
+	closeButton.Parent = frame
+	closeButton.Activated:Connect(function()
+		setOpen(false)
+	end)
+
 	stateLabel = Instance.new("TextLabel")
 	stateLabel.Name = "State"
-	stateLabel.Size = UDim2.new(1, -16, 0, 100)
+	stateLabel.Size = UDim2.new(1, -48, 0, 100)
 	stateLabel.Position = UDim2.new(0, 8, 0, 8)
 	stateLabel.BackgroundTransparency = 1
 	stateLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -161,7 +191,20 @@ local function createDebugGui()
 	Remotes.waitFor("Notice").OnClientEvent:Connect(function(notice)
 		setMessage(notice.code .. ": " .. notice.message)
 	end)
+	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if input.KeyCode == Enum.KeyCode.F3 and not gameProcessed then
+			setOpen(not debugFrame.Visible)
+		end
+	end)
 	task.spawn(refresh)
+end
+
+function SliceDebugClient.toggle()
+	setOpen(not SliceDebugClient.isOpen())
+end
+
+function SliceDebugClient.isOpen()
+	return debugFrame ~= nil and debugFrame.Visible
 end
 
 function SliceDebugClient.init()

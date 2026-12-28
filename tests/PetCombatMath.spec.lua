@@ -90,9 +90,9 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertEqual(PetCombatMath.getSlotUnlockText(1, GameConfig), "Erster Hatch")
 		assertEqual(PetCombatMath.getSlotUnlockText(2, GameConfig), "250 Coins")
 		assertEqual(PetCombatMath.getSlotUnlockText(3, GameConfig), "750 Coins")
-		assertEqual(PetCombatMath.getSlotUnlockText(4, GameConfig), "10 Hatches insgesamt")
-		assertEqual(PetCombatMath.getSlotUnlockText(5, GameConfig), "35 Hatches insgesamt")
-		assertEqual(PetCombatMath.getSlotUnlockText(6, GameConfig), "75 Hatches insgesamt")
+		assertEqual(PetCombatMath.getSlotUnlockText(4, GameConfig), "10 Hatches oder Rebirth 1")
+		assertEqual(PetCombatMath.getSlotUnlockText(5, GameConfig), "35 Hatches oder Rebirth 1")
+		assertEqual(PetCombatMath.getSlotUnlockText(6, GameConfig), "75 Hatches oder Rebirth 1")
 		assertEqual(PetCombatMath.getSlotUnlockText(7, GameConfig), "Rebirth 2")
 		assertEqual(PetCombatMath.getSlotUnlockText(8, GameConfig), "Rebirth 2")
 		assertEqual(PetCombatMath.getSlotUnlockText(9, GameConfig), "Rebirth 4")
@@ -249,6 +249,20 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		equipped, ranked = PetCombatMath.buildBestEquipment(data, EggTiers.Pets, GameConfig, "Neutral", BossMath.elementMultiplier)
 		assertEqual(#ranked, 0)
 		assertEqual(equipped[1], nil)
+	end
+
+	function tests.slotUnlockEvaluationAcceptsRebirthAlternative()
+		local data = { slots = { unlocked = 3 }, totalHatches = 0, rebirths = 1 }
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 4, GameConfig).ok, true)
+		data.rebirths = 0
+		data.totalHatches = 9
+		local locked = PetCombatMath.evaluateSlotUnlock(data, 4, GameConfig)
+		assertEqual(locked.ok, false)
+		assertEqual(locked.reason, "MilestoneRequired")
+		assertEqual(locked.required, 10)
+		assertEqual(locked.rebirthRequired, 1)
+		data.totalHatches = 10
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 4, GameConfig).ok, true)
 	end
 
 	return tests

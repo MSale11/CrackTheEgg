@@ -2,12 +2,15 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local Remotes = require(Shared.Remotes)
+local MenuInputClient = require(script.Parent.MenuInputClient)
 local InventoryClient = require(script.Parent.InventoryClient)
 local MarketplaceClient = require(script.Parent.MarketplaceClient)
+local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 local PetTooltipClient = require(script.Parent.PetTooltipClient)
 
 local GameHudClient = {}
@@ -20,9 +23,11 @@ local bossTitle = nil
 local bossHpLabel = nil
 local bossTotalLabel = nil
 local bossFill = nil
-local offersPanel = nil
+local actionDock = nil
+local compactNavigationButton = nil
 local autoStatusLabel = nil
 local settingsPanel = nil
+local settingsCloseButton = nil
 local toastList = nil
 local settingButtons = {}
 local activeToasts = {}
@@ -208,15 +213,18 @@ local function showToast(message, kind)
 end
 
 local function openMarketplace()
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local world = workspace:FindFirstChild("ColossusHatch-World")
-	local marketplace = world and world:FindFirstChild("Marketplace")
-	local counter = marketplace and marketplace:FindFirstChild("MarketplaceCounter", true)
-	if root and counter and (root.Position - counter.Position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2 then
-		MarketplaceClient.setOpen(true)
-	else
-		showToast("Gehe zum Marktplatz bei Z = 70 und drücke E.", "info")
+	if not MarketplaceClient.toggleNearby() then
+		showToast("Gehe zum Marktplatz bei Z = 70 und drücke E oder Taste 2.", "info")
+	end
+end
+
+local function applyActionVisibility()
+	local seated = latestState ~= nil and latestState.seated == true
+	if actionDock then
+		actionDock.Visible = not settings.Compact and not seated
+	end
+	if compactNavigationButton then
+		compactNavigationButton.Visible = settings.Compact and not seated
 	end
 end
 
@@ -231,23 +239,33 @@ local function applySettings()
 		settingButtons.Compact.Text = "Kompaktes HUD: " .. (if settings.Compact then "AN" else "AUS")
 	end
 	PetTooltipClient.setEnabled(settings.Tooltips)
-	if offersPanel then
-		offersPanel.Visible = not settings.Compact
-	end
+	applyActionVisibility()
 end
 
 local function setSettingsOpen(open)
 	if not settingsPanel then
 		return
 	end
-	settingsPanel.Visible = open
 	if open then
+		if settingsPanel.Visible then
+			return
+		end
+		MenuInputClient.open("Settings")
+		settingsPanel.Visible = true
+		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
+		GuiService.SelectedObject = settingsCloseButton
 		applySettings()
-		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-		UserInputService.MouseIconEnabled = true
 		settingsPanel.BackgroundTransparency = 1
 		tween(settingsPanel, OPEN_TWEEN, { BackgroundTransparency = 0.04 })
+		return
 	end
+	if not settingsPanel.Visible and not MenuInputClient.isOpen("Settings") then
+		return
+	end
+	settingsPanel.Visible = false
+	GuiService.AutoSelectGuiEnabled = false
+	GuiService.SelectedObject = nil
+	MenuInputClient.close("Settings")
 end
 
 local function updateCash(coins)
@@ -257,8 +275,8 @@ local function updateCash(coins)
 	local value = math.floor(tonumber(coins) or 0)
 	cashLabel.Text = tostring(value)
 	if lastCoins ~= nil and lastCoins ~= value then
-		cashLabel.TextSize = 28
-		tween(cashLabel, FAST_TWEEN, { TextSize = 24 })
+		cashLabel.TextSize = 24
+		tween(cashLabel, FAST_TWEEN, { TextSize = 22 })
 	end
 	lastCoins = value
 end
@@ -292,7 +310,7 @@ local function updateOffers(state)
 	end
 	local active = (tonumber(state.autoFire) or 0) > 0
 	local paused = active and state.seated == true
-	autoStatusLabel.Text = if paused then "AUTO-TURRET · PAUSIERT\nDu sitzt auf dem Turret · manuell aktiv" elseif active then "AUTO-TURRET · AKTIV\n80 % Schaden/Tempo · pausiert im Sitz" else "AUTO-TURRET · INAKTIV\nFür 0 Coins im Marktplatz aktivieren"
+	autoStatusLabel.Text = if paused then "AUTO pausiert · Manuell 100 %" elseif active then "AUTO-TURRET · 80 % Schaden/Tempo" else "AUTO-TURRET INAKTIV · Im Marktplatz aktivieren"
 	autoStatusLabel.TextColor3 = if active and not paused then C.Green else C.Gold
 end
 
@@ -304,6 +322,7 @@ local function applyState(state)
 	updateCash(state.coins)
 	updateBoss(state)
 	updateOffers(state)
+	applyActionVisibility()
 end
 
 local function refreshState()
@@ -317,21 +336,10 @@ end
 
 local function createMainInterface()
 	local gui = makeScreen("ColossusHatchMainHUD", 10)
-	local brand = makePanel(gui, "Brand", UDim2.new(0, 16, 0, 16), UDim2.new(0, 310, 0, 64), C.Panel, C.Cyan)
-	local brandAccent = Instance.new("Frame")
-	brandAccent.BackgroundColor3 = C.Cyan
-	brandAccent.BorderSizePixel = 0
-	brandAccent.Size = UDim2.new(0, 4, 1, 0)
-	brandAccent.Parent = brand
-	makeLabel(brand, "Title", "COLOSSUS HATCH", UDim2.new(0, 14, 0, 7), UDim2.new(1, -22, 0, 30), 22, Enum.Font.GothamBold, C.Text)
-	makeLabel(brand, "Subtitle", "UIVERSE-INSPIRIERTES COMMAND HUD", UDim2.new(0, 14, 0, 39), UDim2.new(1, -22, 0, 16), 10, Enum.Font.Gotham, C.Muted)
-
-	local cashPanel = makePanel(gui, "Cash", UDim2.new(1, -16, 0, 16), UDim2.new(0, 240, 0, 64), C.Panel, C.Gold)
+	local cashPanel = makePanel(gui, "Cash", UDim2.new(1, -16, 0, 16), UDim2.new(0, 190, 0, 56), C.Panel, C.Gold)
 	cashPanel.AnchorPoint = Vector2.new(1, 0)
-	makeLabel(cashPanel, "Caption", "COINS", UDim2.new(0, 14, 0, 7), UDim2.new(1, -58, 0, 18), 11, Enum.Font.GothamBold, C.Gold)
-	cashLabel = makeLabel(cashPanel, "Value", "0", UDim2.new(0, 14, 0, 27), UDim2.new(1, -58, 0, 30), 24, Enum.Font.GothamBold, C.Text)
-	local coinIcon = makeLabel(cashPanel, "Icon", "C", UDim2.new(1, -44, 0, 13), UDim2.new(0, 30, 0, 38), 24, Enum.Font.GothamBold, C.Gold)
-	coinIcon.TextXAlignment = Enum.TextXAlignment.Center
+	makeLabel(cashPanel, "Caption", "COINS", UDim2.new(0, 14, 0, 5), UDim2.new(1, -28, 0, 16), 10, Enum.Font.GothamBold, C.Gold)
+	cashLabel = makeLabel(cashPanel, "Value", "0", UDim2.new(0, 14, 0, 23), UDim2.new(1, -28, 0, 28), 22, Enum.Font.GothamBold, C.Text)
 
 	bossPanel = makePanel(gui, "BossHP", UDim2.new(0.5, 0, 0, 16), UDim2.new(0.34, 0, 0, 82), C.Panel, C.Cyan)
 	bossPanel.AnchorPoint = Vector2.new(0.5, 0)
@@ -359,45 +367,58 @@ local function createMainInterface()
 	addGradient(bossFill, C.Cyan, C.Purple)
 	bossTotalLabel = makeLabel(bossPanel, "Total", "", UDim2.new(0, 14, 0, 60), UDim2.new(1, -28, 0, 16), 11, Enum.Font.Gotham, C.Muted)
 
-	local leftMenu = makePanel(gui, "Navigation", UDim2.new(0, 16, 0, 96), UDim2.new(0, 220, 0, 248), C.Panel, C.Purple)
-	makeLabel(leftMenu, "Title", "NAVIGATION", UDim2.new(0, 12, 0, 10), UDim2.new(1, -24, 0, 22), 13, Enum.Font.GothamBold, C.Muted)
-	local inventoryButton = makeButton(leftMenu, "Inventory", "INVENTAR  [I]", UDim2.new(0, 12, 0, 42), UDim2.new(1, -24, 0, 38), C.Cyan)
+	actionDock = makePanel(gui, "ActionDock", UDim2.new(0.5, 0, 1, -16), UDim2.new(0.9, 0, 0, 82), C.Panel, C.Cyan)
+	actionDock.AnchorPoint = Vector2.new(0.5, 1)
+	local dockConstraint = Instance.new("UISizeConstraint")
+	dockConstraint.MaxSize = Vector2.new(480, 82)
+	dockConstraint.Parent = actionDock
+	autoStatusLabel = makeLabel(actionDock, "AutoStatus", "AUTO-TURRET INAKTIV", UDim2.new(0, 12, 0, 5), UDim2.new(1, -24, 0, 20), 11, Enum.Font.GothamBold, C.Gold)
+	autoStatusLabel.TextXAlignment = Enum.TextXAlignment.Center
+	local buttonRow = Instance.new("Frame")
+	buttonRow.Name = "Actions"
+	buttonRow.BackgroundTransparency = 1
+	buttonRow.BorderSizePixel = 0
+	buttonRow.Position = UDim2.new(0, 8, 0, 34)
+	buttonRow.Size = UDim2.new(1, -16, 0, 40)
+	buttonRow.Parent = actionDock
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	layout.Padding = UDim.new(0, 8)
+	layout.Parent = buttonRow
+	local inventoryButton = makeButton(buttonRow, "Inventory", "INVENTAR  [1]", UDim2.new(), UDim2.new(0.31, 0, 1, 0), C.Cyan)
 	inventoryButton.Activated:Connect(function()
 		InventoryClient.toggle()
 	end)
-	local marketplaceButton = makeButton(leftMenu, "Marketplace", "MARKTPLATZ", UDim2.new(0, 12, 0, 88), UDim2.new(1, -24, 0, 38), C.Gold)
+	local marketplaceButton = makeButton(buttonRow, "Marketplace", "MARKT  [2]", UDim2.new(), UDim2.new(0.31, 0, 1, 0), C.Gold)
 	marketplaceButton.Activated:Connect(openMarketplace)
-	local settingsButton = makeButton(leftMenu, "Settings", "EINSTELLUNGEN", UDim2.new(0, 12, 0, 134), UDim2.new(1, -24, 0, 38), C.Purple)
+	local settingsButton = makeButton(buttonRow, "Settings", "MENÜ", UDim2.new(), UDim2.new(0.31, 0, 1, 0), C.Purple)
 	settingsButton.Activated:Connect(function()
 		setSettingsOpen(not settingsPanel.Visible)
 	end)
-	local helpButton = makeButton(leftMenu, "Help", "STEUERUNG / HILFE", UDim2.new(0, 12, 0, 180), UDim2.new(1, -24, 0, 38), C.Cyan)
-	helpButton.Activated:Connect(function()
-		showToast("E = Turret/Marktplatz · LMB/F = feuern · I = Inventar", "info")
-	end)
 
-	offersPanel = makePanel(gui, "Offers", UDim2.new(1, -16, 0, 96), UDim2.new(0, 280, 0, 208), C.Panel, C.Green)
-	offersPanel.AnchorPoint = Vector2.new(1, 0)
-	makeLabel(offersPanel, "Title", "DEINE VORTEILE", UDim2.new(0, 14, 0, 10), UDim2.new(1, -28, 0, 22), 13, Enum.Font.GothamBold, C.Muted)
-	autoStatusLabel = makeLabel(offersPanel, "AutoStatus", "AUTO-TURRET · INAKTIV", UDim2.new(0, 14, 0, 40), UDim2.new(1, -28, 0, 46), 13, Enum.Font.GothamBold, C.Gold)
-	autoStatusLabel.TextYAlignment = Enum.TextYAlignment.Top
-	local manualLabel = makeLabel(offersPanel, "Manual", "MANUELL IM SITZ\n100 % Stats + Weakspot · Auto pausiert", UDim2.new(0, 14, 0, 92), UDim2.new(1, -28, 0, 46), 12, Enum.Font.Gotham, C.Muted)
-	manualLabel.TextYAlignment = Enum.TextYAlignment.Top
-	local offerButton = makeButton(offersPanel, "OpenMarket", "MARKT ÖFFNEN", UDim2.new(0, 14, 0, 152), UDim2.new(1, -28, 0, 38), C.Green)
-	offerButton.Activated:Connect(openMarketplace)
+	compactNavigationButton = makeButton(gui, "CompactNavigation", "MENÜ", UDim2.new(0.5, 0, 1, -16), UDim2.new(0, 96, 0, 38), C.Purple)
+	compactNavigationButton.AnchorPoint = Vector2.new(0.5, 1)
+	compactNavigationButton.Visible = false
+	compactNavigationButton.Activated:Connect(function()
+		settings.Compact = false
+		applySettings()
+	end)
 end
 
 local function createSettingsInterface()
 	local gui = makeScreen("ColossusHatchSettings", 45)
 	settingsPanel = makePanel(gui, "SettingsPanel", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.82, 0, 0.72, 0), C.Panel, C.Purple)
 	settingsPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+	settingsPanel.Active = true
 	settingsPanel.Visible = false
 	local constraint = Instance.new("UISizeConstraint")
 	constraint.MaxSize = Vector2.new(600, 460)
 	constraint.Parent = settingsPanel
 	makeLabel(settingsPanel, "Title", "EINSTELLUNGEN", UDim2.new(0, 20, 0, 16), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold, C.Text)
-	local closeButton = makeButton(settingsPanel, "Close", "X", UDim2.new(1, -62, 0, 16), UDim2.new(0, 42, 0, 32), C.Red)
-	closeButton.Activated:Connect(function()
+	settingsCloseButton = makeButton(settingsPanel, "Close", "X", UDim2.new(1, -62, 0, 16), UDim2.new(0, 42, 0, 32), C.Red)
+	settingsCloseButton.Activated:Connect(function()
 		setSettingsOpen(false)
 	end)
 	settingButtons.Animations = makeButton(settingsPanel, "Animations", "HUD-Animationen: AN", UDim2.new(0, 20, 0, 70), UDim2.new(1, -40, 0, 40), C.Cyan)
@@ -415,9 +436,11 @@ local function createSettingsInterface()
 		settings.Compact = not settings.Compact
 		applySettings()
 	end)
-	local info = makeLabel(settingsPanel, "CameraInfo", "KAMERA / MAUS\nDein Zustand vor dem Turret wird beim Absteigen wiederhergestellt.", UDim2.new(0, 20, 0, 230), UDim2.new(1, -40, 0, 58), 13, Enum.Font.Gotham, C.Muted)
+	local info = makeLabel(settingsPanel, "CameraInfo", "KAMERA / MAUS\nDein Zustand vor dem Turret wird beim Absteigen wiederhergestellt.", UDim2.new(0, 20, 0, 224), UDim2.new(1, -40, 0, 48), 12, Enum.Font.Gotham, C.Muted)
 	info.TextYAlignment = Enum.TextYAlignment.Top
-	local credit = makeLabel(settingsPanel, "Credit", "Design inspiriert von UIverse Main HUD Kit (Free) by BeePlayz000.\nEigene Luau-Umsetzung · keine Original-Skripte oder Asset-Dateien.", UDim2.new(0, 20, 0, 304), UDim2.new(1, -40, 0, 76), 12, Enum.Font.Gotham, C.Gold)
+	local help = makeLabel(settingsPanel, "Help", "STEUERUNG\n1/I Inventar · 2 Markt · 3 Fusion · 4 Rebirth · 5 Index\nE interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug", UDim2.new(0, 20, 0, 278), UDim2.new(1, -40, 0, 68), 12, Enum.Font.Gotham, C.Text)
+	help.TextYAlignment = Enum.TextYAlignment.Top
+	local credit = makeLabel(settingsPanel, "Credit", "Design inspiriert von UIverse Main HUD Kit (Free) by BeePlayz000.\nEigene Luau-Umsetzung · keine Original-Skripte oder Asset-Dateien.", UDim2.new(0, 20, 0, 356), UDim2.new(1, -40, 0, 58), 11, Enum.Font.Gotham, C.Gold)
 	credit.TextYAlignment = Enum.TextYAlignment.Top
 end
 
@@ -426,11 +449,14 @@ local function createToastInterface()
 	toastList = Instance.new("Frame")
 	toastList.Name = "ToastList"
 	toastList.AnchorPoint = Vector2.new(1, 1)
-	toastList.Position = UDim2.new(1, -16, 1, -16)
-	toastList.Size = UDim2.new(0, 380, 0, 260)
+	toastList.Position = UDim2.new(1, -16, 1, -110)
+	toastList.Size = UDim2.new(0.9, 0, 0, 220)
 	toastList.BackgroundTransparency = 1
 	toastList.BorderSizePixel = 0
 	toastList.Parent = gui
+	local constraint = Instance.new("UISizeConstraint")
+	constraint.MaxSize = Vector2.new(380, 220)
+	constraint.Parent = toastList
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 8)
 	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
@@ -458,6 +484,10 @@ function GameHudClient.init()
 	end
 	initialized = true
 	createInterface()
+	MenuInputClient.register("Settings", setSettingsOpen)
+	GamepadNavigationClient.NotificationRequested.Event:Connect(function(message)
+		showToast(tostring(message), "info")
+	end)
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(applyState)
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(function(inventory)
 		if type(inventory) == "table" and inventory.coins ~= nil then
@@ -471,7 +501,14 @@ function GameHudClient.init()
 		showToast(string.format("Schicht %d gebrochen!", result.layer or 0), "success")
 	end)
 	Remotes.waitFor("HatchResult").OnClientEvent:Connect(function(result)
-		showToast("Neues Pet: " .. tostring(result.petId or "Unbekannt"), "success")
+		local message = "Neues Pet: " .. tostring(result.petId or "Unbekannt")
+		if result.trait then
+			message ..= string.format(" · Trait: %s", result.trait)
+		end
+		if result.index and result.index.ok and result.index.newProgressEntry then
+			message ..= string.format(" · Index %d/%d", result.index.progressCount, result.index.progressTotal)
+		end
+		showToast(message, "success")
 	end)
 	MarketplaceClient.PurchaseCompleted.Event:Connect(function(result)
 		local message = if result.slotIndex then string.format("Pet-Sockel %d freigeschaltet", result.slotIndex) else "Turret-Upgrade · Level " .. tostring(result.level or "?")

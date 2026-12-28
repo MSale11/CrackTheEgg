@@ -8,6 +8,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local BossMath = require(Shared.BossMath)
 local TurretMath = require(Shared.TurretMath)
+local CrossPlatformMath = require(Shared.CrossPlatformMath)
+local MenuInputMath = require(Shared.MenuInputMath)
 local Remotes = require(Shared.Remotes)
 
 local TurretClient = {}
@@ -28,7 +30,7 @@ local initialized = false
 local dismountInFlight = false
 local outsideSeatState = nil
 local interfaceProtectionSuspended = false
-local seatConnection = nil
+local interfaceSyncNeeded = false
 
 local function setCrosshairColor(color)
 	for _, part in ipairs(crosshairParts) do
@@ -59,20 +61,6 @@ local function getCameraContext()
 	return camera, humanoid, root
 end
 
-local function isSeated()
-	return latestState ~= nil and latestState.seated == true
-end
-
-local function isOwnTurretSeat()
-	local _, humanoid = getCameraContext()
-	local seatPart = humanoid and humanoid.SeatPart
-	return seatPart ~= nil and TurretMath.isOwnTurretSeat(seatPart.Name, seatPart.Parent and seatPart.Parent.Name, player.UserId)
-end
-
-local function hasSeatContext()
-	return TurretMath.hasSeatContext(isSeated(), isOwnTurretSeat())
-end
-
 local function captureOutsideSeatState()
 	local camera = workspace.CurrentCamera
 	outsideSeatState = {
@@ -91,28 +79,6 @@ local function applySeatMouseMode(seated)
 	else
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 		UserInputService.MouseIconEnabled = true
-	end
-end
-
-local function enforceSeatCamera()
-	if not TurretMath.shouldUseFirstPerson(hasSeatContext(), interfaceProtectionSuspended) then
-		return
-	end
-	local camera, humanoid, root = getCameraContext()
-	if camera then
-		if camera.CameraType ~= Enum.CameraType.Custom then
-			camera.CameraType = Enum.CameraType.Custom
-		end
-		local subject = humanoid or root
-		if subject and camera.CameraSubject ~= subject then
-			camera.CameraSubject = subject
-		end
-	end
-	if player.CameraMode ~= Enum.CameraMode.LockFirstPerson then
-		player.CameraMode = Enum.CameraMode.LockFirstPerson
-	end
-	if UserInputService.MouseBehavior ~= Enum.MouseBehavior.LockCenter or UserInputService.MouseIconEnabled then
-		applySeatMouseMode(true)
 	end
 end
 
@@ -150,24 +116,31 @@ local function restoreOutsideSeatState()
 	end
 end
 
-local function configureCameraForSeat(seated)
-	if interfaceProtectionSuspended then
+local function configureCameraForSeat(seated, preserveOutsideState)
+	if not MenuInputMath.shouldConfigureSeat(interfaceProtectionSuspended) then
 		return
 	end
 	if not seated then
 		restoreOutsideSeatState()
 		return
 	end
-	captureOutsideSeatState()
-	enforceSeatCamera()
+	if preserveOutsideState ~= true then
+		captureOutsideSeatState()
+	end
+	local camera, humanoid, root = getCameraContext()
+	player.CameraMode = Enum.CameraMode.LockFirstPerson
+	if camera then
+		camera.CameraType = Enum.CameraType.Custom
+		camera.CameraSubject = humanoid or root or camera.CameraSubject
+	end
+	applySeatMouseMode(true)
 end
 
 local function protectOutsideSeatState()
 	if interfaceProtectionSuspended then
 		return
 	end
-	if hasSeatContext() then
-		enforceSeatCamera()
+	if latestState and latestState.seated then
 		return
 	end
 	local state = outsideSeatState
@@ -192,7 +165,7 @@ end
 local function snapCameraToTarget()
 	task.delay(0.12, function()
 		local camera = workspace.CurrentCamera
-		if camera and latestState and hasSeatContext() and latestState.aimPosition and not interfaceProtectionSuspended then
+		if camera and latestState and latestState.seated and latestState.aimPosition and not interfaceProtectionSuspended then
 			camera.CFrame = CFrame.lookAt(camera.CFrame.Position, latestState.aimPosition)
 		end
 	end)
@@ -200,17 +173,20 @@ end
 
 local function renderState(state)
 	latestState = state
-	local cameraSeated = hasSeatContext()
-	setHudVisible(cameraSeated)
-	if cameraSeated ~= wasSeated then
-		configureCameraForSeat(cameraSeated)
-		if cameraSeated then
+	local seated = state.seated == true
+	setHudVisible(seated and not interfaceProtectionSuspended)
+	if seated ~= wasSeated then
+		if not MenuInputMath.shouldConfigureSeat(interfaceProtectionSuspended) then
+			interfaceSyncNeeded = true
+		end
+		configureCameraForSeat(seated)
+		if seated then
 			snapCameraToTarget()
 		elseif GuiService.SelectedObject == fireButton then
 			GuiService.SelectedObject = nil
 		end
 	end
-	wasSeated = cameraSeated
+	wasSeated = seated
 end
 
 local function refresh()
@@ -222,31 +198,8 @@ local function refresh()
 	end
 end
 
-local function connectSeatListener()
-	if seatConnection then
-		seatConnection:Disconnect()
-		seatConnection = nil
-	end
-	local _, humanoid = getCameraContext()
-	if not humanoid then
-		return
-	end
-	local ok, err = pcall(function()
-		seatConnection = humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
-			if latestState then
-				renderState(latestState)
-			end
-			task.spawn(refresh)
-		end)
-	end)
-	if not ok then
-		seatConnection = nil
-		warn("[Turret] Seat listener unavailable: " .. tostring(err))
-	end
-end
-
 local function dismountTurret()
-	if dismountInFlight or not latestState or not hasSeatContext() then
+	if interfaceProtectionSuspended or dismountInFlight or not latestState or not latestState.seated then
 		return
 	end
 	dismountInFlight = true
@@ -265,12 +218,37 @@ local function dismountTurret()
 	setCrosshairColor(Color3.fromRGB(248, 113, 113))
 end
 
+local function getTouchWeakspotAssist(camera)
+	if not UserInputService.TouchEnabled or not latestState or not latestState.weakspotPosition then
+		return nil
+	end
+	local screenPosition, onScreen = camera:WorldToViewportPoint(latestState.weakspotPosition)
+	local viewportSize = camera.ViewportSize
+	if
+		CrossPlatformMath.isWeakspotAssistActive(
+			screenPosition.X,
+			screenPosition.Y,
+			viewportSize.X,
+			viewportSize.Y,
+			onScreen,
+			GameConfig.Turret.TouchWeakspotAssistRadius
+		)
+	then
+		return latestState.weakspotPosition
+	end
+	return nil
+end
+
 local function getAim()
 	local camera = workspace.CurrentCamera
 	local world = workspace:FindFirstChild("ColossusHatch-World")
 	local boss = world and world:FindFirstChild("EggBoss") or nil
-	if not camera or not boss or not latestState or not hasSeatContext() or not latestState.active then
+	if not camera or not boss or not latestState or not latestState.seated or not latestState.active then
 		return nil
+	end
+	local assistedPosition = getTouchWeakspotAssist(camera)
+	if assistedPosition then
+		return assistedPosition
 	end
 	local viewportSize = camera.ViewportSize
 	local ray = camera:ViewportPointToRay(viewportSize.X / 2, viewportSize.Y / 2)
@@ -307,8 +285,7 @@ local function getAim()
 end
 
 local function updateCrosshair()
-	enforceSeatCamera()
-	if not latestState or not hasSeatContext() then
+	if interfaceProtectionSuspended or not latestState or not latestState.seated then
 		return
 	end
 	if os.clock() < noticeUntil then
@@ -320,7 +297,8 @@ local function updateCrosshair()
 		targetLabel.Text = if latestState.active then "Ei anvisieren" else "Kein aktives Ei"
 		return
 	end
-	if latestState.weakspotPosition and (aim - latestState.weakspotPosition).Magnitude <= GameConfig.Boss.WeakspotRadius then
+	local weakspotRadius = tonumber(latestState.weakspotRadius) or GameConfig.Boss.WeakspotRadius
+	if latestState.weakspotPosition and (aim - latestState.weakspotPosition).Magnitude <= weakspotRadius then
 		setCrosshairColor(Color3.fromRGB(248, 113, 113))
 		targetLabel.Text = "WEAKSPOT"
 	else
@@ -330,12 +308,15 @@ local function updateCrosshair()
 end
 
 local function attemptFire()
+	if interfaceProtectionSuspended then
+		return false
+	end
 	local now = os.clock()
 	if now - lastAttempt < GameConfig.Turret.ClientFireInterval then
 		return false
 	end
 	lastAttempt = now
-	if not latestState or not hasSeatContext() then
+	if not latestState or not latestState.seated then
 		targetLabel.Text = "Erst auf den Turret setzen"
 		noticeUntil = now + 1
 		return false
@@ -445,17 +426,20 @@ local function createInterface()
 end
 
 function TurretClient.setInterfaceProtectionSuspended(suspended)
-	interfaceProtectionSuspended = suspended == true
-	if interfaceProtectionSuspended then
+	local newValue = suspended == true
+	if interfaceProtectionSuspended == newValue then
+		return
+	end
+	interfaceProtectionSuspended = newValue
+	if newValue then
+		interfaceSyncNeeded = false
 		fireHeld = false
 		mobileHeld = false
-	else
-		task.defer(function()
-			if not interfaceProtectionSuspended then
-				enforceSeatCamera()
-			end
-		end)
+	elseif interfaceSyncNeeded and latestState then
+		interfaceSyncNeeded = false
+		configureCameraForSeat(latestState.seated == true, true)
 	end
+	setHudVisible(latestState ~= nil and latestState.seated == true and not newValue)
 end
 
 function TurretClient.init()
@@ -465,19 +449,6 @@ function TurretClient.init()
 	initialized = true
 	createInterface()
 	captureOutsideSeatState()
-	connectSeatListener()
-	player.CharacterAdded:Connect(function()
-		task.defer(function()
-			latestState = nil
-			wasSeated = false
-			outsideSeatState = nil
-			dismountInFlight = false
-			fireHeld = false
-			mobileHeld = false
-			connectSeatListener()
-			task.spawn(refresh)
-		end)
-	end)
 	player:GetPropertyChangedSignal("CameraMode"):Connect(protectOutsideSeatState)
 	UserInputService:GetPropertyChangedSignal("MouseBehavior"):Connect(protectOutsideSeatState)
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(renderState)
@@ -487,17 +458,17 @@ function TurretClient.init()
 		setCrosshairColor(Color3.fromRGB(248, 113, 113))
 	end)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if interfaceProtectionSuspended or gameProcessed then
+			return
+		end
 		if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Enum.KeyCode.E then
-			if hasSeatContext() then
+			if latestState and latestState.seated then
 				task.spawn(dismountTurret)
 			end
 			return
 		end
-		if gameProcessed then
-			return
-		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
-			if hasSeatContext() then
+			if latestState and latestState.seated then
 				fireHeld = true
 				attemptFire()
 			end

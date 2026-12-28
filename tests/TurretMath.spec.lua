@@ -71,27 +71,6 @@ function TurretMathSpec.run(TurretMath)
 		assertEqual(TurretMath.isSeatedAtSeat(seat, humanoid, nil, humanoid), false)
 	end
 
-	function tests.ownTurretSeatDetection()
-		assertEqual(TurretMath.isOwnTurretSeat("TurretSeat", "CannonPad_42", 42), true)
-		assertEqual(TurretMath.isOwnTurretSeat("TurretSeat", "CannonPad_42", 7), false)
-		assertEqual(TurretMath.isOwnTurretSeat("Seat", "CannonPad_42", 42), false)
-		assertEqual(TurretMath.isOwnTurretSeat(nil, nil, 42), false)
-	end
-
-	function tests.firstPersonRequiresSeatAndNoSuspendedInterface()
-		assertEqual(TurretMath.shouldUseFirstPerson(true, false), true)
-		assertEqual(TurretMath.shouldUseFirstPerson(true, true), false)
-		assertEqual(TurretMath.shouldUseFirstPerson(false, false), false)
-		assertEqual(TurretMath.shouldUseFirstPerson(nil, false), false)
-	end
-
-	function tests.seatContextAcceptsServerOrPhysicalSeat()
-		assertEqual(TurretMath.hasSeatContext(true, false), true)
-		assertEqual(TurretMath.hasSeatContext(false, true), true)
-		assertEqual(TurretMath.hasSeatContext(false, false), false)
-		assertEqual(TurretMath.hasSeatContext(nil, nil), false)
-	end
-
 	return tests
 end
 

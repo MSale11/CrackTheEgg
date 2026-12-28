@@ -6,13 +6,14 @@ local function assertEqual(actual, expected, message)
 	end
 end
 
-local function makePet(uid, petId, variant, tier, rarity)
+local function makePet(uid, petId, variant, tier, rarity, trait)
 	return {
 		uid = uid,
 		petId = petId or "StarterPup",
 		variant = variant or "Normal",
 		tier = tier or 1,
 		rarity = rarity or "Common",
+		trait = trait,
 		acquiredAt = 1,
 	}
 end
@@ -28,10 +29,10 @@ local function makeData(pets, equipped)
 	}
 end
 
-function FusionMathSpec.run(FusionMath, GameConfig, EggTiers)
+function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 	local tests = {}
 	local function evaluate(data, uids, newUid)
-		return FusionMath.evaluateFusion(data, uids, EggTiers, GameConfig, 100, newUid or "new-pet")
+		return FusionMath.evaluateFusion(data, uids, EggTiers, GameConfig, 100, newUid or "new-pet", TraitConfig)
 	end
 
 	function tests.normalToShinyUsesBestInputStatsAndPreservesEquipment()
@@ -61,6 +62,7 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers)
 		assertEqual(data.pets[1], other)
 		assertEqual(data.pets[2].uid, "result")
 		assertEqual(data.pets[2].variant, "Shiny")
+		assertEqual(data.pets[2].trait, nil)
 	end
 
 	function tests.shinyToVoidRejectsFurtherFusion()
@@ -141,7 +143,7 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers)
 		assertEqual(rarityResult.reason, "InvalidRarity")
 		local conflict = evaluate(invalidRarity, { "a", "b", "c" }, "a")
 		assertEqual(conflict.reason, "UidConflict")
-		local invalidResult = FusionMath.evaluateFusion(invalidRarity, { "a", "b", "c" }, EggTiers, GameConfig, 100, "")
+		local invalidResult = FusionMath.evaluateFusion(invalidRarity, { "a", "b", "c" }, EggTiers, GameConfig, 100, "", TraitConfig)
 		assertEqual(invalidResult.reason, "InvalidResult")
 		local duplicateStored = makeData({
 			makePet("a", "StarterPup", "Normal"),
@@ -150,6 +152,44 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers)
 		})
 		local duplicateResult = evaluate(duplicateStored, { "a", "b", "missing" })
 		assertEqual(duplicateResult.reason, "DuplicatePetUid")
+	end
+
+	function tests.fusionInheritsSharedTrait()
+		local data = makeData({
+			makePet("a", "StarterPup", "Normal", 1, "Common", "Volt"),
+			makePet("b", "StarterPup", "Normal", 2, "Rare", "Volt"),
+			makePet("c", "StarterPup", "Normal", 3, "Epic", "Volt"),
+		})
+		local evaluation = evaluate(data, { "a", "b", "c" }, "trait-result")
+		assertEqual(evaluation.ok, true)
+		assertEqual(evaluation.result.trait, "Volt")
+		assertEqual(FusionMath.applyFusion(data, evaluation), true)
+		assertEqual(data.pets[1].trait, "Volt")
+	end
+
+	function tests.fusionRejectsMixedAndInvalidTraits()
+		local mixed = makeData({
+			makePet("a", "StarterPup", "Normal", 1, "Common", "Volt"),
+			makePet("b", "StarterPup", "Normal", 1, "Common", "Volt"),
+			makePet("c", "StarterPup", "Normal", 1, "Common", "Greed"),
+		})
+		local mixedResult = evaluate(mixed, { "a", "b", "c" })
+		assertEqual(mixedResult.ok, false)
+		assertEqual(mixedResult.reason, "MixedTraits")
+		local mixedEmpty = makeData({
+			makePet("a", "StarterPup", "Normal"),
+			makePet("b", "StarterPup", "Normal"),
+			makePet("c", "StarterPup", "Normal", 1, "Common", "Volt"),
+		})
+		assertEqual(evaluate(mixedEmpty, { "a", "b", "c" }).reason, "MixedTraits")
+		local invalid = makeData({
+			makePet("a", "StarterPup", "Normal", 1, "Common", "NotATrait"),
+			makePet("b", "StarterPup", "Normal", 1, "Common", "NotATrait"),
+			makePet("c", "StarterPup", "Normal", 1, "Common", "NotATrait"),
+		})
+		local invalidResult = evaluate(invalid, { "a", "b", "c" })
+		assertEqual(invalidResult.ok, false)
+		assertEqual(invalidResult.reason, "InvalidTrait")
 	end
 
 	return tests

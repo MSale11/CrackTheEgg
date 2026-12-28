@@ -23,18 +23,27 @@ local GameConfig = {
 		AimTolerance = 10,
 		WeakspotRadius = 5,
 		MaxAimDistance = 500,
-		Position = { X = 0, Y = 62, Z = -330 },
+		Position = { X = 0, Y = 99.5, Z = -330 },
 		PlatformPosition = { X = 0, Y = 0, Z = -330 },
 		PlatformRadius = 90,
 		BaseLayerScale = 3,
 		LayerScaleStep = 0.35,
-		VisualMultiplier = 10,
+		VisualMultiplier = 20,
 	},
 
 	Station = {
-		ColumnSpacing = 110,
+		ColumnSpacing = 120,
 		RowSpacing = 75,
 		CenterZ = -15,
+	},
+
+	Gamepad = {
+		DpadWorldActions = {
+			Up = "Marketplace",
+			Right = "Fusion",
+			Down = "PetIndex",
+			Left = "Rebirth",
+		},
 	},
 
 	Turret = {
@@ -42,6 +51,9 @@ local GameConfig = {
 		RequireSeatToFire = true,
 		AimRayDistance = 1000,
 		ClientFireInterval = 0.1,
+		TouchWeakspotAssistRadius = 0.35,
+		TracerPoolSize = 64,
+		TracerLifetime = 0.15,
 		AutoFireStatMultiplier = 0.8,
 		AutoFireTickInterval = 0.1,
 	},
@@ -52,8 +64,24 @@ local GameConfig = {
 	},
 
 	FusionStation = {
-		Position = { X = 120, Y = 0, Z = 40 },
+		Position = { X = 145, Y = 0, Z = 40 },
 		PromptDistance = 8,
+	},
+
+	RebirthStation = {
+		Position = { X = -145, Y = 0, Z = 40 },
+		PromptDistance = 8,
+	},
+
+	PetIndexStation = {
+		Position = { X = 0, Y = 0, Z = 145 },
+		PromptDistance = 8,
+	},
+
+	Leaderboards = {
+		Position = { X = 0, Y = 0, Z = -90 },
+		RefreshInterval = 0.5,
+		MaxEntries = 8,
 	},
 
 	PetCombat = {
@@ -61,6 +89,7 @@ local GameConfig = {
 		TickInterval = 0.1,
 		ProjectileSpeed = 180,
 		ProjectileBaseSize = 0.35,
+		ProjectilePoolSize = 96,
 		ProjectileDPSScale = 0.025,
 		MaxProjectileSize = 1.4,
 		RarityMultipliers = {
@@ -105,12 +134,13 @@ local GameConfig = {
 
 	Slots = {
 		MaxSlots = 10,
+		PassSlots = { 9, 10 },
 		VisualScale = 5.5,
 		PetVisualScale = 0.85 * 5.5,
 		ColumnSpacing = 12,
-		RowSpacing = 18,
 		FormationZOffset = 12,
 		TooltipDistance = 120,
+		InteractionDistance = 8,
 		UnlockCosts = {
 			[2] = 250,
 			[3] = 750,
@@ -121,6 +151,9 @@ local GameConfig = {
 			[6] = 75,
 		},
 		RebirthRequirements = {
+			[4] = 1,
+			[5] = 1,
+			[6] = 1,
 			[7] = 2,
 			[8] = 2,
 			[9] = 4,
@@ -139,18 +172,6 @@ local GameConfig = {
 		BindToCloseTimeout = 20,
 	},
 
-	Products = {
-		TierShield = 0,
-		PityCharm = 0,
-		ServerLuckBoost = 0,
-		InstantCoreCrack = 0,
-	},
-
-	ProductEffects = {
-		PityCharmPity = 25,
-		ServerLuckDuration = 900,
-		InstantCoreCrackDamage = 1000000,
-	},
 }
 
 return GameConfig

@@ -7,6 +7,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local PetCombatMath = require(Shared.PetCombatMath)
+local PetIndexConfig = require(Shared.PetIndexConfig)
+local PetIndexMath = require(Shared.PetIndexMath)
 
 local DataManager = {}
 local sessions = {}
@@ -54,7 +56,18 @@ local function defaultData()
 		tierShield = 0,
 		pityCharm = 0,
 		serverLuckUntil = 0,
+		starterPackClaimed = false,
+		starterLuckUntil = 0,
+		monetization = {
+			passes = {},
+			passStoreIds = {},
+		},
 		processedReceipts = {},
+		petIndex = {
+			discovered = {},
+			progress = {},
+			claimed = {},
+		},
 		pendingRewards = {},
 	}
 end
@@ -82,7 +95,20 @@ local function migrateData(oldData)
 	if type(data.eggs) ~= "table" then
 		data.eggs = deepCopy(defaults.eggs)
 	end
-	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots)
+	if type(data.monetization) ~= "table" then
+		data.monetization = deepCopy(defaults.monetization)
+	end
+	if type(data.monetization.passes) ~= "table" then
+		data.monetization.passes = {}
+	end
+	if type(data.monetization.passStoreIds) ~= "table" then
+		data.monetization.passStoreIds = {}
+	end
+	if type(data.processedReceipts) ~= "table" then
+		data.processedReceipts = {}
+	end
+	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+	PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
 	data.version = GameConfig.Version
 	return data
 end

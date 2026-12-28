@@ -16,13 +16,17 @@ Owner-Entscheidungen: **acht echte Ei-Modelle mit den Exportnamen Commun/Rare/Gl
 - [x] Rarity-basierte Optik Base/Gold/Diamond/Rainbow mit Fallbacks für Hamster, Crab und Snail umgesetzt.
 - [x] Pro sichtbarem Animal nur ein MeshPart mit SurfaceAppearance statt des vollständigen Rigs geladen; offizielle AssetService-APIs, lazy Template-Caches, TextureContent-Fallback, größenbasierte Sockel-Normalisierung und Bounding-Box-Positionierung ergänzt.
 - [x] Pet-Tier-Schaden auf `GameConfig.Coop.MaxTier = 8` korrigiert.
-- [x] Turret-Sitz und Kamera entkoppelt: Der Server akzeptiert `SeatPart` oder `Occupant`, der Client Server- oder physischen Sitz; Absteigen, Feuern und First Person bleiben bei Replikationsverzögerungen nutzbar.
-- [x] Sieben `EggTiers`-, sieben `AnimalCatalog`-, ein zusätzlicher Tier-8- und vier Turret-Sitz-/Kamera-Tests registriert; Gesamtstand 73 Tests.
-- [x] 36 Luau-Dateien, gezielter Analyzer, 114 Requires, statischer RBXM-Abgleich und Rojo-Build mit 420.432 Bytes erfolgreich geprüft.
+- [x] Main-Merge integriert: Der neuere Main-`TurretClient`, die modalen Eingaben, HUD-, Monetarisierungs-, Rebirth-, Index-, Juice- und Cross-Platform-Systeme bleiben erhalten; der Server akzeptiert weiterhin `SeatPart` oder `Occupant`.
+- [x] Boss-Core-Anker auf die importierte `ShellHeight` bei Main-`VisualMultiplier = 20` abgestimmt; keine weiteren spekulativen Client-Kamera-Patches.
+- [x] IndexWall für 53 Einträge als kompaktes Raster mit maximal 18 Spalten und drei Reihen umgesetzt; aktive Meilensteine nutzen 42 Animals, die persistente Sammlung bleibt 53.
+- [x] Sieben `EggTiers`-, sieben `AnimalCatalog`-, ein zusätzlicher Tier-8-, ein Turret-Server- und ein Legacy-Index-Test registriert; Gesamtstand 148 Tests.
+- [x] 83 Luau-Dateien, gezielter Analyzer, 291 Requires ohne fehlende Ziele, statischer Merge-/Export-Abgleich und Rojo-Build mit 703.415 Bytes erfolgreich geprüft.
 
 ## Offene Abnahme
 
-- [ ] Alle acht Ei-Meshes, Texturen, HUD-Namen, Layer-Unterkanten und Weakspots in Roblox Studio sichtprüfen.
+- [ ] Turret in Roblox Studio mit dem neuen Main-Client testen: setzen, First Person, Zielen, Feuern, mit E absteigen und Respawn; bei einem weiteren Fehler das tatsächliche Studio-Output protokollieren.
+- [ ] Alle acht Ei-Meshes, Texturen, HUD-Namen, Layer-Unterkanten, Core-Anker und Weakspots in Roblox Studio sichtprüfen.
+- [ ] IndexWall-Raster, Legacy-Kennzeichnung und Claims bei 42 aktiven Animals sowie die persistente 53er-Sammlung in Studio prüfen.
 - [ ] Alle 42 Animal-Meshes und Varianten auf Darstellung, Ausrichtung, Sockelgröße und Tooltip prüfen.
 - [ ] Migration mit einem echten vorhandenen DataStore und Rejoin einschließlich Legacy-Pets testen.
 - [ ] Echte Hatches aus jedem der acht Pools sowie Fusion und Auto-Equip mit Animal-IDs in Studio testen.

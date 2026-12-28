@@ -6,6 +6,25 @@ local CannonConfig = require("../src/shared/CannonConfig")
 local TurretMath = require("../src/shared/TurretMath")
 local PetCombatMath = require("../src/shared/PetCombatMath")
 local FusionMath = require("../src/shared/FusionMath")
+local InitGuard = require("../src/shared/InitGuard")
+local TraitConfig = require("../src/shared/TraitConfig")
+local TraitMath = require("../src/shared/TraitMath")
+local MenuInputMath = require("../src/shared/MenuInputMath")
+local FormationMath = require("../src/shared/FormationMath")
+local RebirthConfig = require("../src/shared/RebirthConfig")
+local RebirthMath = require("../src/shared/RebirthMath")
+local PetIndexConfig = require("../src/shared/PetIndexConfig")
+local PetIndexMath = require("../src/shared/PetIndexMath")
+local LeaderboardMath = require("../src/shared/LeaderboardMath")
+local JuiceConfig = require("../src/shared/JuiceConfig")
+local JuiceMath = require("../src/shared/JuiceMath")
+local JoinIntroConfig = require("../src/shared/JoinIntroConfig")
+local JoinIntroMath = require("../src/shared/JoinIntroMath")
+local CrossPlatformMath = require("../src/shared/CrossPlatformMath")
+local EffectPoolMath = require("../src/shared/EffectPoolMath")
+local TelemetryMath = require("../src/shared/TelemetryMath")
+local MonetizationConfig = require("../src/shared/MonetizationConfig")
+local MonetizationMath = require("../src/shared/MonetizationMath")
 local EggTiersSpec = require("../tests/EggTiers.spec")
 local AnimalCatalogSpec = require("../tests/AnimalCatalog.spec")
 local HatchMathSpec = require("../tests/HatchMath.spec")
@@ -14,6 +33,19 @@ local CannonConfigSpec = require("../tests/CannonConfig.spec")
 local TurretMathSpec = require("../tests/TurretMath.spec")
 local PetCombatMathSpec = require("../tests/PetCombatMath.spec")
 local FusionMathSpec = require("../tests/FusionMath.spec")
+local InitGuardSpec = require("../tests/InitGuard.spec")
+local TraitMathSpec = require("../tests/TraitMath.spec")
+local MenuInputMathSpec = require("../tests/MenuInputMath.spec")
+local FormationMathSpec = require("../tests/FormationMath.spec")
+local RebirthMathSpec = require("../tests/RebirthMath.spec")
+local PetIndexMathSpec = require("../tests/PetIndexMath.spec")
+local LeaderboardMathSpec = require("../tests/LeaderboardMath.spec")
+local JuiceMathSpec = require("../tests/JuiceMath.spec")
+local JoinIntroMathSpec = require("../tests/JoinIntroMath.spec")
+local CrossPlatformMathSpec = require("../tests/CrossPlatformMath.spec")
+local EffectPoolMathSpec = require("../tests/EffectPoolMath.spec")
+local TelemetryMathSpec = require("../tests/TelemetryMath.spec")
+local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
@@ -23,7 +55,20 @@ local suites = {
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },
 	{ name = "PetCombatMath", tests = PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath) },
-	{ name = "FusionMath", tests = FusionMathSpec.run(FusionMath, GameConfig, EggTiers) },
+	{ name = "FusionMath", tests = FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig) },
+	{ name = "InitGuard", tests = InitGuardSpec.run(InitGuard) },
+	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
+	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },
+	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath) },
+	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
+	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },
+	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },
+	{ name = "JuiceMath", tests = JuiceMathSpec.run(JuiceMath, JuiceConfig) },
+	{ name = "JoinIntroMath", tests = JoinIntroMathSpec.run(JoinIntroMath, JoinIntroConfig) },
+	{ name = "CrossPlatformMath", tests = CrossPlatformMathSpec.run(CrossPlatformMath, GameConfig) },
+	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
+	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
+	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
 }
 
 local total = 0

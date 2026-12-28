@@ -40,6 +40,9 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		assertEqual(GameConfig.Version, 2)
 		assertEqual(GameConfig.StarterEggId, "BasicEgg")
 		assertEqual(GameConfig.FreeFallbackEggId, "BasicEgg")
+		local firstLayerScale = GameConfig.Boss.BaseLayerScale * GameConfig.Boss.VisualMultiplier
+		local expectedCenterY = GameConfig.Boss.PlatformPosition.Y + 0.5 + EggTiers.Eggs[GameConfig.StarterEggId].ShellSize[2] / 2 * firstLayerScale
+		assertNear(GameConfig.Boss.Position.Y, expectedCenterY, 0.0001)
 		for tier, entry in ipairs(expected) do
 			local tierConfig = EggTiers.getTier(tier)
 			local egg = EggTiers.getEgg(entry.id)
@@ -80,7 +83,7 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		end
 	end
 
-	function tests.dropTablesUseExistingPets()
+	function tests.dropTablesUseActiveAnimals()
 		for tier = 1, 8 do
 			local config = EggTiers.getTier(tier)
 			assert(#config.PetIds > 0)
