@@ -60,6 +60,20 @@ function TurretMathSpec.run(TurretMath)
 		assertEqual(TurretMath.isDismountComplete(nil, nil), true)
 	end
 
+	function tests.ownTurretSeatDetection()
+		assertEqual(TurretMath.isOwnTurretSeat("TurretSeat", "CannonPad_42", 42), true)
+		assertEqual(TurretMath.isOwnTurretSeat("TurretSeat", "CannonPad_42", 7), false)
+		assertEqual(TurretMath.isOwnTurretSeat("Seat", "CannonPad_42", 42), false)
+		assertEqual(TurretMath.isOwnTurretSeat(nil, nil, 42), false)
+	end
+
+	function tests.firstPersonRequiresSeatAndNoSuspendedInterface()
+		assertEqual(TurretMath.shouldUseFirstPerson(true, false), true)
+		assertEqual(TurretMath.shouldUseFirstPerson(true, true), false)
+		assertEqual(TurretMath.shouldUseFirstPerson(false, false), false)
+		assertEqual(TurretMath.shouldUseFirstPerson(nil, false), false)
+	end
+
 	return tests
 end
 
