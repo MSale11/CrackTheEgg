@@ -33,11 +33,12 @@ function PetCombatMath.getSlotUnlockText(slotIndex, config)
 		return string.format("%d Coins", cost)
 	end
 	local milestone = config.Slots.HatchMilestones[index]
-	if milestone then
-		return string.format("%d Hatches insgesamt", milestone)
-	end
 	local rebirth = config.Slots.RebirthRequirements[index]
-	if rebirth then
+	if milestone and rebirth then
+		return string.format("%d Hatches oder Rebirth %d", milestone, rebirth)
+	elseif milestone then
+		return string.format("%d Hatches insgesamt", milestone)
+	elseif rebirth then
 		return string.format("Rebirth %d", rebirth)
 	end
 	return "Fortschritt erforderlich"
@@ -58,10 +59,20 @@ function PetCombatMath.evaluateSlotUnlock(data, slotIndex, config)
 	if cost and (tonumber(data.coins) or 0) < cost then
 		return { ok = false, reason = "NotEnoughCoins", cost = cost }
 	end
-	if milestone and (tonumber(data.totalHatches) or 0) < milestone then
+	local milestoneMet = not milestone or (tonumber(data.totalHatches) or 0) >= milestone
+	local rebirthMet = not rebirthRequirement or (tonumber(data.rebirths) or 0) >= rebirthRequirement
+	if milestone and rebirthRequirement then
+		if not milestoneMet and not rebirthMet then
+			return {
+				ok = false,
+				reason = "MilestoneRequired",
+				required = milestone,
+				rebirthRequired = rebirthRequirement,
+			}
+		end
+	elseif not milestoneMet then
 		return { ok = false, reason = "MilestoneRequired", required = milestone }
-	end
-	if rebirthRequirement and (tonumber(data.rebirths) or 0) < rebirthRequirement then
+	elseif not rebirthMet then
 		return { ok = false, reason = "RebirthRequired", required = rebirthRequirement }
 	end
 	if not cost and not milestone and not rebirthRequirement then

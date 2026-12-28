@@ -20,3 +20,8 @@ InitGuard.runOptional("FusionClient", function()
 	local FusionClient = require(script.FusionClient)
 	FusionClient.init()
 end, warn)
+
+InitGuard.runOptional("RebirthClient", function()
+	local RebirthClient = require(script.RebirthClient)
+	RebirthClient.init()
+end, warn)

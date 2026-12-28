@@ -306,7 +306,7 @@ local function setActiveTab(tab)
 	end
 	activeTab = tab
 	list.CanvasPosition = Vector2.zero
-	setStatus(if tab == "PetSlots" then "Sockel 2/3 mit Coins freischalten · Reihenfolge beachten." else "Wähle ein Turret-Upgrade.")
+	setStatus(if tab == "PetSlots" then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth." else "Wähle ein Turret-Upgrade.")
 	updateTabButtons()
 	if renderMarketplace then
 		renderMarketplace()
@@ -360,6 +360,8 @@ local function createPetSlotRow(parent, slotIndex, index)
 		statusText = string.format("Es fehlen %d Coins", math.max(0, (cost or 0) - (tonumber(latestState.coins) or 0)))
 	elseif evaluation.reason == "InvalidSlot" then
 		statusText = string.format("Zuerst Sockel %02d freischalten", math.min(unlockedSlots + 1, GameConfig.Slots.MaxSlots))
+	elseif evaluation.rebirthRequired then
+		statusText = string.format("%d Hatches oder Rebirth %d", evaluation.required, evaluation.rebirthRequired)
 	else
 		statusText = reasonMessages[evaluation.reason] or "Freischaltung derzeit nicht verfügbar"
 	end
@@ -412,7 +414,7 @@ local function createPetSlotRow(parent, slotIndex, index)
 	createTextLabel(
 		row,
 		"Cost",
-		if unlocked then "Pet im Inventar auf diesen Sockel setzen" elseif cost then string.format("Kosten: %d Coins", cost) else "Fortschritt erforderlich",
+		if unlocked then "Pet im Inventar auf diesen Sockel setzen" elseif cost then string.format("Kosten: %d Coins", cost) else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig),
 		UDim2.new(0, 12, 0, 85),
 		UDim2.new(1, -160, 0, 20),
 		12,
@@ -465,8 +467,8 @@ renderMarketplace = function()
 		local hint = createTextLabel(list, "SlotHint", hintText, UDim2.new(), UDim2.new(1, -8, 0, 38), 13, Enum.Font.Gotham, Color3.fromRGB(148, 163, 184))
 		hint.LayoutOrder = 0
 		hint.TextYAlignment = Enum.TextYAlignment.Center
-		for index, slotIndex in ipairs({ 2, 3 }) do
-			createPetSlotRow(list, slotIndex, index)
+		for slotIndex = 2, GameConfig.Slots.MaxSlots do
+			createPetSlotRow(list, slotIndex, slotIndex - 1)
 		end
 	else
 		for index, definition in ipairs(upgradeDefinitions) do
@@ -498,7 +500,7 @@ local function setOpen(open)
 		panel.Visible = true
 		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
 		GuiService.SelectedObject = closeButton
-		setStatus(if activeTab == "PetSlots" then "Sockel 2/3 mit Coins freischalten · Reihenfolge beachten." else "Wähle ein Turret-Upgrade.")
+		setStatus(if activeTab == "PetSlots" then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth." else "Wähle ein Turret-Upgrade.")
 		coinsLabel.Text = "Coins: ..."
 		clearList()
 		updateTabButtons()

@@ -4,11 +4,11 @@ Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload
 
 ## Modale Client-Eingaben
 
-`MenuInputClient` ist die einzige Instanz für Menü-Kamera und Maus. Beim Öffnen sichert sie `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled`, suspendiert über `TurretClient.setInterfaceProtectionSuspended(true)` die Turret-Korrektur und verwendet Classic/Custom mit `MouseBehavior.Default` sowie sichtbarem Cursor. Beim Schließen stellt sie genau diesen Snapshot wieder her. Inventar, Marktplatz, Fusionslab und Einstellungen registrieren eigene Close-Handler; ein Menüwechsel schließt den vorherigen Besitzer, bevor der neue Snapshot erfasst wird.
+`MenuInputClient` ist die einzige Instanz für Menü-Kamera und Maus. Beim Öffnen sichert sie `CameraMode`, `CameraType`, `CameraSubject`, `MouseBehavior` und `MouseIconEnabled`, suspendiert über `TurretClient.setInterfaceProtectionSuspended(true)` die Turret-Korrektur und verwendet Classic/Custom mit `MouseBehavior.Default` sowie sichtbarem Cursor. Beim Schließen stellt sie genau diesen Snapshot wieder her. Inventar, Marktplatz, Fusionslab, Rebirth und Einstellungen registrieren eigene Close-Handler; ein Menüwechsel schließt den vorherigen Besitzer, bevor der neue Snapshot erfasst wird.
 
 Solange ein Menü aktiv ist, bindet der Manager **E**, **Esc** und Gamepad **B** über `ContextActionService` und gibt `Enum.ContextActionResult.Sink` zurück. Der konsumierte Tastendruck löst daher keinen Welt-Prompt, Turret-Absteig oder Schuss aus. `TurretClient` blockiert während der Suspendierung zusätzlich Sitzkamera, Fadenkreuz, Feuern und Absteigen; ein währenddessen geänderter Sitzstatus wird beim Schließen nachgezogen. Die bereits vorhandenen Turret-Snapshots bleiben davon unberührt.
 
-Zusätzlich erzeugt der Manager die eigene Layer `ColossusHatchModalInput` mit `DisplayOrder = 35` und einem vollflächigen, aktiven `ModalInputBlocker`. Sie liegt über Turret HUD (30), aber unter Inventar (40), Einstellungen (45), Marktplatz (50) und Fusionslab (55). Property-Listener auf `MouseBehavior`, `MouseIconEnabled`, `CameraMode` und `CameraType` korrigieren externe Änderungen nur solange `activeMenu` gesetzt ist; es gibt keine RenderStepped-/Heartbeat-Schleife. Vor der Snapshot-Rückgabe werden diese Listener getrennt. `[ColossusHatch] Menu opened/closed` und `[ColossusHatch] Modal input corrected` protokollieren die tatsächlichen Werte für die Studio-Diagnose.
+Zusätzlich erzeugt der Manager die eigene Layer `ColossusHatchModalInput` mit `DisplayOrder = 35` und einem vollflächigen, aktiven `ModalInputBlocker`. Sie liegt über Turret HUD (30), aber unter Inventar (40), Einstellungen (45), Marktplatz (50), Fusionslab (55) und Rebirth (56). Property-Listener auf `MouseBehavior`, `MouseIconEnabled`, `CameraMode` und `CameraType` korrigieren externe Änderungen nur solange `activeMenu` gesetzt ist; es gibt keine RenderStepped-/Heartbeat-Schleife. Vor der Snapshot-Rückgabe werden diese Listener getrennt. `[ColossusHatch] Menu opened/closed` und `[ColossusHatch] Modal input corrected` protokollieren die tatsächlichen Werte für die Studio-Diagnose.
 
 ## Client -> Server
 
@@ -93,10 +93,10 @@ Der Client liefert keine Pets, Stats oder Ziel-Elemente. `HatchPoolService` übe
 -- Request
 { slotIndex = number }
 -- Response
-{ ok = boolean, slotIndex = number?, cost = number?, reason = string?, required = number? }
+{ ok = boolean, slotIndex = number?, cost = number?, reason = string?, required = number?, rebirthRequired = number? }
 ```
 
-Es darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCosts`, Slots 4–6 ihre `HatchMilestones`, Slots 7–10 ihre `RebirthRequirements`. `PetCombatMath.evaluateSlotUnlock` liefert dieselbe Prüfung für die Client-Anzeige und den Server. `TeamService.unlockSlot` wertet innerhalb der Datenmutation erneut aus, bevor Coins abgezogen oder der Sockel gesetzt wird; gleichzeitige Anfragen können daher nicht doppelt abbuchen. Der Marktplatz-Tab **PET-SOCKEL** bietet vorerst Sockel 2/3 an. Alternative Layer-Break-, Gruppen- und Quest-Wege bleiben offen.
+Es darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCosts`. Slots 4–6 akzeptieren ihre `HatchMilestones` **oder Rebirth 1** als echte Alternative; Slots 7–10 verwenden ihre `RebirthRequirements`. `PetCombatMath.evaluateSlotUnlock` liefert dieselbe Prüfung für die Client-Anzeige und den Server. Bei unerfüllter Hatch-/Rebirth-Alternative enthält die Antwort zusätzlich `rebirthRequired`. `TeamService.unlockSlot` wertet innerhalb der Datenmutation erneut aus, bevor Coins abgezogen oder der Sockel gesetzt wird; gleichzeitige Anfragen können daher nicht doppelt abbuchen. Der Marktplatz-Tab **PET-SOCKEL** bietet alle Sockel 2–10 an. Alternative Layer-Break-, Gruppen-, Quest- und Game-Pass-Wege bleiben offen.
 
 ### `FusePets` — RemoteFunction
 
@@ -141,6 +141,50 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
 -- Response: StateSnapshot, siehe unten
 ```
 
+### `RequestRebirthStatus` — RemoteFunction
+
+```lua
+-- Request: {}
+-- Response
+{
+    ok = boolean,
+    rebirths = number,
+    totalHatches = number,
+    coins = number,
+    requiredHatches = number,
+    coinCost = number,
+    damageMultiplier = number,
+    coinMultiplier = number,
+    nextDamageMultiplier = number,
+    nextCoinMultiplier = number,
+    cycleInProgress = boolean,
+    hasPendingRewards = boolean,
+    maxReached = boolean,
+    canRebirth = boolean,
+    reason = string?,
+}
+```
+
+Die Antwort wird serverseitig aus `DataManager.getData`, `RebirthConfig`, `RebirthMath.getStatus` und `HatchPoolService.isCycleInProgress` abgeleitet. Sie enthält keine fremden Spielerdaten und erlaubt keine Mutation. Das Client-Fenster aktualisiert den Status während der Öffnung fortlaufend.
+
+### `Rebirth` — RemoteFunction
+
+```lua
+-- Request: {}
+-- Erfolg
+{
+    ok = true,
+    applied = true,
+    rebirths = number,
+    damageMultiplier = number,
+    coinMultiplier = number,
+}
+-- Ablehnung
+{ ok = false, reason = string, requiredHatches = number?, coinCost = number? }
+```
+
+Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Requests pro UserId und validiert Zyklus, `pendingRewards`, Maximum, lebenslange Hatches und Coins erneut innerhalb von `DataManager.updatePlayer`. Erst danach setzt `RebirthMath.applyRebirth` genau die in `docs/rebirth_v1.md` freigegebenen Felder zurück. Erfolg aktualisiert Pool, eigene Pet-Visuals, `InventoryChanged` und `StateChanged`, sendet eine `RebirthComplete`-Notice und startet den normalen Save-Prozess. Gründe sind `InvalidPayload`, `InvalidData`, `Unavailable`, `TooFar`, `RebirthInFlight`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired` und `NotEnoughCoins`.
+
 ## Server -> Client
 
 ### `StateChanged` — RemoteEvent
@@ -166,6 +210,8 @@ Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich ab
     pity = number,
     totalHatches = number,
     rebirths = number,
+    rebirthDamageMultiplier = number,
+    rebirthCoinMultiplier = number,
     unlockedSlots = number,
     caliber = number,
     fireRate = number,
@@ -186,7 +232,7 @@ State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsre
 -- Keine Payload
 ```
 
-Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Menü mit den Tabs **TURRET-UPGRADES** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt sowie `unlockedSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; Sockel 2/3 verwenden `UnlockSlot`. Level, Kosten, Reihenfolge, Fortschritt und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` aktualisiert die offene Sockel-Anzeige nach einer Freischaltung. Das Öffnen verwendet den zentralen `MenuInputClient`-Snapshot mit Classic/Custom, freiem Cursor und suspendierter Turret-Korrektur. **E**, **Esc**, Gamepad **B** oder der X-Button schließen das Menü und stellen den Snapshot wieder her.
+Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Menü mit den Tabs **TURRET-UPGRADES** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt sowie `unlockedSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; alle Sockel 2–10 verwenden `UnlockSlot` einschließlich der Hatch-/Rebirth-Alternative für Sockel 4–6. Level, Kosten, Reihenfolge, Fortschritt und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` aktualisiert die offene Sockel-Anzeige nach einer Freischaltung. Das Öffnen verwendet den zentralen `MenuInputClient`-Snapshot mit Classic/Custom, freiem Cursor und suspendierter Turret-Korrektur. **E**, **Esc**, Gamepad **B** oder der X-Button schließen das Menü und stellen den Snapshot wieder her.
 
 ### `FusionStationOpened` — RemoteEvent
 
@@ -195,6 +241,14 @@ Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an de
 ```
 
 Wird von `FusionService` bei `FusionPrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `FusionClient` öffnet daraufhin `FusionStationUI` und lädt das Inventar über `RequestInventory`; nachfolgende `InventoryChanged`-Events aktualisieren die Auswahl. Das Event enthält keine Pet-, Fusion- oder Reward-Daten. Der eigentliche Verbrauch läuft ausschließlich über den server-autoritären `FusePets`-RemoteFunction inklusive erneuter Distanz- und Datenprüfung.
+
+### `RebirthStationOpened` — RemoteEvent
+
+```lua
+-- Keine Payload
+```
+
+Wird von `RebirthService` bei `RebirthPrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `RebirthClient` öffnet daraufhin `RebirthStationUI` über `MenuInputClient` und lädt den Status über `RequestRebirthStatus`; zusätzlich existiert derselbe reichweitengeprüfte E-Öffnungsweg wie am Fusionslab. Das Event enthält keine Reset- oder Bonus-Daten. Die eigentliche Mutation läuft ausschließlich über `Rebirth` mit erneuter Distanz-, In-Flight- und Datenprüfung. Das Fenster verwendet DisplayOrder 56 und eine Zwei-Klick-Bestätigung; **E**, **Esc**, Gamepad **B** oder X schließen es über den zentralen modalen Manager.
 
 ### `PetStationOpened` — RemoteEvent
 
@@ -235,7 +289,7 @@ Jeder eigene `Slot_01` bis `Slot_10` besitzt einen `PetSlotPrompt` an seiner sic
 }
 ```
 
-Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung und erfolgreicher Fusion gesendet. `damage` ist der Schaden pro Projektil vor Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock.
+Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung, erfolgreicher Fusion und Rebirth gesendet. `damage` ist der Schaden pro Projektil vor Rebirth-, Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock.
 
 ### `LayerBroken` — RemoteEvent
 
@@ -272,7 +326,7 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
 
 ## Serverseitiges Pet-Feuer
 
-Für Pet-Projektile existiert bewusst kein Client-Remote. `PetCombatService` liest serverseitig die gültigen Equipments, erzeugt die sichtbaren Projektile und plant den Aufprall nach `Distanz / ProjectileSpeed`. `HatchPoolService.recordPetShot` prüft beim Aufprall erneut Zyklus, Schicht, verbundenen Spieler, Pet-Besitz, freigeschalteten Slot und aktuelle Equip-Zuordnung. Erst danach werden Stats einschließlich Overclock, Element, Armor Crack und Weakspot-Team-Markierung angewendet. Splitter/Volt wählen über `TraitMath.getBonusTargets` Zusatzziele oder den dokumentierten Primärziel-Fallback; Shatter multipliziert Kanonen- und Pet-Schaden teamweit bis +24 %. Receipt-Schaden ist davon ausgenommen. Greed verändert die Layer-Break-Coins vor der Gutschrift um nicht stapelbare +20 %. Bei vielen Treffern werden State-Broadcasts auf 100 ms gebündelt. Alle Werte und der Single-Boss-Fallback stehen in `docs/traits_v1.md`.
+Für Pet-Projektile existiert bewusst kein Client-Remote. `PetCombatService` liest serverseitig die gültigen Equipments, erzeugt die sichtbaren Projektile und plant den Aufprall nach `Distanz / ProjectileSpeed`. `HatchPoolService.recordPetShot` prüft beim Aufprall erneut Zyklus, Schicht, verbundenen Spieler, Pet-Besitz, freigeschalteten Slot und aktuelle Equip-Zuordnung. Erst danach werden Stats einschließlich Overclock, Rebirth-Schadensbonus, Element, Armor Crack und Weakspot-Team-Markierung angewendet. Splitter/Volt wählen über `TraitMath.getBonusTargets` Zusatzziele oder den dokumentierten Primärziel-Fallback; Shatter multipliziert Kanonen- und Pet-Schaden teamweit bis +24 %. Der Rebirth-Bonus multipliziert Kanonen- und Pet-Schaden zusätzlich mit `RebirthMath.getDamageMultiplier`; Receipt-Schaden ist von Shatter und Rebirth ausgenommen. Greed und `RebirthMath.getCoinMultiplier` verändern die Layer-Break-Coins multiplikativ vor einer einzigen Rundung und Gutschrift. Bei vielen Treffern werden State-Broadcasts auf 100 ms gebündelt. Trait-Werte und der Single-Boss-Fallback stehen in `docs/traits_v1.md`, Rebirth-Formeln und Reset-Regeln in `docs/rebirth_v1.md`.
 
 ## Receipt-Verarbeitung
 
@@ -328,13 +382,13 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. Das optionale `trait` wird als String persisted; bei keinem Trait fehlt das Feld, weshalb bestehende v1-Daten kompatibel bleiben. DPS, Projektilschaden und Angriffsintervall werden aus `EggTiers`, `TraitConfig` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock- und Fusions-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets` und fügt das neue Ergebnis hinzu; Coins und `slots.equipped` werden dabei nicht verändert. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
+Das Inventar benötigt keine Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`. Das optionale `trait` wird als String persisted; bei keinem Trait fehlt das Feld, weshalb bestehende v1-Daten kompatibel bleiben. DPS, Projektilschaden, Angriffsintervall und die Rebirth-Multiplikatoren werden aus `EggTiers`, `TraitConfig`, `RebirthConfig`, `RebirthMath` und `PetCombatMath` abgeleitet und nicht persistent gespeichert. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions- und Rebirth-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Ein Rebirth verändert nur die vorhandenen v1-Felder gemäß `docs/rebirth_v1.md`; insbesondere bleibt `rebirths` die einzige persistente Grundlage der permanenten Boni. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets` und fügt das neue Ergebnis hinzu; Coins und `slots.equipped` werden dabei nicht verändert. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` String-/Number-Slot-Schlüssel und entfernt doppelte, gesperrte oder verwaiste Zuordnungen, ohne die Pets selbst zu löschen.
 
 `session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v1. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 
 ## Fail-Safe und Rejoin
 
 - Studio nutzt defaultmäßig In-Memory-Daten; ein DataStore-Fehler darf den Slice nicht stoppen.
-- Offene Hatch-Rewards werden in `pendingRewards` gepuffert und beim nächsten Join vom Server angewendet.
+- Offene Hatch-Rewards werden in `pendingRewards` gepuffert und beim nächsten Join vom Server angewendet; solange sie offen sind, wird ein Rebirth mit `RewardsPending` abgelehnt.
 - Autosave, `PlayerRemoving` und `BindToClose` verwenden denselben Speichervorgang.
 - Vor produktivem Launch sind DataStore-Retry, Lock-Timeout und Receipt-Idempotenz mit echten Services zu testen.

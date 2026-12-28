@@ -11,6 +11,8 @@ local BossMath = require(Shared.BossMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local TraitConfig = require(Shared.TraitConfig)
 local TraitMath = require(Shared.TraitMath)
+local RebirthConfig = require(Shared.RebirthConfig)
+local RebirthMath = require(Shared.RebirthMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -187,6 +189,10 @@ function HatchPoolService.getTargetInfo()
 	return getTargetInfo()
 end
 
+function HatchPoolService.isCycleInProgress()
+	return boss ~= nil and (boss.active == true or boss.transitioning == true)
+end
+
 local function getStateForPlayer(player)
 	local data = DataManager.getData(player)
 	local target = getTargetInfo()
@@ -212,6 +218,8 @@ local function getStateForPlayer(player)
 		pity = data.pity,
 		totalHatches = data.totalHatches,
 		rebirths = data.rebirths,
+		rebirthDamageMultiplier = RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig),
+		rebirthCoinMultiplier = RebirthMath.getCoinMultiplier(data.rebirths, RebirthConfig),
 		unlockedSlots = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots),
 		caliber = data.cannon.caliber,
 		fireRate = data.cannon.fireRate,
@@ -279,71 +287,83 @@ end
 
 local function finishHatch()
 	local finished = boss
+	finished.transitioning = true
 	finished.active = false
-	local poolResult = HatchMath.calculatePool(finished.participants, GameConfig.Coop)
-	local tierConfig = EggTiers.getTier(poolResult.effectiveTier)
+	local ok, err = pcall(function()
+		local poolResult = HatchMath.calculatePool(finished.participants, GameConfig.Coop)
+		local tierConfig = EggTiers.getTier(poolResult.effectiveTier)
 
-	for _, entry in ipairs(finished.participants) do
-		entry.eligible = entry.damage > 0 or entry.eggId ~= nil
-		if entry.eligible then
-			local userId = tostring(entry.userId)
-			local player = entry.player
-			local pity = entry.pity or 0
-			local luckBonus = 0
-			if player and entry.connected then
-				local data = DataManager.getData(player)
-				pity = data.pity
-				if data.serverLuckUntil > os.time() then
-					luckBonus = 1
+		for _, entry in ipairs(finished.participants) do
+			entry.eligible = entry.damage > 0 or entry.eggId ~= nil
+			if entry.eligible then
+				local userId = tostring(entry.userId)
+				local player = entry.player
+				local pity = entry.pity or 0
+				local luckBonus = 0
+				if player and entry.connected then
+					local data = DataManager.getData(player)
+					pity = data.pity
+					if data.serverLuckUntil > os.time() then
+						luckBonus = 1
+					end
+				end
+				local compensation = poolResult.compensation[userId] or { shards = 0, pity = 0 }
+				local rarity = HatchMath.rollRarity(random:NextNumber() * 100, pity, luckBonus, EggTiers.Rarities, GameConfig.Hatch)
+				local pityAfter = HatchMath.nextPity(pity, rarity, EggTiers.Rarities, GameConfig.Hatch) + compensation.pity
+				local petId = tierConfig.PetIds[random:NextInteger(1, #tierConfig.PetIds)]
+				local trait = TraitConfig.rollTrait(random:NextNumber(), random:NextInteger(1, #TraitConfig.Order))
+				local reward = {
+					cycleId = finished.cycleId,
+					petUid = HttpService:GenerateGUID(false),
+					petId = petId,
+					rarity = rarity,
+					tier = poolResult.effectiveTier,
+					variant = "Normal",
+					trait = trait,
+					acquiredAt = os.time(),
+					compensationShards = compensation.shards,
+					compensationPity = compensation.pity,
+					pityAfter = pityAfter,
+				}
+				if player and entry.connected then
+					grantReward(player, reward)
+					DataManager.updatePlayer(player, function(data)
+						if data.autoRefill and (data.eggs[entry.eggId] or 0) > 0 then
+							entry.free = false
+							data.submittedEggId = entry.eggId
+						end
+					end)
+				else
+					DataManager.queueReward(entry.userId, reward)
 				end
 			end
-			local compensation = poolResult.compensation[userId] or { shards = 0, pity = 0 }
-			local rarity = HatchMath.rollRarity(random:NextNumber() * 100, pity, luckBonus, EggTiers.Rarities, GameConfig.Hatch)
-			local pityAfter = HatchMath.nextPity(pity, rarity, EggTiers.Rarities, GameConfig.Hatch) + compensation.pity
-			local petId = tierConfig.PetIds[random:NextInteger(1, #tierConfig.PetIds)]
-			local trait = TraitConfig.rollTrait(random:NextNumber(), random:NextInteger(1, #TraitConfig.Order))
-			local reward = {
-				cycleId = finished.cycleId,
-				petUid = HttpService:GenerateGUID(false),
-				petId = petId,
-				rarity = rarity,
-				tier = poolResult.effectiveTier,
-				variant = "Normal",
-				trait = trait,
-				acquiredAt = os.time(),
-				compensationShards = compensation.shards,
-				compensationPity = compensation.pity,
-				pityAfter = pityAfter,
-			}
-			if player and entry.connected then
-				grantReward(player, reward)
-				DataManager.updatePlayer(player, function(data)
-					if data.autoRefill and (data.eggs[entry.eggId] or 0) > 0 then
-						entry.free = false
-						data.submittedEggId = entry.eggId
-					end
-				end)
-			else
-				DataManager.queueReward(entry.userId, reward)
-			end
 		end
-	end
-
+	end)
+	finished.transitioning = false
 	broadcastState()
 	task.delay(GameConfig.Boss.HatchCelebrationDuration, function()
-		if boss == finished and not finished.active then
+		if boss == finished and not finished.active and not finished.transitioning then
 			HatchPoolService.startCycle()
 		end
 	end)
+	if not ok then
+		error(err)
+	end
 end
 
 local function handleLayerBreak(player)
 	local brokenLayer = boss.currentLayer
 	local tierConfig = EggTiers.getTier(boss.tier)
-	local coinsAwarded = tierConfig.LayerCoinReward
+	local baseCoins = tierConfig.LayerCoinReward
+	local coinsAwarded = baseCoins
 	DataManager.updatePlayer(player, function(data)
 		local hasGreed = PetCombatMath.hasEquippedTrait(data, "Greed", GameConfig.Slots.MaxSlots)
-		coinsAwarded = math.floor(coinsAwarded * TraitMath.getCoinMultiplier(hasGreed, TraitConfig) + 0.5)
+		coinsAwarded = math.floor(
+			baseCoins
+				* TraitMath.getCoinMultiplier(hasGreed, TraitConfig)
+				* RebirthMath.getCoinMultiplier(data.rebirths, RebirthConfig)
+				+ 0.5
+		)
 		data.coins += coinsAwarded
 		data.shards += tierConfig.LayerShardReward
 	end)
@@ -399,6 +419,8 @@ function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier,
 		boss.weakspotMarkUntil = now + GameConfig.Boss.WeakspotMarkDuration
 	end
 	if applyTeamTraits ~= false then
+		local data = DataManager.getData(player)
+		damage *= RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig)
 		damage *= getShatterMultiplier()
 	end
 	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
@@ -441,6 +463,7 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
 	local layer = boss.layers[layerIndex]
 	local now = os.clock()
 	local baseDamage = stats.DamagePerProjectile
+	baseDamage *= RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig)
 	baseDamage *= BossMath.elementMultiplier(definition.Element, layer.element or "Neutral", GameConfig.Hatch.Elements)
 	baseDamage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
 	if now < boss.weakspotMarkUntil then
@@ -513,7 +536,7 @@ local function countCyclePets(entries)
 end
 
 function HatchPoolService.startCycle()
-	if boss and boss.active then
+	if HatchPoolService.isCycleInProgress() then
 		return
 	end
 	local entries = addFallbackEntries(buildEntries())
@@ -532,6 +555,7 @@ function HatchPoolService.startCycle()
 	boss = {
 		cycleId = cycleCounter,
 		active = true,
+		transitioning = false,
 		tier = poolResult.effectiveTier,
 		layers = layers,
 		layerModels = {},
@@ -562,7 +586,7 @@ function HatchPoolService.submitEgg(player, payload)
 	if not egg then
 		return { ok = false, reason = "UnknownEgg" }
 	end
-	if boss and boss.active then
+	if HatchPoolService.isCycleInProgress() then
 		return { ok = false, reason = "CycleActive" }
 	end
 	local data = DataManager.getData(player)
@@ -579,10 +603,24 @@ function HatchPoolService.submitEgg(player, payload)
 		entry.free = false
 		entry.damage = 0
 	end
-	if not boss or not boss.active then
+	if not HatchPoolService.isCycleInProgress() then
 		HatchPoolService.startCycle()
 	end
 	return { ok = true }
+end
+
+function HatchPoolService.handleRebirth(player)
+	local data = DataManager.getData(player)
+	local entry = pool[player.UserId]
+	if entry then
+		entry.eggId = GameConfig.StarterEggId
+		entry.tier = EggTiers.getEgg(GameConfig.StarterEggId).Tier
+		entry.free = false
+		entry.damage = 0
+		entry.eligible = true
+		entry.pity = data.pity
+	end
+	broadcastState()
 end
 
 local function handleJoin(player)
@@ -599,7 +637,7 @@ local function handleJoin(player)
 	entry.pity = data.pity
 	pool[player.UserId] = entry
 	claimPendingRewards(player)
-	if not boss or not boss.active then
+	if not HatchPoolService.isCycleInProgress() then
 		HatchPoolService.startCycle()
 	else
 		local participating = false

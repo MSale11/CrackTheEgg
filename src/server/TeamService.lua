@@ -132,6 +132,39 @@ function TeamService.getFusionPrompt()
 	return fusionStation:FindFirstChild("FusionPrompt", true)
 end
 
+local function ensureRebirthStation()
+	local root = ensureWorld()
+	local rebirthStation = root:FindFirstChild("RebirthStation")
+	if not rebirthStation then
+		rebirthStation = AssetFactory.createRebirthStation()
+		local position = GameConfig.RebirthStation.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		rebirthStation.Parent = root
+		rebirthStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+	end
+	local rebirthPrompt = rebirthStation:FindFirstChild("RebirthPrompt", true)
+	if not rebirthPrompt then
+		rebirthPrompt = Instance.new("ProximityPrompt")
+		rebirthPrompt.Name = "RebirthPrompt"
+		rebirthPrompt.ActionText = "Rebirth öffnen"
+		rebirthPrompt.ObjectText = "Reset gegen permanenten Bonus"
+		rebirthPrompt.KeyboardKeyCode = Enum.KeyCode.E
+		rebirthPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		rebirthPrompt.ClickablePrompt = true
+		rebirthPrompt.HoldDuration = 0
+		rebirthPrompt.MaxActivationDistance = GameConfig.RebirthStation.PromptDistance
+		rebirthPrompt.RequiresLineOfSight = false
+		rebirthPrompt.Enabled = true
+		rebirthPrompt.Parent = rebirthStation:FindFirstChild("RebirthConsole", true) or rebirthStation.PrimaryPart
+	end
+	return rebirthStation
+end
+
+function TeamService.getRebirthPrompt()
+	local rebirthStation = ensureRebirthStation()
+	return rebirthStation:FindFirstChild("RebirthPrompt", true)
+end
+
 function TeamService.getStationModels()
 	local models = {}
 	for _, station in pairs(stations) do
@@ -318,6 +351,21 @@ local function restorePetVisuals(player, station)
 			spawnPetVisual(station, index, pet)
 		end
 	end
+end
+
+function TeamService.refreshAfterRebirth(player)
+	local station = stations[player.UserId] or TeamService.createStation(player)
+	local visuals = {}
+	for _, descendant in ipairs(station.model:GetDescendants()) do
+		if descendant:GetAttribute("PetUid") ~= nil then
+			table.insert(visuals, descendant)
+		end
+	end
+	for _, visual in ipairs(visuals) do
+		visual:Destroy()
+	end
+	updateSlotAttributes(player, station)
+	broadcastInventory(player)
 end
 
 local function onSeatOccupantChanged(userId)

@@ -35,10 +35,19 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 
 ### CH-023 — Rebirths
 
-- [ ] Reset-Umfang festlegen: Coins, Shards, Gems, Pets, Varianten, Equipment, Sockel, Kanonen-Level, Pity und Receipts einzeln auflisten.
-- [ ] Voraussetzung, Belohnung und dauerhafte Boni festlegen; vorhandene `rebirths`- und Slot-Anforderungen allein definieren noch kein vollständiges Rebirth-System.
-- [ ] Rebirth-Schutz gegen doppelte Requests und die Behandlung laufender Ei-Zyklen festlegen.
-- [ ] Erst danach Server-Remote, UI, Persistenz und Tests implementieren.
+- [x] Owner-freigegebene Regeln in `docs/rebirth_v1.md` festlegen: `10 × (rebirths + 1)` lebenslange Hatches, `500 × (rebirths + 1)` Coins und maximal zehn Rebirths.
+- [x] Reset-Umfang ausdrücklich festlegen: Coins, alle Pets/Varianten/Traits, Equipment, Kanonen-Level/Auto-Feuer und Eier zurücksetzen; Sockel, Shards, Gems, lebenslange Hatches, Tierrekord, Pity, Consumables, Server-Luck und Receipts erhalten.
+- [x] Permanente Boni umsetzen: `1 + 0.10 × min(rebirths, 10)` für Kanonen-/Pet-Schaden und `1 + 0.05 × min(rebirths, 10)` für Layer-Coins, multiplikativ mit Traits und ohne Receipt-Schadensbonus.
+- [x] `RebirthMath.getStatus` und `applyRebirth` als seiteneffektfreie Shared-Logik für Anforderungen, Cap, Gründe, Reset und Behalten-Werte implementieren.
+- [x] Rebirth nur zwischen Zyklen und ohne `pendingRewards`; aktive Kampf-/Reward-Mutation ist gesperrt, die Celebration nach der Reward-Verteilung bildet das nutzbare Fenster vor dem automatischen Zyklusstart.
+- [x] `RebirthService` prüft Payload und Stationsnähe, verwendet eine In-Flight-Sperre und validiert die Mutation erneut innerhalb von `DataManager.updatePlayer`.
+- [x] Erfolg setzt den Pool-Eintrag zurück, entfernt eigene Pet-Visuals, aktualisiert Inventar/State und verwendet den vorhandenen DataStore-Save-Prozess; Schema v1 bleibt unverändert.
+- [x] Native Rebirth-Station bei X = −145 / Z = 40 mit E-/Gamepad-X-/Touch-Prompt und dokumentierten Ankern ergänzen.
+- [x] `RebirthStationUI` mit Status, Boni, Reset-/Behalten-Listen und Zwei-Klick-Bestätigung über den zentralen `MenuInputClient` ergänzen.
+- [x] Slots 4–6 akzeptieren ihre Hatch-Meilensteine oder Rebirth 1 als echte Alternative; der Marktplatz zeigt alle Sockel 2–10.
+- [x] Sieben Rebirth-Tests und ein Slot-Alternativtest decken Formeln, Cap, Gründe, Reset-Umfang, Doppelrequest, Zyklus-Schutz, ungültige Daten und beide Slot-Wege ab.
+- [ ] Studio-Playtest: Station und kurzen Zwischenzyklus erreichen, Statuswechsel abwarten, zwei Klicks bestätigen, Reset/Boni/Slot-Alternativen sowie Maus/Kamera/WASD und Gamepad/Touch prüfen.
+- [ ] Echter DataStore-/Rejoin- und Co-op-Test für Reset, erhaltene Werte, Receipts und gleichzeitige Requests.
 
 ### CH-024 — Pet-Index
 
@@ -158,3 +167,13 @@ GDD-Referenz: Sprint 4 „Progression & Synergien: Fusion (Shiny/Void), Traits, 
 - [x] Statische Modal-Prüfung: Blocker-Layer 35, vollflächiger aktiver Blocker, vier Property-Listener, Listener-Trennung vor Snapshot-Restore, kein Frame-Loop sowie Diagnose-Logs in der gebauten Place.
 - [x] Bestehende Layout- und Interaktionsprüfungen weiterhin erfolgreich.
 - [ ] Roblox-Studio-Test mit echtem Mausverhalten und Output-Protokoll; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-023
+
+- [x] 80 Standalone-Tests mit der Luau-CLI, davon sieben neue `RebirthMath`-Tests und ein neuer Slot-Alternativtest.
+- [x] Luau-Syntaxcheck für 49 Source-/Testdateien, Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx` und `git diff --check`.
+- [x] 136 Requires in Source/Tests auflösbar, davon 54 skriptrelative Requires; 9 Client-Module und 8 direkte Client-Init-Requires; gebaute Place 443.691 Bytes.
+- [x] Rebirth-Static-Check: drei Remotes, atomare Mutation, In-Flight-/Distanz-Schutz, Receipt-Ausnahme, multiplikative Kanonen-/Pet-/Coin-Boni mit einmaliger Rundung, Zyklus-Schutz und Zwei-Klick-UI ohne modalen Bypass.
+- [x] Rechnerische Layout-Prüfung: Rebirth-Eckenradius 162,46 Studs auf der 180-Studs-Hauptplattform, 258,75 Studs Abstand zum Fusionslab und 17,49 Studs Abstand zur Pet-Formation; bestehende Layout-, Interaktions- und Modal-Prüfungen bleiben erfolgreich.
+- [x] Secret-Scan über alle 23 geänderten/neuen Dateien ohne Befund.
+- [ ] Roblox-Studio-, UI-, echter DataStore- und Mehrspieler-Test; in der Linux-Sandbox nicht verfügbar.

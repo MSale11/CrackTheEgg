@@ -330,6 +330,38 @@ function AssetFactory.createFusionStation()
 	return model
 end
 
+function AssetFactory.createRebirthStation()
+	local model = Instance.new("Model")
+	model.Name = "RebirthStation"
+	model:SetAttribute("StationType", "Rebirth")
+	local base = block(model, "RebirthStationBase", Vector3.new(18, 0.6, 16), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
+	ring(model, 6.5, 0.72, 24, 0.22, C.Gold)
+	cylinder(model, "RebirthCore", Vector3.new(3.2, 3.2, 3.2), CFrame.new(0, 2.25, 1.5), C.Purple, Enum.Material.Neon, 0.2, false)
+	ball(model, "RebirthCoreGlow", Vector3.new(1.5, 1.5, 1.5), Vector3.new(0, 4.35, 1.5), C.Gold, Enum.Material.Neon, 0.1)
+	block(model, "RebirthConsole", Vector3.new(7, 2.2, 1.8), Vector3.new(0, 1.7, -5.5), C.Blue, Enum.Material.Metal, 0, true)
+	block(model, "RebirthConsoleScreen", Vector3.new(6.1, 1.25, 0.18), Vector3.new(0, 2, -6.45), C.Gold, Enum.Material.Neon)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "RebirthSignPost", Vector3.new(0.3, 4.5, 0.3), Vector3.new(side * 5.5, 3.05, -5.5), C.Gold, Enum.Material.Metal)
+	end
+	local sign = block(model, "RebirthSign", Vector3.new(12, 2, 0.35), Vector3.new(0, 5.1, -5.5), C.Navy, Enum.Material.Metal)
+	local signGui = Instance.new("SurfaceGui")
+	signGui.Name = "RebirthSignText"
+	signGui.Face = Enum.NormalId.Front
+	signGui.Parent = sign
+	local signLabel = Instance.new("TextLabel")
+	signLabel.BackgroundTransparency = 1
+	signLabel.Size = UDim2.new(1, 0, 1, 0)
+	signLabel.Font = Enum.Font.GothamBold
+	signLabel.TextScaled = true
+	signLabel.TextWrapped = true
+	signLabel.TextColor3 = C.Gold
+	signLabel.Text = "REBIRTH\nRESET GEGEN PERMANENTEN BONUS"
+	signLabel.Parent = signGui
+	anchor(model, "RebirthStationAnchor", Vector3.new(0, 1.5, -7))
+	model.PrimaryPart = base
+	return model
+end
+
 local function createPlatform(name, radius, topColor, accentColor, material, withSpawn)
 	local thickness = 2
 	local model = Instance.new("Model")

@@ -56,6 +56,11 @@ local GameConfig = {
 		PromptDistance = 8,
 	},
 
+	RebirthStation = {
+		Position = { X = -145, Y = 0, Z = 40 },
+		PromptDistance = 8,
+	},
+
 	PetCombat = {
 		TierDamageStep = 0.15,
 		TickInterval = 0.1,
@@ -121,6 +126,9 @@ local GameConfig = {
 			[6] = 75,
 		},
 		RebirthRequirements = {
+			[4] = 1,
+			[5] = 1,
+			[6] = 1,
 			[7] = 2,
 			[8] = 2,
 			[9] = 4,
