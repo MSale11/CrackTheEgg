@@ -139,7 +139,7 @@ def ring(children, radius, y, count, size, color):
         children.append(block("EnergyNode", (size, size, size), (math.cos(angle) * radius, y, math.sin(angle) * radius), color, "Neon"))
 
 
-def text_label(name, text, color="White", position=None, size=None, scaled=True, wrapped=False, bold=True, align_x="Center", align_y="Center"):
+def text_label(name, text, color="White", position=None, size=None, scaled=True, wrapped=False, bold=True, align_x="Center", align_y="Center", text_size=None, stroke_transparency=0.2):
     properties = {
         "BackgroundTransparency": 1,
         "Font": "GothamBold" if bold else "Gotham",
@@ -150,8 +150,10 @@ def text_label(name, text, color="White", position=None, size=None, scaled=True,
         "TextXAlignment": align_x,
         "TextYAlignment": align_y,
         "TextStrokeColor3": rgb("Navy"),
-        "TextStrokeTransparency": 0.2,
+        "TextStrokeTransparency": stroke_transparency,
     }
+    if text_size is not None:
+        properties["TextSize"] = text_size
     if position is not None:
         properties["Position"] = {"UDim2": [[position[0], position[1]], [position[2], position[3]]]}
     if size is not None:
@@ -159,8 +161,11 @@ def text_label(name, text, color="White", position=None, size=None, scaled=True,
     return instance(name, "TextLabel", properties)
 
 
-def surface_gui(name, labels):
-    return instance(name, "SurfaceGui", {"Face": "Front"}, labels)
+def surface_gui(name, labels, canvas_size=None):
+    properties = {"Face": "Front"}
+    if canvas_size is not None:
+        properties["CanvasSize"] = list(canvas_size)
+    return instance(name, "SurfaceGui", properties, labels)
 
 
 def prompt(name, action, object_text, distance, gamepad=False, clickable=False):
@@ -318,9 +323,9 @@ def index_wall():
     ])
     sign = block("IndexWallSign", (32, 8.5, 0.12), (0, 6.5, 1.02), "Blue", "Neon", 0.25)
     sign["Children"].append(surface_gui("IndexWallSignText", [
-        text_label("IndexWallTitle", "PET INDEX · HATCH COLLECTION", "Gold", (0, 0, 0, 0), (1, 0, 0.2, 0)),
-        text_label("IndexWallProgress", "Sammlung 0 / 0 · Rebirth 0 / 0", "Cyan", (0, 0, 0.82, 0), (1, 0, 0.16, 0)),
-    ]))
+        text_label("IndexWallTitle", "PET INDEX · HATCH COLLECTION", "Gold", (0, 0, 0, 0), (1, 0, 0.2, 0), scaled=False, text_size=48, stroke_transparency=0.15),
+        text_label("IndexWallProgress", "Sammlung 0 / 0 · Rebirth 0 / 0", "Cyan", (0, 0, 0.82, 0), (1, 0, 0.16, 0), scaled=False, text_size=36, stroke_transparency=0.15),
+    ], canvas_size=(1024, 256)))
     children.append(sign)
     column_count = min(len(ids), 18)
     row_count = math.ceil(len(ids) / column_count)
