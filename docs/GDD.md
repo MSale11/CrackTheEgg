@@ -131,6 +131,12 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 11. **Element-Dreieck:** Pyro > Cryo > Volt > Pyro (1.35×); Neutral/Void konstant 1.0×.
 12. **Animal-Lootpols:** Die 42 Tierarten aus dem Owner-bereitgestellten Animals-Export werden anhand ihres Bounding-Volumes aufsteigend auf die acht Eier verteilt: fünf Arten pro Tier 1–7 und sieben große Arten in Tier 8. Die Pools sind disjunkt. Die sechs Rarities bleiben pro Hatch-Instanz erhalten und wählen zusätzlich die Optik Base/Gold/Diamond/Rainbow. Die elf bisherigen Pup-Pets bleiben nur als Legacy-Bestand für vorhandene Inventare erhalten und droppen nicht mehr.
 
+### 8.1 Fusionslab-Auto-Auswahl
+
+1. **Auto-Fill-Button:** `AutoFillFusion` befüllt die drei Fusions-Vorschau-Slots mit der ersten vollständig kombierbaren Gruppe in Inventar-Reihenfolge. Die Aktion ersetzt nur die aktuelle Auswahl und löst keine Fusion und keinen Remote-Call aus.
+2. **Gleiche Regeln wie der Server:** Berücksichtigt werden nur nicht ausgerüstete Pets mit bekannter Pet-ID und Rarity, gültigem Trait sowie gleicher Pet-ID, Variante und Trait. Normal → Shiny und Shiny → Void verwenden die konfigurierte Anzahl; Void und ungültige oder doppelte UIDs werden ausgeschlossen.
+3. **Deaktiviert ohne Kombination:** Ohne vollständige Gruppe sowie während des Inventar-Ladens und einer laufenden Fusion ist der Button grau und für Maus/Gamepad deaktiviert. Die eigentliche Fusion bleibt ein separater Klick und wird weiterhin vollständig serverseitig geprüft.
+
 ## 9. Monetarisierung (Idempotent & Fair)
 
 1. **Starter Pack (39 Robux):** Geschütz-Skin + 15 Min. 2x Luck + Start-Pet.
