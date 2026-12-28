@@ -53,7 +53,13 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 
 ### CH-034 — Optionales Join-Intro
 
-- [ ] Den optionalen 1,5-s-Join-Schwenk separat gegen den bestätigten Kamera-/Maus-/Turret-State abstimmen und im Studio abnehmen.
+- [x] Einen 1,5-s-Schwenk vom eigenen `Cannon_Pivot` zum replizierten `Boss_CorePetAnchor` mit Smoothstep, 0,25-s-Einblendung und 0,35-s-Ausblendung implementieren.
+- [x] Ausschließlich additiven `camera.CFrame:Lerp` nach der Standardkamera-Priorität verwenden; keine CameraMode-/CameraType-/CameraSubject-/Maus- oder TimeScale-Schreibzugriffe und kein Scriptable.
+- [x] Bei Tastatur, Maus, Touch, Gamepad, Menü, Sitz, Juice-Effekt, Respawn oder fehlender Kamera sofort abbrechen und die Render-Bindung lösen; nach Abbruch kein Neustart in derselben Client-Session.
+- [x] Eigene Kanonen-/Boss-Anker maximal 3 Sekunden suchen, ohne Anker keinen Kamera-Eingriff ausführen und die Initialisierung über `InitGuard.runOptional` kapseln.
+- [x] Fünf `JoinIntroMath`-Tests einschließlich Maus-Delta-/Thumbstick-Deadzone sowie Timing, Anker, Zustandsschutz und Performance-Regeln in `docs/join_intro_v1.md` dokumentieren.
+- [ ] Studio-Test für Join/Rejoin, natürliche Rückkehr, alle Abbruchpfade und unveränderten Menü-/Turret-/Maus-State.
+- [ ] Desktop-/Mobil-/Gamepad-Sichtprüfung und Performance-Messung mit 1/2/4/8 Spielern.
 
 ## Verifikation CH-030
 
@@ -88,3 +94,14 @@ GDD-Referenz: Sprint 5 „Asset-Polish & Juice“ sowie Welt-Anforderung 3.8. Di
 - [x] Alle bisherigen Interaktions-, Layout-, Modal-, Rebirth-, Pet-Index-, Leaderboard- und Juice-Prüfungen bestanden.
 - [x] Secret-Scan über alle 13 geänderten/neuen Dateien ohne Befund.
 - [ ] Roblox-Studio-Sicht-, Rejoin-/Rebirth- und Performance-Test mit 1/2/4/8 Spielern; in der Linux-Sandbox nicht verfügbar.
+
+## Verifikation CH-034
+
+- [x] 107 Standalone-Tests mit der Luau-CLI, davon fünf neue `JoinIntroMath`-Tests für Kurven, Blend-Endpunkte, Konfigurationen, Abbruchzustände und Blick-Schwellen.
+- [x] Luau-Syntaxcheck für 67 Source-/Testdateien, Rojo-7.8.1-Build nach `/tmp/ColossusHatch.rbxlx`, `git diff --check` und unverändertes `docs/GDD.md`.
+- [x] 192 Requires in Source/Tests auflösbar, davon 80 skriptrelative Requires; 13 Client-Module und 12 direkte Client-Init-Requires; gebaute Place 541.716 Bytes.
+- [x] Intro-Static-Check: 1,5 s Dauer, 0,25/0,35-s-Blending, Kamera-Priorität +20, genau ein additiver CFrame-Lerp sowie Completion-/Anchor-Timeout-Pfade.
+- [x] Zustandsschutz: keine CameraMode-/CameraType-/CameraSubject-/Maus-/TimeScale-Schreibzugriffe, kein Scriptable; Menü-, Sitz-, Juice-, Eingabe-, Look-Deadzone- und Respawn-Abbrüche vorhanden.
+- [x] Alle bisherigen Interaktions-, Layout-, Modal-, Rebirth-, Pet-Index-, Leaderboard-, Juice- und Evolution-Prüfungen bestanden.
+- [x] Secret-Scan über alle 15 geänderten/neuen Dateien ohne Befund.
+- [ ] Roblox-Studio-Join-/Rejoin-, Cross-Platform-Input-, Menü-/Turret-State- und Performance-Test; in der Linux-Sandbox nicht verfügbar.

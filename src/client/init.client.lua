@@ -40,3 +40,8 @@ InitGuard.runOptional("JuiceClient", function()
 	local JuiceClient = require(script.JuiceClient)
 	JuiceClient.init()
 end, warn)
+
+InitGuard.runOptional("JoinIntroClient", function()
+	local JoinIntroClient = require(script.JoinIntroClient)
+	JoinIntroClient.init()
+end, warn)

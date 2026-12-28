@@ -75,6 +75,10 @@ local function renderStepped()
 	end
 end
 
+function JuiceClient.isEffectActive()
+	return shakeStartedAt ~= nil or zoomStartedAt ~= nil
+end
+
 function JuiceClient.init()
 	if initialized then
 		return

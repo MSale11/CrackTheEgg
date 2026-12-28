@@ -1,6 +1,6 @@
 # COLOSSUS HATCH
 
-Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine fadenkreuzgesteuerte Kanone, ein Common Egg mit drei Schalen, Solo-Hatch, Pet-Inventar und Equip/Unequip, automatische Pet-Projektile, die Fusion-Station mit Normal/Shiny/Void, fünf serverseitig vergebene Traits, das owner-freigegebene Rebirth-System mit permanenten Boni, den Pet-Index mit wiederholbaren Beispiel-Meilensteinen, die Damage- und Hatch-Leaderboards, native Layer-Break-/Hatch-Effekte mit dynamischer Schichtbeleuchtung, Caliber-basierte Geschütz-Evolutionen, Co-op-Pool-Mathematik und eine versionierte Datenbasis. Die Präsentation nutzt eine separate Bossbühne, einen 20× skalierten Boss und 5,5× größere Pet-Slots mit automatischen Tooltips.
+Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine fadenkreuzgesteuerte Kanone, ein Common Egg mit drei Schalen, Solo-Hatch, Pet-Inventar und Equip/Unequip, automatische Pet-Projektile, die Fusion-Station mit Normal/Shiny/Void, fünf serverseitig vergebene Traits, das owner-freigegebene Rebirth-System mit permanenten Boni, den Pet-Index mit wiederholbaren Beispiel-Meilensteinen, die Damage- und Hatch-Leaderboards, native Layer-Break-/Hatch-Effekte mit dynamischer Schichtbeleuchtung, Caliber-basierte Geschütz-Evolutionen, additiven Join-Intro-Kameraschwenk, Co-op-Pool-Mathematik und eine versionierte Datenbasis. Die Präsentation nutzt eine separate Bossbühne, einen 20× skalierten Boss und 5,5× größere Pet-Slots mit automatischen Tooltips.
 
 ## Start mit Roblox Studio
 
@@ -75,11 +75,15 @@ Die passive Tafelstation bei **Z = −90** zeigt drei serverseitig berechnete Ra
 
 ### Layer-Break- und Hatch-Juice
 
-Gebrochene Schalen erzeugen jetzt native Debris-Bursts mit 0,15 Sekunden Debris-Hitstop und anschließendem Trümmerflug. Ein additiver Kamera-Shake und ein kurzer Hatch-Zoom verändern keine Kamera- oder Maus-Properties; geöffnete Menüs verwerfen laufende Effekte. Der Hatch erhält einen Lichtstrahl und persönliche, schwebende Pet-Projektionen nur für aktuelle Online-Teilnehmer – offline abgeholte Rewards lösen keine nachträgliche Celebration aus. Neutral, Cryo, Volt, Pyro und Void besitzen eigene PointLight-Farben und Helligkeiten. Debris-, Reveal- und Beam-Caps sowie Fail-Safe-Wrapper sind in [`docs/juice_v1.md`](docs/juice_v1.md) dokumentiert. Audio und das optionale Join-Intro bleiben separat offen.
+Gebrochene Schalen erzeugen jetzt native Debris-Bursts mit 0,15 Sekunden Debris-Hitstop und anschließendem Trümmerflug. Ein additiver Kamera-Shake und ein kurzer Hatch-Zoom verändern keine Kamera- oder Maus-Properties; geöffnete Menüs verwerfen laufende Effekte. Der Hatch erhält einen Lichtstrahl und persönliche, schwebende Pet-Projektionen nur für aktuelle Online-Teilnehmer – offline abgeholte Rewards lösen keine nachträgliche Celebration aus. Neutral, Cryo, Volt, Pyro und Void besitzen eigene PointLight-Farben und Helligkeiten. Debris-, Reveal- und Beam-Caps sowie Fail-Safe-Wrapper sind in [`docs/juice_v1.md`](docs/juice_v1.md) dokumentiert. Der Audio-Mix bleibt wegen fehlender Sound-Assets separat offen.
 
 ### Caliber-basierte Geschütz-Evolution
 
 Die Kanonen-Optik verwendet ausschließlich das serverseitige Caliber-Level: **Bronze 1–4, Stahl 5–9, Plasma 10–14 und Void ab 15**. Diese kompakten Schwellen sind eine ausdrückliche Owner-Entscheidung für den Slice, weil das GDD gleichzeitig „alle 10 Stufen“ und ein Caliber-Maxlevel von 15 nennt. Schaden, Kosten und Maxlevel bleiben unverändert. Körperfarbe, Material, Glow, ein wiederverwendeter Muzzle-PointLight und normale Tracer wechseln mit der Stufe; Weakspot-Tracer bleiben rot. Join/Rejoin, Caliber-Käufe und der Rebirth-Reset synchronisieren die Darstellung. Details stehen in [`docs/cannon_evolution_v1.md`](docs/cannon_evolution_v1.md).
+
+### Join-Intro
+
+Beim ersten Client-Start schwenkt eine optionale **1,5-Sekunden-Kamera** vom eigenen `Cannon_Pivot` zum replizierten `Boss_CorePetAnchor`. Das Intro wird nach der Standardkamera ausschließlich additiv über `camera.CFrame:Lerp` eingeblendet und am Ende wieder ausgeblendet. Es schreibt keine Kamera-/Maus-Properties, verwendet kein `Scriptable` und verändert kein `Workspace.TimeScale`. Eigene Eingabe, Maus-/Thumbstick-Bewegung, Menüs, Sitzen, Juice-Effekte oder ein Respawn brechen es sofort ab; nach einem Abbruch startet es in derselben Session nicht erneut. Fehlen die Anker nach drei Sekunden, bleibt die Kamera unangetastet. Details stehen in [`docs/join_intro_v1.md`](docs/join_intro_v1.md).
 
 Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Faktor von **10** und **+25 % pro gültigem ausgerüstetem Pet** berechnet (maximal 80 Pets). Ein Solo-Common-Egg hat damit 2.400 HP ohne Pets und 4.800 HP mit vier Pets. Ausrüstungsänderungen während eines laufenden Zyklus verändern dessen HP-Schwelle erst im nächsten Zyklus.
 
@@ -87,7 +91,7 @@ Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Fa
 
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath`, `FusionMath`, `TraitMath`, `MenuInputMath`, `FormationMath`, `RebirthMath`, `PetIndexMath`, `LeaderboardMath`, `JuiceMath` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 102 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath`, `FusionMath`, `TraitMath`, `MenuInputMath`, `FormationMath`, `RebirthMath`, `PetIndexMath`, `LeaderboardMath`, `JuiceMath`, `JoinIntroMath` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 107 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua
@@ -95,7 +99,7 @@ luau scripts/standalone-tests.lua
 
 ### Startrobustheit
 
-Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGuard.runOptional` kapselt deren Require- und Init-Aufrufe mit `pcall`; ein Fusionsfehler wird mit Modulname und Originalfehler über `warn` protokolliert, ohne HatchPool, Cannon, PetCombat, Main-HUD oder Turret zu blockieren. `TeamService.ensureWorld` erzeugt die Fusionsstation nicht mehr mit, sondern erst `ensureFusionStation` bei der Fusions-Initialisierung. `RebirthClient`, `PetIndexClient`, `LeaderboardClient` und `JuiceClient` verwenden denselben optionalen Client-Guard. Die zwei `InitGuard`-Tests sichern Erfolgsfall, Fehlerisolierung und anschließende Core-Initialisierung ab; das ersetzt keinen Studio-Laufzeittest.
+Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGuard.runOptional` kapselt deren Require- und Init-Aufrufe mit `pcall`; ein Fusionsfehler wird mit Modulname und Originalfehler über `warn` protokolliert, ohne HatchPool, Cannon, PetCombat, Main-HUD oder Turret zu blockieren. `TeamService.ensureWorld` erzeugt die Fusionsstation nicht mehr mit, sondern erst `ensureFusionStation` bei der Fusions-Initialisierung. `RebirthClient`, `PetIndexClient`, `LeaderboardClient`, `JuiceClient` und `JoinIntroClient` verwenden denselben optionalen Client-Guard. Die zwei `InitGuard`-Tests sichern Erfolgsfall, Fehlerisolierung und anschließende Core-Initialisierung ab; das ersetzt keinen Studio-Laufzeittest.
 
 ### GitHub Actions
 
@@ -109,8 +113,9 @@ Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGua
 - `docs/rebirth_v1.md` dokumentiert Anforderungen, Reset, erhaltene Werte, Boni, Zyklus-Schutz und Slot-Alternativen.
 - `docs/pet_index_v1.md` dokumentiert Hatch-Erfassung, Duplikate, Beispiel-Meilensteine, Claims und die Rebirth-Wiederholung.
 - `docs/leaderboards_v1.md` dokumentiert Session-Schaden, persistente Rankings, Tie-Regeln und Aktualisierungsintervalle.
-- `docs/juice_v1.md` dokumentiert Debris, Shake, Hatch-Reveals, Zoom, Schichtbeleuchtung, Caps und offene Audio-/Intro-Punkte.
+- `docs/juice_v1.md` dokumentiert Debris, Shake, Hatch-Reveals, Zoom, Schichtbeleuchtung, Caps und den offenen Audio-Mix.
 - `docs/cannon_evolution_v1.md` dokumentiert die owner-freigegebenen Caliber-Schwellen, Optik-Styles, Aktualisierungspfade und die offene Studio-Abnahme.
+- `docs/join_intro_v1.md` dokumentiert Intro-Timing, Anker, additive Kameraführung, Abbruchregeln und Zustandsschutz.
 - `contracts/` definiert Asset-Anker, Remotes und das DataStore-Schema v1.
 - `src/shared/` enthält seiteneffektfreie Konfiguration und Berechnungsmodule.
 - `src/server/` enthält die server-autoritären Services.
@@ -120,4 +125,4 @@ In Studio wird standardmäßig ein flüchtiger In-Memory-DataStore verwendet. F�
 
 ## Aktueller Scope
 
-Der Vertical Slice, die Kernfunktionen aus Sprint 3 sowie Fusion, Traits, Rebirths und der Pet-Index aus Sprint 4 und die Leaderboards, nativen Layer-Break-/Hatch-Effekte sowie Caliber-basierten Geschütz-Evolutionen aus Sprint 5 sind enthalten, einschließlich Co-op-Pool-Mathematik, zehn Slot-Modellen, Inventar, **Auto-Equip-Best**, **Normal/Shiny/Void-Fusionen**, den fünf Traits, permanenten Rebirth-Boni, wiederholbaren Index-Meilensteinen, Session-/Hatch-Rankings, Debris, Hatch-Reveals, Kamera-Juice, dynamischer Schichtbeleuchtung und vier erreichbaren Kanonen-Optik-Stufen. Finale Assets, Audio-Mix, Join-Intro, Game Passes und Produkt-IDs, alternative Gruppen-/Quest-Freischaltungen, das Fein-Balancing der beispielhaften Index-Belohnungen sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md`, `tasks/sprint-3-team-and-coop.md`, `tasks/sprint-4-progression.md` und `tasks/sprint-5-asset-polish.md`.
+Der Vertical Slice, die Kernfunktionen aus Sprint 3 sowie Fusion, Traits, Rebirths und der Pet-Index aus Sprint 4 und die Leaderboards, nativen Layer-Break-/Hatch-Effekte sowie Caliber-basierten Geschütz-Evolutionen und dem Join-Intro aus Sprint 5 sind enthalten, einschließlich Co-op-Pool-Mathematik, zehn Slot-Modellen, Inventar, **Auto-Equip-Best**, **Normal/Shiny/Void-Fusionen**, den fünf Traits, permanenten Rebirth-Boni, wiederholbaren Index-Meilensteinen, Session-/Hatch-Rankings, Debris, Hatch-Reveals, Kamera-Juice, dynamischer Schichtbeleuchtung, vier erreichbaren Kanonen-Optik-Stufen und dem zustandsgeschützten Join-Intro. Finale Assets, Audio-Mix, Game Passes und Produkt-IDs, alternative Gruppen-/Quest-Freischaltungen, das Fein-Balancing der beispielhaften Index-Belohnungen sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md`, `tasks/sprint-3-team-and-coop.md`, `tasks/sprint-4-progression.md` und `tasks/sprint-5-asset-polish.md`.

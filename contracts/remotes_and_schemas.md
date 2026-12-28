@@ -10,6 +10,8 @@ Solange ein Menü aktiv ist, bindet der Manager **E**, **Esc** und Gamepad **B**
 
 Zusätzlich erzeugt der Manager die eigene Layer `ColossusHatchModalInput` mit `DisplayOrder = 35` und einem vollflächigen, aktiven `ModalInputBlocker`. Sie liegt über Turret HUD (30), aber unter Inventar (40), Einstellungen (45), Marktplatz (50), Fusionslab (55), Rebirth (56) und Pet-Index (57). Property-Listener auf `MouseBehavior`, `MouseIconEnabled`, `CameraMode` und `CameraType` korrigieren externe Änderungen nur solange `activeMenu` gesetzt ist; es gibt keine RenderStepped-/Heartbeat-Schleife. Vor der Snapshot-Rückgabe werden diese Listener getrennt. `[ColossusHatch] Menu opened/closed` und `[ColossusHatch] Modal input corrected` protokollieren die tatsächlichen Werte für die Studio-Diagnose.
 
+`JoinIntroClient` verwendet keinen Remote und verändert keine Payload- oder DataStore-Schemata. Sein 1,5-s-Intro liest ausschließlich vorhandene Welt-Anker und schreibt additiv nur `camera.CFrame` nach der Standardkamera-Priorität. Es überschreibt keine der oben gesicherten Kamera-/Maus-Properties und kein `Workspace.TimeScale`. Ein aktives Menü, ein Sitz, `JuiceClient.isEffectActive()`, eigene Eingabe oder `CharacterAdded` lösen den sofortigen Abbruch und das Unbind aus; `MenuInputClient` und `TurretClient` behalten ihre bestehende Snapshot-Autorität. Details stehen in `docs/join_intro_v1.md`.
+
 ## Client -> Server
 
 ### `FireCannon` — RemoteEvent

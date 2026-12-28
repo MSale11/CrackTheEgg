@@ -46,8 +46,7 @@ Helligkeit und Reichweite stehen pro Element in `JuiceConfig.LayerStyles`. Ein L
 ## Bewusst offene Folgepunkte
 
 - **Audio-Mix:** `assets/generated/README.md` bestätigt, dass das Starterpack keine Sounds und keine Roblox-Asset-IDs enthält. Es werden keine stummen oder vorgetäuschten `Sound`-Instanzen erzeugt. Für Schalen-Aufprall, Kristall-Ping, Weakspot-Chime und Hatch-Fanfare werden noch echte Audio-Assets beziehungsweise freigegebene Asset-IDs und Mix-Regeln benötigt.
-- **Join-Intro:** Der optionale 1,5-Sekunden-Intro-Schwenk bleibt getrennt, damit er nicht unabgestimmt in den vom Owner bestätigten Kamera-/Maus-Zustand eingreift.
 
 ## Verifikation
 
-`tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der Gesamtstand umfasst inzwischen 102 Tests einschließlich der drei neuen `CannonConfig`-Evolutionstests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.
+`tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der Gesamtstand umfasst inzwischen 107 Tests einschließlich der drei `CannonConfig`-Evolutionstests und fünf `JoinIntroMath`-Tests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.
