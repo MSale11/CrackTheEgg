@@ -106,7 +106,6 @@ local function firePlayerPets(player, data, target, now)
 		userShots = {}
 		nextShots[player.UserId] = userShots
 	end
-	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
 	local seen = {}
 	for slotIndex, petUid in pairs(data.slots.equipped) do
 		local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
@@ -115,7 +114,7 @@ local function firePlayerPets(player, data, target, now)
 		local stats = pet and PetCombatMath.calculateStats(pet, definition, GameConfig, TraitConfig) or nil
 		if
 			index
-			and index <= unlocked
+			and PetCombatMath.isSlotUnlocked(data, index, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 			and stats
 			and definition
 			and not seen[petUid]

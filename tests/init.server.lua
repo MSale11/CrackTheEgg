@@ -31,6 +31,8 @@ local JoinIntroMath = require(Shared.JoinIntroMath)
 local CrossPlatformMath = require(Shared.CrossPlatformMath)
 local EffectPoolMath = require(Shared.EffectPoolMath)
 local TelemetryMath = require(Shared.TelemetryMath)
+local MonetizationConfig = require(Shared.MonetizationConfig)
+local MonetizationMath = require(Shared.MonetizationMath)
 local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
 local BossMathSpec = require(script:WaitForChild("BossMath.spec"))
 local CannonConfigSpec = require(script:WaitForChild("CannonConfig.spec"))
@@ -49,6 +51,7 @@ local JoinIntroMathSpec = require(script:WaitForChild("JoinIntroMath.spec"))
 local CrossPlatformMathSpec = require(script:WaitForChild("CrossPlatformMath.spec"))
 local EffectPoolMathSpec = require(script:WaitForChild("EffectPoolMath.spec"))
 local TelemetryMathSpec = require(script:WaitForChild("TelemetryMath.spec"))
+local MonetizationMathSpec = require(script:WaitForChild("MonetizationMath.spec"))
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
@@ -69,6 +72,7 @@ local suites = {
 	{ name = "CrossPlatformMath", tests = CrossPlatformMathSpec.run(CrossPlatformMath, GameConfig) },
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
 	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
+	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
 }
 
 local total = 0

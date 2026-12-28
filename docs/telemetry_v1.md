@@ -31,7 +31,7 @@ Der typische FTUE-Pfad ist **Join → Ei bereit → erster Cannon-Schuss → ers
 | `ftue_completed` | `[HatchPool]` | Neue Spieler nach erstem Hatch und erstem Slot; `elapsedSeconds`, `withinTarget`, Funnel-Fortschritt |
 | `ftue_incomplete` | `[HatchPool]` | Neuer Spieler verlässt vor Completion; `elapsedSeconds`, `nextEvent`, Funnel-Fortschritt |
 
-Es gibt bewusst kein Event für jeden Cannon- oder Pet-Schuss. Dadurch bleibt die lokale Log-Menge trotz automatischer Pet-Projektile begrenzt. Offline nachgereichte Rewards erzeugen kein `hatch_completed` und kein `first_hatch`; sie werden erst beim aktuellen Online-Hatch über `presentReveal = true` erfasst.
+Es gibt bewusst kein Event für jeden Cannon- oder Pet-Schuss. Dadurch bleibt die lokale Log-Menge trotz automatischer Pet-Projektile begrenzt. Offline nachgereichte Rewards erzeugen weder beim Hatch noch beim späteren Join ein `hatch_completed` oder `first_hatch`; erfasst werden nur aktuelle Online-Hatches über `presentReveal = true`. Auto-Hatch überspringt ausschließlich das persönliche Juice-Reveal und verändert diese Online-Telemetry nicht.
 
 ## FTUE-Auswertung
 
@@ -43,10 +43,10 @@ Es gibt bewusst kein Event für jeden Cannon- oder Pet-Schuss. Dadurch bleibt di
 - First-Events werden erst nach erfolgreicher Ausgabe als gesehen markiert. Ein fehlgeschlagener Log kann beim nächsten tatsächlichen Ereignis erneut versucht werden.
 - `TelemetryService` benötigt weder `DataManager` noch `TeamService` oder `HatchPoolService` und vermeidet so Require-Zyklen. Es gibt keine HTTP-GET/POST-/RequestAsync-/WebSocket-Aufrufe.
 - Es werden keine DisplayNames, Receipt-IDs, Tokens, Cookies, Secrets oder externen Anbieter-Konfigurationen gespeichert. Die pseudonyme `userId` ist für die lokale Funnel-Zuordnung erforderlich.
-- Es gibt keine neuen Remotes, Payload- oder DataStore-Felder. Die Auswertung liegt ausschließlich in der Server-Konsole beziehungsweise im Operator-Log.
+- Telemetry selbst ergänzt keine Remotes, Payload- oder DataStore-Felder. Die separat dokumentierten Monetarisierungs-Remotes und Datenfelder sind keine Telemetry-Endpunkte. Die Auswertung liegt ausschließlich in der Server-Konsole beziehungsweise im Operator-Log.
 
 ## Verifikation und offene Abnahme
 
-Der aktuelle Stand umfasst **120 bestandene Standalone-Tests**, **77 fehlerfrei kompilierte Luau-Dateien**, **220 auflösbare Requires** (davon 99 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **585.340 Bytes**. Vier `TelemetryMath`-Tests decken Sanitizing, First-Markierung, FTUE-Grenzen und Funnel-Fortschritt ab. Der Static-Check kontrolliert Präfixe, Event-Reihenfolge, Online-only-Hatches, Actual-Formation, Receipt-Pfade, sensitive Felder und das Fehlen externer Aufrufe.
+Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **645.633 Bytes**. Vier `TelemetryMath`-Tests decken Sanitizing, First-Markierung, FTUE-Grenzen und Funnel-Fortschritt ab. Der Static-Check kontrolliert Präfixe, Event-Reihenfolge, Online-only-Hatches, Actual-Formation, Receipt-Pfade, sensitive Felder und das Fehlen externer Aufrufe.
 
 Offen bleiben die Sichtprüfung der JSON-Zeilen in Roblox Studio, ein echter Neuer-Spieler-FTUE innerhalb/außerhalb von 120 Sekunden, Rejoin-Verhalten sowie Log-Volumen und Performance mit 1/2/4/8 Spielern. Ein externer Export ist ausdrücklich nicht Teil dieser Owner-Entscheidung.

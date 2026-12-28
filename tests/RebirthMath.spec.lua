@@ -29,6 +29,14 @@ local function makeData()
 		pity = { CommonEgg = 12 },
 		consumables = { LuckBoost = 2 },
 		serverLuckUntil = 12345,
+		starterPackClaimed = true,
+		starterLuckUntil = 12345,
+		tierShield = 2,
+		pityCharm = 1,
+		monetization = {
+			passes = { TeamSlots = true },
+			passStoreIds = { TeamSlots = 123 },
+		},
 		processedReceipts = { ["receipt-1"] = true },
 		pendingRewards = {},
 		petIndex = {
@@ -111,6 +119,12 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.pity.CommonEgg, 12)
 		assertEqual(data.consumables.LuckBoost, 2)
 		assertEqual(data.serverLuckUntil, 12345)
+		assertEqual(data.starterPackClaimed, true)
+		assertEqual(data.starterLuckUntil, 12345)
+		assertEqual(data.tierShield, 2)
+		assertEqual(data.pityCharm, 1)
+		assertEqual(data.monetization.passes.TeamSlots, true)
+		assertEqual(data.monetization.passStoreIds.TeamSlots, 123)
 		assertEqual(data.processedReceipts["receipt-1"], true)
 		assertEqual(data.petIndex.discovered.StarterPup.hatchCount, 2)
 		assertEqual(data.petIndex.progress.StarterPup, nil)

@@ -38,7 +38,8 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Shards und Gems.
 - `totalHatches` und `highestEggTier`.
 - Pity und Consumables.
-- `serverLuckUntil`.
+- `serverLuckUntil`, `starterPackClaimed` und `starterLuckUntil`.
+- `monetization.passes` und `monetization.passStoreIds` sowie `tierShield` und `pityCharm`.
 - `processedReceipts`.
 - Die persistente Pet-Index-Sammlung `petIndex.discovered` einschließlich `firstAcquiredAt` und `hatchCount`.
 
@@ -53,7 +54,7 @@ Mit `b = min(rebirths, 10)` gilt nach dem Reset:
 - Kanonen- und Pet-Schaden: `1 + 0.10 × b`, maximal **2.0× / +100 %**.
 - Layer-Coins: `1 + 0.05 × b`, maximal **1.5× / +50 %**.
 
-Der Bonus wird multiplikativ mit den vorhandenen Trait-Effekten verrechnet. Greed und Rebirth werden bei Layer-Coins gemeinsam angewendet und erst nach beiden Multiplikatoren einmal gerundet. Receipt-Schaden erhält weder Shatter noch den Rebirth-Schadensbonus; die normale Layer-Coin-Formel bleibt davon unberührt.
+Der Bonus wird multiplikativ mit den vorhandenen Trait- und verifizierten Monetarisierungs-Effekten verrechnet. Greed, Rebirth und DoubleCoins werden bei Layer-Coins gemeinsam angewendet und erst nach allen Multiplikatoren einmal gerundet. DoubleDamage multipliziert normale Kanonen-/Pet-Schäden zusätzlich. Receipt-Schaden erhält weder Shatter, Rebirth- noch DoubleDamage-Boni; die normale Layer-Coin-Formel bleibt davon unberührt. Details stehen in `docs/monetization_v1.md`.
 
 ## Zyklus- und Request-Schutz
 
@@ -70,8 +71,9 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebir
 
 - Slots **4–6** akzeptieren jetzt eine echte Alternative: ihr bisheriger Hatch-Meilenstein **10 / 35 / 75** **oder Rebirth 1**.
 - Slots **7/8** bleiben bei Rebirth 2, Slots **9/10** bei Rebirth 4/6.
-- Es darf weiterhin nur `unlocked + 1` freigeschaltet werden. Der Marktplatz zeigt alle Sockel 2–10 und dieselbe serverseitig verwendete Bedingung.
-- Alternative Layer-Break-, Gruppen-, Quest- und Game-Pass-Wege bleiben offen.
+- Für den Gratisweg darf weiterhin nur `unlocked + 1` freigeschaltet werden. Der Marktplatz zeigt alle Sockel 2–10 und dieselbe serverseitig verwendete Bedingung.
+- Ein verifizierter TeamSlots-Pass ergänzt 9/10 in `availableSlots`, ohne `slots.unlocked` oder die Rebirth-Anforderungen des Gratiswegs zu verändern.
+- Alternative Layer-Break-, Gruppen- und Quest-Wege bleiben offen; der Pass-Weg ist in `docs/monetization_v1.md` dokumentiert.
 
 ## Station und Bestätigungsfenster
 

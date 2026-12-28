@@ -25,6 +25,26 @@ local autoEquipInFlight = false
 local initialized = false
 local refreshInventory = nil
 
+local function getAvailableSlots(inventory)
+	if type(inventory.availableSlots) == "table" then
+		return inventory.availableSlots
+	end
+	local slots = {}
+	for slotIndex = 1, tonumber(inventory.unlockedSlots) or 0 do
+		table.insert(slots, slotIndex)
+	end
+	return slots
+end
+
+local function isSlotAvailable(inventory, slotIndex)
+	for _, availableSlot in ipairs(getAvailableSlots(inventory)) do
+		if availableSlot == slotIndex then
+			return true
+		end
+	end
+	return false
+end
+
 local reasonMessages = {
 	UnknownPet = "Pet nicht gefunden",
 	NoFreeSlot = "Kein freier freigeschalteter Slot",
@@ -244,7 +264,10 @@ local function updateUnlockButton()
 	local cost = GameConfig.Slots.UnlockCosts[slotIndex]
 	local milestone = GameConfig.Slots.HatchMilestones[slotIndex]
 	local rebirth = GameConfig.Slots.RebirthRequirements[slotIndex]
-	if cost then
+	local passAvailable = isSlotAvailable(inventory, slotIndex) and slotIndex > inventory.unlockedSlots
+	if passAvailable then
+		unlockButton.Text = string.format("Slot %d: Pass aktiv · Gratis-Fortschritt bleibt optional", slotIndex)
+	elseif cost then
 		unlockButton.Text = string.format("Slot %d: %d Coins freischalten (vorhanden: %d)", slotIndex, cost, inventory.coins)
 	elseif milestone then
 		unlockButton.Text = string.format("Slot %d: %d/%d Hatches", slotIndex, inventory.totalHatches, milestone)
@@ -267,18 +290,20 @@ local function renderInventory()
 		autoEquipButton.Visible = false
 		return
 	end
-	local freeSlots = math.max(0, inventory.unlockedSlots - inventory.equippedCount)
+	local availableSlots = getAvailableSlots(inventory)
+	local freeSlots = math.max(0, #availableSlots - inventory.equippedCount)
 	summaryLabel.Text = string.format(
-		"%d Pets | %d ausgerüstet | %d im Inventar | %d freie Slots | %d/%d freigeschaltet",
+		"%d Pets | %d ausgerüstet | %d im Inventar | %d freie Slots | %d verfügbar | %d/%d gratis",
 		#inventory.pets,
 		inventory.equippedCount,
 		inventory.inventoryCount,
 		freeSlots,
+		#availableSlots,
 		inventory.unlockedSlots,
 		inventory.maxSlots
 	)
 	updateUnlockButton()
-	autoEquipButton.Visible = #inventory.pets > 0 and inventory.unlockedSlots > 0
+	autoEquipButton.Visible = #inventory.pets > 0 and #availableSlots > 0
 	local firstAction = nil
 	if #inventory.pets == 0 then
 		local empty = Instance.new("TextLabel")

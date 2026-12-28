@@ -1,3 +1,4 @@
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -27,6 +28,8 @@ local renderMarketplace = nil
 local tabButtons = {}
 local activeTab = "Turret"
 local closeButton = nil
+local latestCatalog = nil
+local catalogInFlight = false
 
 local upgradeDefinitions = {
 	{ id = "Caliber", stateKey = "caliber", displayName = "Kaliber", description = "Erhöht den Schaden pro Schuss." },
@@ -44,6 +47,15 @@ local reasonMessages = {
 	MilestoneRequired = "Noch nicht genug Hatches für diesen Sockel",
 	RebirthRequired = "Die nötige Rebirth-Stufe fehlt",
 	ProgressionRequired = "Für diesen Sockel fehlt noch ein Fortschritt",
+	NotConfigured = "Roblox Store ID fehlt noch; der Server hat keine Kaufanfrage angenommen",
+	ContextRequired = "Dieses Angebot ist nur im passenden Spielkontext verfügbar",
+	AlreadyOwned = "Dieses Angebot ist bereits aktiv",
+	AlreadyClaimed = "Das Starter Pack wurde bereits eingelöst",
+	TooFar = "Gehe näher an den Marktplatz",
+	Cooldown = "Bitte warte einen Moment vor der nächsten Anfrage",
+	PromptInFlight = "Ein Roblox-Kaufdialog ist bereits geöffnet",
+	PromptFailed = "Der Roblox-Kaufdialog konnte nicht geöffnet werden",
+	UnknownOffer = "Unbekanntes Angebot",
 	Unavailable = "Der Kauf ist vorübergehend nicht verfügbar",
 }
 
@@ -166,6 +178,65 @@ local function unlockPetSlot(slotIndex)
 		"Pet-Sockel wird freigeschaltet ...",
 		string.format("Pet-Sockel %d erfolgreich freigeschaltet.", slotIndex)
 	)
+end
+
+local function applyCatalog(catalog)
+	if type(catalog) ~= "table" or type(catalog.offers) ~= "table" then
+		return
+	end
+	latestCatalog = catalog
+	if panel and panel.Visible and activeTab == "Offers" then
+		renderMarketplace()
+	end
+end
+
+local function refreshCatalog(refreshOwnership)
+	if catalogInFlight then
+		return
+	end
+	catalogInFlight = true
+	task.spawn(function()
+		local remoteName = if refreshOwnership == true then "RefreshMonetization" else "RequestMonetizationCatalog"
+		local ok, response = pcall(function()
+			return Remotes.waitFor(remoteName):InvokeServer({})
+		end)
+		catalogInFlight = false
+		if not ok then
+			setStatus("Katalog nicht erreichbar: " .. tostring(response))
+			return
+		end
+		if not response or not response.ok then
+			local reason = response and response.reason or "Unavailable"
+			setStatus(reasonMessages[reason] or tostring(reason))
+			return
+		end
+		applyCatalog(response)
+	end)
+end
+
+local function promptMonetizationOffer(offerId)
+	if purchaseInFlight then
+		return
+	end
+	purchaseInFlight = true
+	setStatus("Roblox-Kaufdialog wird geöffnet ...")
+	task.spawn(function()
+		local ok, response = pcall(function()
+			return Remotes.waitFor("PromptMonetizationPurchase"):InvokeServer({ offerId = offerId })
+		end)
+		purchaseInFlight = false
+		if not ok then
+			setStatus("Verbindungsfehler: " .. tostring(response))
+		elseif not response or not response.ok then
+			local reason = response and response.reason or "Unavailable"
+			setStatus(reasonMessages[reason] or tostring(reason))
+		elseif response.prompted == true then
+			setStatus("Kaufdialog angefordert. Der Kauf ist erst nach der Store-Bestätigung aktiv.")
+		end
+		if renderMarketplace then
+			renderMarketplace()
+		end
+	end)
 end
 
 local function createTextLabel(parent, name, text, position, size, textSize, font, color)
@@ -307,6 +378,65 @@ local function createUpgradeRow(parent, definition, index)
 	end)
 end
 
+local function createOfferRow(parent, offer, index)
+	local canBuy = offer.configured == true and offer.available == true and not purchaseInFlight
+	local accent = if canBuy then Color3.fromRGB(52, 211, 153) elseif offer.owned then Color3.fromRGB(39, 229, 242) else Color3.fromRGB(100, 116, 139)
+	local row = Instance.new("Frame")
+	row.Name = "Offer_" .. tostring(offer.id)
+	row.Size = UDim2.new(1, -8, 0, 116)
+	row.BackgroundColor3 = if index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
+	row.BackgroundTransparency = 0.1
+	row.BorderSizePixel = 0
+	row.LayoutOrder = index
+	row.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = row
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = accent
+	stroke.Transparency = 0.4
+	stroke.Parent = row
+	local title = if offer.kind == "Pass" then "GAME PASS" else "DEV PRODUCT"
+	createTextLabel(row, "Name", string.format("%s  |  %s", offer.name, title), UDim2.new(0, 12, 0, 7), UDim2.new(1, -160, 0, 25), 16, Enum.Font.GothamBold, Color3.fromRGB(255, 255, 255))
+	createTextLabel(row, "Description", offer.description, UDim2.new(0, 12, 0, 34), UDim2.new(1, -160, 0, 34), 12, Enum.Font.Gotham, Color3.fromRGB(203, 213, 225))
+	local statusText = reasonMessages[offer.reason] or tostring(offer.reason or "Nicht verfügbar")
+	if not offer.configured then
+		statusText = "Store ID 0 · ID FEHLT · NotConfigured"
+	elseif offer.owned then
+		statusText = "Status: bereits aktiv"
+	elseif offer.available then
+		statusText = "Status: Server prüft Kontext und Receipt"
+	end
+	if offer.count ~= nil then
+		statusText = statusText .. string.format("  |  Bestand: %d", offer.count)
+	end
+	createTextLabel(row, "Value", statusText, UDim2.new(0, 12, 0, 70), UDim2.new(1, -160, 0, 22), 12, Enum.Font.GothamBold, accent)
+	local priceText = if offer.priceRobux then string.format("%d Robux", offer.priceRobux) else "Preis im Roblox Store"
+	createTextLabel(row, "Cost", priceText, UDim2.new(0, 12, 0, 93), UDim2.new(1, -160, 0, 18), 11, Enum.Font.Gotham, Color3.fromRGB(247, 200, 67))
+	local button = Instance.new("TextButton")
+	button.Name = "BuyOffer_" .. tostring(offer.id)
+	button.AnchorPoint = Vector2.new(1, 0.5)
+	button.Position = UDim2.new(1, -12, 0.5, 0)
+	button.Size = UDim2.new(0, 128, 0, 42)
+	button.BackgroundColor3 = if canBuy then Color3.fromRGB(34, 197, 94) else Color3.fromRGB(100, 116, 139)
+	button.TextColor3 = Color3.fromRGB(255, 255, 255)
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 12
+	button.Text = if not offer.configured then "ID FEHLT" elseif offer.owned then "AKTIV" elseif not offer.available then "GESPERRT" else "KAUFEN"
+	button.Active = canBuy
+	button.Selectable = canBuy
+	button.AutoButtonColor = canBuy
+	button.Parent = row
+	local buttonCorner = Instance.new("UICorner")
+	buttonCorner.CornerRadius = UDim.new(0, 8)
+	buttonCorner.Parent = button
+	button.Activated:Connect(function()
+		if canBuy then
+			promptMonetizationOffer(offer.id)
+		end
+	end)
+end
+
 local function updateTabButtons()
 	for tab, button in pairs(tabButtons) do
 		local selected = tab == activeTab
@@ -325,7 +455,10 @@ local function setActiveTab(tab)
 	end
 	activeTab = tab
 	list.CanvasPosition = Vector2.zero
-	setStatus(if tab == "PetSlots" then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth." else "Wähle ein Turret-Upgrade.")
+	setStatus(if tab == "PetSlots" then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth." elseif tab == "Offers" then "Store-Angebote werden ausschließlich vom Server freigegeben." else "Wähle ein Turret-Upgrade.")
+	if tab == "Offers" then
+		refreshCatalog(false)
+	end
 	updateTabButtons()
 	if renderMarketplace then
 		renderMarketplace()
@@ -336,7 +469,7 @@ local function createTabButton(parent, tab, text, position)
 	local button = Instance.new("TextButton")
 	button.Name = "Tab_" .. tab
 	button.Position = position
-	button.Size = UDim2.new(0.5, -24, 0, 34)
+	button.Size = UDim2.new(1 / 3, -20, 0, 34)
 	button.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
 	button.BorderSizePixel = 0
 	button.Font = Enum.Font.GothamBold
@@ -358,20 +491,36 @@ local function createTabButton(parent, tab, text, position)
 	return button
 end
 
+local function isSlotAvailable(slotIndex)
+	if type(latestState.availableSlots) == "table" then
+		for _, availableSlot in ipairs(latestState.availableSlots) do
+			if availableSlot == slotIndex then
+				return true
+			end
+		end
+		return false
+	end
+	return slotIndex <= (tonumber(latestState.unlockedSlots) or 0)
+end
+
 local function createPetSlotRow(parent, slotIndex, index)
 	local unlockedSlots = math.clamp(math.floor(tonumber(latestState.unlockedSlots) or 0), 0, GameConfig.Slots.MaxSlots)
-	local unlocked = slotIndex <= unlockedSlots
+	local unlocked = isSlotAvailable(slotIndex)
 	local evaluation = PetCombatMath.evaluateSlotUnlock({
 		coins = latestState.coins,
 		totalHatches = latestState.totalHatches,
 		rebirths = latestState.rebirths,
 		slots = { unlocked = unlockedSlots },
+		monetization = { passes = { TeamSlots = unlocked and slotIndex > unlockedSlots } },
 	}, slotIndex, GameConfig)
 	local cost = GameConfig.Slots.UnlockCosts[slotIndex]
+	local passProgress = unlocked and evaluation.ok and evaluation.passUnlocked == true
 	local canBuy = evaluation.ok and not purchaseInFlight
 	local accent = if unlocked then Color3.fromRGB(52, 211, 153) elseif evaluation.ok then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246)
 	local statusText = nil
-	if unlocked then
+	if passProgress then
+		statusText = "Status: Pass aktiv · Gratis-Fortschritt ohne weitere Coins bestätigen"
+	elseif unlocked then
 		statusText = "Status: Freigeschaltet und bereit für ein Pet"
 	elseif evaluation.ok then
 		statusText = "Status: Nächster Sockel · jetzt freischaltbar"
@@ -384,7 +533,7 @@ local function createPetSlotRow(parent, slotIndex, index)
 	else
 		statusText = reasonMessages[evaluation.reason] or "Freischaltung derzeit nicht verfügbar"
 	end
-	local buttonText = if unlocked then "AKTIV" elseif evaluation.ok then "FREISCHALTEN" elseif evaluation.reason == "NotEnoughCoins" then "ZU TEUER" elseif evaluation.reason == "InvalidSlot" then "GESPERRT" else "FORTSCHRITT"
+	local buttonText = if passProgress then "FORTSCHRITT" elseif unlocked then "AKTIV" elseif evaluation.ok then "FREISCHALTEN" elseif evaluation.reason == "NotEnoughCoins" then "ZU TEUER" elseif evaluation.reason == "InvalidSlot" then "GESPERRT" else "FORTSCHRITT"
 
 	local row = Instance.new("Frame")
 	row.Name = string.format("PetSlot_%02d", slotIndex)
@@ -433,7 +582,7 @@ local function createPetSlotRow(parent, slotIndex, index)
 	createTextLabel(
 		row,
 		"Cost",
-		if unlocked then "Pet im Inventar auf diesen Sockel setzen" elseif cost then string.format("Kosten: %d Coins", cost) else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig),
+		if passProgress then "Gratis-Fortschritt bestätigen · 0 Coins" elseif unlocked then "Pet im Inventar auf diesen Sockel setzen" elseif cost then string.format("Kosten: %d Coins", cost) else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig),
 		UDim2.new(0, 12, 0, 85),
 		UDim2.new(1, -160, 0, 20),
 		12,
@@ -475,6 +624,36 @@ renderMarketplace = function()
 	end
 	clearList()
 	updateTabButtons()
+	if activeTab == "Offers" then
+		local refreshButton = Instance.new("TextButton")
+		refreshButton.Name = "RefreshMonetization"
+		refreshButton.Size = UDim2.new(1, -8, 0, 36)
+		refreshButton.BackgroundColor3 = Color3.fromRGB(29, 78, 216)
+		refreshButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+		refreshButton.Font = Enum.Font.GothamBold
+		refreshButton.TextSize = 13
+		refreshButton.Text = "STATUS AKTUALISIEREN"
+		refreshButton.LayoutOrder = 0
+		refreshButton.Parent = list
+		refreshButton.Activated:Connect(function()
+			refreshCatalog(true)
+		end)
+		if not latestCatalog then
+			local loading = createTextLabel(list, "CatalogLoading", "Katalog wird vom Server geladen ...", UDim2.new(), UDim2.new(1, -8, 0, 48), 14, Enum.Font.Gotham, Color3.fromRGB(203, 213, 225))
+			loading.LayoutOrder = 1
+		else
+			local luckLabel = createTextLabel(list, "LuckStatus", string.format("Luck: Starter %ds · Server %ds · Quellen stapeln nicht", latestCatalog.starterLuckRemaining or 0, latestCatalog.serverLuckRemaining or 0), UDim2.new(), UDim2.new(1, -8, 0, 30), 12, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
+			luckLabel.LayoutOrder = 1
+			local visibleIndex = 1
+			for _, offer in ipairs(latestCatalog.offers) do
+				if offer.visible ~= false then
+					visibleIndex += 1
+					createOfferRow(list, offer, visibleIndex)
+				end
+			end
+		end
+		return
+	end
 	if not latestState then
 		coinsLabel.Text = "Coins: ..."
 		return
@@ -482,7 +661,8 @@ renderMarketplace = function()
 	coinsLabel.Text = string.format("Coins: %d", latestState.coins)
 	if activeTab == "PetSlots" then
 		local unlockedSlots = math.clamp(math.floor(tonumber(latestState.unlockedSlots) or 0), 0, GameConfig.Slots.MaxSlots)
-		local hintText = if unlockedSlots < 1 then "Sockel 1 kommt nach dem ersten Hatch. Danach kannst du Sockel 2 und 3 hier mit Coins freischalten." else string.format("%d/%d Sockel frei · Sockel 2/3 werden der Reihe nach freigeschaltet.", unlockedSlots, GameConfig.Slots.MaxSlots)
+		local availableCount = if type(latestState.availableSlots) == "table" then #latestState.availableSlots else unlockedSlots
+		local hintText = if availableCount < 1 then "Sockel 1 kommt nach dem ersten Hatch. Danach kannst du Sockel 2 und 3 hier mit Coins freischalten." else string.format("%d/%d Sockel verfügbar · %d gratis erspielt.", availableCount, GameConfig.Slots.MaxSlots, unlockedSlots)
 		local hint = createTextLabel(list, "SlotHint", hintText, UDim2.new(), UDim2.new(1, -8, 0, 38), 13, Enum.Font.Gotham, Color3.fromRGB(148, 163, 184))
 		hint.LayoutOrder = 0
 		hint.TextYAlignment = Enum.TextYAlignment.Center
@@ -519,7 +699,10 @@ local function setOpen(open)
 		panel.Visible = true
 		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
 		GuiService.SelectedObject = closeButton
-		setStatus(if activeTab == "PetSlots" then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth." else "Wähle ein Turret-Upgrade.")
+		setStatus(if activeTab == "PetSlots" then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth." elseif activeTab == "Offers" then "Store-Angebote werden ausschließlich vom Server freigegeben." else "Wähle ein Turret-Upgrade.")
+		if activeTab == "Offers" then
+			refreshCatalog(false)
+		end
 		coinsLabel.Text = "Coins: ..."
 		clearList()
 		updateTabButtons()
@@ -615,8 +798,9 @@ local function createInterface()
 
 	coinsLabel = createTextLabel(panel, "Coins", "Coins: ...", UDim2.new(0, 16, 0, 50), UDim2.new(1, -32, 0, 24), 15, Enum.Font.GothamBold, Color3.fromRGB(247, 200, 67))
 	statusLabel = createTextLabel(panel, "Status", "Wähle ein Turret-Upgrade.", UDim2.new(0, 16, 0, 78), UDim2.new(1, -32, 0, 32), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
-	createTabButton(panel, "Turret", "TURRET-UPGRADES", UDim2.new(0, 16, 0, 114))
-	createTabButton(panel, "PetSlots", "PET-SOCKEL", UDim2.new(0.5, 8, 0, 114))
+	createTabButton(panel, "Turret", "TURRET", UDim2.new(0, 16, 0, 114))
+	createTabButton(panel, "PetSlots", "PET-SOCKEL", UDim2.new(1 / 3, 0, 0, 114))
+	createTabButton(panel, "Offers", "ROBUX & PASSES", UDim2.new(2 / 3, -16, 0, 114))
 	updateTabButtons()
 
 	list = Instance.new("ScrollingFrame")
@@ -638,7 +822,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"2 / E / Esc / B: schließen · Käufe prüft der Server gegen Coins, Reihenfolge und Fortschritt.",
+		"2 / E / Esc / B: schließen · Server prüft Fortschritt, Kontext, Store-ID und Receipts · Prompt ≠ Kauf.",
 		UDim2.new(0, 16, 1, -12),
 		UDim2.new(1, -32, 0, 24),
 		12,
@@ -667,8 +851,41 @@ function MarketplaceClient.init()
 		latestState.totalHatches = inventory.totalHatches
 		latestState.rebirths = inventory.rebirths
 		latestState.unlockedSlots = inventory.unlockedSlots
+		latestState.availableSlots = inventory.availableSlots
 		if panel.Visible then
 			renderMarketplace()
+		end
+	end)
+	Remotes.waitFor("MonetizationPrompt").OnClientEvent:Connect(function(payload)
+		if type(payload) ~= "table" or type(payload.offerId) ~= "string" or (payload.kind ~= "Product" and payload.kind ~= "Pass") then
+			return
+		end
+		local storeId = tonumber(payload.storeId)
+		if not storeId or storeId <= 0 or storeId % 1 ~= 0 then
+			setStatus(reasonMessages.NotConfigured)
+			return
+		end
+		local ok, err = pcall(function()
+			if payload.kind == "Product" then
+				MarketplaceService:PromptProductPurchase(player, storeId)
+			else
+				MarketplaceService:PromptGamePassPurchase(player, storeId)
+			end
+		end)
+		if not ok then
+			warn("[Marketplace] Prompt failed: " .. tostring(err))
+			setStatus(reasonMessages.PromptFailed)
+			return
+		end
+		setStatus("Roblox-Dialog geöffnet. Der Kauf ist erst nach der Store-Bestätigung aktiv.")
+		task.delay(1.1, function()
+			refreshCatalog(true)
+		end)
+	end)
+	Remotes.waitFor("MonetizationChanged").OnClientEvent:Connect(function()
+		task.spawn(refreshMarketplace)
+		if panel.Visible and activeTab == "Offers" then
+			refreshCatalog(false)
 		end
 	end)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)

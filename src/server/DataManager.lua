@@ -56,6 +56,12 @@ local function defaultData()
 		tierShield = 0,
 		pityCharm = 0,
 		serverLuckUntil = 0,
+		starterPackClaimed = false,
+		starterLuckUntil = 0,
+		monetization = {
+			passes = {},
+			passStoreIds = {},
+		},
 		processedReceipts = {},
 		petIndex = {
 			discovered = {},
@@ -85,7 +91,19 @@ local function migrateData(oldData)
 		defaults.eggs = {}
 	end
 	fillMissing(data, defaults)
-	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots)
+	if type(data.monetization) ~= "table" then
+		data.monetization = deepCopy(defaults.monetization)
+	end
+	if type(data.monetization.passes) ~= "table" then
+		data.monetization.passes = {}
+	end
+	if type(data.monetization.passStoreIds) ~= "table" then
+		data.monetization.passStoreIds = {}
+	end
+	if type(data.processedReceipts) ~= "table" then
+		data.processedReceipts = {}
+	end
+	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 	PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
 	data.version = GameConfig.Version
 	return data

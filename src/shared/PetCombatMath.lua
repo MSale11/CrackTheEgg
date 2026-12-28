@@ -20,6 +20,44 @@ function PetCombatMath.normalizeSlotIndex(value, maxSlots)
 	return index
 end
 
+local function hasTeamSlotPass(data)
+	return type(data) == "table"
+	and type(data.monetization) == "table"
+	and type(data.monetization.passes) == "table"
+	and data.monetization.passes.TeamSlots == true
+end
+
+local function isPassSlot(slotIndex, passSlots)
+	for _, candidate in ipairs(passSlots or {}) do
+		if slotIndex == candidate then
+			return true
+		end
+	end
+	return false
+end
+
+function PetCombatMath.isSlotUnlocked(data, slotIndex, maxSlots, passSlots)
+	local index = PetCombatMath.normalizeSlotIndex(slotIndex, maxSlots)
+	if not index or type(data) ~= "table" or type(data.slots) ~= "table" then
+		return false
+	end
+	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, maxSlots)
+	if index <= unlocked then
+		return true
+	end
+	return unlocked >= 1 and hasTeamSlotPass(data) and isPassSlot(index, passSlots)
+end
+
+function PetCombatMath.getAvailableSlots(data, maxSlots, passSlots)
+	local available = {}
+	for slotIndex = 1, maxSlots do
+		if PetCombatMath.isSlotUnlocked(data, slotIndex, maxSlots, passSlots) then
+			table.insert(available, slotIndex)
+		end
+	end
+	return available
+end
+
 function PetCombatMath.getSlotUnlockText(slotIndex, config)
 	local index = PetCombatMath.normalizeSlotIndex(slotIndex, config.Slots.MaxSlots)
 	if not index then
@@ -56,7 +94,8 @@ function PetCombatMath.evaluateSlotUnlock(data, slotIndex, config)
 	local cost = config.Slots.UnlockCosts[index]
 	local milestone = config.Slots.HatchMilestones[index]
 	local rebirthRequirement = config.Slots.RebirthRequirements[index]
-	if cost and (tonumber(data.coins) or 0) < cost then
+	local passUnlocked = PetCombatMath.isSlotUnlocked(data, index, config.Slots.MaxSlots, config.Slots.PassSlots) and index > unlocked
+	if cost and not passUnlocked and (tonumber(data.coins) or 0) < cost then
 		return { ok = false, reason = "NotEnoughCoins", cost = cost }
 	end
 	local milestoneMet = not milestone or (tonumber(data.totalHatches) or 0) >= milestone
@@ -78,7 +117,12 @@ function PetCombatMath.evaluateSlotUnlock(data, slotIndex, config)
 	if not cost and not milestone and not rebirthRequirement then
 		return { ok = false, reason = "ProgressionRequired" }
 	end
-	return { ok = true, slotIndex = index, cost = cost or 0 }
+	return {
+		ok = true,
+		slotIndex = index,
+		cost = if passUnlocked then 0 else cost or 0,
+		passUnlocked = passUnlocked,
+	}
 end
 
 function PetCombatMath.isPetEquipped(data, slotIndex, petUid, maxSlots)
@@ -94,16 +138,20 @@ function PetCombatMath.isPetEquipped(data, slotIndex, petUid, maxSlots)
 	return false
 end
 
-function PetCombatMath.countEquippedPets(data, maxSlots)
+function PetCombatMath.countEquippedPets(data, maxSlots, passSlots)
 	if type(data) ~= "table" or type(data.slots) ~= "table" or type(data.slots.equipped) ~= "table" then
 		return 0
 	end
-	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, maxSlots)
 	local counted = {}
 	local count = 0
 	for slotIndex, petUid in pairs(data.slots.equipped) do
-		local index = PetCombatMath.normalizeSlotIndex(slotIndex, unlocked)
-		if index and not counted[petUid] and PetCombatMath.findPet(data, petUid) then
+		local index = PetCombatMath.normalizeSlotIndex(slotIndex, maxSlots)
+		if
+			index
+			and PetCombatMath.isSlotUnlocked(data, index, maxSlots, passSlots)
+			and not counted[petUid]
+			and PetCombatMath.findPet(data, petUid)
+		then
 			counted[petUid] = true
 			count += 1
 		end
@@ -111,11 +159,10 @@ function PetCombatMath.countEquippedPets(data, maxSlots)
 	return count
 end
 
-function PetCombatMath.countEquippedTraits(data, traitId, maxSlots)
+function PetCombatMath.countEquippedTraits(data, traitId, maxSlots, passSlots)
 	if type(traitId) ~= "string" or type(data) ~= "table" or type(data.slots) ~= "table" or type(data.slots.equipped) ~= "table" then
 		return 0
 	end
-	local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, maxSlots)
 	local counted = {}
 	local count = 0
 	for slotIndex, petUid in pairs(data.slots.equipped) do
@@ -123,7 +170,7 @@ function PetCombatMath.countEquippedTraits(data, traitId, maxSlots)
 		local pet = PetCombatMath.findPet(data, petUid)
 		if
 			index
-			and index <= unlocked
+			and PetCombatMath.isSlotUnlocked(data, index, maxSlots, passSlots)
 			and pet
 			and pet.trait == traitId
 			and not counted[petUid]
@@ -136,11 +183,11 @@ function PetCombatMath.countEquippedTraits(data, traitId, maxSlots)
 	return count
 end
 
-function PetCombatMath.hasEquippedTrait(data, traitId, maxSlots)
-	return PetCombatMath.countEquippedTraits(data, traitId, maxSlots) > 0
+function PetCombatMath.hasEquippedTrait(data, traitId, maxSlots, passSlots)
+	return PetCombatMath.countEquippedTraits(data, traitId, maxSlots, passSlots) > 0
 end
 
-function PetCombatMath.normalizeEquipment(data, maxSlots)
+function PetCombatMath.normalizeEquipment(data, maxSlots, passSlots)
 	if type(data) ~= "table" or type(data.pets) ~= "table" or type(data.slots) ~= "table" then
 		return
 	end
@@ -154,7 +201,7 @@ function PetCombatMath.normalizeEquipment(data, maxSlots)
 	local rawEquipped = if type(data.slots.equipped) == "table" then data.slots.equipped else {}
 	local equipped = {}
 	local used = {}
-	for index = 1, unlocked do
+	for _, index in ipairs(PetCombatMath.getAvailableSlots(data, maxSlots, passSlots)) do
 		local petUid = rawEquipped[index]
 		if petUid == nil then
 			petUid = rawEquipped[tostring(index)]
@@ -242,12 +289,13 @@ function PetCombatMath.buildBestEquipment(data, definitions, config, targetEleme
 	if type(data) == "table" and type(data.slots) == "table" then
 		unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, config.Slots.MaxSlots)
 	end
+	local available = PetCombatMath.getAvailableSlots(data, config.Slots.MaxSlots, config.Slots.PassSlots)
 	local ranked = PetCombatMath.rankPetsForTarget(data, definitions, config, targetElement, elementMultiplier, traitConfig)
 	local equipped = {}
-	for index = 1, math.min(unlocked, #ranked) do
-		equipped[index] = ranked[index].uid
+	for index = 1, math.min(#available, #ranked) do
+		equipped[available[index]] = ranked[index].uid
 	end
-	return equipped, ranked, unlocked
+	return equipped, ranked, unlocked, available
 end
 
 return PetCombatMath

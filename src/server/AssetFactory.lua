@@ -133,6 +133,8 @@ function AssetFactory.getCannonEvolutionColor(stage)
 	return evolutionColor(type(stage) == "table" and stage.GlowColor or nil, C.Cyan)
 end
 
+local ensureCannonLight = nil
+
 function AssetFactory.applyCannonEvolution(model, stage)
 	if not model or type(stage) ~= "table" then
 		return nil
@@ -153,12 +155,7 @@ function AssetFactory.applyCannonEvolution(model, stage)
 	end
 	local muzzleGlow = model:FindFirstChild("MuzzleGlow", true)
 	if muzzleGlow then
-		local light = muzzleGlow:FindFirstChild("CannonEvolutionLight")
-		if not light then
-			light = Instance.new("PointLight")
-			light.Name = "CannonEvolutionLight"
-			light.Parent = muzzleGlow
-		end
+		local light = ensureCannonLight(muzzleGlow)
 		light.Color = glowColor
 		light.Brightness = stage.LightBrightness
 		light.Range = stage.LightRange
@@ -168,6 +165,50 @@ function AssetFactory.applyCannonEvolution(model, stage)
 	model:SetAttribute("CannonEvolutionMinLevel", stage.MinLevel)
 	model:SetAttribute("CannonEvolutionMaxLevel", stage.MaxLevel)
 	return stage
+end
+
+ensureCannonLight = function(muzzleGlow)
+	local light = muzzleGlow:FindFirstChild("CannonEvolutionLight")
+	if not light then
+		light = Instance.new("PointLight")
+		light.Name = "CannonEvolutionLight"
+		light.Parent = muzzleGlow
+	end
+	return light
+end
+
+function AssetFactory.applyCannonSkin(model, skin)
+	if not model then
+		return nil
+	end
+	if type(skin) ~= "table" then
+		model:SetAttribute("CannonSkin", nil)
+		return nil
+	end
+	local bodyColor = evolutionColor(skin.BodyColor, C.Blue)
+	local glowColor = evolutionColor(skin.GlowColor, C.Cyan)
+	local bodyMaterial = Enum.Material[skin.BodyMaterial] or Enum.Material.Metal
+	for _, descendant in ipairs(model:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			if cannonBodyParts[descendant.Name] then
+				descendant.Color = bodyColor
+				descendant.Material = bodyMaterial
+			elseif cannonGlowParts[descendant.Name] then
+				descendant.Color = glowColor
+				descendant.Material = Enum.Material.Neon
+			end
+		end
+	end
+	local muzzleGlow = model:FindFirstChild("MuzzleGlow", true)
+	if muzzleGlow then
+		local light = ensureCannonLight(muzzleGlow)
+		light.Color = glowColor
+		light.Brightness = skin.LightBrightness
+		light.Range = skin.LightRange
+		light.Enabled = true
+	end
+	model:SetAttribute("CannonSkin", skin.Id)
+	return skin
 end
 
 function AssetFactory.createEggShell(layer, scale)

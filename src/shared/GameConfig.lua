@@ -134,6 +134,7 @@ local GameConfig = {
 
 	Slots = {
 		MaxSlots = 10,
+		PassSlots = { 9, 10 },
 		VisualScale = 5.5,
 		PetVisualScale = 0.85 * 5.5,
 		ColumnSpacing = 12,
@@ -171,18 +172,6 @@ local GameConfig = {
 		BindToCloseTimeout = 20,
 	},
 
-	Products = {
-		TierShield = 0,
-		PityCharm = 0,
-		ServerLuckBoost = 0,
-		InstantCoreCrack = 0,
-	},
-
-	ProductEffects = {
-		PityCharmPity = 25,
-		ServerLuckDuration = 900,
-		InstantCoreCrackDamage = 1000000,
-	},
 }
 
 return GameConfig

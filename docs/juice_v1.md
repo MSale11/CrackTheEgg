@@ -22,6 +22,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um die native Slice-Umsetzung von Layer-B
 - `playPetReveal` erzeugt über dem `SubmittedEggAnchor` der eigenen HatchConsole eine neonfarbene, halbtransparente Pet-Projektion. Sie schwebt und rotiert für 3 Sekunden und wird danach zerstört.
 - Maximal **8 persönliche Reveals** sind gleichzeitig aktiv. Die Projektion verwendet 50 % der normalen Pet-Visual-Skalierung und aktualisiert ihre Position alle 0,1 Sekunden.
 - Nur aktuelle, verbundene Hatch-Teilnehmer erhalten eine Projektion und `revealPosition`. Offline-Rewards, die später über `claimPendingRewards` abgeholt werden, erzeugen **keine nachträgliche Celebration und keinen Zoom**.
+- Bei verifiziertem Auto-Hatch wird nur dieses persönliche Juice-Reveal übersprungen. Pet Index, Online-Telemetry, Reward und `HatchResult` bleiben unverändert; die globale Hatch-Celebration läuft weiter.
 
 ## Dynamische Schichtbeleuchtung
 
@@ -53,4 +54,4 @@ Debris-Bursts verwenden jetzt einen Pool aus maximal **8 Models à 10 Fragmenten
 
 ## Verifikation
 
-`tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der Gesamtstand umfasst inzwischen 120 Tests einschließlich der drei `CannonConfig`-Evolutionstests, fünf `JoinIntroMath`-Tests, sechs `CrossPlatformMath`-Tests, drei `EffectPoolMath`-Tests und vier `TelemetryMath`-Tests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.
+`tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der Gesamtstand umfasst inzwischen 131 Tests einschließlich der drei `CannonConfig`-Evolutionstests, fünf `JoinIntroMath`-Tests, sechs `CrossPlatformMath`-Tests, drei `EffectPoolMath`-Tests, vier `TelemetryMath`-Tests und elf `MonetizationMath`-Tests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.

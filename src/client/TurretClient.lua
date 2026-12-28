@@ -297,7 +297,8 @@ local function updateCrosshair()
 		targetLabel.Text = if latestState.active then "Ei anvisieren" else "Kein aktives Ei"
 		return
 	end
-	if latestState.weakspotPosition and (aim - latestState.weakspotPosition).Magnitude <= GameConfig.Boss.WeakspotRadius then
+	local weakspotRadius = tonumber(latestState.weakspotRadius) or GameConfig.Boss.WeakspotRadius
+	if latestState.weakspotPosition and (aim - latestState.weakspotPosition).Magnitude <= weakspotRadius then
 		setCrosshairColor(Color3.fromRGB(248, 113, 113))
 		targetLabel.Text = "WEAKSPOT"
 	else

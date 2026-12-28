@@ -316,7 +316,7 @@ local function createInterface()
 		panel,
 		"KeepPane",
 		"BLEIBT ERHALTEN",
-		"• Freigeschaltete Pet-Sockel\n• Shards und Gems\n• Lebenslange Hatches und Tierrekord\n• Pity und Consumables\n• Server-Luck und Receipts\n• Entdeckte Pet-Index-Sammlung",
+		"• Freigeschaltete Pet-Sockel\n• Shards und Gems\n• Lebenslange Hatches und Tierrekord\n• Pity und Consumables\n• Server-Luck und Receipts\n• Starter-Pack, Pass-Daten und Monetarisierung\n• Entdeckte Pet-Index-Sammlung",
 		UDim2.new(0.5, 6, 0, 154),
 		Color3.fromRGB(52, 211, 153)
 	)

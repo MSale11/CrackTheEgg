@@ -13,6 +13,7 @@ local HatchPoolService = require(script.Parent.HatchPoolService)
 local AssetFactory = require(script.Parent.AssetFactory)
 local EffectPoolService = require(script.Parent.EffectPoolService)
 local TelemetryService = require(script.Parent.TelemetryService)
+local MonetizationService = require(script.Parent.MonetizationService)
 
 local CannonService = {}
 local lastShots = {}
@@ -126,9 +127,11 @@ local function fire(player, payload, automatic)
 	end
 
 	shotHistory[player.UserId] = now
-	local isWeakspot = not automatic and weakspotDistance <= GameConfig.Boss.WeakspotRadius
+	local weakspotRadius = MonetizationService.getWeakspotRadius(player)
+	local isWeakspot = not automatic and weakspotDistance <= weakspotRadius
 	local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
 	local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
+		* MonetizationService.getShellBreakerMultiplier(player)
 	local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)
 	local tracerOk, tracerErr = pcall(spawnTracer, muzzle, payload.aimPosition, isWeakspot, evolutionStage)
 	if not tracerOk then
