@@ -409,6 +409,55 @@ function AssetFactory.createIndexWall(petIds)
 	return model
 end
 
+local function createLeaderboardPanel(model, boardName, title, x, accent)
+	block(model, boardName, Vector3.new(15.2, 12, 0.8), Vector3.new(x, 7.5, 1.5), C.Navy, Enum.Material.Metal)
+	local sign = block(model, boardName .. "Text", Vector3.new(14.4, 11.2, 0.12), Vector3.new(x, 7.5, 1.02), accent, Enum.Material.Neon, 0.1)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = boardName .. "Surface"
+	gui.Face = Enum.NormalId.Front
+	gui.Parent = sign
+	local titleLabel = Instance.new("TextLabel")
+	titleLabel.Name = boardName .. "Title"
+	titleLabel.BackgroundTransparency = 1
+	titleLabel.Position = UDim2.new(0, 0, 0.02, 0)
+	titleLabel.Size = UDim2.new(1, 0, 0.12, 0)
+	titleLabel.Font = Enum.Font.GothamBold
+	titleLabel.TextScaled = true
+	titleLabel.TextColor3 = C.Gold
+	titleLabel.Text = title
+	titleLabel.Parent = gui
+	local listLabel = Instance.new("TextLabel")
+	listLabel.Name = boardName .. "List"
+	listLabel.BackgroundTransparency = 1
+	listLabel.Position = UDim2.new(0.03, 0, 0.16, 0)
+	listLabel.Size = UDim2.new(0.94, 0, 0.8, 0)
+	listLabel.Font = Enum.Font.GothamBold
+	listLabel.TextScaled = true
+	listLabel.TextWrapped = true
+	listLabel.TextXAlignment = Enum.TextXAlignment.Left
+	listLabel.TextYAlignment = Enum.TextYAlignment.Top
+	listLabel.TextColor3 = C.White
+	listLabel.Text = "Noch keine Einträge"
+	listLabel.Parent = gui
+end
+
+function AssetFactory.createLeaderboard()
+	local model = Instance.new("Model")
+	model.Name = "Leaderboard"
+	model:SetAttribute("StationType", "Leaderboard")
+	local base = block(model, "LeaderboardBase", Vector3.new(48, 0.6, 8), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
+	for _, side in ipairs({ -1, 1 }) do
+		block(model, "LeaderboardPost", Vector3.new(0.6, 15, 0.6), Vector3.new(side * 22, 7.5, 1), C.Gold, Enum.Material.Metal)
+	end
+	block(model, "LeaderboardRoof", Vector3.new(48, 0.6, 2), Vector3.new(0, 14, 1), C.Purple, Enum.Material.Metal)
+	createLeaderboardPanel(model, "DamageBoard", "TOP BOSS DAMAGE · SESSION", -16, C.Orange)
+	createLeaderboardPanel(model, "HatchBoard", "TOTAL HATCHES", 0, C.Cyan)
+	createLeaderboardPanel(model, "TierBoard", "HIGHEST EGG TIER", 16, C.Purple)
+	anchor(model, "LeaderboardAnchor", Vector3.new(0, 1.5, -4))
+	model.PrimaryPart = base
+	return model
+end
+
 local function createPlatform(name, radius, topColor, accentColor, material, withSpawn)
 	local thickness = 2
 	local model = Instance.new("Model")

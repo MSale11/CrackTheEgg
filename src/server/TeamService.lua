@@ -204,6 +204,23 @@ function TeamService.getPetIndexPrompt()
 	return indexWall:FindFirstChild("PetIndexPrompt", true)
 end
 
+local function ensureLeaderboard()
+	local root = ensureWorld()
+	local leaderboard = root:FindFirstChild("Leaderboard")
+	if not leaderboard then
+		leaderboard = AssetFactory.createLeaderboard()
+		local position = GameConfig.Leaderboards.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		leaderboard.Parent = root
+		leaderboard:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+	end
+	return leaderboard
+end
+
+function TeamService.getLeaderboard()
+	return ensureLeaderboard()
+end
+
 function TeamService.getStationModels()
 	local models = {}
 	for _, station in pairs(stations) do

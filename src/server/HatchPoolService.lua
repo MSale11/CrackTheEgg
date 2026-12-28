@@ -17,6 +17,7 @@ local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
 local PetIndexService = require(script.Parent.PetIndexService)
+local LeaderboardService = require(script.Parent.LeaderboardService)
 local AssetFactory = require(script.Parent.AssetFactory)
 
 local HatchPoolService = {}
@@ -259,6 +260,7 @@ local function grantReward(player, reward)
 	if not indexResult or not indexResult.ok then
 		error("Invalid hatch index reward: " .. tostring(indexResult and indexResult.reason))
 	end
+	LeaderboardService.notifyChanged()
 	local slot = TeamService.addPet(player, {
 		uid = reward.petUid,
 		petId = reward.petId,
@@ -427,6 +429,7 @@ function HatchPoolService.recordShot(player, baseDamage, shellBreakerMultiplier,
 	local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
 	layer.hp = remaining
 	entry.damage += dealt
+	LeaderboardService.recordDamage(player, dealt)
 	if broken then
 		handleLayerBreak(player)
 	else
@@ -496,6 +499,7 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
 	layer.hp = remaining
 	entry.damage = (entry.damage or 0) + dealt
 	local totalDealt = dealt
+	LeaderboardService.recordDamage(player, dealt)
 	if broken then
 		handleLayerBreak(player)
 		return true, totalDealt
@@ -508,6 +512,7 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
 			targetLayer.hp = secondaryRemaining
 			entry.damage += secondaryDealt
 			totalDealt += secondaryDealt
+			LeaderboardService.recordDamage(player, secondaryDealt)
 			if secondaryBroken then
 				bonus.target.onBreak()
 				return true, totalDealt

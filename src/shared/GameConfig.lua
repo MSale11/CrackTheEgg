@@ -66,6 +66,12 @@ local GameConfig = {
 		PromptDistance = 8,
 	},
 
+	Leaderboards = {
+		Position = { X = 0, Y = 0, Z = -90 },
+		RefreshInterval = 0.5,
+		MaxEntries = 8,
+	},
+
 	PetCombat = {
 		TierDamageStep = 0.15,
 		TickInterval = 0.1,

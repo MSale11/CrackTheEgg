@@ -1,6 +1,6 @@
 # COLOSSUS HATCH
 
-Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine fadenkreuzgesteuerte Kanone, ein Common Egg mit drei Schalen, Solo-Hatch, Pet-Inventar und Equip/Unequip, automatische Pet-Projektile, die Fusion-Station mit Normal/Shiny/Void, fünf serverseitig vergebene Traits, das owner-freigegebene Rebirth-System mit permanenten Boni, den Pet-Index mit wiederholbaren Beispiel-Meilensteinen, Co-op-Pool-Mathematik und eine versionierte Datenbasis. Die Präsentation nutzt eine separate Bossbühne, einen 20× skalierten Boss und 5,5× größere Pet-Slots mit automatischen Tooltips.
+Server-autoritärer Roblox-Vertical-Slice in Luau auf Basis des Master-GDD v1.0. Der Slice umfasst den 0-Pet-Start, eine fadenkreuzgesteuerte Kanone, ein Common Egg mit drei Schalen, Solo-Hatch, Pet-Inventar und Equip/Unequip, automatische Pet-Projektile, die Fusion-Station mit Normal/Shiny/Void, fünf serverseitig vergebene Traits, das owner-freigegebene Rebirth-System mit permanenten Boni, den Pet-Index mit wiederholbaren Beispiel-Meilensteinen, die Damage- und Hatch-Leaderboards, Co-op-Pool-Mathematik und eine versionierte Datenbasis. Die Präsentation nutzt eine separate Bossbühne, einen 20× skalierten Boss und 5,5× größere Pet-Slots mit automatischen Tooltips.
 
 ## Start mit Roblox Studio
 
@@ -69,13 +69,17 @@ Der Rebirth kostet `10 × (rebirths + 1)` lebenslange Hatches und `500 × (rebir
 
 Der Index erfasst Pet-Arten ausschließlich beim berechtigten Boss-Ei-Hatch, auch bei offline nachgereichten Rewards genau einmal. Duplikate bleiben mit eigener UID für Fusionen im Inventar; sie erhöhen den persistenten Hatch-Zähler, aber nicht den Unique-Fortschritt der aktuellen Rebirth-Runde. Die fünf Beispiel-Meilensteine bei **1 / 3 / 5 / 8 / 11** verschiedenen Pets schalten 100 Coins, ein RareEgg, 250 Coins + 100 Shards, ein EpicEgg + 2 Gems sowie 500 Coins + 250 Shards + 5 Gems + ein LegendaryEgg frei. Claims werden an der IndexWall manuell und atomar serverseitig geprüft. Regeln, Datenmodell und die ausdrücklich austauschbaren Beispielwerte stehen in [`docs/pet_index_v1.md`](docs/pet_index_v1.md).
 
+### Leaderboards
+
+Die passive Tafelstation bei **Z = −90** zeigt drei serverseitig berechnete Rankings mit jeweils maximal acht Einträgen: **Top Boss Damage** aus tatsächlich bestätigtem Schaden der aktuellen Server-Session, lebenslange **Total Hatches** und **Highest Egg Tier**. Kanonen-, Pet-, Receipt- und sekundäre Trait-Schäden verwenden dabei ausschließlich den serverseitigen `dealt`-Wert. Session-Schaden bleibt bei Rejoin im selben Server erhalten, wird bei Rebirth nicht gelöscht und beim Serverneustart zurückgesetzt; Hatch- und Tier-Wert bleiben persistent. Änderungen werden alle 0,5 Sekunden gebündelt. Details und Tie-Regeln stehen in [`docs/leaderboards_v1.md`](docs/leaderboards_v1.md).
+
 Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Faktor von **10** und **+25 % pro gültigem ausgerüstetem Pet** berechnet (maximal 80 Pets). Ein Solo-Common-Egg hat damit 2.400 HP ohne Pets und 4.800 HP mit vier Pets. Ausrüstungsänderungen während eines laufenden Zyklus verändern dessen HP-Schwelle erst im nächsten Zyklus.
 
 `SliceDebugClient` behält die Buttons für Sitz, **Submit Common Egg**, **Upgrade Caliber** und **Refresh**. Der Client darf weder Schaden noch Cooldowns, Freischaltungen oder Belohnungen festlegen. Ziel, Distanz, Sichtlinie, Cooldown, Pet-Stats, Slot-Rechte, Schaden und Hatch-Ergebnis werden auf dem Server geprüft bzw. berechnet.
 
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath`, `FusionMath`, `TraitMath`, `MenuInputMath`, `FormationMath`, `RebirthMath`, `PetIndexMath` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 90 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath`, `FusionMath`, `TraitMath`, `MenuInputMath`, `FormationMath`, `RebirthMath`, `PetIndexMath`, `LeaderboardMath` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 94 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua
@@ -83,7 +87,7 @@ luau scripts/standalone-tests.lua
 
 ### Startrobustheit
 
-Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGuard.runOptional` kapselt deren Require- und Init-Aufrufe mit `pcall`; ein Fusionsfehler wird mit Modulname und Originalfehler über `warn` protokolliert, ohne HatchPool, Cannon, PetCombat, Main-HUD oder Turret zu blockieren. `TeamService.ensureWorld` erzeugt die Fusionsstation nicht mehr mit, sondern erst `ensureFusionStation` bei der Fusions-Initialisierung. `RebirthClient` und `PetIndexClient` verwenden denselben optionalen Client-Guard. Die zwei `InitGuard`-Tests sichern Erfolgsfall, Fehlerisolierung und anschließende Core-Initialisierung ab; das ersetzt keinen Studio-Laufzeittest.
+Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGuard.runOptional` kapselt deren Require- und Init-Aufrufe mit `pcall`; ein Fusionsfehler wird mit Modulname und Originalfehler über `warn` protokolliert, ohne HatchPool, Cannon, PetCombat, Main-HUD oder Turret zu blockieren. `TeamService.ensureWorld` erzeugt die Fusionsstation nicht mehr mit, sondern erst `ensureFusionStation` bei der Fusions-Initialisierung. `RebirthClient`, `PetIndexClient` und `LeaderboardClient` verwenden denselben optionalen Client-Guard. Die zwei `InitGuard`-Tests sichern Erfolgsfall, Fehlerisolierung und anschließende Core-Initialisierung ab; das ersetzt keinen Studio-Laufzeittest.
 
 ### GitHub Actions
 
@@ -96,6 +100,7 @@ Der Core initialisiert auf Server und Client vor der optionalen Fusion. `InitGua
 - `docs/traits_v1.md` dokumentiert die owner-freigegebenen Trait-Regeln und den Single-Boss-Fallback.
 - `docs/rebirth_v1.md` dokumentiert Anforderungen, Reset, erhaltene Werte, Boni, Zyklus-Schutz und Slot-Alternativen.
 - `docs/pet_index_v1.md` dokumentiert Hatch-Erfassung, Duplikate, Beispiel-Meilensteine, Claims und die Rebirth-Wiederholung.
+- `docs/leaderboards_v1.md` dokumentiert Session-Schaden, persistente Rankings, Tie-Regeln und Aktualisierungsintervalle.
 - `contracts/` definiert Asset-Anker, Remotes und das DataStore-Schema v1.
 - `src/shared/` enthält seiteneffektfreie Konfiguration und Berechnungsmodule.
 - `src/server/` enthält die server-autoritären Services.
@@ -105,4 +110,4 @@ In Studio wird standardmäßig ein flüchtiger In-Memory-DataStore verwendet. F�
 
 ## Aktueller Scope
 
-Der Vertical Slice, die Kernfunktionen aus Sprint 3 sowie Fusion, Traits, Rebirths und der Pet-Index aus Sprint 4 sind enthalten, einschließlich Co-op-Pool-Mathematik, zehn Slot-Modellen, Inventar, **Auto-Equip-Best**, **Normal/Shiny/Void-Fusionen**, den fünf Traits, permanenten Rebirth-Boni, wiederholbaren Index-Meilensteinen und der zentral gesteuerten Menü-/Podest-Interaktion. Finale Assets, Game Passes und Produkt-IDs, alternative Gruppen-/Quest-Freischaltungen, das Fein-Balancing der beispielhaften Index-Belohnungen sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md`, `tasks/sprint-3-team-and-coop.md` und `tasks/sprint-4-progression.md`.
+Der Vertical Slice, die Kernfunktionen aus Sprint 3 sowie Fusion, Traits, Rebirths und der Pet-Index aus Sprint 4 und die Leaderboards aus Sprint 5 sind enthalten, einschließlich Co-op-Pool-Mathematik, zehn Slot-Modellen, Inventar, **Auto-Equip-Best**, **Normal/Shiny/Void-Fusionen**, den fünf Traits, permanenten Rebirth-Boni, wiederholbaren Index-Meilensteinen, Session-/Hatch-Rankings und der zentral gesteuerten Menü-/Podest-Interaktion. Finale Assets, Layer-Break-/Hatch-Juice, Game Passes und Produkt-IDs, alternative Gruppen-/Quest-Freischaltungen, das Fein-Balancing der beispielhaften Index-Belohnungen sowie Produktiv-Testing bleiben offen. Offene Punkte stehen in `tasks/sprint-1-vertical-slice.md`, `tasks/sprint-3-team-and-coop.md`, `tasks/sprint-4-progression.md` und `tasks/sprint-5-asset-polish.md`.

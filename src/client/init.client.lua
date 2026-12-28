@@ -30,3 +30,8 @@ InitGuard.runOptional("PetIndexClient", function()
 	local PetIndexClient = require(script.PetIndexClient)
 	PetIndexClient.init()
 end, warn)
+
+InitGuard.runOptional("LeaderboardClient", function()
+	local LeaderboardClient = require(script.LeaderboardClient)
+	LeaderboardClient.init()
+end, warn)

@@ -249,6 +249,27 @@ Liefert ausschließlich den eigenen Index. `collectionCount` beschreibt die pers
 
 Der Server prüft Payload, Nähe zum `PetIndexPrompt` und eine In-Flight-Sperre. `PetIndexMath.claimReward` validiert Meilenstein, Unique-Fortschritt und bisherigen Claim erneut innerhalb von `DataManager.updatePlayer`; Claim-Markierung und alle Belohnungen werden atomar geschrieben. Erfolg löst über `TeamService.notifyCurrencyChanged` zusätzlich `StateChanged` und `InventoryChanged` sowie `PetIndexChanged`, eine Notice und den Save-Prozess aus. Gründe sind `InvalidPayload`, `InvalidData`, `InvalidReward`, `Unavailable`, `UnknownMilestone`, `AlreadyClaimed`, `MilestoneLocked`, `TooFar` und `ClaimInFlight`.
 
+### `RequestLeaderboards` — RemoteFunction
+
+```lua
+-- Request: {}
+-- Response
+{
+    sessionDamage = { LeaderboardEntry },
+    totalHatches = { LeaderboardEntry },
+    highestEggTier = { LeaderboardEntry },
+}
+
+LeaderboardEntry = {
+    rank = number,
+    userId = number,
+    displayName = string,
+    value = number,
+}
+```
+
+Liefert höchstens acht öffentlich sichtbare Rankings pro Kategorie. `sessionDamage` wird ausschließlich aus flüchtigen, serverseitig bestätigten `dealt`-Werten der aktuellen Server-Session gebildet; `totalHatches` und `highestEggTier` kommen aus den persistenten Spielerdaten. Die Sortierung und Tie-Regeln stehen in `docs/leaderboards_v1.md`. Der Remote verändert keine Daten und akzeptiert keine Damage-, Hatch- oder Tier-Werte vom Client.
+
 ## Server -> Client
 
 ### `StateChanged` — RemoteEvent
@@ -329,6 +350,14 @@ Wird von `PetIndexService` bei `PetIndexPrompt.Triggered` ausschließlich an den
 ```
 
 Wird nach jedem berechtigten Hatch einschließlich offline nachgereichter Rewards, nach jedem erfolgreichen Claim und nach Rebirth ausschließlich an den jeweiligen Eigentümer gesendet. Der Client aktualisiert damit das offene Fenster sowie lokal die `IndexPetSocket`-Farben und `IndexWallProgress` an der physischen Wand. Das Event enthält keine fremden Spielerdaten und erlaubt keine Mutation.
+
+### `LeaderboardChanged` — RemoteEvent
+
+```lua
+-- Payload: dasselbe Snapshot-Schema wie RequestLeaderboards
+```
+
+Wird an alle Clients gesendet, wenn sich Session-Schaden, verbundene Spieler oder persistente Hatch-/Tier-Werte geändert haben. `LeaderboardService` bündelt die Änderungen über eine Dirty-Flag mit `GameConfig.Leaderboards.RefreshInterval = 0.5` Sekunden. `LeaderboardClient` aktualisiert daraus ausschließlich die lokalen Textlabels `DamageBoardList`, `HatchBoardList` und `TierBoardList`; angezeigte Werte werden für die Darstellung gerundet, das Ranking verwendet weiterhin die vollen Serverwerte.
 
 ### `PetStationOpened` — RemoteEvent
 
