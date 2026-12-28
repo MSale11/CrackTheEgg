@@ -23,6 +23,8 @@ local bossHpLabel = nil
 local bossTotalLabel = nil
 local bossFill = nil
 local offersPanel = nil
+local navigationPanel = nil
+local compactNavigationButton = nil
 local autoStatusLabel = nil
 local settingsPanel = nil
 local settingsCloseButton = nil
@@ -211,15 +213,8 @@ local function showToast(message, kind)
 end
 
 local function openMarketplace()
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local world = workspace:FindFirstChild("ColossusHatch-World")
-	local marketplace = world and world:FindFirstChild("Marketplace")
-	local counter = marketplace and marketplace:FindFirstChild("MarketplaceCounter", true)
-	if root and counter and (root.Position - counter.Position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2 then
-		MarketplaceClient.setOpen(true)
-	else
-		showToast("Gehe zum Marktplatz bei Z = 70 und drücke E.", "info")
+	if not MarketplaceClient.toggleNearby() then
+		showToast("Gehe zum Marktplatz bei Z = 70 und drücke E oder Taste 2.", "info")
 	end
 end
 
@@ -236,6 +231,12 @@ local function applySettings()
 	PetTooltipClient.setEnabled(settings.Tooltips)
 	if offersPanel then
 		offersPanel.Visible = not settings.Compact
+	end
+	if navigationPanel then
+		navigationPanel.Visible = not settings.Compact
+	end
+	if compactNavigationButton then
+		compactNavigationButton.Visible = settings.Compact
 	end
 end
 
@@ -373,21 +374,28 @@ local function createMainInterface()
 	addGradient(bossFill, C.Cyan, C.Purple)
 	bossTotalLabel = makeLabel(bossPanel, "Total", "", UDim2.new(0, 14, 0, 60), UDim2.new(1, -28, 0, 16), 11, Enum.Font.Gotham, C.Muted)
 
-	local leftMenu = makePanel(gui, "Navigation", UDim2.new(0, 16, 0, 96), UDim2.new(0, 220, 0, 248), C.Panel, C.Purple)
-	makeLabel(leftMenu, "Title", "NAVIGATION", UDim2.new(0, 12, 0, 10), UDim2.new(1, -24, 0, 22), 13, Enum.Font.GothamBold, C.Muted)
-	local inventoryButton = makeButton(leftMenu, "Inventory", "INVENTAR  [I]", UDim2.new(0, 12, 0, 42), UDim2.new(1, -24, 0, 38), C.Cyan)
+	navigationPanel = makePanel(gui, "Navigation", UDim2.new(0, 16, 0, 96), UDim2.new(0, 220, 0, 248), C.Panel, C.Purple)
+	makeLabel(navigationPanel, "Title", "NAVIGATION", UDim2.new(0, 12, 0, 10), UDim2.new(1, -24, 0, 22), 13, Enum.Font.GothamBold, C.Muted)
+	local inventoryButton = makeButton(navigationPanel, "Inventory", "INVENTAR  [1/I]", UDim2.new(0, 12, 0, 42), UDim2.new(1, -24, 0, 38), C.Cyan)
 	inventoryButton.Activated:Connect(function()
 		InventoryClient.toggle()
 	end)
-	local marketplaceButton = makeButton(leftMenu, "Marketplace", "MARKTPLATZ", UDim2.new(0, 12, 0, 88), UDim2.new(1, -24, 0, 38), C.Gold)
+	local marketplaceButton = makeButton(navigationPanel, "Marketplace", "MARKTPLATZ", UDim2.new(0, 12, 0, 88), UDim2.new(1, -24, 0, 38), C.Gold)
 	marketplaceButton.Activated:Connect(openMarketplace)
-	local settingsButton = makeButton(leftMenu, "Settings", "EINSTELLUNGEN", UDim2.new(0, 12, 0, 134), UDim2.new(1, -24, 0, 38), C.Purple)
+	local settingsButton = makeButton(navigationPanel, "Settings", "EINSTELLUNGEN", UDim2.new(0, 12, 0, 134), UDim2.new(1, -24, 0, 38), C.Purple)
 	settingsButton.Activated:Connect(function()
 		setSettingsOpen(not settingsPanel.Visible)
 	end)
-	local helpButton = makeButton(leftMenu, "Help", "STEUERUNG / HILFE", UDim2.new(0, 12, 0, 180), UDim2.new(1, -24, 0, 38), C.Cyan)
+	local helpButton = makeButton(navigationPanel, "Help", "STEUERUNG / HILFE", UDim2.new(0, 12, 0, 180), UDim2.new(1, -24, 0, 38), C.Cyan)
 	helpButton.Activated:Connect(function()
-		showToast("E = Turret/Marktplatz/Fusion/Pets · I = Inventar · Esc = Menü schließen · LMB/F = feuern", "info")
+		showToast("1 Inventar · 2 Marktplatz · 3 Fusion · 4 Rebirth · 5 Index · E = Stationen/Turret · LMB/F/R2 = feuern", "info")
+	end)
+
+	compactNavigationButton = makeButton(gui, "CompactNavigation", "MENÜ", UDim2.new(0, 16, 0, 96), UDim2.new(0, 72, 0, 38), C.Purple)
+	compactNavigationButton.Visible = false
+	compactNavigationButton.Activated:Connect(function()
+		settings.Compact = false
+		applySettings()
 	end)
 
 	offersPanel = makePanel(gui, "Offers", UDim2.new(1, -16, 0, 136), UDim2.new(0, 280, 0, 208), C.Panel, C.Green)

@@ -42,6 +42,7 @@ local GameConfig = {
 		RequireSeatToFire = true,
 		AimRayDistance = 1000,
 		ClientFireInterval = 0.1,
+		TouchWeakspotAssistRadius = 0.35,
 		AutoFireStatMultiplier = 0.8,
 		AutoFireTickInterval = 0.1,
 	},

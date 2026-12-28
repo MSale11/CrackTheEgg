@@ -538,6 +538,26 @@ function MarketplaceClient.setOpen(open)
 	setOpen(open)
 end
 
+function MarketplaceClient.toggleNearby()
+	if not panel then
+		return false
+	end
+	if panel.Visible then
+		setOpen(false)
+		return true
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local world = workspace:FindFirstChild("ColossusHatch-World")
+	local marketplace = world and world:FindFirstChild("Marketplace")
+	local counter = marketplace and marketplace:FindFirstChild("MarketplaceCounter", true)
+	if not root or not counter or (root.Position - counter.Position).Magnitude > GameConfig.Marketplace.PromptDistance + 2 then
+		return false
+	end
+	setOpen(true)
+	return true
+end
+
 local function createInterface()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "UpgradeMarketplace"
@@ -617,7 +637,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"E / Esc / B: schließen · Käufe prüft der Server gegen Coins, Reihenfolge und Fortschritt.",
+		"2 / E / Esc / B: schließen · Käufe prüft der Server gegen Coins, Reihenfolge und Fortschritt.",
 		UDim2.new(0, 16, 1, -12),
 		UDim2.new(1, -32, 0, 24),
 		12,
@@ -647,6 +667,11 @@ function MarketplaceClient.init()
 		latestState.unlockedSlots = inventory.unlockedSlots
 		if panel.Visible then
 			renderMarketplace()
+		end
+	end)
+	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if input.KeyCode == Enum.KeyCode.Two and (panel.Visible or not gameProcessed) then
+			MarketplaceClient.toggleNearby()
 		end
 	end)
 end

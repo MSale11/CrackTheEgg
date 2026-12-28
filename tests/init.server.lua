@@ -28,6 +28,7 @@ local JuiceConfig = require(Shared.JuiceConfig)
 local JuiceMath = require(Shared.JuiceMath)
 local JoinIntroConfig = require(Shared.JoinIntroConfig)
 local JoinIntroMath = require(Shared.JoinIntroMath)
+local CrossPlatformMath = require(Shared.CrossPlatformMath)
 local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
 local BossMathSpec = require(script:WaitForChild("BossMath.spec"))
 local CannonConfigSpec = require(script:WaitForChild("CannonConfig.spec"))
@@ -43,6 +44,7 @@ local PetIndexMathSpec = require(script:WaitForChild("PetIndexMath.spec"))
 local LeaderboardMathSpec = require(script:WaitForChild("LeaderboardMath.spec"))
 local JuiceMathSpec = require(script:WaitForChild("JuiceMath.spec"))
 local JoinIntroMathSpec = require(script:WaitForChild("JoinIntroMath.spec"))
+local CrossPlatformMathSpec = require(script:WaitForChild("CrossPlatformMath.spec"))
 
 local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
@@ -60,6 +62,7 @@ local suites = {
 	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },
 	{ name = "JuiceMath", tests = JuiceMathSpec.run(JuiceMath, JuiceConfig) },
 	{ name = "JoinIntroMath", tests = JoinIntroMathSpec.run(JoinIntroMath, JoinIntroConfig) },
+	{ name = "CrossPlatformMath", tests = CrossPlatformMathSpec.run(CrossPlatformMath, GameConfig) },
 }
 
 local total = 0

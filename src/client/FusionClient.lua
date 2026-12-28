@@ -819,7 +819,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"Ziehen oder klicken · höchstes Tier und höchste Seltenheit · X / Esc / B: schließen.",
+		"3 / X / Esc / B: schließen · Ziehen oder klicken · höchstes Tier und höchste Seltenheit.",
 		UDim2.new(0, 18, 1, -12),
 		UDim2.new(1, -36, 0, 22),
 		11,
@@ -840,6 +840,14 @@ function FusionClient.init()
 	end)
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(applyInventory)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if input.KeyCode == Enum.KeyCode.Three then
+			if panel.Visible then
+				setOpen(false)
+			elseif not gameProcessed and isNearFusionStation() then
+				setOpen(true)
+			end
+			return
+		end
 		if panel.Visible then
 			return
 		end

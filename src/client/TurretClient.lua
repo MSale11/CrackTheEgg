@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local BossMath = require(Shared.BossMath)
 local TurretMath = require(Shared.TurretMath)
+local CrossPlatformMath = require(Shared.CrossPlatformMath)
 local MenuInputMath = require(Shared.MenuInputMath)
 local Remotes = require(Shared.Remotes)
 
@@ -217,12 +218,37 @@ local function dismountTurret()
 	setCrosshairColor(Color3.fromRGB(248, 113, 113))
 end
 
+local function getTouchWeakspotAssist(camera)
+	if not UserInputService.TouchEnabled or not latestState or not latestState.weakspotPosition then
+		return nil
+	end
+	local screenPosition, onScreen = camera:WorldToViewportPoint(latestState.weakspotPosition)
+	local viewportSize = camera.ViewportSize
+	if
+		CrossPlatformMath.isWeakspotAssistActive(
+			screenPosition.X,
+			screenPosition.Y,
+			viewportSize.X,
+			viewportSize.Y,
+			onScreen,
+			GameConfig.Turret.TouchWeakspotAssistRadius
+		)
+	then
+		return latestState.weakspotPosition
+	end
+	return nil
+end
+
 local function getAim()
 	local camera = workspace.CurrentCamera
 	local world = workspace:FindFirstChild("ColossusHatch-World")
 	local boss = world and world:FindFirstChild("EggBoss") or nil
 	if not camera or not boss or not latestState or not latestState.seated or not latestState.active then
 		return nil
+	end
+	local assistedPosition = getTouchWeakspotAssist(camera)
+	if assistedPosition then
+		return assistedPosition
 	end
 	local viewportSize = camera.ViewportSize
 	local ray = camera:ViewportPointToRay(viewportSize.X / 2, viewportSize.Y / 2)

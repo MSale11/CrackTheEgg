@@ -393,7 +393,7 @@ local function createInterface()
 	createTextLabel(
 		panel,
 		"Rules",
-		"Persistente Sammlung + zurücksetzbarer Rebirth-Fortschritt · Duplikate bleiben für Fusionen im Inventar",
+		"5 / E / Esc / B: schließen · Persistente Sammlung + Rebirth-Fortschritt · Duplikate bleiben im Inventar",
 		UDim2.new(0, 18, 0, 82),
 		UDim2.new(1, -36, 0, 22),
 		12,
@@ -429,6 +429,14 @@ function PetIndexClient.init()
 	end)
 	Remotes.waitFor("PetIndexChanged").OnClientEvent:Connect(applySnapshot)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if input.KeyCode == Enum.KeyCode.Five then
+			if panel.Visible then
+				setOpen(false)
+			elseif not gameProcessed and isNearIndexWall() then
+				setOpen(true)
+			end
+			return
+		end
 		if panel.Visible then
 			return
 		end

@@ -363,7 +363,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"Zwei Klicks zur Bestätigung · E / Esc / Gamepad B: schließen",
+		"4 / E / Esc / Gamepad B: schließen · Zwei Klicks zur Bestätigung",
 		UDim2.new(0, 18, 1, -10),
 		UDim2.new(1, -36, 0, 20),
 		11,
@@ -387,6 +387,14 @@ function RebirthClient.init()
 		setOpen(true)
 	end)
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if input.KeyCode == Enum.KeyCode.Four then
+			if panel.Visible then
+				setOpen(false)
+			elseif not gameProcessed and isNearRebirthStation() then
+				setOpen(true)
+			end
+			return
+		end
 		if panel.Visible then
 			return
 		end

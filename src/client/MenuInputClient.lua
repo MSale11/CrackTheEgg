@@ -17,6 +17,12 @@ local closeActionBound = false
 local modalGui = nil
 local modalBlocker = nil
 local modalConnections = {}
+local initialized = false
+local focusedStroke = nil
+local focusOriginal = nil
+local focusStrokeCreated = false
+local focusColor = Color3.fromRGB(39, 229, 242)
+local focusThickness = 3
 
 local function getCameraContext()
 	local camera = workspace.CurrentCamera
@@ -224,6 +230,66 @@ local function unbindCloseAction()
 	end
 	ContextActionService:UnbindAction("ColossusHatchCloseMenu")
 	closeActionBound = false
+end
+
+local function clearFocusHighlight()
+	local stroke = focusedStroke
+	local original = focusOriginal
+	local created = focusStrokeCreated
+	focusedStroke = nil
+	focusOriginal = nil
+	focusStrokeCreated = false
+	if not stroke then
+		return
+	end
+	if created then
+		if stroke.Parent then
+			stroke:Destroy()
+		end
+		return
+	end
+	if stroke.Parent and original then
+		stroke.Color = original.Color
+		stroke.Thickness = original.Thickness
+		stroke.Transparency = original.Transparency
+		stroke.Enabled = original.Enabled
+	end
+end
+
+local function updateFocusHighlight()
+	clearFocusHighlight()
+	local selected = GuiService.SelectedObject
+	if not selected or not selected:IsA("GuiButton") or not selected.Visible then
+		return
+	end
+	local stroke = selected:FindFirstChildOfClass("UIStroke")
+	local created = stroke == nil
+	if created then
+		stroke = Instance.new("UIStroke")
+		stroke.Name = "SelectionFocusStroke"
+		stroke.Parent = selected
+	end
+	focusedStroke = stroke
+	focusStrokeCreated = created
+	focusOriginal = if created then nil else {
+		Color = stroke.Color,
+		Thickness = stroke.Thickness,
+		Transparency = stroke.Transparency,
+		Enabled = stroke.Enabled,
+	}
+	stroke.Color = focusColor
+	stroke.Thickness = focusThickness
+	stroke.Transparency = 0
+	stroke.Enabled = true
+end
+
+function MenuInputClient.init()
+	if initialized then
+		return
+	end
+	initialized = true
+	GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(updateFocusHighlight)
+	updateFocusHighlight()
 end
 
 function MenuInputClient.register(menuName, closeHandler)
