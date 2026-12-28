@@ -394,20 +394,6 @@ function AssetFactory.createEggShell(layer, scale, egg)
 	if style and not imported then
 		applyEggPattern(model, style)
 	end
-	if layer >= 2 then
-		local cracks = {
-			Vector3.new(-0.65, 0.75, 1.12),
-			Vector3.new(-0.35, 0.15, 1.30),
-			Vector3.new(-0.55, -0.35, 1.35),
-			Vector3.new(-0.10, -0.90, 1.38),
-			Vector3.new(0.25, -1.45, 1.25),
-		}
-		for index, position in ipairs(cracks) do
-			block(model, "Crack_" .. tostring(index), Vector3.new(0.10, 0.42, 0.08), position, C.Navy, Enum.Material.SmoothPlastic)
-		end
-		block(model, "CrackBranchA", Vector3.new(0.55, 0.08, 0.08), Vector3.new(-0.05, 0.05, 1.34), C.Navy, Enum.Material.SmoothPlastic)
-		block(model, "CrackBranchB", Vector3.new(0.45, 0.08, 0.08), Vector3.new(-0.35, -0.75, 1.30), C.Navy, Enum.Material.SmoothPlastic)
-	end
 	if layer == 2 then
 		for index = 0, 4 do
 			local angle = index * math.pi * 2 / 5
