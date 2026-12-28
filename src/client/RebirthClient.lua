@@ -8,6 +8,7 @@ local GameConfig = require(Shared.GameConfig)
 local RebirthConfig = require(Shared.RebirthConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local UIStyleClient = require(script.Parent.UIStyleClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local RebirthClient = {}
@@ -76,7 +77,7 @@ local function createPane(parent, name, header, body, position, accent)
 	createTextLabel(pane, "Body", body, UDim2.new(0, 12, 0, 40), UDim2.new(1, -24, 1, -48), 13, Enum.Font.Gotham, Color3.fromRGB(203, 213, 225))
 end
 
-local function renderStatus()
+local function renderStatusContent()
 	if not panel then
 		return
 	end
@@ -148,6 +149,13 @@ local function renderStatus()
 		elseif canConfirm
 		then "REBIRTH VORBEREITEN"
 		else "VORAUSSETZUNGEN FEHLEN"
+end
+
+local function renderStatus()
+	renderStatusContent()
+	if panel then
+		UIStyleClient.styleRenderedTree(panel)
+	end
 end
 
 local function refreshStatus(generation)
@@ -372,6 +380,7 @@ local function createInterface()
 		Color3.fromRGB(148, 163, 184)
 	)
 	footer.AnchorPoint = Vector2.new(0, 1)
+	UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Gold)
 end
 
 function RebirthClient.setOpen(open)

@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local TraitConfig = require(Shared.TraitConfig)
+local UIStyleClient = require(script.Parent.UIStyleClient)
 
 local PetTooltipClient = {}
 local player = Players.LocalPlayer
@@ -186,6 +187,7 @@ local function createInterface()
 	content.TextYAlignment = Enum.TextYAlignment.Top
 	content.TextWrapped = true
 	content.Parent = panel
+	UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
 
 function PetTooltipClient.setEnabled(value)

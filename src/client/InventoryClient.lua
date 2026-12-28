@@ -8,6 +8,7 @@ local GameConfig = require(Shared.GameConfig)
 local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local UIStyleClient = require(script.Parent.UIStyleClient)
 
 local InventoryClient = {}
 local player = Players.LocalPlayer
@@ -278,7 +279,7 @@ local function updateUnlockButton()
 	end
 end
 
-local function renderInventory()
+local function renderInventoryContent()
 	if not list then
 		return
 	end
@@ -323,6 +324,13 @@ local function renderInventory()
 	end
 	if panel.Visible and UserInputService.GamepadEnabled then
 		GuiService.SelectedObject = firstAction or closeButton
+	end
+end
+
+local function renderInventory()
+	renderInventoryContent()
+	if panel then
+		UIStyleClient.styleRenderedTree(panel)
 	end
 end
 
@@ -566,6 +574,7 @@ local function createInterface()
 	footer.TextXAlignment = Enum.TextXAlignment.Left
 	footer.Text = "1 / I / E / Esc: schließen · Auto-Equip nutzt DPS + Element-Bonus · Ablegen entfernt nur die Podest-Zuordnung."
 	footer.Parent = panel
+	UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
 
 function InventoryClient.init()

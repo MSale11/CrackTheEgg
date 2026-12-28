@@ -54,6 +54,13 @@ local function movePrimaryPartTo(model, position)
 	end
 end
 
+local function ensurePrimaryPart(model, partName)
+	if model and not model.PrimaryPart then
+		model.PrimaryPart = model:FindFirstChild(partName, true)
+	end
+	return model and model.PrimaryPart or nil
+end
+
 local function ensureWorld()
 	if not world or not world.Parent then
 		world = workspace:FindFirstChild("ColossusHatch-World")
@@ -80,17 +87,21 @@ local function ensureWorld()
 		marketplace = AssetFactory.createMarketplace()
 		local position = GameConfig.Marketplace.Position
 		movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25, position.Z))
-		local prompt = Instance.new("ProximityPrompt")
-		prompt.Name = "MarketplacePrompt"
-		prompt.ActionText = "Marktplatz öffnen"
-		prompt.ObjectText = "Kanonen-Upgrades"
-		prompt.KeyboardKeyCode = Enum.KeyCode.E
-		prompt.HoldDuration = 0
-		prompt.MaxActivationDistance = GameConfig.Marketplace.PromptDistance
-		prompt.RequiresLineOfSight = false
-		prompt.Enabled = true
-		prompt.Parent = marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart
 		marketplace.Parent = world
+	end
+	ensurePrimaryPart(marketplace, "MarketplaceBase")
+	local marketplacePrompt = marketplace:FindFirstChild("MarketplacePrompt", true)
+	if not marketplacePrompt then
+		marketplacePrompt = Instance.new("ProximityPrompt")
+		marketplacePrompt.Name = "MarketplacePrompt"
+		marketplacePrompt.ActionText = "Marktplatz öffnen"
+		marketplacePrompt.ObjectText = "Kanonen-Upgrades"
+		marketplacePrompt.KeyboardKeyCode = Enum.KeyCode.E
+		marketplacePrompt.HoldDuration = 0
+		marketplacePrompt.MaxActivationDistance = GameConfig.Marketplace.PromptDistance
+		marketplacePrompt.RequiresLineOfSight = false
+		marketplacePrompt.Enabled = true
+		marketplacePrompt.Parent = marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart
 	end
 	return world
 end
@@ -114,6 +125,7 @@ local function ensureFusionStation()
 		fusionStation.Parent = root
 		fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
 	end
+	ensurePrimaryPart(fusionStation, "FusionStationBase")
 	local fusionPrompt = fusionStation:FindFirstChild("FusionPrompt", true)
 	if not fusionPrompt then
 		fusionPrompt = Instance.new("ProximityPrompt")
@@ -147,6 +159,7 @@ local function ensureRebirthStation()
 		rebirthStation.Parent = root
 		rebirthStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
 	end
+	ensurePrimaryPart(rebirthStation, "RebirthStationBase")
 	local rebirthPrompt = rebirthStation:FindFirstChild("RebirthPrompt", true)
 	if not rebirthPrompt then
 		rebirthPrompt = Instance.new("ProximityPrompt")
@@ -185,6 +198,7 @@ local function ensurePetIndexStation()
 		indexWall.Parent = root
 		indexWall:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
 	end
+	ensurePrimaryPart(indexWall, "IndexWallBase")
 	local indexPrompt = indexWall:FindFirstChild("PetIndexPrompt", true)
 	if not indexPrompt then
 		indexPrompt = Instance.new("ProximityPrompt")
@@ -218,6 +232,7 @@ local function ensureLeaderboard()
 		leaderboard.Parent = root
 		leaderboard:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
 	end
+	ensurePrimaryPart(leaderboard, "LeaderboardBase")
 	return leaderboard
 end
 
