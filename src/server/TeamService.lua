@@ -417,10 +417,11 @@ local function spawnPetVisual(station, slotIndex, pet)
 	visual:SetAttribute("PetDamage", stats.DamagePerProjectile)
 	visual:SetAttribute("PetAttackInterval", stats.AttackInterval)
 	visual.Parent = anchor
-	local yOffset = 1.15 * GameConfig.Slots.VisualScale
+	local petLift = GameConfig.Slots.PetLift * GameConfig.Slots.VisualScale
+	local yOffset = 1.15 * GameConfig.Slots.VisualScale + petLift
 	if visual:GetAttribute("AssetStatus") == "ImportedMesh" then
 		local _, boundingSize = visual:GetBoundingBox()
-		yOffset = boundingSize.Y / 2 + 0.25 * GameConfig.Slots.VisualScale
+		yOffset = boundingSize.Y / 2 + 0.25 * GameConfig.Slots.VisualScale + petLift
 	end
 	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, yOffset, 0))
 	return visual
@@ -691,7 +692,7 @@ function TeamService.getPetProjectilePosition(player, slotIndex, petUid)
 	if visual and visual.PrimaryPart then
 		return visual.PrimaryPart.Position
 	end
-	return anchor.Position + Vector3.new(0, 1.15 * GameConfig.Slots.VisualScale, 0)
+	return anchor.Position + Vector3.new(0, (1.15 + GameConfig.Slots.PetLift) * GameConfig.Slots.VisualScale, 0)
 end
 
 function TeamService.aimCannon(player, targetPosition)

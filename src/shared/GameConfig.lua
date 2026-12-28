@@ -137,6 +137,7 @@ local GameConfig = {
 		PassSlots = { 9, 10 },
 		VisualScale = 5.5,
 		PetVisualScale = 0.85 * 5.5,
+		PetLift = 0.60,
 		ColumnSpacing = 12,
 		FormationZOffset = 12,
 		TooltipDistance = 120,
