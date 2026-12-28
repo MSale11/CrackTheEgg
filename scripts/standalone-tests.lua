@@ -7,6 +7,7 @@ local TurretMath = require("../src/shared/TurretMath")
 local PetCombatMath = require("../src/shared/PetCombatMath")
 local FusionMath = require("../src/shared/FusionMath")
 local EggTiersSpec = require("../tests/EggTiers.spec")
+local AnimalCatalogSpec = require("../tests/AnimalCatalog.spec")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
@@ -16,6 +17,7 @@ local FusionMathSpec = require("../tests/FusionMath.spec")
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
+	{ name = "AnimalCatalog", tests = AnimalCatalogSpec.run(EggTiers) },
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },

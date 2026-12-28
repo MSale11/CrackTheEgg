@@ -6,7 +6,7 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 
 ### Egg-Tiers und Co-op-Durchschnitt
 
-- Tier-Index: `T(e) ∈ {1, 2, 3, 4, 5, 6, 7, 8}`; Zuordnung: Basic / Spotted, Water / Wave, Ice / Snow, Fire / Flame, Magma / Lava, Heart, Star und Galaxy / Space.
+- Tier-Index: `T(e) ∈ {1, 2, 3, 4, 5, 6, 7, 8}`; Zuordnung: Commun, Rare, Glace, Epique, Lave, Legendaire, Mythique und Galaxie.
 - Solo: `T_eff = T(e_1)`.
 - Basis-Durchschnitt: `T_avg = (1 / |P|) * Σ T(e_i)`.
 - Damage Share: `DamageShare_i = Damage_i / Σ Damage`.
@@ -14,7 +14,7 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 - Effektiver Tier: `T_eff = round(Σ w_i * T(e_i))`.
 - Down-Average-Ausgleich: bei `T(e_i) - T_eff >= 1` gibt es Shards/Gems und +Pity.
 - Loot-Mindestbeitrag: mindestens ein gültiger Geschütz-/Pet-Treffer **oder** ein aktiver Brütslot-Einsatz.
-- Leerer Pool: automatischer gratis Tier-1-Fallback (Basic / Spotted Egg).
+- Leerer Pool: automatischer gratis Tier-1-Fallback (Commun).
 - Maximal skalierte Boss-Spielerzahl: `N = min(Anzahl, 8)`.
 
 ### Boss und Geschütz
@@ -66,16 +66,18 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 
 Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `EggTiers.lua`, `CannonConfig.lua`, `PetCombatMath.lua` und `FusionMath.lua` zentral änderbar:
 
-- Basic / Spotted Egg: Tier 1, 240 Basis-HP, drei Schichtgewichte 0.25 / 0.35 / 0.40.
+- Commun: Tier 1, 240 Basis-HP, drei Schichtgewichte 0.25 / 0.35 / 0.40.
 - Tier-Basis-HP: 240 / 600 / 1500 / 3600 / 8000 / 16000 / 32000 / 64000; Schichtanzahl 3 / 3 / 4 / 5 / 5 / 5 / 5 / 5. Die vollständige Ei-, Reward- und Migrations-Tabelle steht in [`egg_tiers_v1.md`](egg_tiers_v1.md).
-- Slice-HP-Overlay bei Zyklusstart: `round(BaseHP × (1 + 0.18 × max(0, N−1)) × 10 × (1 + 0.25 × min(Pets, 80)))`. `Pets` zählt eindeutige, gültige Pets in freigeschalteten Slots aller Teilnehmer. Solo Basic Egg: 2.400 HP ohne Pets, 4.800 HP mit vier Pets. Equip-Änderungen während des Zyklus verändern seine HP-Schwelle erst beim nächsten Zyklus.
+- Slice-HP-Overlay bei Zyklusstart: `round(BaseHP × (1 + 0.18 × max(0, N−1)) × 10 × (1 + 0.25 × min(Pets, 80)))`. `Pets` zählt eindeutige, gültige Pets in freigeschalteten Slots aller Teilnehmer. Solo Commun: 2.400 HP ohne Pets, 4.800 HP mit vier Pets. Equip-Änderungen während des Zyklus verändern seine HP-Schwelle erst beim nächsten Zyklus.
 - Kanone Level 1: 10 Schaden und 0.8 s Cooldown; Weakspot-Faktor 2.0×.
 - Caliber-Wachstum: 1.18^(Level-1); FireRate-Reduktion: 0.04 s pro Level, Minimum 0.25 s.
 - Aim-Toleranz: 10 Studs; Weakspot-Radius: 5 Studs; maximale Zieldistanz: 500 Studs. Die Aim-Position wird gegen die aktive Schicht-Ellipsoid plus Toleranz geprüft; Direkter Kamera-Raycast oder die unit-getestete Strahlprojektion, Maus, R2, F und Touch verwenden denselben Server-Remote; Ablehnungsgründe erscheinen als Notice.
 - Pet-Tier-Multiplikator: `1 + 0.15 × (Tier−1)`.
 - Pet-Rarity-Multiplikatoren: Common 1.0 / Rare 1.15 / Epic 1.35 / Legendary 1.6 / Mythic 2.0 / Godly 2.5.
 - Pet-Varianten: Normal 1.0 / Shiny 1.6 / Void 2.8.
-- Pet-DPS: `BaseDPS × Tier-Multiplikator × Rarity-Multiplikator × Varianten-Multiplikator`. Schaden pro Projektil: `DPS × AttackInterval`; die petspezifischen Intervalle von 0.65 bis 1.5 Sekunden stehen in `EggTiers.Pets`.
+- Pet-DPS: `BaseDPS × Tier-Multiplikator × Rarity-Multiplikator × Varianten-Multiplikator`. Schaden pro Projektil: `DPS × AttackInterval`; die petspezifischen Intervalle stehen in `EggTiers.Pets`. Der Tier-Multiplikator ist auf `GameConfig.Coop.MaxTier = 8` begrenzt.
+- Animal-Lootpols: 42 echte Tierarten sind anhand des exportierten Bounding-Volumes aufsteigend auf disjunkte Pools verteilt (5 Arten pro Tier 1–7, 7 in Tier 8). Die vollständigen Arten, Sizes, Elemente, DPS-Werte und Intervalle stehen in [`animal_catalog_v1.md`](animal_catalog_v1.md). Die elf Pup-Pets sind nur noch Legacy-Bestand und droppen nicht.
+- Animal-Optik: Common → Base, Rare/Epic → Gold, Legendary → Diamond, Mythic/Godly → Rainbow; fehlende Varianten verwenden einen dokumentierten Fallback. Pro sichtbarem Pet wird nur ein MeshPart mit SurfaceAppearance erzeugt, nicht das vollständige Rig mit Bones und Particles.
 - Pet-Projektile: 180 Studs/Sekunde, Elementfarbe und größenabhängige Neon-Darstellung. Der Aufprall wendet zusätzlich Element-, Armor-Crack- und aktive Weakspot-Team-Mark-Multiplikatoren an; die Team-Markierung gibt im Slice deterministisch +15 % Pet-Schaden.
 - Inventar: Neue Pets werden automatisch in den ersten freien Slot gesetzt; weitere Pets bleiben dauerhaft im Inventar. Manuelles Equip wählt ebenfalls den ersten freien Slot, Unequip entfernt nur die Slot-Zuordnung. Tasten zum Öffnen sind I, Gamepad-Y oder der UI-Button; GUI-Fokus und Auto-Navigation werden beim Schließen freigegeben.
 - Auto-Equip-Best: `PetCombatMath.rankPetsForTarget` sortiert eigene, gültige und eindeutige Pets nach `calculateStats(...).DPS × BossMath.elementMultiplier(PetElement, aktivesLayerElement, GameConfig.Hatch.Elements)`. Tier, Rarity und Variante sind in der DPS enthalten; temporäre Armor-/Weakspot-Buffs sind für alle Pets gleich und ändern die Rangfolge nicht. Bei Gleichstand sortiert die UID aufsteigend. `buildBestEquipment` belegt höchstens die freigeschalteten Slots ab 1, lässt übrige Plätze leer und nutzt ohne aktiven Boss `Neutral`. `TeamService.autoEquipBest` validiert innerhalb der Datenmutation erneut, aktualisiert eigene Pet-Modelle und speichert die Formation; `AutoEquipBest` nimmt keine Client-Stats oder Ziel-Elemente an.
@@ -94,4 +96,4 @@ Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `Egg
 
 ## Bewusst nicht im aktuellen Stand
 
-Die echten Modelle aus dem Egg-Pack, der Animals-Pack aus Phase 2, vollständiges HUD, Traits, ein Rebirth-System, alternative Layer-Break-/Gruppen-/Quest-/Game-Pass-Freischaltungen, Index, Leaderboards, monetarisierte Products/Passes und produktive Live-Ops-Konfiguration bleiben offen. Die acht Egg-Tiers selbst sind mit prozeduralen Platzhaltern und DataStore-v2-Migration enthalten; Egg-Tier und Pet-Rarity bleiben getrennte Systeme. Cross-Platform-Eingaben, Inventar, automatisches Pet-Feuer, Co-op-Pool-Mathematik, Auto-Equip-Best und die Fusion-Station sind bereits enthalten; die zusätzlichen Fusionsregeln stehen oben ausdrücklich unter Slice-Defaults.
+Traits, ein Rebirth-System, alternative Layer-Break-/Gruppen-/Quest-/Game-Pass-Freischaltungen, Index, Leaderboards, monetarisierte Products/Passes, produktive Live-Ops-Konfiguration und Rig-Animationen der Animals bleiben offen. Die acht echten Ei-Meshes und 42 Animal-Arten in größenbasierten Lootpols sind mit DataStore-v2-Migration enthalten; Egg-Tier und Pet-Rarity bleiben getrennte Systeme. Cross-Platform-Eingaben, Inventar, automatisches Pet-Feuer, Co-op-Pool-Mathematik, Auto-Equip-Best und die Fusion-Station sind bereits enthalten; die zusätzlichen Fusionsregeln stehen oben ausdrücklich unter Slice-Defaults. Studio-Sichtprüfung und Performance-Tests bleiben offen.

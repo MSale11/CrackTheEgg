@@ -25,14 +25,14 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 
 	function tests.configurationMapsEightPackEggs()
 		local expected = {
-			{ id = "BasicEgg", name = "Basic / Spotted Egg", style = "Basic" },
-			{ id = "WaterEgg", name = "Water / Wave Egg", style = "Water" },
-			{ id = "IceEgg", name = "Ice / Snow Egg", style = "Ice" },
-			{ id = "FireEgg", name = "Fire / Flame Egg", style = "Fire" },
-			{ id = "MagmaEgg", name = "Magma / Lava Egg", style = "Magma" },
-			{ id = "HeartEgg", name = "Heart Egg", style = "Heart" },
-			{ id = "StarEgg", name = "Star Egg", style = "Star" },
-			{ id = "GalaxyEgg", name = "Galaxy / Space Egg", style = "Galaxy" },
+			{ id = "BasicEgg", name = "Commun", style = "Commun", model = "Oeuf_Commun", mesh = "73698679735087", texture = "72214809550748" },
+			{ id = "WaterEgg", name = "Rare", style = "Rare", model = "Oeuf_Rare", mesh = "81102829400200", texture = "111811475711276" },
+			{ id = "IceEgg", name = "Glace", style = "Glace", model = "Oeuf_Glace", mesh = "96263780884503", texture = "84178398369471" },
+			{ id = "FireEgg", name = "Epique", style = "Epique", model = "Oeuf_Epique", mesh = "108172811148597", texture = "83363892111996" },
+			{ id = "MagmaEgg", name = "Lave", style = "Lave", model = "Oeuf_Lave", mesh = "106178745427951", texture = "105625012352465" },
+			{ id = "HeartEgg", name = "Legendaire", style = "Legendaire", model = "Oeuf_Legendaire", mesh = "117902134351148", texture = "101508288070761" },
+			{ id = "StarEgg", name = "Mythique", style = "Mythique", model = "Oeuf_Mythique", mesh = "128538734094841", texture = "110941875621754" },
+			{ id = "GalaxyEgg", name = "Galaxie", style = "Galaxie", model = "Oeuf_Galaxie", mesh = "89281756813895", texture = "124760326483215" },
 		}
 		assertEqual(countKeys(EggTiers.Eggs), 8)
 		assertEqual(countKeys(EggTiers.Tiers), 8)
@@ -48,6 +48,14 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 			assertEqual(egg.Tier, tier)
 			assertEqual(egg.DisplayName, entry.name)
 			assertEqual(egg.Style, entry.style)
+			assertEqual(egg.ModelName, entry.model)
+			assertEqual(egg.MeshId, "rbxassetid://" .. entry.mesh)
+			assertEqual(egg.TextureId, "rbxassetid://" .. entry.texture)
+			assertEqual(#egg.ShellSize, 3)
+			local expectedWidth = if tier == 6 or tier == 7 then 2.5559518 else 2.5559523
+			assertNear(egg.ShellSize[1], expectedWidth, 0.0000001)
+			assertNear(egg.ShellSize[2], 3.2999997, 0.0000001)
+			assertNear(egg.ShellSize[3], 2.5559518, 0.0000001)
 		end
 		assertEqual(EggTiers.Tiers[9], nil)
 	end
@@ -79,7 +87,8 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 			for _, petId in ipairs(config.PetIds) do
 				local definition = EggTiers.Pets[petId]
 				assert(definition ~= nil, "Unknown drop pet " .. tostring(petId))
-				assert(definition.MinTier <= tier, "Pet below minimum tier " .. tostring(petId))
+				assert(not definition.Legacy, "Legacy pet in active drop pool " .. tostring(petId))
+				assertEqual(definition.MinTier, tier, "Pet assigned to wrong size tier " .. tostring(petId))
 			end
 		end
 	end
@@ -134,8 +143,19 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		assertEqual(missing.submittedEggId, "BasicEgg")
 	end
 
-	function tests.currentPetCatalogRemainsUnchanged()
-		assertEqual(countKeys(EggTiers.Pets), 11)
+	function tests.legacyPetCatalogRemainsAvailable()
+		local legacyCount = 0
+		local animalCount = 0
+		for _, definition in pairs(EggTiers.Pets) do
+			if definition.Legacy then
+				legacyCount += 1
+			else
+				animalCount += 1
+			end
+		end
+		assertEqual(countKeys(EggTiers.Pets), 53)
+		assertEqual(legacyCount, 11)
+		assertEqual(animalCount, 42)
 		assertEqual(EggTiers.Pets.StarterPup.BaseDPS, 2)
 		assertEqual(EggTiers.Pets.StarterPup.AttackInterval, 1)
 		assertEqual(EggTiers.Pets.ColossusWhelp.BaseDPS, 50)

@@ -4,7 +4,7 @@
 
 - Alle Anker sind eindeutige Nachkommen des jeweiligen Station-/Boss-Modells.
 - Engine-Code sucht Anker rekursiv über `WaitForChild`/`FindFirstChild`.
-- `src/server/AssetFactory.lua` erzeugt die nativen Laufzeitmodelle aus dem Blender-P0-Pack. FBX-/Blend-Dateien bleiben Quellen und werden nicht automatisch geladen.
+- `src/server/AssetFactory.lua` erzeugt die nativen Laufzeitmodelle. FBX-/Blend-Dateien bleiben Quellen; Eier und Animals verwenden die Mesh-/Textur-IDs aus `assets/studio-import/` und werden nicht über Pack-URLs oder `InsertService` geladen.
 - `StarterPlatform` und `BossPlatform` werden als Rojo-JSON-Modelle unter `assets/runtime/` erzeugt und sind vor dem Play-Test unter `Workspace/ColossusHatch-World` sichtbar. `TeamService.ensureWorld` erzeugt nur fehlende Modelle als Fallback.
 - `Cannon_Pivot` und `Cannon_Muzzle` sind `BasePart`-Anker mit eindeutiger Weltposition.
 - Schalen und Weakspots dürfen vom Client nicht zerstört oder in ihrer Position verändert werden. Der Server ist Eigentümer aller Boss-Instanzen.
@@ -23,7 +23,7 @@
 | `PetAnchor` | BasePart | Equip-Position innerhalb jedes Slot-Modells |
 | `HatchConsole` | Model | Brütslot-Konsole mit `SubmittedEggAnchor` |
 
-Jedes Slot-Modell repliziert `SlotModel = true`, `SlotIndex`, `OwnerUserId`, `VisualScale`, `Unlocked` und `UnlockText`. `Unlocked` wird aus den serverseitig gespeicherten Daten abgeleitet; `UnlockText` kommt aus derselben `GameConfig` wie die Freischaltprüfung. Ein besetztes Pet-Modell heißt `PetVisual_<petUid>` und repliziert zusätzlich `PetUid`, `PetId`, `PetRarity`, `PetTier`, `PetVariant`, `SlotIndex`, `OwnerUserId`, `PetDPS`, `PetDamage` und `PetAttackInterval`. Der Client nutzt diese Attribute für sein lokales Tooltip; dafür ist kein zusätzlicher Remote erforderlich. Eigene leere Slots haben kein `PetVisual`, zeigen aber trotzdem Slotnummer, Status und Freischaltbedingung. Equip, Unequip, Hatch und Unlock aktualisieren die Slot-Attribute beziehungsweise Pet-Modelle serverseitig.
+Jedes Slot-Modell repliziert `SlotModel = true`, `SlotIndex`, `OwnerUserId`, `VisualScale`, `Unlocked` und `UnlockText`. `Unlocked` wird aus den serverseitig gespeicherten Daten abgeleitet; `UnlockText` kommt aus derselben `GameConfig` wie die Freischaltprüfung. Ein besetztes Pet-Modell heißt `PetVisual_<petUid>` und repliziert zusätzlich `PetUid`, `PetId`, `PetRarity`, `PetTier`, `PetVariant`, `PetModelVariant`, `SlotIndex`, `OwnerUserId`, `PetDPS`, `PetDamage` und `PetAttackInterval`. Importierte Animals setzen außerdem `AssetStatus = "ImportedMesh"`; ihre Modellvariante wird aus der Rarity abgeleitet und nicht separat gespeichert. Der Client nutzt diese Attribute für sein lokales Tooltip; dafür ist kein zusätzlicher Remote erforderlich. Eigene leere Slots haben kein `PetVisual`, zeigen aber trotzdem Slotnummer, Status und Freischaltbedingung. Equip, Unequip, Hatch und Unlock aktualisieren die Slot-Attribute beziehungsweise Pet-Modelle serverseitig.
 
 ## Boss-Arena
 
@@ -36,11 +36,17 @@ Jedes Slot-Modell repliziert `SlotModel = true`, `SlotIndex`, `OwnerUserId`, `Vi
 | `Boss_CorePetAnchor` | BasePart | Pet-Projektion und Hatch-Reveal |
 | `Boss_HPAnchor` | BasePart | Optionaler Welt-HP-Anker für späteres HUD |
 
-`EggBoss` und die Layer-Modelle replizieren `EggId`, `EggTier`, `EggName`, `EggStyle` und `AssetStatus = "ProceduralPlaceholder"`. Die acht Owner-freigegebenen Zuordnungen sind Basic (1), Water (2), Ice (3), Fire (4), Magma (5), Heart (6), Star (7) und Galaxy (8). `AssetFactory.createEggShell(layer, scale, egg)` erzeugt daraus die Stile Spots, Waves, Crystals, Flames, Lava, Hearts, Stars und Galaxy. Pattern-Teile setzen `CanQuery = false` und `CanTouch = false`; PrimaryPart, Weakspot-/Core-Anker und Layer-Sichtbarkeit bleiben unverändert. Echte Pack-Modelle werden erst nach dem Studio-Import über einzelne Modellreferenzen eingebunden; die Pack-URL ist keine Mesh-ID. Details stehen in `docs/egg_tiers_v1.md`.
+`EggBoss` und die Layer-Modelle replizieren `EggId`, `EggTier`, `EggName`, `EggStyle`, `EggModel` und `AssetStatus = "ImportedMesh"`. Die acht Zuordnungen lauten Commun (1), Rare (2), Glace (3), Epique (4), Lave (5), Legendaire (6), Mythique (7) und Galaxie (8); die internen Save-IDs bleiben stabil. `AssetFactory.createEggShell(layer, scale, egg)` erzeugt aus den exportierten Mesh-/Textur-IDs ein echtes MeshPart pro Layer. Die ei-spezifische `ShellSize` (rund 2,56 × 3,30 × 2,56, mit exakten Export-Floatwerten) steuert Skalierung und Unterkanten-Ausrichtung. PrimaryPart, Weakspot-/Core-Anker und Layer-Sichtbarkeit bleiben unverändert. Ein prozeduraler Fallback existiert für unvollständige Konfigurationen und Ladefehler; `ShellHeight` am Layer steuert dann die jeweilige tatsächliche Ausrichtung. Details stehen in `docs/egg_tiers_v1.md`.
 
 ## Native Slice-Modelle
 
 `TeamService` erzeugt CannonPad, Kanone, TurretSeat, HatchConsole und zehn Slot-Modelle sowie fehlende Plattform-Fallbacks. `HatchPoolService` erzeugt `EggBoss` mit den konfigurierten Ei-Layern sowie Weakspot-/Core-Ankern. Der Boss-Layer-Maßstab wird mit `GameConfig.Boss.VisualMultiplier = 10` multipliziert; jede Schicht wird mit ihrer Unterkante auf der Bossbühne ausgerichtet. Nur die aktive Schicht ist für Raycasts abfragbar; unsichtbare Schichten setzen `CanQuery = false`. `TeamService.addPet`, `equipPet`, `unequipPet` und `autoEquipBest` verwalten die Pet-Modelle an den Slot-Ankern und stellen gespeicherte Pets beim Rejoin wieder her. Auto-Equip zerstört dafür nur die eigenen `PetVisual_<petUid>`-Modelle und erzeugt die neu sortierte Formation an denselben `PetAnchor`-Positionen neu; Slot-Modelle und fremde Stationen bleiben unverändert. Der Inventar-Button heißt `AutoEquipBest`. `PetCombatService` erzeugt temporäre `PetProjectile`-Parts mit `OwnerUserId`, `PetUid`, `SlotIndex`, `CycleId` und `LayerIndex`; sie sind nicht kollidierend und nicht abfragbar. Alle Weltmodelle liegen unter `Workspace.ColossusHatch-World`.
+
+## Animal-Laufzeitmodelle
+
+Die 42 aktiven Animal-Definitionen in `EggTiers.Pets` enthalten `MinTier`, native `Size`, `MeshId`, verfügbare `Variants` sowie Base-/Special-Texturreferenzen. Ihre Egg-Pools sind disjunkt und folgen dem aufsteigenden Bounding-Volume. Die elf mit `Legacy = true` markierten Pup-Definitionen bleiben für alte Save-Daten gültig, kommen aber in keinem Pool vor.
+
+Pro sichtbarem Animal erzeugt `AssetFactory.createPet` genau ein `MeshPart` namens `AnimalMesh` und ein `SurfaceAppearance` über `AssetService:CreateMeshPartAsync` und `CreateSurfaceAppearanceAsync`. Templates werden lazy gecacht und geclont; bei einem SurfaceAppearance-Fehler verwenden Mesh-`TextureContent` und `Color` den Fallback. Bones, AnimationController, Animator, ParticleEmitter, PointLight und die übrigen Rig-/Editor-Instanzen aus `ANimals.rbxm` werden nicht geladen; die Darstellung ist zunächst statisch. `EggTiers.getModelVariant` mappt Common → Base, Rare/Epic → Gold, Legendary → Diamond und Mythic/Godly → Rainbow und fällt bei fehlenden Varianten auf Base/Gold/Diamond/Rainbow in dieser Reihenfolge zurück. Die größte native Achse wird auf `1.6 + 0.18 × (MinTier − 1)` vor dem Slot-Faktor normiert. `TeamService` positioniert importierte Pets anhand ihrer tatsächlichen Bounding-Box über dem `PetAnchor`.
 
 ## Turret-Zielung
 

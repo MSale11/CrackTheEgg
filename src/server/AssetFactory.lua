@@ -1,4 +1,54 @@
+local AssetService = game:GetService("AssetService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local EggTiers = require(Shared.EggTiers)
+
 local AssetFactory = {}
+local meshPartCache = {}
+local surfaceAppearanceCache = {}
+
+local function meshPartFromAsset(assetId)
+	local cached = meshPartCache[assetId]
+	if cached ~= nil then
+		return if cached then cached:Clone() else nil
+	end
+	local ok, result = pcall(function()
+		return AssetService:CreateMeshPartAsync(Content.fromUri(assetId))
+	end)
+	if not ok then
+		meshPartCache[assetId] = false
+		warn("[AssetFactory] Mesh fallback for " .. assetId .. ": " .. tostring(result))
+		return nil
+	end
+	meshPartCache[assetId] = result
+	return result:Clone()
+end
+
+local function surfaceAppearanceFromAsset(cacheKey, content)
+	local cached = surfaceAppearanceCache[cacheKey]
+	if cached ~= nil then
+		return if cached then cached:Clone() else nil
+	end
+	local ok, result = pcall(function()
+		return AssetService:CreateSurfaceAppearanceAsync(content)
+	end)
+	if not ok and content.TexturePack then
+		ok, result = pcall(function()
+			return AssetService:CreateSurfaceAppearanceAsync({
+				ColorMap = content.ColorMap,
+				RoughnessMap = content.RoughnessMap,
+			})
+		end)
+	end
+	if not ok then
+		surfaceAppearanceCache[cacheKey] = false
+		warn("[AssetFactory] SurfaceAppearance fallback for " .. cacheKey .. ": " .. tostring(result))
+		return nil
+	end
+	surfaceAppearanceCache[cacheKey] = result
+	return result:Clone()
+end
 
 local C = {
 	Navy = Color3.fromRGB(23, 35, 60),
@@ -109,14 +159,14 @@ function AssetFactory.createCannon()
 end
 
 local eggStyles = {
-	Basic = { Shell = C.Cream, Accent = C.Green, Core = C.GreenDark, Pattern = "Spots", PatternAccent = C.GreenDark },
-	Water = { Shell = C.IceDark, Accent = C.Cyan, Core = C.Blue, Pattern = "Waves", PatternAccent = C.White },
-	Ice = { Shell = C.White, Accent = C.Ice, Core = C.IceDark, Pattern = "Crystals", PatternAccent = C.IceDark },
-	Fire = { Shell = C.Gold, Accent = C.Orange, Core = C.Red, Pattern = "Flames", PatternAccent = C.Orange },
-	Magma = { Shell = C.Rock, Accent = C.Orange, Core = C.Navy, Pattern = "Lava", PatternAccent = C.Orange },
-	Heart = { Shell = C.Pink, Accent = C.Magenta, Core = C.Red, Pattern = "Hearts", PatternAccent = C.White },
-	Star = { Shell = C.Purple, Accent = C.Gold, Core = C.Navy, Pattern = "Stars", PatternAccent = C.Gold },
-	Galaxy = { Shell = C.Navy, Accent = C.Purple, Core = C.Black, Pattern = "Galaxy", PatternAccent = C.Cyan },
+	Commun = { Shell = C.Cream, Accent = C.Green, Core = C.GreenDark, Pattern = "Spots", PatternAccent = C.GreenDark },
+	Rare = { Shell = C.IceDark, Accent = C.Cyan, Core = C.Blue, Pattern = "Waves", PatternAccent = C.White },
+	Glace = { Shell = C.White, Accent = C.Ice, Core = C.IceDark, Pattern = "Crystals", PatternAccent = C.IceDark },
+	Epique = { Shell = C.Gold, Accent = C.Orange, Core = C.Red, Pattern = "Flames", PatternAccent = C.Orange },
+	Lave = { Shell = C.Rock, Accent = C.Orange, Core = C.Navy, Pattern = "Lava", PatternAccent = C.Orange },
+	Legendaire = { Shell = C.Pink, Accent = C.Magenta, Core = C.Red, Pattern = "Hearts", PatternAccent = C.White },
+	Mythique = { Shell = C.Purple, Accent = C.Gold, Core = C.Navy, Pattern = "Stars", PatternAccent = C.Gold },
+	Galaxie = { Shell = C.Navy, Accent = C.Purple, Core = C.Black, Pattern = "Galaxy", PatternAccent = C.Cyan },
 }
 
 local function patternPart(model, shape, size, cframe, color, material)
@@ -203,15 +253,42 @@ local function applyEggPattern(model, style)
 	end
 end
 
+local function importedEggShell(model, layer, egg)
+	local shell = meshPartFromAsset(egg.MeshId)
+	if not shell then
+		return nil
+	end
+	shell.Name = "ShellLayer_" .. tostring(layer)
+	shell.Size = Vector3.new(egg.ShellSize[1], egg.ShellSize[2], egg.ShellSize[3])
+	shell.CFrame = CFrame.new(Vector3.zero)
+	shell.TextureContent = Content.fromUri(egg.TextureId)
+	shell.Color = C.White
+	shell.Material = Enum.Material.SmoothPlastic
+	shell.Transparency = 0
+	shell.Anchored = true
+	shell.CanCollide = false
+	shell.CanQuery = true
+	shell.CanTouch = true
+	shell:SetAttribute("BaseTransparency", 0)
+	shell:SetAttribute("BaseCanQuery", true)
+	shell.Parent = model
+	return shell
+end
+
 function AssetFactory.createEggShell(layer, scale, egg)
 	local model = Instance.new("Model")
 	model.Name = "ShellLayer_" .. tostring(layer) .. "_Model"
 	local style = egg and eggStyles[egg.Style] or nil
 	local shellColor = if style then (if layer == 1 then style.Shell elseif layer == 2 then style.Accent else style.Core) else (if layer == 1 then C.Gold elseif layer == 2 then C.IceDark else C.Purple)
 	local accent = if style then style.PatternAccent else (if layer == 1 then C.Orange elseif layer == 2 then C.Cyan else C.Magenta)
-	local shell = ball(model, "ShellLayer_" .. tostring(layer), Vector3.new(2.5, 4.1, 2.5), Vector3.zero, shellColor, Enum.Material.Metal, 0.12)
+	local imported = egg and egg.MeshId and egg.TextureId and egg.ShellSize or nil
+	local shell = if imported then importedEggShell(model, layer, egg) else nil
+	if not shell then
+		imported = nil
+		shell = ball(model, "ShellLayer_" .. tostring(layer), Vector3.new(2.5, 4.1, 2.5), Vector3.zero, shellColor, Enum.Material.Metal, 0.12)
+	end
 	ring(model, 1.12, -0.45, 12, 0.18, accent)
-	if style then
+	if style and not imported then
 		applyEggPattern(model, style)
 	end
 	if layer >= 2 then
@@ -250,8 +327,10 @@ function AssetFactory.createEggShell(layer, scale, egg)
 		model:SetAttribute("EggTier", egg.Tier)
 		model:SetAttribute("EggName", egg.DisplayName)
 		model:SetAttribute("EggStyle", egg.Style)
-		model:SetAttribute("AssetStatus", "ProceduralPlaceholder")
+		model:SetAttribute("EggModel", egg.ModelName or "Procedural")
+		model:SetAttribute("AssetStatus", if imported then "ImportedMesh" else "ProceduralPlaceholder")
 	end
+	model:SetAttribute("ShellHeight", if imported then egg.ShellSize[2] else 4.1)
 	model.PrimaryPart = shell
 	model:ScaleTo(scale or 3)
 	return model
@@ -266,10 +345,58 @@ local petStyles = {
 	VoidPup = { Body = C.Navy, Accent = C.Purple, Kind = "Void" },
 }
 
-function AssetFactory.createPet(petId, scale)
-	local style = petStyles[petId] or { Body = C.White, Accent = C.Purple, Kind = "Starter" }
+local function createImportedPet(model, definition, rarity, scale)
+	local variant = EggTiers.getModelVariant(definition, rarity)
+	local prefix = if variant == "Base" and definition.BaseColorMap then "Base" else "Special"
+	local color = EggTiers.ModelVariantColors[variant] or { 1, 1, 1 }
+	local mesh = meshPartFromAsset(definition.MeshId)
+	if not mesh then
+		return nil
+	end
+	mesh.Name = "AnimalMesh"
+	mesh.Size = Vector3.new(definition.Size[1], definition.Size[2], definition.Size[3])
+	mesh.CFrame = CFrame.new(Vector3.zero)
+	mesh.Color = C.White
+	mesh.Material = Enum.Material.SmoothPlastic
+	mesh.Anchored = true
+	mesh.CanCollide = false
+	mesh.CanQuery = true
+	mesh.CanTouch = false
+	mesh.Parent = model
+	local colorMap = definition[prefix .. "ColorMap"]
+	local appearance = surfaceAppearanceFromAsset(definition.MeshId .. ":" .. variant .. ":" .. prefix, {
+		ColorMap = Content.fromUri(colorMap),
+		RoughnessMap = Content.fromUri(definition[prefix .. "RoughnessMap"]),
+		TexturePack = Content.fromUri(definition[prefix .. "TexturePack"]),
+	})
+	if appearance then
+		appearance.Color = Color3.new(color[1], color[2], color[3])
+		appearance.Parent = mesh
+	else
+		mesh.TextureContent = Content.fromUri(colorMap)
+		mesh.Color = Color3.new(color[1], color[2], color[3])
+	end
+	model.PrimaryPart = mesh
+	model:SetAttribute("AssetStatus", "ImportedMesh")
+	model:SetAttribute("ModelVariant", variant)
+	model:SetAttribute("NativeSize", mesh.Size)
+	local nativeMaximum = math.max(definition.Size[1], definition.Size[2], definition.Size[3])
+	local targetMaximum = 1.6 + (definition.MinTier - 1) * 0.18
+	model:ScaleTo(scale * targetMaximum / nativeMaximum)
+	return model
+end
+
+function AssetFactory.createPet(petId, scale, rarity)
+	local definition = EggTiers.Pets[petId]
 	local model = Instance.new("Model")
 	model.Name = petId
+	if definition and definition.MeshId then
+		local imported = createImportedPet(model, definition, rarity, scale)
+		if imported then
+			return imported
+		end
+	end
+	local style = petStyles[petId] or { Body = C.White, Accent = C.Purple, Kind = "Starter" }
 	local body = ball(model, "Body", Vector3.new(1.64, 1.24, 2.1), Vector3.new(0, 0.95, 0.15), style.Body, Enum.Material.SmoothPlastic)
 	ball(model, "Chest", Vector3.new(1.04, 0.96, 0.84), Vector3.new(0, 1.0, -0.62), style.Accent, Enum.Material.SmoothPlastic)
 	ball(model, "Head", Vector3.new(1.24, 1.16, 1.16), Vector3.new(0, 1.55, -0.90), style.Body, Enum.Material.SmoothPlastic)

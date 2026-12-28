@@ -74,7 +74,7 @@ local function createBossVisual()
 		model:SetAttribute("EggTier", egg.Tier)
 		model:SetAttribute("EggName", egg.DisplayName)
 		model:SetAttribute("EggStyle", egg.Style)
-		model:SetAttribute("AssetStatus", "ProceduralPlaceholder")
+		model:SetAttribute("EggModel", egg.ModelName or "Procedural")
 	end
 	boss.layerModels = {}
 	local center = bossPosition()
@@ -83,10 +83,13 @@ local function createBossVisual()
 		local scale = baseScale * GameConfig.Boss.VisualMultiplier
 		local layerModel = AssetFactory.createEggShell(index, scale, egg)
 		layerModel.Parent = model
-		local layerCenter = Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + 2.05 * scale, center.Z)
+		local shellHeight = layerModel:GetAttribute("ShellHeight") or 4.1
+		local layerCenter = Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + shellHeight / 2 * scale, center.Z)
 		layerModel:PivotTo(CFrame.new(layerCenter))
 		boss.layerModels[index] = layerModel
 	end
+	local firstLayer = boss.layerModels[1]
+	model:SetAttribute("AssetStatus", firstLayer and firstLayer:GetAttribute("AssetStatus") or "ProceduralPlaceholder")
 	local core = Instance.new("Part")
 	core.Name = "Boss_CorePetAnchor"
 	core.Size = Vector3.new(0.5, 0.5, 0.5)

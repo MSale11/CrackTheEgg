@@ -1,78 +1,82 @@
-# Egg-Tiers & Asset-Pack Phase 1
+# Egg-Tiers & Studio-Asset-Integration
 
-Status: **Owner-freigegebene Umsetzung mit acht Egg-Tiers und prozeduralen Platzhaltern**. Die vorherige GDD-Fassung ist unter `docs/GDD.prev.md` gesichert. `docs/GDD.md` definiert jetzt Tier 1–8.
+Status: **acht echte Ei-Meshes aus dem Studio-Export und 42 Tierarten in größenbasierten Egg-Lootpols**. Die vorherige GDD-Fassung bleibt unter `docs/GDD.prev.md` gesichert. `docs/GDD.md` definiert Tier 1–8.
 
-## Quelle und Scope
+## Quellen und Scope
 
-Die Namens- und Stilvorlage stammt aus dem Owner-verlinkten [Cute Low Poly Egg Pack – 8 Pet Simulator Hatchable](https://create.roblox.com/store/asset/107198006651710/Cute-Low-Poly-Egg-Pack-8-Pet-Simulator-Hatchable). Die Store-Seite nennt acht MeshParts, 31.744 Dreiecke und 17.144 Vertices.
+Die Eier stammen aus [`assets/studio-import/EGG.rbxm`](../assets/studio-import/EGG.rbxm), exportiert aus dem Owner-verlinkten [Cute Low Poly Egg Pack](https://create.roblox.com/store/asset/107198006651710/Cute-Low-Poly-Egg-Pack-8-Pet-Simulator-Hatchable). Der tatsächliche Export enthält acht Modelle mit je einem MeshPart. Die zuvor aus der Store-Seite abgeleiteten Water-/Fire-/Heart-/Star-Namen wurden deshalb durch die Owner-freigegebene Zuordnung zu den echten Exportnamen ersetzt.
 
-Phase 1 ändert **nicht** die elf vorhandenen Pets, ihre Stats oder die sechs Pet-Rarities. **Egg-Tier und Pet-Rarity sind getrennte Systeme:** Der Egg-Tier bestimmt Boss-HP, Layer, Rewards und Drop-Tabelle; Common/Rare/Epic/Legendary/Mythic/Godly wird weiterhin pro Hatch-Instanz auswürfelt.
+Die Tiere stammen aus [`assets/studio-import/ANimals.rbxm`](../assets/studio-import/ANimals.rbxm) und dem [Animals Pack 100+](https://create.roblox.com/store/asset/115938450122568/Animals-Pack-100). Details zu allen 42 Arten, Stats, Varianten und Lootpols stehen in [`animal_catalog_v1.md`](animal_catalog_v1.md).
 
-Die Pack-URL ist eine Quellenreferenz, keine einzelne Mesh-ID. Es werden keine Asset-IDs erfunden und zur Laufzeit keine externen Modelle nachgeladen.
+Die Mesh- und Textur-IDs wurden aus den Exporten ausgelesen, nicht erfunden. Zur Laufzeit werden keine Pack-URLs über `InsertService` geladen. **Egg-Tier und Pet-Rarity bleiben getrennte Systeme:** Der Egg-Tier bestimmt Boss-HP, Layer, Rewards und Tier-Pool; Common/Rare/Epic/Legendary/Mythic/Godly wird weiterhin pro Hatch-Instanz ausgewürfelt.
 
 ## Verbindliche Tier-Zuordnung
 
-| Tier | `EggId` | Anzeigename | Platzhalter | Basis-HP | Layer-Gewichte | Coins/Layer | Shards/Layer |
-| ---: | --- | --- | --- | ---: | --- | ---: | ---: |
-| 1 | `BasicEgg` | Basic / Spotted Egg | Spots | 240 | 0.25 / 0.35 / 0.40 | 40 | 0 |
-| 2 | `WaterEgg` | Water / Wave Egg | Waves | 600 | 0.20 / 0.30 / 0.50 | 90 | 1 |
-| 3 | `IceEgg` | Ice / Snow Egg | Crystals | 1.500 | 0.20 / 0.25 / 0.25 / 0.30 | 180 | 2 |
-| 4 | `FireEgg` | Fire / Flame Egg | Flames | 3.600 | 0.15 / 0.20 / 0.25 / 0.20 / 0.20 | 360 | 4 |
-| 5 | `MagmaEgg` | Magma / Lava Egg | Lava | 8.000 | 0.15 / 0.20 / 0.20 / 0.20 / 0.25 | 750 | 8 |
-| 6 | `HeartEgg` | Heart Egg | Hearts | 16.000 | 0.12 / 0.18 / 0.20 / 0.22 / 0.28 | 1.500 | 16 |
-| 7 | `StarEgg` | Star Egg | Stars | 32.000 | 0.10 / 0.16 / 0.20 / 0.24 / 0.30 | 3.000 | 32 |
-| 8 | `GalaxyEgg` | Galaxy / Space Egg | Galaxy | 64.000 | 0.08 / 0.14 / 0.20 / 0.26 / 0.32 | 6.000 | 64 |
+Die internen Save-IDs bleiben aus Migrationsgründen stabil. Anzeigename, `Style` und `ModelName` folgen jetzt dem tatsächlichen Export.
 
-Die Werte für Tier 1–5 bleiben unverändert. Tier 6–8 verdoppeln die bisherigen HP-, Coin- und Shard-Werte. Jede Gewichtsreihe summiert sich auf exakt 1,0. `GameConfig.Coop.MaxTier = 8` klemmt auch manipulierte oder ungültige Tier-Werte auf den Bereich 1–8.
+| Tier | Stabile `EggId` | Anzeigename | Exportmodell | Mesh-ID | Textur-ID | Basis-HP | Layer | Coins/Layer | Shards/Layer |
+| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | `BasicEgg` | Commun | `Oeuf_Commun` | 73698679735087 | 72214809550748 | 240 | 3 | 40 | 0 |
+| 2 | `WaterEgg` | Rare | `Oeuf_Rare` | 81102829400200 | 111811475711276 | 600 | 3 | 90 | 1 |
+| 3 | `IceEgg` | Glace | `Oeuf_Glace` | 96263780884503 | 84178398369471 | 1.500 | 4 | 180 | 2 |
+| 4 | `FireEgg` | Epique | `Oeuf_Epique` | 108172811148597 | 83363892111996 | 3.600 | 5 | 360 | 4 |
+| 5 | `MagmaEgg` | Lave | `Oeuf_Lave` | 106178745427951 | 105625012352465 | 8.000 | 5 | 750 | 8 |
+| 6 | `HeartEgg` | Legendaire | `Oeuf_Legendaire` | 117902134351148 | 101508288070761 | 16.000 | 5 | 1.500 | 16 |
+| 7 | `StarEgg` | Mythique | `Oeuf_Mythique` | 128538734094841 | 110941875621754 | 32.000 | 5 | 3.000 | 32 |
+| 8 | `GalaxyEgg` | Galaxie | `Oeuf_Galaxie` | 89281756813895 | 124760326483215 | 64.000 | 5 | 6.000 | 64 |
 
-`BasicEgg` ist der neue Starter- und Free-Fallback. Der effektive Co-op-Tier bestimmt wie bisher die aktive Loot-Tabelle und jetzt zusätzlich `boss.eggId`, die Boss-Optik und den im HUD angezeigten Ei-Namen.
+Alle exportierten Eier haben nahezu dieselbe native Größe von rund **2,56 × 3,30 × 2,56**. Die exakten Float-Werte einschließlich der minimalen Abweichungen bei Legendaire und Mythique stehen als `ShellSize` in jeder Egg-Config. HP, Layer-Gewichte und Rewards wurden durch die Umbenennung nicht verändert. `GameConfig.Coop.MaxTier = 8` klemmt ungültige Tier-Werte weiterhin auf 1–8.
+
+`BasicEgg` bleibt der technische Starter- und Free-Fallback und zeigt jetzt **Commun** an. Der effektive Co-op-Tier bestimmt Lootpool, `boss.eggId`, Boss-Optik und HUD-Namen.
 
 ## DataStore v2 und Migration
 
-`GameConfig.Version` ist jetzt **2**. `DataManager` ruft `EggTiers.migrateSaveData` beim Laden auf. Die Migration ist idempotent und führt alte und bereits neue Bestände zusammen, statt sie zu überschreiben:
+`GameConfig.Version` bleibt **2**, weil sich die persistenten Egg-IDs nicht geändert haben. `DataManager` ruft weiterhin `EggTiers.migrateSaveData` beim Laden auf:
 
-| Alter ID | Neue ID |
-| --- | --- |
-| `CommonEgg` | `BasicEgg` |
-| `RareEgg` | `WaterEgg` |
-| `EpicEgg` | `IceEgg` |
-| `LegendaryEgg` | `FireEgg` |
-| `MythicEgg` | `MagmaEgg` |
+| Alter ID | Stabile aktuelle ID | Angezeigter Name |
+| --- | --- | --- |
+| `CommonEgg` | `BasicEgg` | Commun |
+| `RareEgg` | `WaterEgg` | Rare |
+| `EpicEgg` | `IceEgg` | Glace |
+| `LegendaryEgg` | `FireEgg` | Epique |
+| `MythicEgg` | `MagmaEgg` | Lave |
 
-- Vorhandene alte und neue Bestände werden addiert; negative oder ungültige Anzahlwerte werden auf 0 normalisiert.
-- `submittedEggId` wird mit demselben Mapping migriert.
-- Eine unbekannte oder fehlende `submittedEggId` fällt auf `BasicEgg` zurück.
-- Alte IDs sind nach der Migration keine aktiven `EggTiers.Eggs`-Einträge mehr und bleiben ausschließlich in `LegacyEggIds` für die Migration erhalten.
-- Pets, Slots, Coins, Cannon-Upgrades, Receipts und übrige Save-Felder werden durch diese Migration nicht verändert.
+- Alte und bereits neue Bestände werden addiert; negative oder ungültige Anzahlen werden auf 0 normalisiert.
+- `submittedEggId` folgt demselben Mapping; unbekannt oder fehlend fällt auf `BasicEgg` zurück.
+- Die Migration ist idempotent.
+- Pets, Slots, Coins, Cannon-Upgrades, Receipts und übrige Save-Felder werden nicht verändert.
+- Die 42 Animal-IDs benötigen kein neues Save-Feld. Die elf alten Pup-Pets bleiben als `Legacy = true` in `EggTiers.Pets` lesbar und spielbar, sind aber in keinem aktiven Drop-Pool mehr enthalten.
+- Die Optikvariante Base/Gold/Diamond/Rainbow wird aus der bereits persistierten Rarity abgeleitet und nicht zusätzlich gespeichert.
 
-Die echte DataStore-Migration mit vorhandenen Produktivdaten ist weiterhin eine separate Abnahme; die Sandbox kann keinen robloxseitigen DataStore-Lauf ersetzen.
+Die echte DataStore-Migration mit vorhandenen Produktivdaten und Rejoin bleibt eine separate Abnahme.
 
-## Prozeduraler Visual-Vertrag
+## Ei-Visual-Vertrag
 
-`AssetFactory.createEggShell(layer, scale, egg)` erhält die Ei-Config aus `HatchPoolService`. Die acht Stile unterscheiden Shell-, Accent-, Core- und Pattern-Farben sowie die Muster **Spots, Waves, Crystals, Flames, Lava, Hearts, Stars und Galaxy**. Pattern-Teile sind nicht kollidierend und nicht abfragbar; die bestehenden `ShellLayer_1`–`ShellLayer_5`, `Boss_WeakspotAnchor` und `Boss_CorePetAnchor` bleiben verbindlich.
+`AssetFactory.createEggShell(layer, scale, egg)` erzeugt für konfigurierte Eier über `AssetService:CreateMeshPartAsync` ein echtes `MeshPart` und setzt die zur Laufzeit änderbare `TextureContent`. Pro aktivem Boss-Layer wird genau ein Ei-Mesh erzeugt; die prozeduralen Muster werden bei `AssetStatus = "ImportedMesh"` nicht zusätzlich über das Modell gelegt. Mesh-Templates werden lazy gecacht und geclont. Ein prozeduraler Fallback bleibt für unvollständige Konfigurationen und Ladefehler erhalten; der Boss-`AssetStatus` wird aus dem tatsächlich erzeugten ersten Layer übernommen.
 
-`EggBoss` und jedes Layer-Modell replizieren bei konfigurierten Eiern:
+`EggBoss` und die Layer-Modelle replizieren:
 
 ```lua
 EggId = string,
 EggTier = number,
 EggName = string,
 EggStyle = string,
-AssetStatus = "ProceduralPlaceholder",
+EggModel = string,
+AssetStatus = "ImportedMesh",
 ```
 
-`StateChanged` enthält zusätzlich `eggId` und `eggName`; `GameHudClient` zeigt den Namen zusammen mit Tier und Schicht an. Der Debug-Button verwendet `BasicEgg` statt des migrierten `CommonEgg`.
+`ShellLayer_1`–`ShellLayer_5`, `PrimaryPart`, `Boss_WeakspotAnchor`, `Boss_CorePetAnchor` und die serverseitige Layer-Sichtbarkeit bleiben verbindlich. Die Layer-Unterkante wird mit `ShellSize[2] / 2 × scale` statt mit der alten Platzhalterhöhe auf der Bossbühne ausgerichtet. `StateChanged` enthält `eggId` und `eggName`; der Debug-Button heißt **Submit Commun Egg**, verwendet intern aber weiterhin `BasicEgg`.
 
-Für die echten Pack-Modelle müssen nach dem Studio-Import die einzelnen Modellreferenzen und Namen bereitgestellt werden. Sie müssen dieselben Anker, die PrimaryPart-/Skalierungsregeln und die serverseitige Layer-Sichtbarkeit übernehmen. Erst dann wird `AssetStatus` von `ProceduralPlaceholder` auf einen geprüften Import-Status umgestellt.
+## Animal-Lootpols und Darstellung
 
-## Phase 2 – Animals Pack
+Die 42 Tierarten sind anhand ihres exportierten Bounding-Volumes aufsteigend sortiert. Tier 1–7 enthält je fünf Arten, Tier 8 sieben. Die Pools sind disjunkt; jede Art kommt genau einmal vor. Neue Hatches verwenden ausschließlich diese Animal-IDs.
 
-Der Owner-verlinkte [Animals Pack 100+](https://create.roblox.com/store/asset/115938450122568/Animals-Pack-100) ist **noch nicht integriert**. Die Store-Seite nennt 161 MeshParts, 243.796 Dreiecke und 428.335 Vertices. Vor der Umsetzung werden die tatsächlichen Modellnamen und Referenzen aus dem Studio-Import benötigt.
+Pro sichtbarem Animal-Pet erzeugt `AssetFactory.createPet` über die offiziellen AssetService-APIs ein gecachtes `MeshPart` mit `SurfaceAppearance` und bei Bedarf einen `TextureContent`-Fallback. Die 161 Exportmodelle werden nicht vollständig instanziiert: Bones, AnimationController, ParticleEmitter, PointLights und Textures aus dem Editor-Rig bleiben ungenutzt. Die Tiere sind zunächst statische Meshes ohne Rig-Animation. Rare/Epic bevorzugen Gold, Legendary Diamond, Mythic/Godly Rainbow und Common Base; fehlende Varianten fallen auf eine vorhandene Optik zurück.
 
-Pro Tierart sind mindestens `petId`, Anzeigename, Element, BaseDPS, AttackInterval, MinTier, Drop-Tabelle/Gewicht, Rarity-Regel und Modellreferenz festzulegen. Dabei muss ausdrücklich entschieden werden, ob die bisherige Rarity-pro-Instanz erhalten bleibt oder eine Tierart eine feste Rarity erhält. IndexWall, Inventar, Fusion und Projektile dürfen nicht alle 100+ Modelle ungeprüft gleichzeitig laden; Speicher, Instance Count und FPS sind mit 1/2/4/8 Spielern abzunehmen.
+Die native Größe wird für die Sockel normalisiert, damit kleine und große Arten erkennbar bleiben, ohne die Formation zu überdecken. Details und die vollständige Tabelle stehen in [`animal_catalog_v1.md`](animal_catalog_v1.md).
 
 ## Verifikation und offene Abnahme
 
-`tests/EggTiers.spec.lua` prüft die acht Zuordnungen, Layer-Summen, HP-/Reward-Werte, Drop-Tabellen, Legacy-Migration, Idempotenz, Fallback und den unveränderten Pet-Katalog. `tests/HatchMath.spec.lua` prüft Solo-Tiers 1–8 sowie Clamping unter 1 und über 8. Der finale Kandidat-Lauf umfasst **61 Tests**, **35 fehlerfrei kompilierte Luau-Dateien**, **111 auflösbare Requires** (davon 41 skriptrelativ), **7 Client-Module**, einen erfolgreichen Shared-Analyzer-Lauf, den neuen Egg-Tier-Static-Check und einen Rojo-Build mit **376.885 Bytes**.
+`tests/EggTiers.spec.lua` prüft die acht echten Ei-Zuordnungen, Layer-Summen, HP-/Reward-Werte, Migration und Legacy-Bestand. `tests/AnimalCatalog.spec.lua` prüft 42 Arten, disjunkte Lootpols, Größenreihenfolge, Stats, Varianten-Fallbacks und Asset-Referenzen. `tests/PetCombatMath.spec.lua` prüft zusätzlich das Tier-8-Clamping. Aktuell bestehen **69 Standalone-Tests**. Der finale Kandidat kompiliert **36 Luau-Dateien**, besteht den gezielten Analyzer für die geänderten Logikmodule und löst **114 Requires** ohne fehlende Ziele auf. Der statische Exportabgleich bestätigt acht Eier, 42 Arten, 161 Exportmodelle und disjunkte Pools `5/5/5/5/5/5/5/7`. Der Rojo-Build ist mit **416.187 Bytes** erfolgreich.
 
-Offen bleiben der Rojo-/Studio-Sichttest aller acht Stile, echte DataStore-Migration, die Import-Zuordnung der Pack-Modelle und Performance-Messungen. Die Tiere aus Phase 2 sind nicht Bestandteil dieses Codestands.
+Offen bleiben die Sichtprüfung aller acht Eier und Tierarten in Roblox Studio, echte DataStore-Migration/Rejoin, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern. Rig-Animationen der Animals sind nicht Teil dieses Integrationsstands.

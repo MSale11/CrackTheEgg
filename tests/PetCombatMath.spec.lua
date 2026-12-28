@@ -51,6 +51,24 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assert(stats.ProjectileSize < GameConfig.PetCombat.MaxProjectileSize)
 	end
 
+	function tests.tierEightUsesConfiguredMaximum()
+		local definition = EggTiers.Pets.Triceratops
+		local stats = PetCombatMath.calculateStats(
+			{ tier = 8, rarity = "Common", variant = "Normal" },
+			definition,
+			GameConfig
+		)
+		assertNear(stats.TierMultiplier, 2.05)
+		assertNear(stats.DPS, 180.4)
+		assertNear(stats.DamagePerProjectile, 243.54)
+		local above = PetCombatMath.calculateStats(
+			{ tier = 99, rarity = "Common", variant = "Normal" },
+			definition,
+			GameConfig
+		)
+		assertNear(above.DPS, stats.DPS)
+	end
+
 	function tests.unknownMultipliersFallBackToOne()
 		local stats = PetCombatMath.calculateStats(
 			{ tier = 1, rarity = "Unknown", variant = "Unknown" },

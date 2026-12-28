@@ -12,6 +12,12 @@ Unter [`generated/`](generated/README.md) liegt ein originales Blender-Starterpa
 
 Die FBX-/Blend-Dateien sind Quellen und werden **nicht automatisch durch Rojo synchronisiert**. Für den direkt startbaren Slice baut `src/server/AssetFactory.lua` native Roblox-Part-Modelle nach, die bereits in Welt, Boss und Pet-Darstellung integriert sind. Für eine spätere direkte FBX-Nutzung sind Import 3D, Roblox-Asset-IDs und gegebenenfalls die Mesh-/Image-APIs erforderlich.
 
+## Studio-Exporte: Eier und Animals
+
+Unter [`studio-import/`](studio-import/) liegen die Owner-bereitgestellten Dateien `EGG.rbxm` und `ANimals.rbxm`. Der Egg-Export enthält acht Modelle; der Animals-Export enthält 161 Modelle mit 42 unterschiedlichen Tiernamen in vier Optikordnern. Die tatsächlich enthaltenen Mesh-/Textur-IDs sind in `src/shared/EggTiers.lua` hinterlegt.
+
+Zur Laufzeit werden die Packdateien nicht vollständig geladen. Eier verwenden ein MeshPart pro Boss-Layer; Animals verwenden ein MeshPart mit SurfaceAppearance pro sichtbarem Pet. Die Erzeugung erfolgt über die offiziellen AssetService-APIs mit lazy Template-Caches und prozeduralem beziehungsweise TextureContent-Fallback. Rig-, Bone-, Animations- und Particle-Instanzen des Animals-Exports bleiben ungenutzt. Zuordnungen, Stats und offene Studio-Abnahme stehen in [`docs/egg_tiers_v1.md`](../docs/egg_tiers_v1.md) und [`docs/animal_catalog_v1.md`](../docs/animal_catalog_v1.md).
+
 ## Statische Laufzeit-Plattformen
 
 `blender/create_runtime_platform.py` erzeugt reproduzierbar `runtime/StarterPlatform.model.json` und `runtime/BossPlatform.model.json`. Rojo mappt beide Modelle in `Workspace/ColossusHatch-World`, sodass sie bereits vor dem Play-Test sichtbar sind. Die Hauptplattform hat 360 Studs Durchmesser und einen neutralen Spawn; die separate Bossplattform hat 180 Studs Durchmesser und liegt bei Z = −330. Nach Änderungen am Generator beide JSON-Dateien neu erzeugen und anschließend den Rojo-Build wiederholen.

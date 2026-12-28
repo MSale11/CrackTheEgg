@@ -71,9 +71,14 @@ local function renderTooltip(target, slot)
 		local rarity = target:GetAttribute("PetRarity") or "Common"
 		local tier = tonumber(target:GetAttribute("PetTier")) or 1
 		local variant = target:GetAttribute("PetVariant") or "Normal"
+		local modelVariant = target:GetAttribute("PetModelVariant") or "Procedural"
 		local dps = tonumber(target:GetAttribute("PetDPS")) or definition.BaseDPS
 		table.insert(lines, definition.DisplayName)
-		table.insert(lines, string.format("%s  |  Tier %d  |  %s", rarity, tier, variant))
+		local variantLine = string.format("%s  |  Tier %d  |  %s", rarity, tier, variant)
+		if modelVariant ~= "Procedural" then
+			variantLine = variantLine .. "  |  " .. modelVariant
+		end
+		table.insert(lines, variantLine)
 		local combatLine = string.format("%s  |  DPS %.1f", definition.Element, dps)
 		if not ownSlot then
 			combatLine = combatLine .. string.format("  |  Slot %d", slotIndex)

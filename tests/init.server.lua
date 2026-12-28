@@ -15,6 +15,7 @@ local TurretMath = require(Shared.TurretMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local FusionMath = require(Shared.FusionMath)
 local EggTiersSpec = require(script:WaitForChild("EggTiers.spec"))
+local AnimalCatalogSpec = require(script:WaitForChild("AnimalCatalog.spec"))
 local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
 local BossMathSpec = require(script:WaitForChild("BossMath.spec"))
 local CannonConfigSpec = require(script:WaitForChild("CannonConfig.spec"))
@@ -24,6 +25,7 @@ local FusionMathSpec = require(script:WaitForChild("FusionMath.spec"))
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
+	{ name = "AnimalCatalog", tests = AnimalCatalogSpec.run(EggTiers) },
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },

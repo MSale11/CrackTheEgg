@@ -257,13 +257,14 @@ local function spawnPetVisual(station, slotIndex, pet)
 	if existing then
 		return existing
 	end
-	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.PetVisualScale)
+	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.PetVisualScale, pet.rarity or "Common")
 	visual.Name = visualName
 	visual:SetAttribute("PetUid", pet.uid)
 	visual:SetAttribute("PetId", pet.petId)
 	visual:SetAttribute("PetRarity", pet.rarity or "Common")
 	visual:SetAttribute("PetTier", pet.tier or 1)
 	visual:SetAttribute("PetVariant", pet.variant or "Normal")
+	visual:SetAttribute("PetModelVariant", visual:GetAttribute("ModelVariant") or "Procedural")
 	visual:SetAttribute("SlotIndex", slotIndex)
 	visual:SetAttribute("OwnerUserId", station.model:GetAttribute("OwnerUserId"))
 	local stats = getPetStats(pet)
@@ -271,7 +272,12 @@ local function spawnPetVisual(station, slotIndex, pet)
 	visual:SetAttribute("PetDamage", stats.DamagePerProjectile)
 	visual:SetAttribute("PetAttackInterval", stats.AttackInterval)
 	visual.Parent = anchor
-	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, 1.15 * GameConfig.Slots.VisualScale, 0))
+	local yOffset = 1.15 * GameConfig.Slots.VisualScale
+	if visual:GetAttribute("AssetStatus") == "ImportedMesh" then
+		local _, boundingSize = visual:GetBoundingBox()
+		yOffset = boundingSize.Y / 2 + 0.25 * GameConfig.Slots.VisualScale
+	end
+	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, yOffset, 0))
 	return visual
 end
 
