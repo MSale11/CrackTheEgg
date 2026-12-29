@@ -170,7 +170,7 @@ local GameConfig = {
   Slots = {
     MaxSlots = 10,
     PassSlots = { 9, 10 },
-    GroupId = 0,
+    GroupId = 153704805,
     UnlockRequirements = {
       [2] = {
         { Type = "Coins", Value = 250 },

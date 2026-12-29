@@ -73,7 +73,7 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `ArchiveFailed`, `Unavai
 - Slots **2/3** akzeptieren 250/750 Coins **oder 1/3 Layer-Breaks**; Slots **4–6** ihre Hatch-Meilensteine **10/35/75 oder Rebirth 1**.
 - Slot **7** akzeptiert Rebirth 2, **1 Quest-Claim oder eine serverseitig verifizierte Gruppe**; Slot **8** Rebirth 2, **3 Quest-Claims oder Gruppe**. Slots **9/10** bleiben bei Rebirth 4/6.
 - `totalLayerBreaks` und `totalQuestClaims` sind lebenslang und bleiben bei Rebirth erhalten. Eine erfüllte Gratisalternative ersetzt die Coin-Zahlung.
-- Für den Gratisweg darf nur `unlocked + 1` freigeschaltet werden. `UnlockSlot` prüft Marktplatznähe, Reihenfolge und alle Alternativen erneut in der Servermutation. `GroupId = 0` deaktiviert bis zur Owner-Konfiguration nur die Gruppenalternative.
+- Für den Gratisweg darf nur `unlocked + 1` freigeschaltet werden. `UnlockSlot` prüft Marktplatznähe, Reihenfolge und alle Alternativen erneut in der Servermutation. `GroupId = 153704805` aktiviert die Gruppenalternative für die bestätigte Community **CrackTheEgg**; der echte Mitgliedschaftstest bleibt als Live-QA offen.
 - Ein verifizierter TeamSlots-Pass ergänzt 9/10 in `availableSlots`, ohne `slots.unlocked` zu verändern; der Pass-Weg ist in `docs/monetization_v1.md` dokumentiert.
 
 ## Station und Bestätigungsfenster

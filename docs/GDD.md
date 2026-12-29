@@ -384,3 +384,18 @@ Dieser Abschnitt ersetzt die älteren Orts- und Tab-Beschreibungen des Recyclers
 ### 19.2 Verifikation
 
 Aktuell bestehen **240 Standalone-Tests**, **119 kompilierte Luau-Dateien** einschließlich Tests/Skripten und **443 Requires ohne fehlende Referenz**. Luau-LSP endet mit Exit `0`, Selene mit **0 Errors** bei 2.544 erlaubten Warnungen und StyLua ist grün. Die neue Layout-Spec prüft Ringposition, sechs Service-Footprints, Recycler-eigene Abstände und den freien Ei-Sektor; die Interface-Spec sichert genau zwei Marktplatz-Tabs. `STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53` und der erweiterte GDD-Completion-Validator mit `recycle_ring=true marketplace_tabs=2 built=true` sind grün. Der Rojo-Build umfasst **11.140.569 Bytes**; die visuelle Studio- und Geräte-Abnahme bleibt offen.
+
+## 20. Sprint-Update – Group-ID für CrackTheEgg
+
+### 20.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die ältere Konfigurationsbeschreibung `GroupId = 0`; frühere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Bestätigte Community:** Der Owner hat den Share-Link mit der Kennung **153704805** bereitgestellt. Die kanonische Roblox-Community-Seite bestätigt **CrackTheEgg** als Name und **BarschPB** als Owner.
+2. **Konfiguration:** `GameConfig.Slots.GroupId = 153704805` aktiviert die Gruppenalternative für Sockel 7 und 8. `TeamService.refreshGroupMembership` prüft weiterhin ausschließlich serverseitig über `Player:IsInGroup`; Client-Payloads besitzen keine Mitgliedschaftsautorität.
+3. **Anzeige und Tests:** Die Sockel-Texte lauten jetzt **Gruppe beitreten** statt **Gruppe (ID fehlt)**. Die Standalone-Spec sichert die konkrete ID und die neuen Texte; der GDD-Completion-Validator verlangt **153704805** und verbietet **GroupId = 0** im produktiven Config- und Built-Stand.
+4. **Offene Live-QA:** Konfiguration und statische Prüfung sind abgeschlossen. Der echte Roblox-Test mit Gruppenmitglied und Nichtmitglied bleibt ausdrücklich offen und ist in `docs/owner_checklist_v1.md` als Schritt 1b beziehungsweise QA-Schritt 6 geführt.
+
+### 20.2 Verifikation
+
+Es bestehen weiterhin **240 Standalone-Tests**, **119 kompilierte Luau-Dateien** und **443 Requires ohne fehlende Referenz**. Luau-LSP endet mit Exit `0`, Selene mit **0 Errors** bei 2.544 erlaubten Warnungen und StyLua ist grün. Remote-Wiring, Animal-Scaling und die reproduzierbare Stationsgenerierung bleiben grün. Der Rojo-Build mit der eingetragenen Group-ID umfasst **11.140.626 Bytes**; `GDD_COMPLETION_OK ... built=true` bestätigt den Built-Stand. Ein echter `IsInGroup`-Aufruf ist in der Linux-Sandbox nicht möglich und wird nicht als erfolgreich ausgegeben.

@@ -6,7 +6,8 @@ Ziel: Du lieferst nur Dinge, die technisch oder rechtlich von außen kommen müs
 
 ### P0 – Blocker für die produktive Fertigstellung
 
-- [ ] **1. Roblox-Group-ID bereitstellen.** Trage die numerische ID der Gruppe ein, die für die Sockel-7/8-Alternative gelten soll. Aktuell ist `GroupId = 0` und nur diese Alternative deaktiviert. Nach deiner ID trage ich sie in `GameConfig.Slots.GroupId` ein; den echten Mitgliedschaftstest führst du danach mit Mitglied und Nichtmitglied durch.
+- [x] **1a. Roblox-Group-ID bereitstellen und eintragen.** Die bestätigte Community ist **CrackTheEgg** von **BarschPB** mit `GroupId = 153704805`. Die ID ist in `GameConfig.Slots.GroupId` eingetragen; die Gruppenalternative für Sockel 7/8 ist damit konfiguriert.
+- [ ] **1b. Live-Gruppentest durchführen.** Prüfe in Roblox mit einem Gruppenmitglied und einem Nichtmitglied, ob Sockel 7/8 über die Gruppenalternative freigeschaltet werden beziehungsweise abgelehnt werden. Dieser echte `Player:IsInGroup`-Test ist noch offen und Teil der QA unter Schritt 6.
 - [ ] **2. Products und Game Passes im Roblox Creator Dashboard anlegen und die Store-IDs liefern.** Verwende genau diese vorhandenen Offer-IDs, damit ich die Zuordnung ohne Umbau eintragen kann:
 
 | Offer-ID | Typ | Vorhandener Config-Hinweis |
@@ -70,7 +71,7 @@ rojo build default.project.json -o ColossusHatch.rbxlx
 Du kannst die Punkte einfach so zurückschicken:
 
 ```text
-GroupId: ...
+GroupId: 153704805 (eingetragen; Live-Gruppentest noch offen)
 StoreIds: StarterPack=..., TeamSlots=..., ...
 Store-Preise/Trial/Refund: ...
 Audio: Dateien oder Asset-IDs ...; Mix-Vorschlag akzeptieren/abweichend ...

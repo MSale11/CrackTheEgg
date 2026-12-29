@@ -98,6 +98,7 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 	end
 
 	function tests.slotUnlockTextMatchesImplementedRequirements()
+		assertEqual(GameConfig.Slots.GroupId, 153704805)
 		assertEqual(PetCombatMath.getSlotUnlockText(1, GameConfig), "Erster Hatch")
 		assertEqual(PetCombatMath.getSlotUnlockText(2, GameConfig), "250 Coins oder 1 Layer-Break")
 		assertEqual(PetCombatMath.getSlotUnlockText(3, GameConfig), "750 Coins oder 3 Layer-Breaks")
@@ -106,11 +107,11 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertEqual(PetCombatMath.getSlotUnlockText(6, GameConfig), "75 Hatches oder Rebirth 1")
 		assertEqual(
 			PetCombatMath.getSlotUnlockText(7, GameConfig),
-			"Rebirth 2 oder 1 Quest-Claim oder Gruppe (ID fehlt)"
+			"Rebirth 2 oder 1 Quest-Claim oder Gruppe beitreten"
 		)
 		assertEqual(
 			PetCombatMath.getSlotUnlockText(8, GameConfig),
-			"Rebirth 2 oder 3 Quest-Claims oder Gruppe (ID fehlt)"
+			"Rebirth 2 oder 3 Quest-Claims oder Gruppe beitreten"
 		)
 		assertEqual(PetCombatMath.getSlotUnlockText(9, GameConfig), "Rebirth 4")
 		assertEqual(PetCombatMath.getSlotUnlockText(10, GameConfig), "Rebirth 6")

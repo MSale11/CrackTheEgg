@@ -21,7 +21,7 @@ Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten
 - `totalLayerBreaks` wird in derselben Servermutation wie Layer-Coins, Shards und Questfortschritt erhöht.
 - `totalQuestClaims` wird erst nach einem erfolgreichen, nicht doppelten Quest-Claim erhöht und bleibt bei Daily-/Weekly-Resets und Rebirth erhalten.
 - Die Migration v5 → v6 übernimmt rekonstruierbare Normal-Layerwerte und vorhandene gültige Quest-Claims. Nicht rekonstruierbare ältere Werte starten bei 0.
-- `GroupId = 0` deaktiviert nur die Gruppenalternative. Bei einer eingetragenen positiven ID prüft der Server `Player:IsInGroup`; Client-Payloads können keine Mitgliedschaft vortäuschen.
+- `GroupId = 153704805` ist für die bestätigte Community **CrackTheEgg** von **BarschPB** eingetragen und aktiviert die Gruppenalternative für Sockel 7/8. Der Server prüft die Mitgliedschaft ausschließlich über `Player:IsInGroup`; Client-Payloads können keine Mitgliedschaft vortäuschen. Der echte Mitgliedschaftstest mit Mitglied und Nichtmitglied bleibt als Live-QA offen.
 - `UnlockSlot` und `UpgradeCannon` verlangen Marktplatznähe. Level, Kosten, Coins und Fortschritt werden innerhalb der Servermutation erneut gelesen.
 
 ### Reward-Outbox und Rejoin nach GDD 5.10
@@ -82,6 +82,6 @@ rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
 ```
 
-Aktuell gemessen: **240 Tests**, **119 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.544 erlaubten Warnungen, StyLua grün, **443 Requires ohne fehlende Referenz** und Rojo-Build mit **11.140.569 Bytes**. `STATIC_GENERATION_REPRODUCIBLE_OK` und `GDD_COMPLETION_OK ... recycle_ring=true marketplace_tabs=2 built=true` bestätigen die neue Recycler-Integration.
+Aktuell gemessen: **240 Tests**, **119 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.544 erlaubten Warnungen, StyLua grün, **443 Requires ohne fehlende Referenz** und Rojo-Build mit **11.140.626 Bytes**. `STATIC_GENERATION_REPRODUCIBLE_OK` und `GDD_COMPLETION_OK ... recycle_ring=true marketplace_tabs=2 built=true` bestätigen die Recycler-Integration und die konfigurierte Group-ID **153704805**.
 
 Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe. Diese Punkte bleiben offen, auch wenn Syntax, Analyzer, Selene, StyLua, Unit-Tests und Rojo-Build grün sind.

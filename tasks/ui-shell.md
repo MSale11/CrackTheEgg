@@ -104,6 +104,12 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] `create_static_stations.py` akzeptiert StyLua-Spaces und Tabs; die sechs Modelle werden reproduzierbar erzeugt und der Generator läuft als CI-Check.
 - [x] Die Owner-Bereitstellungs-Checkliste steht in `docs/owner_checklist_v1.md` und trennt externe IDs/Rechte/QA von meiner Code-, Asset-, Text- und Testarbeit.
 
+### Group-Konfiguration CrackTheEgg
+
+- [x] Die vom Owner bestätigte Community **CrackTheEgg** von **BarschPB** ist mit `GroupId = 153704805` in `GameConfig.Slots.GroupId` eingetragen; Sockel 7/8 zeigen **Gruppe beitreten** statt **ID fehlt**.
+- [x] Tests und GDD-Validator sichern die neue ID und verbieten den alten Wert `GroupId = 0` im produktiven Config-/Built-Stand.
+- [ ] Der echte Roblox-Test mit Gruppenmitglied und Nichtmitglied bleibt offen; Client-Angaben bleiben niemals autoritativ.
+
 ## Offene Abnahme
 
 - [ ] Roblox Studio und echte 1/2/4/8-Spieler-Läufe: Ringoptik, 3× HatchConsole, Sitz, Absteigen, Kamera, Prompts, Kollisionen, Sichtlinien, Schussbahnen und Performance an jedem lokalen Turret-Frame prüfen.

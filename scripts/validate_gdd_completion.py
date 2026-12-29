@@ -9,7 +9,7 @@ REQUIRED = {
     "src/shared/GameConfig.lua": [
         "Version = 6",
         "RotationSpeed = 0.08",
-        "GroupId = 0",
+        "GroupId = 153704805",
         "Recycle = 135",
         "Position = { X = -42.43, Y = 0, Z = 67.43 }",
         '{ Type = "LayerBreaks", Value = 1 }',
@@ -132,7 +132,7 @@ REQUIRED = {
         "history = {",
     ],
     "docs/gdd_completion_v1.md": [
-        "GroupId = 0",
+        "GroupId = 153704805",
         "Store-IDs sind 0",
         "Audio-Raumplanung",
         "Nicht durch Linux-Tests ersetzbar",
@@ -142,6 +142,7 @@ REQUIRED = {
 FORBIDDEN = {
     "src/shared/GameConfig.lua": [
         "MarketplaceDistance = 16",
+        "GroupId = 0",
     ],
     "src/shared/InterfaceShellMath.lua": [
         '{ Id = "Recycle", Label = "RECYCLE" }',
@@ -216,6 +217,7 @@ def main() -> int:
                 "totalLayerBreaks",
                 "basePivot",
                 "Recycle = 135",
+                "GroupId = 153704805",
                 "Position = { X = -42.43, Y = 0, Z = 67.43 }",
                 "RECYCLING STATION",
             ):
@@ -227,6 +229,7 @@ def main() -> int:
                 "Tab_Recycle",
                 "MARKTPLATZ · RECYCLING",
                 "MarketplaceDistance = 16",
+                "GroupId = 0",
             ):
                 if snippet in place:
                     errors.append(f"built place contains forbidden {snippet!r}")
@@ -237,7 +240,7 @@ def main() -> int:
         return 1
     print(
         "GDD_COMPLETION_OK version=6 slot_alternatives=true reward_outbox=true "
-        "history=true rotation=true marketplace_guards=true recycle_ring=true marketplace_tabs=2 "
+        "history=true rotation=true marketplace_guards=true group_configured=true recycle_ring=true marketplace_tabs=2 "
         f"built={str(built).lower()}"
     )
     return 0
