@@ -33,6 +33,10 @@ local function bossPosition()
 	return Vector3.new(position.X, position.Y, position.Z)
 end
 
+local function frameLookCFrame(position, frame)
+	return CFrame.lookAt(position, position + Vector3.new(frame.ForwardX, 0, frame.ForwardZ))
+end
+
 local function stationPart(parent, name, size, position, color)
 	local instance = Instance.new("Part")
 	instance.Name = name
@@ -53,6 +57,12 @@ local function movePrimaryPartTo(model, position)
 	else
 		model:PivotTo(CFrame.new(position))
 	end
+end
+
+local function movePrimaryPartToFrame(model, position, frame)
+	local primaryPart = model.PrimaryPart
+	local rotation = primaryPart and primaryPart.CFrame.Rotation or CFrame.new()
+	model:PivotTo(frameLookCFrame(position, frame) * rotation)
 end
 
 local function ensurePrimaryPart(model, partName)
@@ -544,22 +554,23 @@ function TeamService.createStation(player)
 	ensureWorld()
 	stationCount += 1
 	local index = (stationCount - 1) % GameConfig.MaxPlayers
-	local originOffset = StationLayoutMath.getPlayerOrigin(index, GameConfig.Station)
-	local origin = Vector3.new(originOffset.X, originOffset.Y, originOffset.Z)
+	local frame = StationLayoutMath.getPlayerFrame(index, GameConfig.Station, GameConfig.Boss.Position)
+	local origin = Vector3.new(frame.X, frame.Y, frame.Z)
+	local forward = Vector3.new(frame.ForwardX, 0, frame.ForwardZ)
 
 	local model = Instance.new("Model")
 	model.Name = "CannonPad_" .. tostring(userId)
 	model:SetAttribute("OwnerUserId", userId)
-	model:SetAttribute("SpawnPosition", origin + Vector3.new(0, 0, -4))
+	model:SetAttribute("SpawnPosition", origin + forward * 4)
 
 	local pad = AssetFactory.createCannonPad()
 	pad.Parent = model
-	movePrimaryPartTo(pad, origin + Vector3.new(0, 0.25, 0))
+	movePrimaryPartToFrame(pad, origin + Vector3.new(0, 0.25, 0), frame)
 
 	local cannonScale = GameConfig.Turret.VisualScale or 1
 	local cannon = AssetFactory.createCannon(cannonScale)
 	cannon.Parent = model
-	local pivotPosition = origin + Vector3.new(0, 1.5 * cannonScale, -0.5 * cannonScale)
+	local pivotPosition = origin + Vector3.new(0, 1.5 * cannonScale, 0) + forward * (0.5 * cannonScale)
 	cannon:PivotTo(CFrame.lookAt(pivotPosition, bossPosition()))
 	local pivot = cannon.PrimaryPart
 	local muzzle = cannon:FindFirstChild("Cannon_Muzzle", true)
@@ -567,14 +578,14 @@ function TeamService.createStation(player)
 	local consoleScale = GameConfig.Turret.ConsoleVisualScale or 1
 	local console = AssetFactory.createHatchConsole(consoleScale)
 	console.Parent = model
-	movePrimaryPartTo(console, origin + Vector3.new(5 * consoleScale, 0.55 * consoleScale, 0))
+	local consoleOffset = StationLayoutMath.getConsolePosition(frame, GameConfig)
+	movePrimaryPartToFrame(console, Vector3.new(consoleOffset.X, consoleOffset.Y, consoleOffset.Z), frame)
 
 	local formation = Instance.new("Folder")
 	formation.Name = "PetFormation"
 	formation.Parent = model
 	local slots = {}
 	local slotModels = {}
-	local formationOrigin = Vector3.new(GameConfig.Slots.FormationCenterX or origin.X, origin.Y, origin.Z)
 	for slotIndex = 1, GameConfig.Slots.MaxSlots do
 		local slotModel = AssetFactory.createPetSlot(GameConfig.Slots.VisualScale)
 		slotModel.Name = string.format("Slot_%02d", slotIndex)
@@ -585,8 +596,8 @@ function TeamService.createStation(player)
 		slotModel.Parent = formation
 		slotModels[slotIndex] = slotModel
 		local slotOffset = FormationMath.getSlotOffset(slotIndex, GameConfig.Slots)
-		local slotPosition = formationOrigin + Vector3.new(slotOffset.X, slotOffset.Y, slotOffset.Z)
-		movePrimaryPartTo(slotModel, slotPosition)
+		local slotPosition = StationLayoutMath.getFormationPosition(frame, slotOffset)
+		movePrimaryPartToFrame(slotModel, Vector3.new(slotPosition.X, slotPosition.Y, slotPosition.Z), frame)
 		slots[slotIndex] = slotModel:FindFirstChild("PetAnchor", true)
 		local slotPrompt = Instance.new("ProximityPrompt")
 		slotPrompt.Name = "PetSlotPrompt"
@@ -606,15 +617,16 @@ function TeamService.createStation(player)
 	local seat = Instance.new("Seat")
 	seat.Name = "TurretSeat"
 	seat.Size = Vector3.new(1.8 * cannonScale, 0.45 * cannonScale, 1.8 * cannonScale)
-	seat.Position = origin + Vector3.new(0, 1.0 * cannonScale, 2.0 * cannonScale)
+	seat.Position = origin + Vector3.new(0, 1.0 * cannonScale, 0) - forward * (2.0 * cannonScale)
 	seat.Color = Color3.fromRGB(23, 35, 60)
 	seat.Material = Enum.Material.Metal
 	seat.Anchored = true
 	seat.CanCollide = false
 	seat.Disabled = false
 	seat.Parent = model
-	seat.CFrame = CFrame.lookAt(seat.Position, bossPosition())
-	stationPart(model, "SeatBackrest", Vector3.new(1.8 * cannonScale, 1.2 * cannonScale, 0.25 * cannonScale), seat.Position + Vector3.new(0, 0.75 * cannonScale, 0.75 * cannonScale), Color3.fromRGB(51, 74, 120))
+	seat.CFrame = frameLookCFrame(seat.Position, frame)
+	local backrest = stationPart(model, "SeatBackrest", Vector3.new(1.8 * cannonScale, 1.2 * cannonScale, 0.25 * cannonScale), seat.Position + Vector3.new(0, 0.75 * cannonScale, 0) - forward * (0.75 * cannonScale), Color3.fromRGB(51, 74, 120))
+	backrest.CFrame = frameLookCFrame(backrest.Position, frame)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Auf Turret setzen"

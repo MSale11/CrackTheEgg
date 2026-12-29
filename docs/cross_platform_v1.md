@@ -88,3 +88,8 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 
 - `Slots.FormationCenterX = 0` zentriert die Podestreihen für die aktuelle Solo-Ansicht exakt zwischen Main- und Eggplattform. Die Slots verwenden 0,5× Skalierung und 6 Studs Abstand; Turret, HatchConsole und Marketplace verwenden 2×.
 - Aktueller Stand: **174 Standalone-Tests**, **96 kompilierte Luau-Dateien**, **335 Requires ohne fehlende Referenz** und Rojo-Build mit **2.273.226 Bytes**. Minimaler Service-/Formationsabstand **7,745 Studs**, Naturabstand **2,60875 Studs**. Das Mehrspieler-Formation-Layout und die visuelle Geräteabnahme bleiben offen.
+
+## Owner-Follow-up – Mehrspieler-Ringe und HatchConsole
+
+- Jeder Turret besitzt einen lokalen Frame zum Ei und zehn Podeste auf einer Ellipse mit **30 × 10 Studs Radius**, fünf links und fünf rechts. Die HatchConsole ist **3×** skaliert und steht **16 Studs** auf derselben Achse vor dem Turret. Turret und Marketplace bleiben 2×; die Turret-Reihen verwenden Spaltenabstände **120/120/180/120**.
+- Aktueller Stand: **176 Standalone-Tests**, **96 kompilierte Luau-Dateien**, **335 Requires ohne fehlende Referenz** und Rojo-Build mit **2.283.006 Bytes**. Die 96 Einzel-Footprints ergeben **1,832533 Studs** minimalen Eigenabstand, **8,417349 Studs** zwischen Spielern, **5,266229 Studs** Service-/Spielerabstand, **2,60875 Studs** Naturabstand und **167,768994 Studs** maximalen Radius. Visuelle Geräte- und echte Mehrspieler-Abnahme bleiben offen.

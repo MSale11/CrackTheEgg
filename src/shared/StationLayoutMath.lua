@@ -67,8 +67,12 @@ function StationLayoutMath.getPlayerOrigin(index, config)
 	else
 		z = (row - 1.5) * (tonumber(config.RowSpacing) or 0) + (tonumber(config.CenterZ) or 0)
 	end
+	local columnSpacing = tonumber(config.ColumnSpacing) or 0
+	if type(config.ColumnSpacings) == "table" then
+		columnSpacing = tonumber(config.ColumnSpacings[row + 1]) or columnSpacing
+	end
 	return {
-		X = (column - 0.5) * (tonumber(config.ColumnSpacing) or 0),
+		X = (column - 0.5) * columnSpacing,
 		Y = 0,
 		Z = z,
 	}
@@ -121,34 +125,102 @@ function StationLayoutMath.getServiceFootprints(config)
 	return footprints
 end
 
-function StationLayoutMath.getPlayerFootprints(config)
-	if type(config) ~= "table" or type(config.Station) ~= "table" or type(config.Slots) ~= "table" then
+function StationLayoutMath.getPlayerFrame(index, config, bossPosition)
+	local origin = StationLayoutMath.getPlayerOrigin(index, config)
+	if not origin or type(bossPosition) ~= "table" then
+		return nil
+	end
+	local targetX = finiteNumber(bossPosition.X)
+	local targetZ = finiteNumber(bossPosition.Z)
+	if not targetX or not targetZ then
+		return nil
+	end
+	local deltaX = targetX - origin.X
+	local deltaZ = targetZ - origin.Z
+	local length = math.sqrt(deltaX * deltaX + deltaZ * deltaZ)
+	if length <= 0 then
+		return nil
+	end
+	local forwardX = deltaX / length
+	local forwardZ = deltaZ / length
+	return {
+		X = origin.X,
+		Y = origin.Y,
+		Z = origin.Z,
+		ForwardX = forwardX,
+		ForwardZ = forwardZ,
+		RightX = -forwardZ,
+		RightZ = forwardX,
+	}
+end
+
+function StationLayoutMath.getFormationPosition(frame, offset)
+	if type(frame) ~= "table" or type(offset) ~= "table" then
+		return nil
+	end
+	local x = finiteNumber(offset.X)
+	local y = finiteNumber(offset.Y)
+	local z = finiteNumber(offset.Z)
+	if not x or not y or not z then
+		return nil
+	end
+	return {
+		X = frame.X + frame.RightX * x + frame.ForwardX * z,
+		Y = frame.Y + y,
+		Z = frame.Z + frame.RightZ * x + frame.ForwardZ * z,
+	}
+end
+
+function StationLayoutMath.getConsolePosition(frame, config)
+	if type(config) ~= "table" or type(config.Slots) ~= "table" or type(config.Turret) ~= "table" then
+		return nil
+	end
+	local radiusZ = finiteNumber(config.Slots.FormationRadiusZ) or 0
+	local forwardOffset = finiteNumber(config.Turret.ConsoleForwardOffset) or 0
+	local consoleScale = finiteNumber(config.Turret.ConsoleVisualScale) or 1
+	return StationLayoutMath.getFormationPosition(frame, {
+		X = 0,
+		Y = 0.55 * consoleScale,
+		Z = radiusZ + forwardOffset,
+	})
+end
+
+function StationLayoutMath.getPlayerFootprints(config, formationMath)
+	if type(config) ~= "table" or type(config.Station) ~= "table" or type(config.Slots) ~= "table" or type(config.Boss) ~= "table" or type(config.Turret) ~= "table" or type(formationMath) ~= "table" or type(formationMath.getSlotOffset) ~= "function" then
 		return {}
 	end
 	local slots = config.Slots
+	local visualScale = math.max(0, finiteNumber(slots.VisualScale) or 0)
+	local podiumHalf = 0.82 * visualScale
+	local consoleScale = math.max(0, finiteNumber(config.Turret.ConsoleVisualScale) or 1)
+	local turretHalfWidth = math.max(0, finiteNumber(config.Turret.FootprintHalfWidth) or 3.2)
+	local turretHalfDepth = math.max(0, finiteNumber(config.Turret.FootprintHalfDepth) or 6.5)
 	local maxSlots = math.max(0, math.floor(tonumber(slots.MaxSlots) or 0))
-	local visualScale = math.max(0, tonumber(slots.VisualScale) or 0)
-	local rowWidth = math.max(0, maxSlots - 1) * math.max(0, tonumber(slots.ColumnSpacing) or 0) + 1.64 * visualScale
-	local halfDepth = 1.64 * visualScale / 2
-	local formationZOffset = tonumber(slots.FormationZOffset) or 0
 	local maxPlayers = math.max(0, math.floor(tonumber(config.MaxPlayers) or 0))
 	local footprints = {}
+	local function insertFootprint(id, kind, playerIndex, center, frame, halfWidth, halfDepth)
+		local footprint = makeFootprint(id, kind, center.X, center.Z, frame.RightX, frame.RightZ, frame.ForwardX, frame.ForwardZ, halfWidth, halfDepth)
+		footprint.PlayerIndex = playerIndex
+		table.insert(footprints, footprint)
+	end
 	for index = 0, maxPlayers - 1 do
-		local origin = StationLayoutMath.getPlayerOrigin(index, config.Station)
-		if origin then
-			local centerX = finiteNumber(slots.FormationCenterX) or origin.X
-			table.insert(footprints, makeFootprint(
-				"Player_" .. tostring(index),
-				"Player",
-				centerX,
-				origin.Z + formationZOffset,
-				1,
-				0,
-				0,
-				1,
-				rowWidth / 2,
-				halfDepth
-			))
+		local frame = StationLayoutMath.getPlayerFrame(index, config.Station, config.Boss.Position)
+		if frame then
+			for slotIndex = 1, maxSlots do
+				local offset = formationMath.getSlotOffset(slotIndex, slots)
+				local center = offset and StationLayoutMath.getFormationPosition(frame, offset) or nil
+				if not center then
+					return {}
+				end
+				insertFootprint("Player_" .. index .. "_Slot_" .. slotIndex, "Slot", index, center, frame, podiumHalf, podiumHalf)
+			end
+			local consoleCenter = StationLayoutMath.getConsolePosition(frame, config)
+			local turretCenter = StationLayoutMath.getFormationPosition(frame, { X = 0, Y = 0, Z = 0 })
+			if not consoleCenter or not turretCenter then
+				return {}
+			end
+			insertFootprint("Player_" .. index .. "_Console", "Console", index, consoleCenter, frame, 0.9 * consoleScale, 0.7 * consoleScale)
+			insertFootprint("Player_" .. index .. "_Turret", "Turret", index, turretCenter, frame, turretHalfWidth, turretHalfDepth)
 		end
 	end
 	return footprints

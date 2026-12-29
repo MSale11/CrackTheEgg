@@ -73,23 +73,25 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 | RebirthStation | X = −55,43 / Z = 47,96 |
 | IndexWall | X = −42,43 / Z = −17,43 |
 | Turret-Reihen | Z = −130, −90, 5, 90 |
-| Pet-Formationen | X = 0 auf der globalen Main→Ei-Achse; Z = Turret-Reihe + 12 |
+| Pet-Formationen | Lokale 30 × 10 Studs Ellipse um jeden Turret; fünf Podeste links und fünf rechts |
 
-`StationLayoutMath` prüft orientierte Rechtecke einschließlich Index-Konsole, Spielerformationen und Natur. Aktuelle Messwerte:
+`StationLayoutMath` prüft orientierte Rechtecke einschließlich Index-Konsole, **96 einzelner Spieler-Footprints** (pro Spieler zehn Podeste, eine HatchConsole und ein Turret) und Natur. Aktuelle Messwerte:
 
-- Minimaler Service-/Formationsabstand: **7,7450 Studs** zwischen Marketplace und Player_6.
+- Minimaler Abstand innerhalb einer Formation: **1,8325 Studs** zwischen Player_2_Slot_8 und Player_2_Slot_9.
+- Minimaler Abstand zwischen verschiedenen Spielern: **8,4173 Studs** zwischen Player_0_Slot_5 und Player_2_Console.
+- Minimaler Service-/Spielerabstand: **5,2662 Studs** zwischen Fusion und Player_7_Console.
 - Minimaler Service-/Service-Abstand: **23,9658 Studs** zwischen Leaderboard und Fusion.
 - Minimaler Natur-/World-Abstand: **2,6088 Studs** zwischen Flower_Market_East_B und Marketplace.
 - Maximaler Naturradius: **157,3251 Studs**, innerhalb `RailClearanceRadius = 157.5`.
-- Maximaler Service-/Formations-Flächenradius: **123,7624 Studs** bei 180 Studs Plattformradius.
-- Die Formationen sind **58,51 Studs** breit und für die Solo-Ansicht auf X = 0 zentriert; ihr Mehrspieler-Layout bleibt ein separater Folgepunkt.
+- Maximaler Service-/Spieler-Flächenradius: **167,7690 Studs** bei 180 Studs Plattformradius.
+- Die Ringe sind einschließlich Podesten **64,51 Studs** breit. Die 3× HatchConsole steht 16 Studs auf der lokalen Ei-Achse vor dem jeweiligen Turret.
 - Der Viertelkreis **225°–315°** zum Ei bleibt frei von Service-Stationen und Natur.
 
 ## Verifikation
 
-- **174 Standalone-Tests**, davon acht `StationLayoutMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
-- Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`; ein erneuter Export aus dem Original-RBXM ist nach dem Entfernen derselben 26 leeren Legacy-Referenzen bytegleich mit `NatureTemplates.rbxmx`.
-- Rojo 7.8.1: Build erfolgreich mit **2.273.226 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
+- **176 Standalone-Tests**, davon neun `StationLayoutMath`-, vier `FormationMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
+- Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`; ein erneuter Export aus dem Original-RBXM ist nach dem Entfernen derselben 26 leeren Legacy-Referenzen bytegleich mit `NatureTemplates.rbxmx`. Alle zehn Runtime-Dateien bleiben über zwei Generatorläufe byte-identisch.
+- Rojo 7.8.1: Build erfolgreich mit **2.283.006 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
 - Studio-Kompatibilitätsprüfung der erzeugten XML: **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und alle **62 Union-`Content`-URIs** aus Templates und Platzierungen weiterhin vorhanden. Das tatsächliche Öffnen in Roblox Studio bleibt ein separater Abnahmenpunkt.
 - Require-Auflösung: **335 Referenzen**, davon 187 relativ und 148 Shared, **0 fehlend**.
 
@@ -97,8 +99,8 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 1. Die neu erzeugte Place in Roblox Studio öffnen und bestätigen, dass der frühere Fehler `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
 2. Visuelle Prüfung aller Bäume, Unions, Texturen, Skalierungen und PrimaryParts in Roblox Studio vor und während Play.
-3. Kontrolle, dass keine Deko Spawn, CannonPads, Pet-Formationen, Prompts, Kameras oder die Ei-Sichtachse blockiert.
+3. Kontrolle, dass keine Deko Spawn, CannonPads, Pet-Ringe, Prompts, Kameras oder die Ei-Sichtachse blockiert.
 4. Desktop-/Mobile-/Gamepad-Lauf mit 1/2/4/8 Spielern sowie Speicher-, Instance-Count- und FPS-Messung.
 5. Fallback testen, indem `NatureDecor` in einer lokalen Studio-Kopie entfernt wird; dabei dürfen keine Core-Fehler entstehen.
 6. Die Pack-Rechte bei einer etwaigen öffentlichen Verteilung der Originaldateien gesondert prüfen; dieser Task integriert nur die owner-bereitgestellten Modelle in das Spiel.
-7. Das Mehrspieler-Layout der auf X = 0 zentrierten Pet-Formationen inklusive gegenseitiger Abstände und Z-Versatz separat festlegen und testen.
+7. Ringoptik, Position und Größe der HatchConsole sowie Sitz, Absteigen, Kamera, Prompts, Sichtlinien und Schussbahnen an jedem lokalen Turret-Frame visuell und im echten Mehrspieler-Lauf prüfen.

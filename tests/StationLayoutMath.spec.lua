@@ -23,22 +23,49 @@ local function joinGroups(first, second)
 	return result
 end
 
-local function getMinimumPairClearance(StationLayoutMath, footprints)
+local function getMinimumPairClearance(StationLayoutMath, footprints, playerMode)
 	local minimum = nil
 	for firstIndex = 1, #footprints - 1 do
 		for secondIndex = firstIndex + 1, #footprints do
 			local first = footprints[firstIndex]
 			local second = footprints[secondIndex]
-			local distance = StationLayoutMath.getDistance(first, second)
-			if not minimum or distance < minimum.Distance then
-				minimum = { Distance = distance, FirstId = first.Id, SecondId = second.Id }
+			local include = true
+			if playerMode == "cross" and first.PlayerIndex == second.PlayerIndex then
+				include = false
+			elseif playerMode == "own" and first.PlayerIndex ~= second.PlayerIndex then
+				include = false
+			end
+			if include then
+				local distance = StationLayoutMath.getDistance(first, second)
+				if not minimum or distance < minimum.Distance then
+					minimum = { Distance = distance, FirstId = first.Id, SecondId = second.Id }
+				end
 			end
 		end
 	end
 	return minimum
 end
 
-function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig)
+local function getPlayerParts(footprints, playerIndex, kind)
+	local result = {}
+	for _, footprint in ipairs(footprints) do
+		if footprint.PlayerIndex == playerIndex and footprint.Kind == kind then
+			table.insert(result, footprint)
+		end
+	end
+	return result
+end
+
+local function getLocalOffset(frame, footprint)
+	local deltaX = footprint.CenterX - frame.X
+	local deltaZ = footprint.CenterZ - frame.Z
+	return {
+		X = deltaX * frame.RightX + deltaZ * frame.RightZ,
+		Z = deltaX * frame.ForwardX + deltaZ * frame.ForwardZ,
+	}
+end
+
+function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath)
 	local tests = {}
 	local entries = {
 		{ config = "Leaderboards", angle = "Leaderboard", x = 42.43, z = -17.43 },
@@ -82,12 +109,17 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 
 	function tests.playerOriginsUseConfiguredRows()
 		local rows = { -130, -90, 5, 90 }
+		local spacings = { 120, 120, 180, 120 }
 		for index = 0, GameConfig.MaxPlayers - 1 do
 			local origin = StationLayoutMath.getPlayerOrigin(index, GameConfig.Station)
-			assertNear(origin.X, if index % 2 == 0 then -60 else 60)
-			assertNear(origin.Z, rows[math.floor(index / 2) + 1])
+			local row = math.floor(index / 2)
+			local expectedX = (index % 2 - 0.5) * spacings[row + 1]
+			assertNear(origin.X, expectedX)
+			assertNear(origin.Z, rows[row + 1])
 			assertEqual(origin.Y, 0)
 		end
+		assertNear(StationLayoutMath.getPlayerOrigin(4, GameConfig.Station).X, -90)
+		assertNear(StationLayoutMath.getPlayerOrigin(5, GameConfig.Station).X, 90)
 	end
 
 	function tests.legacyPlayerRowsAndInvalidIndices()
@@ -99,45 +131,103 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 		assertEqual(StationLayoutMath.getPlayerOrigin(8, GameConfig.Station), nil)
 		assertEqual(StationLayoutMath.getRingPosition(nil, 0), nil)
 		assertEqual(StationLayoutMath.getRingPosition({ Radius = 0 }, 0), nil)
+		assertEqual(StationLayoutMath.getPlayerFrame(0, GameConfig.Station, nil), nil)
+		assertEqual(StationLayoutMath.getPlayerFrame(0, GameConfig.Station, { X = -60, Z = -130 }), nil)
+		assertEqual(StationLayoutMath.getFormationPosition(nil, { X = 0, Y = 0, Z = 0 }), nil)
+		assertEqual(StationLayoutMath.getConsolePosition(nil, GameConfig), nil)
+		assertEqual(#StationLayoutMath.getPlayerFootprints(GameConfig), 0)
 	end
 
-	function tests.formationsCenterOnGlobalEggAxis()
-		assertEqual(GameConfig.Slots.FormationCenterX, 0)
-		assertEqual(GameConfig.Boss.Position.X, 0)
-		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
-		assertEqual(#players, GameConfig.MaxPlayers)
-		for _, player in ipairs(players) do
-			assertNear(player.CenterX, 0)
-			assertNear(player.HalfWidth * 2, 58.51)
+	function tests.ellipticalFormationsSurroundEachTurret()
+		assertEqual(GameConfig.Slots.FormationRadiusX, 30)
+		assertEqual(GameConfig.Slots.FormationRadiusZ, 10)
+		assertEqual(GameConfig.Turret.ConsoleVisualScale, 3)
+		assertEqual(GameConfig.Turret.ConsoleForwardOffset, 6)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
+		assertEqual(#players, GameConfig.MaxPlayers * (GameConfig.Slots.MaxSlots + 2))
+		for playerIndex = 0, GameConfig.MaxPlayers - 1 do
+			local frame = StationLayoutMath.getPlayerFrame(playerIndex, GameConfig.Station, GameConfig.Boss.Position)
+			local slots = getPlayerParts(players, playerIndex, "Slot")
+			assertEqual(#slots, GameConfig.Slots.MaxSlots)
+			local left = 0
+			local right = 0
+			local sumX = 0
+			local sumZ = 0
+			for _, slot in ipairs(slots) do
+				local offset = getLocalOffset(frame, slot)
+				sumX += offset.X
+				sumZ += offset.Z
+				if offset.X < 0 then
+					left += 1
+				elseif offset.X > 0 then
+					right += 1
+				end
+			end
+			assertNear(sumX, 0)
+			assertNear(sumZ, 0)
+			assertEqual(left, 5)
+			assertEqual(right, 5)
+			local consoles = getPlayerParts(players, playerIndex, "Console")
+			local turrets = getPlayerParts(players, playerIndex, "Turret")
+			assertEqual(#consoles, 1)
+			assertEqual(#turrets, 1)
+			local consoleOffset = getLocalOffset(frame, consoles[1])
+			local turretOffset = getLocalOffset(frame, turrets[1])
+			assertNear(consoleOffset.X, 0)
+			assertNear(consoleOffset.Z, 16)
+			assertNear(turretOffset.X, 0)
+			assertNear(turretOffset.Z, 0)
+		end
+	end
+
+	function tests.ownFormationPartsHavePositiveClearance()
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
+		local ownMinimum = getMinimumPairClearance(StationLayoutMath, players, "own")
+		assertNear(ownMinimum.Distance, 1.832533, 0.0001)
+		assertEqual(ownMinimum.FirstId, "Player_2_Slot_8")
+		assertEqual(ownMinimum.SecondId, "Player_2_Slot_9")
+		for playerIndex = 0, GameConfig.MaxPlayers - 1 do
+			local slots = getPlayerParts(players, playerIndex, "Slot")
+			local console = getPlayerParts(players, playerIndex, "Console")[1]
+			local turret = getPlayerParts(players, playerIndex, "Turret")[1]
+			for _, slot in ipairs(slots) do
+				assert(StationLayoutMath.getDistance(console, slot) > 0)
+				assert(StationLayoutMath.getDistance(turret, slot) > 0)
+			end
 		end
 	end
 
 	function tests.footprintsStayOnPlatform()
 		local services = StationLayoutMath.getServiceFootprints(GameConfig)
-		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
 		local maximum = StationLayoutMath.getMaximumRadius(joinGroups(services, players))
-		assertNear(maximum, 123.762353, 0.001)
+		assertNear(maximum, 167.768994, 0.001)
 		assert(maximum <= GameConfig.World.MainPlatformRadius)
 		assertEqual(#services, 5)
-		assertEqual(#players, GameConfig.MaxPlayers)
+		assertEqual(#players, GameConfig.MaxPlayers * (GameConfig.Slots.MaxSlots + 2))
 	end
 
-	function tests.serviceFootprintsHavePositiveClearance()
+	function tests.multiplayerFormationsHavePositiveClearance()
 		local services = StationLayoutMath.getServiceFootprints(GameConfig)
-		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
+		local crossPlayer = getMinimumPairClearance(StationLayoutMath, players, "cross")
 		local servicePlayer = StationLayoutMath.getMinimumClearance(services, players)
 		local serviceService = getMinimumPairClearance(StationLayoutMath, services)
-		assertNear(servicePlayer.Distance, 7.745000, 0.0001)
-		assertEqual(servicePlayer.FirstId, "Marketplace")
-		assertEqual(servicePlayer.SecondId, "Player_6")
+		assertNear(crossPlayer.Distance, 8.417349, 0.0001)
+		assertEqual(crossPlayer.FirstId, "Player_0_Slot_5")
+		assertEqual(crossPlayer.SecondId, "Player_2_Console")
+		assertNear(servicePlayer.Distance, 5.266229, 0.0001)
+		assertEqual(servicePlayer.FirstId, "Fusion")
+		assertEqual(servicePlayer.SecondId, "Player_7_Console")
 		assertNear(serviceService.Distance, 23.965794, 0.0001)
+		assert(crossPlayer.Distance > 0)
 		assert(servicePlayer.Distance > 0)
 		assert(serviceService.Distance > 0)
 	end
 
 	function tests.natureFootprintsAvoidWorldEachOtherAndEggQuarter()
 		local services = StationLayoutMath.getServiceFootprints(GameConfig)
-		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
 		local nature = StationLayoutMath.getNatureFootprints(NatureDecorConfig)
 		local worldMinimum = StationLayoutMath.getMinimumClearance(nature, joinGroups(services, players))
 		local natureMinimum = getMinimumPairClearance(StationLayoutMath, nature)

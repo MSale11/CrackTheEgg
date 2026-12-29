@@ -69,10 +69,17 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Acht `StationLayoutMath`-Tests und die Asset-Validierung bestätigen 7,745 Studs minimalen Service-/Formationsabstand, 2,60875 Studs Naturabstand, 123,762353 Studs maximalen Flächenradius sowie weiterhin null Einzelplattformen oder Brücken.
 - [x] Finalverifikation: **96 Luau-Dateien**, **174 Standalone-Tests**, Analyzer Exit `0`, **335 Requires** ohne fehlende Referenz, deterministische Generatoren für zehn Dateien und Rojo-Build mit **2.273.226 Bytes**.
 
+### Mehrspieler-Ringe um jeden Turret
+
+- [x] Jeder Spieler erhält einen lokalen Frame von seinem Turret zum Ei und zehn Podeste auf einer Ellipse mit `FormationRadiusX = 30`, `FormationRadiusZ = 10` und 18° Startoffset: fünf Podeste links, fünf rechts, 64,51 Studs volle Ringbreite bei `VisualScale = 2.75`.
+- [x] Die HatchConsole verwendet `ConsoleVisualScale = 3` und steht über die gemeinsame Funktion `StationLayoutMath.getConsolePosition` bei lokalem X = 0, Forward = 16 (`FormationRadiusZ + ConsoleForwardOffset = 10 + 6`) und Y = 1,65 vor dem Ring. Turret und Marketplace bleiben 2×.
+- [x] Die Turret-Reihen bleiben Z = −130, −90, 5 und 90; `ColumnSpacings = { 120, 120, 180, 120 }` setzt die dritte Reihe auf X = ±90, alle anderen auf X = ±60. Main Platform, Boss Platform und der offene Ei-Sektor bleiben erhalten; separate Spielerplattformen und Brücken werden nicht eingeführt.
+- [x] Neun `StationLayoutMath`- und vier `FormationMath`-Tests prüfen 96 Einzel-Footprints: 1,832533 Studs minimaler Eigenabstand, 8,417349 Studs zwischen Spielern, 5,266229 Studs Service-/Spielerabstand, 2,60875 Studs Naturabstand und 167,768994 Studs maximaler Radius.
+- [x] Finalverifikation: **96 Luau-Dateien**, **176 Standalone-Tests**, Analyzer Exit `0`, **335 Requires** ohne fehlende Referenz, deterministische Generatoren für zehn Dateien, Asset-Validierung und Rojo-Build mit **2.283.006 Bytes**.
+
 ## Offene Abnahme
 
-- [ ] Roblox Studio: Solo-Zentrierung auf X = 0, 0,5× Podeste sowie 2× Turret, HatchConsole und Marketplace visuell prüfen; Sitz, Absteigen, Kamera, Prompts und Schussbahn kontrollieren.
-- [ ] Co-op-Follow-up: Das Layout der auf X = 0 zentrierten Formationen für mehrere gleichzeitige Spieler inklusive gegenseitiger Abstände und Z-Versatz neu festlegen und testen.
+- [ ] Roblox Studio und echte 1/2/4/8-Spieler-Läufe: Ringoptik, 3× HatchConsole, Sitz, Absteigen, Kamera, Prompts, Kollisionen, Sichtlinien, Schussbahnen und Performance an jedem lokalen Turret-Frame prüfen.
 - [ ] Roblox Studio: neu erzeugte Place öffnen und bestätigen, dass `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
 - [ ] Roblox Studio: alle acht Ei-Zeilen, Pets, Collection-Tabs, Quests, Shop, Options, Icons, Kontraste und Toasts visuell prüfen.
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
