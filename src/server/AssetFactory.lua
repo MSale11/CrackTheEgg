@@ -1049,7 +1049,7 @@ function AssetFactory.createMarketplace(scale)
   signLabel.Font = Enum.Font.GothamBold
   signLabel.TextScaled = true
   signLabel.TextColor3 = C.Gold
-  signLabel.Text = "MARKTPLATZ"
+  signLabel.Text = "MARKETPLACE"
   signLabel.Parent = signGui
   block(model, "MarketplaceSignGlow", Vector3.new(6.4, 0.18, 0.12), Vector3.new(0, 4.6, -3), C.Cyan, Enum.Material.Neon)
   for index = -2, 2 do
@@ -1160,7 +1160,7 @@ function AssetFactory.createFusionStation()
   signLabel.TextScaled = true
   signLabel.TextWrapped = true
   signLabel.TextColor3 = C.Gold
-  signLabel.Text = "FUSIONSLAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY"
+  signLabel.Text = "FUSION LAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY"
   signLabel.Parent = signGui
   anchor(model, "FusionStationAnchor", Vector3.new(0, 1.5, -11))
   model.PrimaryPart = base
@@ -1296,7 +1296,7 @@ function AssetFactory.createRebirthStation()
   signLabel.TextScaled = true
   signLabel.TextWrapped = true
   signLabel.TextColor3 = C.Gold
-  signLabel.Text = "REBIRTH\nRESET GEGEN PERMANENTEN BONUS"
+  signLabel.Text = "REBIRTH\nRESET FOR A PERMANENT BONUS"
   signLabel.Parent = signGui
   anchor(model, "RebirthStationAnchor", Vector3.new(0, 1.5, -7))
   model.PrimaryPart = base
@@ -1351,7 +1351,7 @@ function AssetFactory.createIndexWall(petIds)
   progress.TextColor3 = C.Cyan
   progress.TextStrokeColor3 = C.Navy
   progress.TextStrokeTransparency = 0.15
-  progress.Text = "Sammlung 0 / 0 · Rebirth 0 / 0"
+  progress.Text = "Collection 0 / 0 · Rebirth 0 / 0"
   progress.Parent = signGui
   local columnCount = math.min(#petIds, 18)
   local rowCount = if columnCount > 0 then math.ceil(#petIds / columnCount) else 0
@@ -1437,7 +1437,7 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
   listLabel.TextXAlignment = Enum.TextXAlignment.Left
   listLabel.TextYAlignment = Enum.TextYAlignment.Top
   listLabel.TextColor3 = C.White
-  listLabel.Text = "Noch keine Einträge"
+  listLabel.Text = "No entries yet"
   listLabel.Parent = gui
 end
 

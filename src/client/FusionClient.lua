@@ -40,21 +40,21 @@ local renderFusion = nil
 local refreshInventory = nil
 
 local reasonMessages = {
-  InvalidPayload = "Ungültige Fusionsanfrage",
-  InvalidResult = "Das Fusionsergebnis konnte nicht erzeugt werden",
-  InvalidPetUids = "Ungültige Pet-Auswahl",
-  InvalidCount = "Wähle genau drei passende Pets",
-  DuplicatePetUid = "Die Pet-Daten sind inkonsistent",
-  UidConflict = "Die Pet-ID ist bereits vergeben",
-  UnknownPet = "Mindestens ein Pet ist nicht mehr im Inventar",
-  MaxVariant = "Diese Variante ist für das Tier die höchste verfügbare Fusionsstufe",
-  MixedPets = "Alle Pets brauchen dieselbe Pet-ID und Variante",
-  InvalidTrait = "Unbekannter Trait",
-  PetEquipped = "Lege ausgerüstete Pets zuerst im Inventar ab",
-  InvalidRarity = "Eine Pet-Seltenheit ist ungültig",
-  InvalidData = "Die Pet-Daten wurden nicht verändert",
-  TooFar = "Gehe näher an das Fusionslab",
-  Unavailable = "Fusion ist vorübergehend nicht verfügbar",
+  InvalidPayload = "Invalid Fusion request",
+  InvalidResult = "The Fusion result could not be created",
+  InvalidPetUids = "Invalid Pet selection",
+  InvalidCount = "Choose exactly three matching Pets",
+  DuplicatePetUid = "The Pet data is inconsistent",
+  UidConflict = "The Pet UID is already assigned",
+  UnknownPet = "At least one Pet is no longer in the Inventory",
+  MaxVariant = "This variant is the highest available Fusion stage for that Pet",
+  MixedPets = "All Pets need the same Pet ID and variant",
+  InvalidTrait = "Unknown Trait",
+  PetEquipped = "Unequip the Pets in your Inventory first",
+  InvalidRarity = "A Pet Rarity is invalid",
+  InvalidData = "The Pet data was not changed",
+  TooFar = "Move closer to the Fusion Lab",
+  Unavailable = "Fusion is temporarily unavailable",
 }
 
 local function setStatus(message)
@@ -78,15 +78,15 @@ end
 local function getSelectedTraitLabel()
   local first = findPet(selectedUids[1])
   if not first then
-    return "Keiner"
+    return "None"
   end
   for _, uid in ipairs(selectedUids) do
     local pet = findPet(uid)
     if pet and pet.trait ~= first.trait then
-      return "Gemischt → Keiner"
+      return "Mixed → None"
     end
   end
-  return first.trait or "Keiner"
+  return first.trait or "None"
 end
 
 local function getAutoFillUids()
@@ -156,7 +156,7 @@ local function updateSelectionSummary()
   if first then
     local variant = first.variant or "Base"
     selectionLabel.Text = string.format(
-      "%d/%d ausgewählt  |  %s  |  %s → %s  |  Trait: %s",
+      "%d/%d selected  |  %s  |  %s → %s  |  Trait: %s",
       #selectedUids,
       required,
       first.displayName or first.petId,
@@ -165,7 +165,7 @@ local function updateSelectionSummary()
       traitLabel
     )
   else
-    selectionLabel.Text = string.format("0/%d ausgewählt  |  Gleiche Pet-ID und Variante · Traits egal", required)
+    selectionLabel.Text = string.format("0/%d selected  |  Same Pet ID and variant · Any Traits", required)
   end
   local ready = latestInventory ~= nil and #selectedUids == required and not fusionInFlight
   fuseButton.Active = ready
@@ -173,9 +173,9 @@ local function updateSelectionSummary()
   fuseButton.AutoButtonColor = ready
   fuseButton.BackgroundColor3 = if ready then Color3.fromRGB(124, 58, 237) else Color3.fromRGB(71, 85, 105)
   fuseButton.Text = if fusionInFlight
-    then "FUSION LÄUFT ..."
-    elseif ready then "3 PETS FUSIONIEREN"
-    else string.format("%d/%d AUSGEWÄHLT", #selectedUids, required)
+    then "FUSION IN PROGRESS ..."
+    elseif ready then "FUSE 3 PETS"
+    else string.format("%d/%d SELECTED", #selectedUids, required)
   if autoFillButton then
     local autoFillUids = getAutoFillUids()
     local autoFillReady = autoFillUids ~= nil and not fusionInFlight
@@ -187,10 +187,10 @@ local function updateSelectionSummary()
       else Color3.fromRGB(71, 85, 105)
     autoFillButton.TextColor3 = if autoFillReady then Color3.fromRGB(5, 8, 18) else Color3.fromRGB(148, 163, 184)
     autoFillButton.Text = if fusionInFlight
-      then "AUTO-AUSWAHL PAUSIERT"
-      elseif not latestInventory then "INVENTAR WIRD GELADEN ..."
-      elseif autoFillReady then string.format("%d PASSENDE PETS AUTO-AUSWÄHLEN", #autoFillUids)
-      else "KEINE KOMBINATION VERFÜGBAR"
+      then "AUTO-SELECT PAUSED"
+      elseif not latestInventory then "LOADING INVENTORY ..."
+      elseif autoFillReady then string.format("AUTO-SELECT %d MATCHING PETS", #autoFillUids)
+      else "NO COMBINATION AVAILABLE"
   end
 end
 
@@ -216,11 +216,11 @@ local function selectPet(uid, onlyAdd)
   local selectedIndex = findSelectedIndex(uid)
   if selectedIndex then
     if onlyAdd then
-      setStatus("Dieses Pet liegt bereits in der Fusionsvorschau.")
+      setStatus("This Pet is already in the Fusion preview.")
     else
       table.remove(selectedUids, selectedIndex)
       selectedLookup[uid] = nil
-      setStatus("Pet aus der Fusionsvorschau entfernt.")
+      setStatus("Pet removed from the Fusion preview.")
     end
     renderFusion()
     return
@@ -240,7 +240,7 @@ local function selectPet(uid, onlyAdd)
     else
       table.insert(selectedUids, uid)
       selectedLookup[uid] = true
-      setStatus("Pet in der Vorschau platziert. Der Server prüft die Fusion endgültig.")
+      setStatus("Pet placed in the preview. The Server performs the final Fusion check.")
     end
   end
   renderFusion()
@@ -260,10 +260,10 @@ local function renderPreview()
           pet.variant,
           pet.tier,
           pet.rarity,
-          pet.trait or "Keiner"
+          pet.trait or "None"
         )
       else
-        label.Text = string.format("%d\nLEER", index)
+        label.Text = string.format("%d\nEMPTY", index)
       end
     end
     slot.BackgroundColor3 = if pet then Color3.fromRGB(76, 29, 149) else Color3.fromRGB(15, 23, 42)
@@ -277,7 +277,7 @@ local function renderPreview()
   end
   local first = findPet(selectedUids[1])
   if not first then
-    resultLabel.Text = "ERGEBNIS\nPets in die Vorschau ziehen"
+    resultLabel.Text = "RESULT\nDrag Pets into the preview"
     resultLabel.TextColor3 = Color3.fromRGB(148, 163, 184)
     return
   end
@@ -302,7 +302,7 @@ local function renderPreview()
   local missing = getRequiredCount() - #selectedUids
   if missing > 0 then
     resultLabel.Text = string.format(
-      "ERGEBNIS: %s ×%.1f\nNoch %d Pets · Tier %d · %s\nTrait: %s",
+      "RESULT: %s ×%.1f\nNeed %d more Pets · Tier %d · %s\nTrait: %s",
       nextVariant,
       multiplier,
       missing,
@@ -313,7 +313,7 @@ local function renderPreview()
     resultLabel.TextColor3 = Color3.fromRGB(39, 229, 242)
   else
     resultLabel.Text = string.format(
-      "BEREIT: %s ×%.1f\n%s · Tier %d · %s\nTrait: %s",
+      "READY: %s ×%.1f\n%s · Tier %d · %s\nTrait: %s",
       nextVariant,
       multiplier,
       first.displayName or first.petId,
@@ -375,7 +375,7 @@ local function updatePetDrag(input)
   if dragGhost then
     dragGhost.Visible = true
     dragGhost.Text = pet
-        and string.format("%s · %s · %s", pet.displayName or pet.petId, pet.variant, pet.trait or "Kein Trait")
+        and string.format("%s · %s · %s", pet.displayName or pet.petId, pet.variant, pet.trait or "No Trait")
       or activeDrag.uid
     dragGhost.Position = UDim2.fromOffset(input.Position.X + 14, input.Position.Y + 14)
   end
@@ -430,7 +430,7 @@ local function createPetRow(parent, pet, index)
   stroke.Transparency = if selected then 0.1 else 0.5
   stroke.Parent = row
 
-  local slotText = if equipped then string.format("Slot %d", pet.slotIndex) else "Inventar"
+  local slotText = if equipped then string.format("Slot %d", pet.slotIndex) else "Inventory"
   createTextLabel(
     row,
     "Name",
@@ -444,11 +444,11 @@ local function createPetRow(parent, pet, index)
     row,
     "Stats",
     string.format(
-      "%s  |  %s  |  %s  |  Trait: %s\nDPS %.1f  |  Schlag %.1f  |  %.2fs",
+      "%s  |  %s  |  %s  |  Trait: %s\nDPS %.1f  |  Hit %.1f  |  %.2fs",
       pet.variant,
       pet.element,
       slotText,
-      pet.trait or "Keiner",
+      pet.trait or "None",
       pet.dps or 0,
       pet.damage or 0,
       pet.attackInterval or 0
@@ -462,7 +462,7 @@ local function createPetRow(parent, pet, index)
   local action = createTextLabel(
     row,
     "Action",
-    if equipped then "AUSGERÜSTET" elseif selected then "KLICK = ENTFERNEN" else "ZIEHEN / KLICK",
+    if equipped then "EQUIPPED" elseif selected then "CLICK = REMOVE" else "DRAG / CLICK",
     UDim2.new(1, -8, 0, 8),
     UDim2.new(0, 104, 0, 20),
     10,
@@ -499,7 +499,7 @@ local function renderFusionContent()
     local loading = createTextLabel(
       list,
       "Loading",
-      "Inventar wird geladen ...",
+      "Loading Inventory ...",
       UDim2.new(0, 12, 0, 12),
       UDim2.new(1, -24, 0, 40),
       16,
@@ -512,7 +512,7 @@ local function renderFusionContent()
     local empty = createTextLabel(
       list,
       "Empty",
-      "Noch keine Pets vorhanden.",
+      "No Pets yet.",
       UDim2.new(0, 12, 0, 12),
       UDim2.new(1, -24, 0, 40),
       16,
@@ -568,7 +568,7 @@ refreshInventory = function()
   elseif ok and response then
     setStatus(reasonMessages[response.reason] or tostring(response.reason))
   elseif not ok then
-    setStatus("Verbindungsfehler: " .. tostring(response))
+    setStatus("Connection error: " .. tostring(response))
   end
 end
 
@@ -578,7 +578,7 @@ local function performAutoFill()
   end
   local uids = getAutoFillUids()
   if not uids then
-    setStatus("Keine kombinierbaren Pets im Inventar verfügbar.")
+    setStatus("No combinable Pets available in your Inventory.")
     renderFusion()
     return
   end
@@ -591,7 +591,7 @@ local function performAutoFill()
   local traitLabel = getSelectedTraitLabel()
   setStatus(
     string.format(
-      "Auto-Auswahl: %s · %s · Trait: %s. Vorschau gefüllt; die Fusion ist noch nicht gestartet.",
+      "Auto-select: %s · %s · Trait: %s. Preview filled; Fusion has not started.",
       first and (first.displayName or first.petId) or "Pets",
       first and (first.variant or "Base") or "Base",
       traitLabel
@@ -607,14 +607,14 @@ local function performFusion()
   end
   local petUids = table.clone(selectedUids)
   fusionInFlight = true
-  setStatus("Fusion wird serverseitig geprüft ...")
+  setStatus("Verifying Fusion with the Server ...")
   renderFusion()
   task.spawn(function()
     local ok, response = pcall(function()
       return Remotes.waitFor("FusePets"):InvokeServer({ petUids = petUids })
     end)
     if not ok then
-      setStatus("Verbindungsfehler: " .. tostring(response))
+      setStatus("Connection error: " .. tostring(response))
     elseif not response or not response.ok then
       local reason = response and response.reason or "Unavailable"
       setStatus(reasonMessages[reason] or tostring(reason))
@@ -626,12 +626,12 @@ local function performFusion()
       if result then
         setStatus(
           string.format(
-            "%s fusioniert! %s · Tier %d · %s · Trait: %s. Liegt jetzt im Inventar.",
+            "%s fused! %s · Tier %d · %s · Trait: %s. It is now in your Inventory.",
             definition and definition.DisplayName or result.petId,
             result.rarity,
             result.tier,
             result.variant,
-            result.trait or "Keiner"
+            result.trait or "None"
           )
         )
       end
@@ -664,7 +664,7 @@ local function setOpen(open)
     panel.Visible = true
     GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
     GuiService.SelectedObject = closeButton
-    setStatus("Ziehe drei passende Pets in die Vorschau, klicke sie an oder nutze AUTO-AUSWAHL.")
+    setStatus("Drag three matching Pets into the preview, click them, or use AUTO-SELECT.")
     renderFusion()
     task.spawn(refreshInventory)
     return
@@ -721,7 +721,7 @@ local function createInterface()
   local title = createTextLabel(
     panel,
     "Title",
-    "FUSIONSLAB",
+    "FUSION LAB",
     UDim2.new(0, 18, 0, 12),
     UDim2.new(1, -90, 0, 34),
     24,
@@ -775,7 +775,7 @@ local function createInterface()
   createTextLabel(
     panel,
     "Rules",
-    "Base → Gold ×1.6  |  Gold → Diamond ×2.8  |  Diamond → Rainbow ×5\nJe 3 Pets · niedrigste Rarity · Trait nur wenn alle gleich · Snail max. Diamond",
+    "Base → Gold ×1.6  |  Gold → Diamond ×2.8  |  Diamond → Rainbow ×5\n3 Pets each · Lowest Rarity · Trait kept only when all match · Snail max. Diamond",
     UDim2.new(0, 18, 0, 90),
     UDim2.new(1, -36, 0, 38),
     12,
@@ -785,7 +785,7 @@ local function createInterface()
   statusLabel = createTextLabel(
     panel,
     "Status",
-    "Wähle drei Pets.",
+    "Choose three Pets.",
     UDim2.new(0, 18, 0, 132),
     UDim2.new(1, -36, 0, 34),
     13,
@@ -795,7 +795,7 @@ local function createInterface()
   selectionLabel = createTextLabel(
     panel,
     "Selection",
-    "0/3 ausgewählt",
+    "0/3 selected",
     UDim2.new(0, 18, 0, 168),
     UDim2.new(1, -36, 0, 28),
     15,
@@ -815,7 +815,7 @@ local function createInterface()
   local inventoryHeader = createTextLabel(
     inventoryPane,
     "Header",
-    "INVENTAR · ZIEHEN ODER KLICKEN",
+    "INVENTORY · DRAG OR CLICK",
     UDim2.new(0, 4, 0, 4),
     UDim2.new(1, -8, 0, 24),
     13,
@@ -859,7 +859,7 @@ local function createInterface()
   local dropHeader = createTextLabel(
     dropZone,
     "Header",
-    "FUSIONS-VORSCHAU · HIER ABLEGEN",
+    "FUSION PREVIEW · DROP HERE",
     UDim2.new(0, 8, 0, 10),
     UDim2.new(1, -16, 0, 26),
     13,
@@ -913,7 +913,7 @@ local function createInterface()
     label.TextWrapped = true
     label.TextXAlignment = Enum.TextXAlignment.Center
     label.TextYAlignment = Enum.TextYAlignment.Center
-    label.Text = string.format("%d\nLEER", index)
+    label.Text = string.format("%d\nEMPTY", index)
     label.Parent = slot
     table.insert(previewSlots, slot)
     table.insert(previewSlotLabels, label)
@@ -922,7 +922,7 @@ local function createInterface()
   resultLabel = createTextLabel(
     dropZone,
     "ResultPreview",
-    "ERGEBNIS\nPets in die Vorschau ziehen",
+    "RESULT\nDrag Pets into the preview",
     UDim2.new(0, 12, 0, 172),
     UDim2.new(1, -24, 0, 74),
     14,
@@ -934,7 +934,7 @@ local function createInterface()
   local dropHint = createTextLabel(
     dropZone,
     "DropHint",
-    "Pets hier ablegen\nGleiche Pet-ID + Variante + Trait",
+    "Drop Pets here\nSame Pet ID + variant · Traits may differ",
     UDim2.new(0, 12, 1, -58),
     UDim2.new(1, -24, 0, 44),
     12,
@@ -976,7 +976,7 @@ local function createInterface()
   autoFillButton.TextColor3 = Color3.fromRGB(148, 163, 184)
   autoFillButton.Font = Enum.Font.GothamBold
   autoFillButton.TextSize = 15
-  autoFillButton.Text = "KEINE KOMBINATION VERFÜGBAR"
+  autoFillButton.Text = "NO COMBINATION AVAILABLE"
   autoFillButton.Active = false
   autoFillButton.Selectable = false
   autoFillButton.AutoButtonColor = false
@@ -995,7 +995,7 @@ local function createInterface()
   fuseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   fuseButton.Font = Enum.Font.GothamBold
   fuseButton.TextSize = 16
-  fuseButton.Text = "0/3 AUSGEWÄHLT"
+  fuseButton.Text = "0/3 SELECTED"
   fuseButton.Active = false
   fuseButton.Selectable = false
   fuseButton.Parent = panel
@@ -1007,7 +1007,7 @@ local function createInterface()
   local footer = createTextLabel(
     panel,
     "Footer",
-    "3 / X / Esc / B: schließen · höchstes Tier · niedrigste Rarity · Trait nur bei Übereinstimmung.",
+    "3 / X / Esc / B: close · Highest Tier · Lowest Rarity · Trait only when all match.",
     UDim2.new(0, 18, 1, -12),
     UDim2.new(1, -36, 0, 22),
     11,

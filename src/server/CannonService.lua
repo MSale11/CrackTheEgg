@@ -80,17 +80,17 @@ local function fire(player, payload, automatic)
     end
   end
   if not RemoteValidation.validate(player, "FireCannon", payload) then
-    reject("InvalidPayload", "Ungültige Schussanfrage")
+    reject("InvalidPayload", "Invalid shot request")
     return
   end
   local seated = TeamService.isPlayerSeated(player)
   if not automatic and GameConfig.Turret.RequireSeatToFire and not seated then
-    reject("SeatRequired", "Setze dich zuerst auf den Turret (E oder Debug-Button)")
+    reject("SeatRequired", "Sit on the Turret first (E or Debug button)")
     return
   end
   local target = HatchPoolService.getTargetInfo()
   if not target then
-    reject("NoActiveBoss", "Kein aktives Ei")
+    reject("NoActiveBoss", "No active Egg")
     return
   end
   local data = DataManager.getData(player)
@@ -112,7 +112,7 @@ local function fire(player, payload, automatic)
   end
 
   if not BossMath.isFiniteVector(payload.aimPosition) then
-    reject("InvalidAim", "Ungültige Zielposition")
+    reject("InvalidAim", "Invalid target position")
     return
   end
   local weakspotDistance = (payload.aimPosition - target.weakspotPosition).Magnitude
@@ -125,17 +125,17 @@ local function fire(player, payload, automatic)
       target.layerCFrame
     )
   then
-    reject("InvalidAim", "Das Fadenkreuz trifft das aktive Ei nicht")
+    reject("InvalidAim", "The crosshair does not hit the active Egg")
     return
   end
   TeamService.aimCannon(player, payload.aimPosition)
   local muzzle = TeamService.getMuzzlePosition(player)
   if (payload.aimPosition - muzzle).Magnitude > GameConfig.Boss.MaxAimDistance then
-    reject("OutOfRange", "Ziel außer Reichweite")
+    reject("OutOfRange", "Target out of range")
     return
   end
   if not hasLineOfSight(player, muzzle, payload.aimPosition, target.model) then
-    reject("Blocked", "Sichtlinie zum Ei blockiert")
+    reject("Blocked", "Line of sight to the Egg is blocked")
     return
   end
 
@@ -223,7 +223,7 @@ function CannonService.init()
     local ok, err = pcall(fire, player, payload)
     if not ok then
       warn("[Cannon] Shot rejected: " .. tostring(err))
-      remotes.Notice:FireClient(player, { code = "ShotError", message = "Schussfehler (Details im Server-Output)" })
+      remotes.Notice:FireClient(player, { code = "ShotError", message = "Shot error (details in the Server Output)" })
     end
   end)
   remotes.UpgradeCannon.OnServerInvoke = function(player, payload)

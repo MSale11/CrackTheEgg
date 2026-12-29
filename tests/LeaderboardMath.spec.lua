@@ -86,20 +86,21 @@ function LeaderboardMathSpec.run(LeaderboardMath)
 	function tests.displayEntriesKeepOneExplicitLinePerEntry()
 		local formatted = LeaderboardMath.formatEntries({
 			{ rank = 1, displayName = "BarschPB", value = 420 },
-			{ rank = 2, displayName = "Zweiter Spieler", value = 7.4 },
-			{ rank = 3, displayName = "Zeilen\nUmbruch", value = 0 },
+			{ rank = 2, displayName = "Second Player", value = 7.4 },
+			{ rank = 3, displayName = "Line\nBreak", value = 0 },
 		}, "damage")
-		assertEqual(formatted, "1. BarschPB · 420 DMG\n2. Zweiter Spieler · 7 DMG\n3. Zeilen Umbruch · 0 DMG")
+		assertEqual(formatted, "1. BarschPB · 420 DMG\n2. Second Player · 7 DMG\n3. Line Break · 0 DMG")
 	end
 
 	function tests.displayEntriesHandleEmptyInvalidAndMissingRanks()
-		assertEqual(LeaderboardMath.formatEntries(nil, "damage"), "Noch keine Einträge")
-		assertEqual(LeaderboardMath.formatEntries({}, "damage"), "Noch keine Einträge")
-		assertEqual(LeaderboardMath.formatEntries({ false, "invalid" }, "damage"), "Noch keine Einträge")
+		assertEqual(LeaderboardMath.formatEntries(nil, "damage"), "No entries yet")
+		assertEqual(LeaderboardMath.formatEntries({}, "damage"), "No entries yet")
+		assertEqual(LeaderboardMath.formatEntries({ false, "invalid" }, "damage"), "No entries yet")
 		assertEqual(
-			LeaderboardMath.formatEntries({ { displayName = "Ohne Rang", value = 2 } }, "tier"),
-			"1. Ohne Rang · Tier 2"
+			LeaderboardMath.formatEntries({ { displayName = "No Rank", value = 2 } }, "tier"),
+			"1. No Rank · Tier 2"
 		)
+		assertEqual(LeaderboardMath.formatEntries({ { value = 2 } }, "tier"), "1. Unknown · Tier 2")
 	end
 
 	function tests.displayValuesUseStableUnitsAndFiniteRounding()

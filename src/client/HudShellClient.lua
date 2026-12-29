@@ -316,8 +316,15 @@ local function createNavigationInterface()
   )
   shop.LayoutOrder = 4
 
-  autoStatusLabel =
-    makeLabel(gui, "AutoStatus", "AUTO-TURRET INAKTIV", UDim2.new(0.5, 0, 1, -76), UDim2.new(0.8, 0, 0, 22), 11, C.Gold)
+  autoStatusLabel = makeLabel(
+    gui,
+    "AutoStatus",
+    "AUTO-TURRET INACTIVE",
+    UDim2.new(0.5, 0, 1, -76),
+    UDim2.new(0.8, 0, 0, 22),
+    11,
+    C.Gold
+  )
   autoStatusLabel.AnchorPoint = Vector2.new(0.5, 1)
   autoStatusLabel.TextXAlignment = Enum.TextXAlignment.Center
 
@@ -344,7 +351,7 @@ local function createNavigationInterface()
     end
   end)
   compactNavigationButton =
-    makeButton(gui, "CompactNavigation", "MENÜ", UDim2.new(0.5, 0, 1, -16), UDim2.new(0, 96, 0, 40), C.Purple)
+    makeButton(gui, "CompactNavigation", "MENU", UDim2.new(0.5, 0, 1, -16), UDim2.new(0, 96, 0, 40), C.Purple)
   compactNavigationButton.AnchorPoint = Vector2.new(0.5, 1)
   compactNavigationButton.Visible = false
   compactNavigationButton.Activated:Connect(function()

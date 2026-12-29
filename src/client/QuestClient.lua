@@ -140,12 +140,12 @@ renderQuests = function()
   end
   updateTabButtons()
   if not latestSnapshot or latestSnapshot.ok ~= true then
-    setStatus("Quests werden geladen ...", C.Muted)
+    setStatus("Loading Quests ...", C.Muted)
     return
   end
   local group = latestSnapshot.groups and latestSnapshot.groups[activeTab]
   if not group then
-    setStatus("Quest-Gruppe nicht verfügbar.", C.Red)
+    setStatus("Quest group unavailable.", C.Red)
     return
   end
   local claimableCount = 0
@@ -154,10 +154,7 @@ renderQuests = function()
       claimableCount += 1
     end
   end
-  setStatus(
-    string.format("%d von %d Belohnungen bereit · %s", claimableCount, #group.quests, group.resetLabel),
-    C.Gold
-  )
+  setStatus(string.format("%d of %d rewards ready · %s", claimableCount, #group.quests, group.resetLabel), C.Gold)
   for index, quest in ipairs(group.quests) do
     local accent = if quest.claimed then C.PanelLight elseif quest.claimable then C.Green else C.Cyan
     local row = makePanel(list, "Quest_" .. quest.id, UDim2.new(), UDim2.new(1, -8, 0, 110), accent)
@@ -198,10 +195,10 @@ renderQuests = function()
     local claiming = claimInFlight[quest.id] == true
     local enabled = quest.claimable and not claiming
     local text = if quest.claimed
-      then "ABGEHOLT"
-      elseif claiming then "LÄDT ..."
-      elseif quest.claimable then "BELOHNING"
-      else "IN ARBEIT"
+      then "CLAIMED"
+      elseif claiming then "LOADING ..."
+      elseif quest.claimable then "CLAIM"
+      else "IN PROGRESS"
     local claim = makeButton(
       row,
       "Claim_" .. quest.id,
@@ -239,14 +236,14 @@ claimReward = function(questId)
       latestSnapshot = response.snapshot
     end
     renderQuests()
-    setStatus("Belohnung gutgeschrieben: " .. tostring(response.rewardText), C.Green)
+    setStatus("Reward credited: " .. tostring(response.rewardText), C.Green)
     return
   end
   if requestSnapshot then
     requestSnapshot()
   end
   local reason = if ok and type(response) == "table" then response.reason or "Unavailable" else "Unavailable"
-  setStatus("Claim abgelehnt: " .. tostring(reason), C.Red)
+  setStatus("Claim rejected: " .. tostring(reason), C.Red)
 end
 
 requestSnapshot = function()
@@ -269,9 +266,9 @@ requestSnapshot = function()
   end
   renderQuests()
   if not ok then
-    setStatus("Quests konnten nicht geladen werden.", C.Red)
+    setStatus("Quests could not be loaded.", C.Red)
   elseif type(snapshot) == "table" and snapshot.ok == false then
-    setStatus("Quests abgelehnt: " .. tostring(snapshot.reason or "Unavailable"), C.Red)
+    setStatus("Quests rejected: " .. tostring(snapshot.reason or "Unavailable"), C.Red)
   end
 end
 
@@ -336,7 +333,7 @@ local function createInterface()
   makeLabel(
     panel,
     "Subtitle",
-    "Daily: täglich 00:00 UTC · Weekly: montags 00:00 UTC · Normal: persistent",
+    "Daily: 00:00 UTC · Weekly: Mondays 00:00 UTC · Normal: persistent",
     UDim2.new(0, 20, 0, 52),
     UDim2.new(1, -40, 0, 28),
     12,
@@ -366,15 +363,8 @@ local function createInterface()
     end)
     tabButtons[tab.Id] = button
   end
-  statusLabel = makeLabel(
-    panel,
-    "Status",
-    "Quests werden geladen ...",
-    UDim2.new(0, 20, 0, 134),
-    UDim2.new(1, -40, 0, 24),
-    12,
-    C.Muted
-  )
+  statusLabel =
+    makeLabel(panel, "Status", "Loading Quests ...", UDim2.new(0, 20, 0, 134), UDim2.new(1, -40, 0, 24), 12, C.Muted)
   list = Instance.new("ScrollingFrame")
   list.Name = "QuestList"
   list.Position = UDim2.new(0, 20, 0, 164)
@@ -393,7 +383,7 @@ local function createInterface()
   local footer = makeLabel(
     panel,
     "Footer",
-    "Esc / B / X schließen · Fortschritte und Belohnungen werden serverseitig geprüft.",
+    "Esc / B / X close · Progress and rewards are verified by the Server.",
     UDim2.new(0, 20, 1, -32),
     UDim2.new(1, -40, 0, 24),
     11,

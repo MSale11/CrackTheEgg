@@ -36,50 +36,50 @@ local interfaceMode = "Marketplace"
 local titleLabel = nil
 
 local upgradeDefinitions = {
-  { id = "Caliber", stateKey = "caliber", displayName = "Kaliber", description = "Erhöht den Schaden pro Schuss." },
+  { id = "Caliber", stateKey = "caliber", displayName = "Caliber", description = "Increases damage per shot." },
   {
     id = "FireRate",
     stateKey = "fireRate",
-    displayName = "Feuerrate",
-    description = "Verringert den Cooldown pro Schuss.",
+    displayName = "Fire Rate",
+    description = "Reduces cooldown per shot.",
   },
   {
     id = "ShellBreaker",
     stateKey = "shellBreaker",
-    displayName = "Schalenbrecher",
-    description = "Mehr Schaden gegen ShellLayer 1 und 2.",
+    displayName = "Shell Breaker",
+    description = "More damage against ShellLayer 1 and 2.",
   },
   {
     id = "AutoFire",
     stateKey = "autoFire",
     displayName = "Auto-Turret",
-    description = "80 % Schaden/Tempo · Mastery: 100 % · pausiert im Sitz.",
+    description = "80% damage/speed · Mastery: 100% · pauses while seated.",
   },
 }
 
 local reasonMessages = {
-  InvalidPayload = "Ungültige Upgrade-Anfrage",
-  UnknownUpgrade = "Unbekanntes Upgrade",
-  MaxLevel = "Diese Maximalstufe ist bereits erreicht",
-  NotEnoughCoins = "Nicht genug Coins für dieses Upgrade",
-  InvalidSlot = "Schalte die Pet-Sockel der Reihe nach frei",
-  MilestoneRequired = "Noch nicht genug Hatches für diesen Sockel",
-  RebirthRequired = "Die nötige Rebirth-Stufe fehlt",
-  ProgressionRequired = "Für diesen Sockel fehlt noch ein Fortschritt",
-  NotConfigured = "Roblox Store ID fehlt noch; der Server hat keine Kaufanfrage angenommen",
-  ContextRequired = "Dieses Angebot ist nur im passenden Spielkontext verfügbar",
-  AlreadyOwned = "Dieses Angebot ist bereits aktiv",
-  IncludedInBundle = "Dieser Effekt ist im Combat Bundle bereits enthalten",
-  BundleRedundant = "Beide Einzel-Effekte sind bereits aktiv",
-  TeamSlotSequence = "Zuerst muss Team Slot I gekauft werden",
-  SlotProgressRequired = "Zuerst muss der erste Pet-Sockel freigeschaltet werden",
-  NoLockedTeamSlot = "Alle Team-Sockel sind bereits freigeschaltet",
-  TooFar = "Gehe näher an den Marktplatz",
-  Cooldown = "Bitte warte einen Moment vor der nächsten Anfrage",
-  PromptInFlight = "Ein Roblox-Kaufdialog ist bereits geöffnet",
-  PromptFailed = "Der Roblox-Kaufdialog konnte nicht geöffnet werden",
-  UnknownOffer = "Unbekanntes Angebot",
-  Unavailable = "Der Kauf ist vorübergehend nicht verfügbar",
+  InvalidPayload = "Invalid Upgrade request",
+  UnknownUpgrade = "Unknown Upgrade",
+  MaxLevel = "This maximum Level has already been reached",
+  NotEnoughCoins = "Not enough Coins for this Upgrade",
+  InvalidSlot = "Unlock the Pet Slots in sequence",
+  MilestoneRequired = "Not enough Hatches for this Slot yet",
+  RebirthRequired = "The required Rebirth Level is missing",
+  ProgressionRequired = "This Slot requires more Progress",
+  NotConfigured = "Roblox Store ID is missing; the Server did not accept a purchase request",
+  ContextRequired = "This Offer is only available in the correct game context",
+  AlreadyOwned = "This Offer is already active",
+  IncludedInBundle = "This effect is already included in Combat Bundle",
+  BundleRedundant = "Both individual effects are already active",
+  TeamSlotSequence = "Team Slot I must be purchased first",
+  SlotProgressRequired = "The first Pet Slot must be unlocked first",
+  NoLockedTeamSlot = "All Team Slots are already unlocked",
+  TooFar = "Move closer to the Marketplace",
+  Cooldown = "Please wait a moment before the next request",
+  PromptInFlight = "A Roblox purchase dialog is already open",
+  PromptFailed = "The Roblox purchase dialog could not be opened",
+  UnknownOffer = "Unknown Offer",
+  Unavailable = "Purchases are temporarily unavailable",
 }
 
 local function setStatus(message)
@@ -128,7 +128,7 @@ end
 local function formatUpgradeValue(definition, currentValue, nextValue)
   local text = ""
   if definition.id == "Caliber" then
-    text = string.format("Schaden: %.1f", currentValue)
+    text = string.format("Damage: %.1f", currentValue)
     if nextValue then
       text = text .. string.format("  →  %.1f", nextValue)
     end
@@ -143,9 +143,9 @@ local function formatUpgradeValue(definition, currentValue, nextValue)
       text = text .. string.format("  →  ×%.2f", nextValue)
     end
   else
-    text = "Automatik: " .. (if currentValue > 0 then "An" else "Aus")
+    text = "Automatic: " .. (if currentValue > 0 then "On" else "Off")
     if nextValue then
-      text = text .. (if nextValue > 0 then "  →  An" else "  →  Aus")
+      text = text .. (if nextValue > 0 then "  →  On" else "  →  Off")
     end
   end
   return text
@@ -163,7 +163,7 @@ local function performPurchase(remoteName, payload, pendingMessage, successMessa
     end)
     if not ok then
       purchaseInFlight = false
-      setStatus("Verbindungsfehler: " .. tostring(response))
+      setStatus("Connection error: " .. tostring(response))
       if renderMarketplace then
         renderMarketplace()
       end
@@ -191,15 +191,15 @@ local function performPurchase(remoteName, payload, pendingMessage, successMessa
 end
 
 local function purchaseUpgrade(upgradeId)
-  performPurchase("UpgradeCannon", { upgrade = upgradeId }, "Upgrade wird gekauft ...", "Upgrade erfolgreich gekauft.")
+  performPurchase("UpgradeCannon", { upgrade = upgradeId }, "Purchasing Upgrade ...", "Upgrade purchased successfully.")
 end
 
 local function unlockPetSlot(slotIndex)
   performPurchase(
     "UnlockSlot",
     { slotIndex = slotIndex },
-    "Pet-Sockel wird freigeschaltet ...",
-    string.format("Pet-Sockel %d erfolgreich freigeschaltet.", slotIndex)
+    "Unlocking Pet Slot ...",
+    string.format("Pet Slot %d unlocked successfully.", slotIndex)
   )
 end
 
@@ -225,7 +225,7 @@ local function refreshCatalog(refreshOwnership)
     end)
     catalogInFlight = false
     if not ok then
-      setStatus("Katalog nicht erreichbar: " .. tostring(response))
+      setStatus("Catalog unavailable: " .. tostring(response))
       return
     end
     if not response or not response.ok then
@@ -242,19 +242,19 @@ local function promptMonetizationOffer(offerId)
     return
   end
   purchaseInFlight = true
-  setStatus("Roblox-Kaufdialog wird geöffnet ...")
+  setStatus("Opening Roblox purchase dialog ...")
   task.spawn(function()
     local ok, response = pcall(function()
       return Remotes.waitFor("PromptMonetizationPurchase"):InvokeServer({ offerId = offerId })
     end)
     purchaseInFlight = false
     if not ok then
-      setStatus("Verbindungsfehler: " .. tostring(response))
+      setStatus("Connection error: " .. tostring(response))
     elseif not response or not response.ok then
       local reason = response and response.reason or "Unavailable"
       setStatus(reasonMessages[reason] or tostring(reason))
     elseif response.prompted == true then
-      setStatus("Kaufdialog angefordert. Der Kauf ist erst nach der Store-Bestätigung aktiv.")
+      setStatus("Purchase dialog requested. The purchase becomes active only after Store confirmation.")
     end
     if renderMarketplace then
       renderMarketplace()
@@ -294,9 +294,10 @@ local function createUpgradeRow(parent, definition, index)
     displayName = string.format("%s  |  %s", displayName, evolutionStage.Name)
     local nextStage = if cost then CannonConfig.getEvolutionStage(level + 1) else nil
     if nextStage and nextStage.Id ~= evolutionStage.Id then
-      description = string.format("%s Nächste Optik: %s ab Level %d.", description, nextStage.Name, nextStage.MinLevel)
+      description =
+        string.format("%s Next appearance: %s from Level %d.", description, nextStage.Name, nextStage.MinLevel)
     elseif not cost then
-      description = string.format("%s %s-Endstufe erreicht.", description, evolutionStage.Name)
+      description = string.format("%s %s max Level reached.", description, evolutionStage.Name)
     end
   end
   local accentColor = evolutionColor
@@ -363,7 +364,7 @@ local function createUpgradeRow(parent, definition, index)
   createTextLabel(
     row,
     "Cost",
-    if cost then string.format("Kosten: %d Coins", cost) else "Maximalstufe erreicht",
+    if cost then string.format("Cost: %d Coins", cost) else "Maximum Level reached",
     UDim2.new(0, 12, 0, 85),
     UDim2.new(1, -160, 0, 20),
     12,
@@ -383,8 +384,8 @@ local function createUpgradeRow(parent, definition, index)
   button.Text = if not cost
     then "MAX"
     elseif definition.id == "AutoFire" then "AKTIVIEREN"
-    elseif latestState.coins < cost then "ZU TEUER"
-    else "KAUFEN"
+    elseif latestState.coins < cost then "TOO EXPENSIVE"
+    else "BUY"
   button.Active = canBuy
   button.Selectable = canBuy
   button.AutoButtonColor = canBuy
@@ -452,16 +453,16 @@ local function createOfferRow(parent, offer, index)
     Enum.Font.Gotham,
     Color3.fromRGB(203, 213, 225)
   )
-  local statusText = reasonMessages[offer.reason] or tostring(offer.reason or "Nicht verfügbar")
+  local statusText = reasonMessages[offer.reason] or tostring(offer.reason or "Unavailable")
   if not offer.configured then
-    statusText = "Store ID 0 · ID FEHLT · NotConfigured"
+    statusText = "Store ID 0 · ID MISSING · NotConfigured"
   elseif offer.owned then
-    statusText = "Status: bereits aktiv"
+    statusText = "Status: already active"
   elseif offer.available then
-    statusText = "Status: Server prüft Kontext und Receipt"
+    statusText = "Status: Server checks context and receipt"
   end
   if offer.count ~= nil then
-    statusText = statusText .. string.format("  |  Bestand: %d", offer.count)
+    statusText = statusText .. string.format("  |  Count: %d", offer.count)
   end
   createTextLabel(
     row,
@@ -473,7 +474,9 @@ local function createOfferRow(parent, offer, index)
     Enum.Font.GothamBold,
     accent
   )
-  local priceText = if offer.priceRobux then string.format("%d Robux", offer.priceRobux) else "Preis im Roblox Store"
+  local priceText = if offer.priceRobux
+    then string.format("%d Robux", offer.priceRobux)
+    else "Price in the Roblox Store"
   createTextLabel(
     row,
     "Cost",
@@ -494,10 +497,10 @@ local function createOfferRow(parent, offer, index)
   button.Font = Enum.Font.GothamBold
   button.TextSize = 12
   button.Text = if not offer.configured
-    then "ID FEHLT"
-    elseif offer.owned then "AKTIV"
-    elseif not offer.available then "GESPERRT"
-    else "KAUFEN"
+    then "ID MISSING"
+    elseif offer.owned then "ACTIVE"
+    elseif not offer.available then "LOCKED"
+    else "BUY"
   button.Active = canBuy
   button.Selectable = canBuy
   button.AutoButtonColor = canBuy
@@ -532,9 +535,9 @@ local function setActiveTab(tab)
   list.CanvasPosition = Vector2.zero
   setStatus(
     if tab == "PetSlots"
-      then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth."
-      elseif tab == "Offers" then "Store-Angebote werden ausschließlich vom Server freigegeben."
-      else "Wähle ein Turret-Upgrade."
+      then "Slots 2/3: Coins · 4–6: Hatches or Rebirth 1 · 7–10: Rebirth."
+      elseif tab == "Offers" then "Store Offers are approved exclusively by the Server."
+      else "Choose a Turret Upgrade."
   )
   if tab == "Offers" then
     refreshCatalog(false)
@@ -605,26 +608,25 @@ local function createPetSlotRow(parent, slotIndex, index)
     else Color3.fromRGB(139, 92, 246)
   local statusText = nil
   if passProgress then
-    statusText = "Status: Zusatz-Slot aktiv · Gratis-Fortschritt bleibt optional"
+    statusText = "Status: Bonus Slot active · Free progression remains optional"
   elseif unlocked then
-    statusText = "Status: Freigeschaltet und bereit für ein Pet"
+    statusText = "Status: Unlocked and ready for a Pet"
   elseif evaluation.ok then
-    statusText = "Status: Nächster Sockel · jetzt freischaltbar"
+    statusText = "Status: Next Slot · can be unlocked now"
   elseif evaluation.reason == "InvalidSlot" then
-    statusText =
-      string.format("Zuerst Sockel %02d freischalten", math.min(unlockedSlots + 1, GameConfig.Slots.MaxSlots))
+    statusText = string.format("Unlock Slot %02d first", math.min(unlockedSlots + 1, GameConfig.Slots.MaxSlots))
   elseif type(evaluation.requirements) == "table" then
     statusText = PetCombatMath.getSlotProgressText(evaluation)
   else
-    statusText = reasonMessages[evaluation.reason] or "Freischaltung derzeit nicht verfügbar"
+    statusText = reasonMessages[evaluation.reason] or "Unlock currently unavailable"
   end
   local buttonText = if passProgress
-    then "FORTSCHRITT"
-    elseif unlocked then "AKTIV"
-    elseif evaluation.ok then "FREISCHALTEN"
-    elseif evaluation.reason == "NotEnoughCoins" then "ZU TEUER"
-    elseif evaluation.reason == "InvalidSlot" then "GESPERRT"
-    else "FORTSCHRITT"
+    then "PROGRESS"
+    elseif unlocked then "ACTIVE"
+    elseif evaluation.ok then "UNLOCK"
+    elseif evaluation.reason == "NotEnoughCoins" then "TOO EXPENSIVE"
+    elseif evaluation.reason == "InvalidSlot" then "LOCKED"
+    else "PROGRESS"
 
   local row = Instance.new("Frame")
   row.Name = string.format("PetSlot_%02d", slotIndex)
@@ -655,7 +657,7 @@ local function createPetSlotRow(parent, slotIndex, index)
   createTextLabel(
     row,
     "Name",
-    string.format("PET-SOCKEL %02d  |  %s", slotIndex, if unlocked then "FREI" else "GESPERRT"),
+    string.format("PET SLOT %02d  |  %s", slotIndex, if unlocked then "FREE" else "LOCKED"),
     UDim2.new(0, 12, 0, 7),
     UDim2.new(1, -160, 0, 25),
     17,
@@ -665,7 +667,7 @@ local function createPetSlotRow(parent, slotIndex, index)
   createTextLabel(
     row,
     "Description",
-    "Zusätzlicher Platz für ein Pet mit automatischem Feuer.",
+    "Additional space for a Pet with automatic fire.",
     UDim2.new(0, 12, 0, 34),
     UDim2.new(1, -160, 0, 22),
     13,
@@ -686,10 +688,10 @@ local function createPetSlotRow(parent, slotIndex, index)
     row,
     "Cost",
     if passProgress
-      then "Gratis-Fortschritt bestätigen · 0 Coins"
-      elseif unlocked then "Pet im Inventar auf diesen Sockel setzen"
-      elseif evaluation.ok and evaluation.cost > 0 then string.format("Kosten: %d Coins", evaluation.cost)
-      elseif evaluation.ok then "Kosten: 0 Coins · Alternative erfüllt"
+      then "Confirm free progression · 0 Coins"
+      elseif unlocked then "Equip a Pet from your Inventory to this Slot"
+      elseif evaluation.ok and evaluation.cost > 0 then string.format("Cost: %d Coins", evaluation.cost)
+      elseif evaluation.ok then "Cost: 0 Coins · Alternative met"
       else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig),
     UDim2.new(0, 12, 0, 85),
     UDim2.new(1, -160, 0, 20),
@@ -743,7 +745,7 @@ local function renderMarketplaceContent()
     refreshButton.TextColor3 = Color3.fromRGB(255, 255, 255)
     refreshButton.Font = Enum.Font.GothamBold
     refreshButton.TextSize = 13
-    refreshButton.Text = "STATUS AKTUALISIEREN"
+    refreshButton.Text = "REFRESH STATUS"
     refreshButton.LayoutOrder = 0
     refreshButton.Parent = list
     refreshButton.Activated:Connect(function()
@@ -753,7 +755,7 @@ local function renderMarketplaceContent()
       local loading = createTextLabel(
         list,
         "CatalogLoading",
-        "Katalog wird vom Server geladen ...",
+        "Loading Catalog from the Server ...",
         UDim2.new(),
         UDim2.new(1, -8, 0, 48),
         14,
@@ -766,7 +768,7 @@ local function renderMarketplaceContent()
         list,
         "LuckStatus",
         string.format(
-          "Boss-Luck Lobby +%d/%d · dein Boost %ds · Rarity +%d/%d · %ds",
+          "Boss Luck Lobby +%d/%d · your Boost %ds · Rarity +%d/%d · %ds",
           latestCatalog.serverLuckStacks or 0,
           latestCatalog.serverLuckCap or 0,
           latestCatalog.serverLuckRemaining or 0,
@@ -802,9 +804,9 @@ local function renderMarketplaceContent()
       then #latestState.availableSlots
       else unlockedSlots
     local hintText = if availableCount < 1
-      then "Sockel 1 kommt nach dem ersten Hatch. Danach kannst du Sockel 2 und 3 hier mit Coins freischalten."
+      then "Slot 1 unlocks after the first Hatch. You can then unlock Slots 2 and 3 here with Coins."
       else string.format(
-        "%d/%d Sockel verfügbar · %d gratis erspielt.",
+        "%d/%d Slots available · %d earned for free.",
         availableCount,
         GameConfig.Slots.MaxSlots,
         unlockedSlots
@@ -846,15 +848,15 @@ refreshMarketplace = function()
     latestState = state
     renderMarketplace()
   elseif not ok then
-    setStatus("Verbindungsfehler: " .. tostring(state))
+    setStatus("Connection error: " .. tostring(state))
   else
-    setStatus("Marktplatzdaten sind vorübergehend nicht verfügbar.")
+    setStatus("Marketplace data is temporarily unavailable.")
   end
 end
 
 local function applyInterfaceMode()
   local shop = interfaceMode == "Shop"
-  titleLabel.Text = if shop then "ROBUX & PASSES" else "UPGRADE MARKT"
+  titleLabel.Text = if shop then "ROBUX & PASSES" else "UPGRADES"
   for _, button in pairs(tabButtons) do
     button.Visible = not shop
   end
@@ -880,15 +882,15 @@ local function setOpen(open, mode)
     GuiService.SelectedObject = closeButton
     setStatus(
       if activeTab == "PetSlots"
-        then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth."
-        elseif activeTab == "Offers" then "Store-Angebote werden ausschließlich vom Server freigegeben."
-        else "Wähle ein Turret-Upgrade."
+        then "Slots 2/3: Coins · 4–6: Hatches or Rebirth 1 · 7–10: Rebirth."
+        elseif activeTab == "Offers" then "Store Offers are approved exclusively by the Server."
+        else "Choose a Turret Upgrade."
     )
     if activeTab == "Offers" then
       refreshCatalog(false)
     end
     coinsLabel.Text = if interfaceMode == "Shop"
-      then "Server-Katalog · Ownership und Receipts serverseitig"
+      then "Server Catalog · Ownership and Receipts verified by the Server"
       else "Coins: ..."
     clearList()
     updateTabButtons()
@@ -984,7 +986,7 @@ local function createInterface()
   titleLabel = createTextLabel(
     panel,
     "Title",
-    "UPGRADE MARKT",
+    "UPGRADES",
     UDim2.new(0, 16, 0, 12),
     UDim2.new(1, -90, 0, 34),
     22,
@@ -1019,7 +1021,7 @@ local function createInterface()
   statusLabel = createTextLabel(
     panel,
     "Status",
-    "Wähle ein Turret-Upgrade.",
+    "Choose a Turret Upgrade.",
     UDim2.new(0, 16, 0, 78),
     UDim2.new(1, -32, 0, 32),
     13,
@@ -1055,7 +1057,7 @@ local function createInterface()
   local footer = createTextLabel(
     panel,
     "Footer",
-    "2 / E / Esc / B: schließen · Server prüft Fortschritt, Kontext, Store-ID und Receipts · Prompt ≠ Kauf.",
+    "2 / E / Esc / B: close · Server checks Progress, context, Store ID and Receipts · Prompt ≠ Purchase.",
     UDim2.new(0, 16, 1, -12),
     UDim2.new(1, -32, 0, 24),
     12,
@@ -1120,7 +1122,7 @@ function MarketplaceClient.init()
       setStatus(reasonMessages.PromptFailed)
       return
     end
-    setStatus("Roblox-Dialog geöffnet. Der Kauf ist erst nach der Store-Bestätigung aktiv.")
+    setStatus("Roblox dialog opened. The purchase becomes active only after Store confirmation.")
     task.delay(1.1, function()
       refreshCatalog(true)
     end)

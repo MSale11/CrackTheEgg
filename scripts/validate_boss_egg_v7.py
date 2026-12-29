@@ -193,8 +193,8 @@ def main():
     forbid(errors, "src/client/InventoryClient.lua", ["renderEggContent", "createEggRow", "activeTab == \"Eggs\""])
     forbid(errors, "src/shared/InterfaceShellMath.lua", ["{ Id = \"Eggs\""])
     require(errors, "src/client/RebirthClient.lua", [
-        "Server-/Rarity-Luck und Receipts",
-        "Pass-Daten, TeamSlot-Käufe und Monetarisierung",
+        "Server/Rarity Luck and Receipts",
+        "Pass data, Team Slot purchases and Monetization",
     ])
     forbid(errors, "src/client/RebirthClient.lua", [
         "3 Common Eggs + Auto-Refill",

@@ -22,10 +22,10 @@ local function renderState(state)
   if not stateLabel then
     return
   end
-  seatButton.Text = if state.seated then "Vom Turret aufstehen" else "Auf Turret setzen"
+  seatButton.Text = if state.seated then "Dismount Turret" else "Sit on Turret"
   local rewardText = if state.rewardTier then string.format("T%d", state.rewardTier) else "—"
   stateLabel.Text = string.format(
-    "Cycle %d | Tier %d | Layer %d/%d\nHP %.0f/%.0f | Gesamt %.0f | HP-Pets %d\nBoss-Luck +%d/%d | Dmg %.1f%% | Reward %s | Coins %d | Shards %d\nPity %d | Hatches %d | Caliber %d | FireRate %d\nTurret: %s | E sitzen/absteigen | LMB/R2/F feuern",
+    "Cycle %d | Tier %d | Layer %d/%d\nHP %.0f/%.0f | Total %.0f | HP Pets %d\nBoss Luck +%d/%d | Dmg %.1f%% | Reward %s | Coins %d | Shards %d\nPity %d | Hatches %d | Caliber %d | FireRate %d\nTurret: %s | E sit/stand | LMB/R2/F fire",
     state.cycleId,
     state.tier,
     state.layer,
@@ -44,7 +44,7 @@ local function renderState(state)
     state.totalHatches,
     state.caliber,
     state.fireRate,
-    if state.seated then "Ja" else "Nein"
+    if state.seated then "Yes" else "No"
   )
 end
 
@@ -71,13 +71,13 @@ local function toggleSeat()
     return
   end
   local messages = {
-    TooFar = "Geh näher an deinen Turret",
-    SeatOccupied = "Der Sitz ist bereits belegt",
-    SeatCooldown = "Roblox-Sitzpause: kurz warten und erneut versuchen",
-    DismountFailed = "Absteigen nicht bestätigt (Details im Server-Output)",
-    NoCharacter = "Dein Charakter ist noch nicht bereit",
+    TooFar = "Move closer to your Turret",
+    SeatOccupied = "The seat is already occupied",
+    SeatCooldown = "Roblox seat cooldown: wait briefly and try again",
+    DismountFailed = "Dismount not confirmed (details in the Server Output)",
+    NoCharacter = "Your Character is not ready yet",
   }
-  setMessage(messages[result.reason] or result.reason or "Sitzen fehlgeschlagen")
+  setMessage(messages[result.reason] or result.reason or "Sitting failed")
 end
 
 local function upgradeCaliber()
@@ -175,7 +175,7 @@ local function createDebugGui()
   stateLabel.Text = "Waiting for server..."
   stateLabel.Parent = frame
 
-  seatButton = button(frame, "Seat", "Auf Turret setzen", UDim2.new(0, 20, 0, 110), toggleSeat)
+  seatButton = button(frame, "Seat", "Sit on Turret", UDim2.new(0, 20, 0, 110), toggleSeat)
   button(frame, "Upgrade", "Upgrade Caliber", UDim2.new(0, 20, 0, 150), upgradeCaliber)
   button(frame, "Refresh", "Refresh", UDim2.new(0, 20, 0, 190), refresh)
 

@@ -34,20 +34,20 @@ local recycleStatus = nil
 local recycleButton = nil
 
 local reasonMessages = {
-  InvalidPayload = "Ungültige Anfrage",
-  UnknownPet = "Pet nicht mehr im Inventar",
-  PetEquipped = "Lege das Pet zuerst ab",
-  NoTrait = "Dieses Pet hat keinen Trait",
-  InvalidTrait = "Unbekannter Trait",
-  TraitOccupied = "Das Pet hat bereits einen Trait",
-  ItemMissing = "Trait-Item nicht vorhanden",
-  NotEnoughGems = "Nicht genug Gems",
-  NotEnoughShards = "Nicht genug Shards dieser Rarity",
-  InvalidRarity = "Unbekannte Rarity",
-  MaxRarity = "Godly ist die höchste Rarity",
-  TooFar = "Gehe näher an die Station",
-  InvalidData = "Die Daten wurden nicht verändert",
-  Unavailable = "Aktion vorübergehend nicht verfügbar",
+  InvalidPayload = "Invalid request",
+  UnknownPet = "Pet is no longer in the Inventory",
+  PetEquipped = "Unequip the Pet first",
+  NoTrait = "This Pet has no Trait",
+  InvalidTrait = "Unknown Trait",
+  TraitOccupied = "This Pet already has a Trait",
+  ItemMissing = "Trait Item not found",
+  NotEnoughGems = "Not enough Gems",
+  NotEnoughShards = "Not enough Shards of this Rarity",
+  InvalidRarity = "Unknown Rarity",
+  MaxRarity = "Godly is the highest Rarity",
+  TooFar = "Move closer to the Station",
+  InvalidData = "The data was not changed",
+  Unavailable = "Action temporarily unavailable",
 }
 
 local function setStatus(message)
@@ -193,14 +193,14 @@ local function petButtonText(pet)
     pet.rarity or "Common",
     pet.variant or "Base",
     pet.tier or 1,
-    pet.trait or "Keiner",
-    if pet.slotIndex then " · AUSGERÜSTET" else ""
+    pet.trait or "None",
+    if pet.slotIndex then " · EQUIPPED" else ""
   )
 end
 
 local function shardText()
   if not latestInventory or type(latestInventory.rarityShards) ~= "table" then
-    return "Shards werden geladen ..."
+    return "Loading Shards ..."
   end
   local parts = {}
   for _, rarity in ipairs(PetItemConfig.RarityOrder) do
@@ -224,9 +224,9 @@ local function renderDetail()
     detailLabel.Size = UDim2.new(0.48, -12, 0, 82)
     local trait = selectedTraitId and TraitConfig.Traits[selectedTraitId] or nil
     detailLabel.Text = string.format(
-      "%s\nTrait-Item: %s\nKosten: %d Gems",
-      if pet then petButtonText(pet) else "Wähle links ein Pet ohne Trait.",
-      if trait then trait.DisplayName else "Rechts ein Item wählen",
+      "%s\nTrait Item: %s\nCost: %d Gems",
+      if pet then petButtonText(pet) else "Choose a Pet without a Trait on the left.",
+      if trait then trait.DisplayName else "Choose an Item on the right",
       PetItemConfig.ApplyGems
     )
     return
@@ -236,12 +236,12 @@ local function renderDetail()
   detailLabel.Position = UDim2.new(0.52, 6, 0, 88)
   detailLabel.Size = UDim2.new(0.48, -12, 1, -148)
   if not pet then
-    detailLabel.Text = "Wähle links ein nicht ausgerüstetes Pet."
+    detailLabel.Text = "Choose an unequipped Pet on the left."
   elseif activeTab == "Extract" then
     detailLabel.Text = string.format(
-      "%s\n\nTrait: %s\nKosten: %d Gems\nDas Pet bleibt erhalten und verliert diesen Trait. Das Item erscheint unter BAG → ITEMS.",
+      "%s\n\nTrait: %s\nCost: %d Gems\nThe Pet is kept and loses this Trait. The Item appears under BAG → ITEMS.",
       petButtonText(pet),
-      pet.trait or "Keiner",
+      pet.trait or "None",
       PetItemConfig.ExtractGems
     )
   else
@@ -249,7 +249,7 @@ local function renderDetail()
     local nextRarity = PetItemConfig.getNextRarity(current)
     local cost = PetItemConfig.UpgradeCosts[current]
     detailLabel.Text = string.format(
-      "%s\n\n%s → %s\nKosten: %d %s-Shards\nVorhanden: %d\nUID, Tier, Variante und Trait bleiben erhalten.",
+      "%s\n\n%s → %s\nCost: %d %s Shards\nAvailable: %d\nUID, Tier, variant and Trait are kept.",
       petButtonText(pet),
       current,
       nextRarity or "MAX",
@@ -326,9 +326,9 @@ local function render()
   actionButton.AutoButtonColor = ready
   actionButton.BackgroundColor3 = if ready then Color3.fromRGB(124, 58, 237) else Color3.fromRGB(71, 85, 105)
   actionButton.Text = if activeTab == "Extract"
-    then string.format("TRAIT FÜR %d GEMS ABZIEHEN", PetItemConfig.ExtractGems)
-    elseif activeTab == "Apply" then string.format("TRAIT FÜR %d GEMS ANLEGEN", PetItemConfig.ApplyGems)
-    else "RARITY UM EINE STUFE ERHÖHEN"
+    then string.format("EXTRACT TRAIT FOR %d GEMS", PetItemConfig.ExtractGems)
+    elseif activeTab == "Apply" then string.format("APPLY TRAIT FOR %d GEMS", PetItemConfig.ApplyGems)
+    else "INCREASE RARITY BY ONE LEVEL"
   if GuiService.SelectedObject == nil then
     GuiService.SelectedObject = firstButton
   end
@@ -346,8 +346,7 @@ local function renderRecycle()
     local button = textButton(
       recycleList,
       "RecyclePet_" .. uid,
-      petButtonText(pet)
-        .. string.format("\nRecycling: +%d %s-Shards", PetItemConfig.RecycleYields[rarity] or 0, rarity),
+      petButtonText(pet) .. string.format("\nRecycle: +%d %s Shards", PetItemConfig.RecycleYields[rarity] or 0, rarity),
       UDim2.new(),
       UDim2.new(1, -8, 0, 76),
       function()
@@ -366,13 +365,13 @@ local function renderRecycle()
   if pet then
     local rarity = pet.rarity or "Common"
     recycleDetail.Text = string.format(
-      "ZERSTÖREN: %s\n\n+%d %s-Shards\nDiese Aktion kann nicht rückgängig gemacht werden.",
+      "DESTROY: %s\n\n+%d %s Shards\nThis action cannot be undone.",
       petButtonText(pet),
       PetItemConfig.RecycleYields[rarity] or 0,
       rarity
     )
   else
-    recycleDetail.Text = "Wähle ein nicht ausgerüstetes Pet zum Recycling."
+    recycleDetail.Text = "Choose an unequipped Pet to Recycle."
   end
   local ready = pet ~= nil and not pet.slotIndex and not inFlight
   recycleButton.Active = ready
@@ -411,8 +410,8 @@ local function refreshInventory()
     setStatus(reasonMessages[response.reason] or tostring(response.reason))
     setRecycleStatus(reasonMessages[response.reason] or tostring(response.reason))
   else
-    setStatus("Verbindungsfehler: " .. tostring(response))
-    setRecycleStatus("Verbindungsfehler: " .. tostring(response))
+    setStatus("Connection error: " .. tostring(response))
+    setRecycleStatus("Connection error: " .. tostring(response))
   end
 end
 
@@ -449,10 +448,10 @@ local function performAction(recycle)
   local actionTab = activeTab
   inFlight = true
   if recycle then
-    setRecycleStatus("Server prüft das Recycling ...")
+    setRecycleStatus("The Server is verifying the Recycling ...")
     renderRecycle()
   else
-    setStatus("Server prüft die Aktion ...")
+    setStatus("The Server is verifying the action ...")
     render()
   end
   task.spawn(function()
@@ -461,8 +460,8 @@ local function performAction(recycle)
     end)
     inFlight = false
     if not ok then
-      setStatus("Verbindungsfehler: " .. tostring(response))
-      setRecycleStatus("Verbindungsfehler: " .. tostring(response))
+      setStatus("Connection error: " .. tostring(response))
+      setRecycleStatus("Connection error: " .. tostring(response))
     elseif not response or not response.ok then
       local message = reasonMessages[response and response.reason]
         or tostring(response and response.reason or "Unavailable")
@@ -470,19 +469,19 @@ local function performAction(recycle)
       setRecycleStatus(message)
     elseif recycle then
       recycleUid = nil
-      setRecycleStatus(string.format("Pet recicelt: +%d %s-Shards", response.yield or 0, response.rarity or ""))
+      setRecycleStatus(string.format("Pet recycled: +%d %s Shards", response.yield or 0, response.rarity or ""))
     elseif actionTab == "Extract" then
       selectedPetUid = nil
       setStatus(
-        string.format("%s als Item erhalten · %d Gems bezahlt", response.traitId or "Trait", response.cost or 0)
+        string.format("%s received as an Item · %d Gems spent", response.traitId or "Trait", response.cost or 0)
       )
     elseif actionTab == "Apply" then
       selectedPetUid = nil
       selectedTraitId = nil
-      setStatus(string.format("%s angelegt · %d Gems bezahlt", response.traitId or "Trait", response.cost or 0))
+      setStatus(string.format("%s applied · %d Gems spent", response.traitId or "Trait", response.cost or 0))
     else
       selectedPetUid = nil
-      setStatus(string.format("Rarity erhöht: %s → %s", response.currentRarity or "", response.rarity or ""))
+      setStatus(string.format("Rarity increased: %s → %s", response.currentRarity or "", response.rarity or ""))
     end
     refreshInventory()
     if recycle then
@@ -513,7 +512,7 @@ local function setOpen(open, tab)
     panel.Visible = true
     selectedPetUid = nil
     selectedTraitId = nil
-    setStatus("Wähle Pet und gegebenenfalls ein Trait-Item. Der Server prüft die Aktion.")
+    setStatus("Choose a Pet and, if needed, a Trait Item. The Server verifies the action.")
     render()
     task.spawn(refreshInventory)
     return
@@ -532,7 +531,7 @@ local function setRecycleOpen(open)
     MenuInputClient.open("Recycle")
     recyclePanel.Visible = true
     recycleUid = nil
-    setRecycleStatus("Wähle ein Pet. Es wird endgültig zerstört.")
+    setRecycleStatus("Choose a Pet. It will be destroyed permanently.")
     renderRecycle()
     task.spawn(refreshInventory)
     return
@@ -555,7 +554,7 @@ function PetItemClient.setFusionHandler(handler)
 end
 
 local function createInterface()
-  panel = createPanel("PetItemStationUI", "FUSIONSLAB · TRAITS & RARITY", 55)
+  panel = createPanel("PetItemStationUI", "FUSION LAB · TRAITS & RARITY", 55)
   local content = Instance.new("Frame")
   content.Name = "ItemContent"
   content.BackgroundTransparency = 1
@@ -596,7 +595,7 @@ local function createInterface()
   actionButton = textButton(
     content,
     "ItemAction",
-    "AUSFÜHREN",
+    "CONFIRM",
     UDim2.new(0, 0, 1, -12),
     UDim2.new(1, 0, 0, 40),
     function()
@@ -639,7 +638,7 @@ local function createInterface()
   recycleButton = textButton(
     recycleContent,
     "RecycleAction",
-    "PET ENDGÜLTIG RECYCELN",
+    "RECYCLE PET PERMANENTLY",
     UDim2.new(0, 0, 1, -12),
     UDim2.new(1, 0, 0, 40),
     function()

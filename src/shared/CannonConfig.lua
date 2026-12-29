@@ -35,7 +35,7 @@ local CannonConfig = {
     },
     {
       Id = "Stahl",
-      Name = "Stahl",
+      Name = "Steel",
       MinLevel = 5,
       MaxLevel = 9,
       BodyColor = { R = 0.42, G = 0.48, B = 0.55 },

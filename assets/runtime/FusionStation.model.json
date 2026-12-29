@@ -2168,8 +2168,8 @@
           "Name": "FusionPrompt",
           "ClassName": "ProximityPrompt",
           "Properties": {
-            "ActionText": "Fusion öffnen",
-            "ObjectText": "3 Pets fusionieren",
+            "ActionText": "Open Fusion Lab",
+            "ObjectText": "Fuse 3 Pets",
             "KeyboardKeyCode": "E",
             "HoldDuration": 0,
             "MaxActivationDistance": 8,
@@ -2424,7 +2424,7 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "FUSIONSLAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY",
+                "Text": "FUSION LAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY",
                 "TextColor3": [
                   0.9686274509803922,
                   0.7843137254901961,

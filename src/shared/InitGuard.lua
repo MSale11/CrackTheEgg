@@ -6,7 +6,7 @@ function InitGuard.runOptional(name, callback, reportError)
     return true, result
   end
   if reportError then
-    reportError("[ColossusHatch] " .. tostring(name) .. " deaktiviert: " .. tostring(result))
+    reportError("[ColossusHatch] " .. tostring(name) .. " disabled: " .. tostring(result))
   end
   return false, result
 end

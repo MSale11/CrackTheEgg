@@ -25,14 +25,14 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 
 	function tests.configurationMapsEightPackEggs()
 		local expected = {
-			{ id = "BasicEgg", name = "Commun", style = "Commun", model = "Oeuf_Commun", mesh = "73698679735087", texture = "72214809550748" },
+			{ id = "BasicEgg", name = "Common", style = "Commun", model = "Oeuf_Commun", mesh = "73698679735087", texture = "72214809550748" },
 			{ id = "WaterEgg", name = "Rare", style = "Rare", model = "Oeuf_Rare", mesh = "81102829400200", texture = "111811475711276" },
-			{ id = "IceEgg", name = "Glace", style = "Glace", model = "Oeuf_Glace", mesh = "96263780884503", texture = "84178398369471" },
-			{ id = "FireEgg", name = "Epique", style = "Epique", model = "Oeuf_Epique", mesh = "108172811148597", texture = "83363892111996" },
-			{ id = "MagmaEgg", name = "Lave", style = "Lave", model = "Oeuf_Lave", mesh = "106178745427951", texture = "105625012352465" },
-			{ id = "HeartEgg", name = "Legendaire", style = "Legendaire", model = "Oeuf_Legendaire", mesh = "117902134351148", texture = "101508288070761" },
-			{ id = "StarEgg", name = "Mythique", style = "Mythique", model = "Oeuf_Mythique", mesh = "128538734094841", texture = "110941875621754" },
-			{ id = "GalaxyEgg", name = "Galaxie", style = "Galaxie", model = "Oeuf_Galaxie", mesh = "89281756813895", texture = "124760326483215" },
+			{ id = "IceEgg", name = "Ice", style = "Glace", model = "Oeuf_Glace", mesh = "96263780884503", texture = "84178398369471" },
+			{ id = "FireEgg", name = "Fire", style = "Epique", model = "Oeuf_Epique", mesh = "108172811148597", texture = "83363892111996" },
+			{ id = "MagmaEgg", name = "Magma", style = "Lave", model = "Oeuf_Lave", mesh = "106178745427951", texture = "105625012352465" },
+			{ id = "HeartEgg", name = "Legendary", style = "Legendaire", model = "Oeuf_Legendaire", mesh = "117902134351148", texture = "101508288070761" },
+			{ id = "StarEgg", name = "Mythic", style = "Mythique", model = "Oeuf_Mythique", mesh = "128538734094841", texture = "110941875621754" },
+			{ id = "GalaxyEgg", name = "Galaxy", style = "Galaxie", model = "Oeuf_Galaxie", mesh = "89281756813895", texture = "124760326483215" },
 		}
 		assertEqual(countKeys(EggTiers.Eggs), 8)
 		assertEqual(countKeys(EggTiers.Tiers), 8)

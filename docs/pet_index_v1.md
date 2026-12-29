@@ -24,11 +24,11 @@ Die elf Legacy-Pets bleiben in der persistenten Sammlung und an der IndexWall si
 
 | Meilenstein | Verschiedene aktive Animals | Beispiel-Belohnung |
 | --- | ---: | --- |
-| Erster Fund | 1 | 100 Coins |
-| Kleiner Schwarm | 3 | 90 Coins |
-| Wachsende Sammlung | 5 | 250 Coins + 100 Shards |
-| Seltene Runde | 8 | 180 Coins + 2 Gems |
-| Vollständige Tier-Sammlung | 42 | 860 Coins + 250 Shards + 5 Gems |
+| First Discovery | 1 | 100 Coins |
+| Small Swarm | 3 | 90 Coins |
+| Growing Collection | 5 | 250 Coins + 100 Shards |
+| Rare Round | 8 | 180 Coins + 2 Gems |
+| Complete Tier Collection | 42 | 860 Coins + 250 Shards + 5 Gems |
 
 Die ehemaligen Water-/Ice-/Fire-Ei-Belohnungen wurden mit ihren vorhandenen LayerCoinReward-Werten in 90/180/360 Coins umgewandelt. Die Belohnungen werden manuell an der IndexWall abgeholt; bereits abgelohte Meilensteine werden nicht nachträglich vergütet. `ClaimPetIndexReward` prüft Payload, Stationsnähe und In-Flight-Sperre. Fortschritt und Claim werden erneut innerhalb von `DataManager.updatePlayer` validiert; Claim-Markierung und sämtliche Belohnungen werden in derselben Mutation geschrieben. Historische Meilensteine sind nur lesend und besitzen `canClaim = false`.
 
@@ -63,7 +63,7 @@ petIndex = {
 - Native `IndexWall` bei `GameConfig.PetIndexStation.Position = { X = -42.43, Y = 0, Z = -17.43 }`; der Sektor zum Ei bleibt frei.
 - `PetIndexPrompt` an `IndexWallConsole` unterstützt **E**, **Gamepad X** und Touch mit 8 Studs Reichweite.
 - 53 native `IndexPetSocket`-Einträge besitzen `PetId`-Attribute. Jeder Client aktualisiert aus seinem eigenen Server-Snapshot lokal die Sockelfarben und `IndexWallProgress`.
-- `PetIndexUI` verwendet **DisplayOrder 57** und den zentralen `MenuInputClient`. **Pets** zeigt die aktuelle Sammlung und zum Abholen freigegebene Meilensteine; **R1–R10** zeigen archivierte Runden lesend oder ausdrücklich fehlende alte Aufzeichnungen.
+- `PetIndexUI` verwendet **DisplayOrder 57** und den zentralen `MenuInputClient`. Die verbindliche Reihenfolge ist **PETS → REBIRTH → R1–R10**: **PETS** rendert ausschließlich die aktuelle Sammlung, **REBIRTH** ausschließlich die aktuellen und nach jedem Rebirth erneut abholbaren Meilensteine. Erst ab Tab 3 rendern **R1–R10** archivierte Runden lesend oder ausdrücklich fehlende alte Aufzeichnungen als **NOT RECORDED**.
 - `RequestPetIndex` und `PetIndexChanged` verwenden dasselbe typisierte Snapshot-Schema einschließlich `roundHatches` und `history`; es gibt keinen separaten Historie-Remote.
 - **E**, **Esc**, Gamepad **B** und X schließen das Fenster und stellen den vorherigen Maus-/Kamera-Zustand wieder her.
 

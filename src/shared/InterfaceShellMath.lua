@@ -10,7 +10,7 @@ local InterfaceShellMath = {
   },
   MarketplaceTabs = {
     { Id = "Turret", Label = "TURRET" },
-    { Id = "PetSlots", Label = "PET-SOCKEL" },
+    { Id = "PetSlots", Label = "PET SLOTS" },
   },
   Navigation = {
     Width = 140,

@@ -335,7 +335,7 @@ function MonetizationService.notifyPurchase(player, offerId)
       remotes.Notice:FireAllClients({
         code = "ServerLuckBoost",
         message = string.format(
-          "Boss-Ei-Luck für den nächsten Spawn: +%d/+%d. Dein Kauf bringt 15 zusätzliche Minuten.",
+          "Boss Egg Luck for the next spawn: +%d/+%d. Your purchase adds 15 minutes.",
           computeServerLuckBonus(),
           MonetizationConfig.Effects.ServerLuckCap
         ),
@@ -348,7 +348,7 @@ function MonetizationService.notifyPurchase(player, offerId)
     remotes.Notice:FireClient(player, {
       code = "RarityLuckBoost",
       message = string.format(
-        "Persönliches Rarity-Luck: +%d/+%d. Dein Kauf bringt 15 zusätzliche Minuten.",
+        "Personal Rarity Luck: +%d/+%d. Your purchase adds 15 minutes.",
         computeRarityLuckBonus(player, data),
         MonetizationConfig.Effects.RarityLuckCap
       ),
@@ -356,7 +356,7 @@ function MonetizationService.notifyPurchase(player, offerId)
   elseif type(offer.TeamSlotIndex) == "number" and remotes.Notice then
     remotes.Notice:FireClient(player, {
       code = "TeamSlotPurchased",
-      message = "Der nächste noch gesperrte Team-Sockel wurde freigeschaltet.",
+      message = "The next locked Team Slot has been unlocked.",
     })
   end
   notifyChanged(player)

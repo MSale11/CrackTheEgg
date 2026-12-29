@@ -37,6 +37,9 @@ function QuestMathSpec.run(QuestMath, QuestConfig)
 	function tests.configurationContainsNineValidQuests()
 		assertEqual(#QuestConfig.Quests, 9)
 		assertEqual(#QuestConfig.GroupOrder, 3)
+		assertEqual(QuestConfig.Groups.Daily.ResetLabel, "Daily at 00:00 UTC")
+		assertEqual(QuestConfig.Groups.Weekly.ResetLabel, "Mondays at 00:00 UTC")
+		assertEqual(QuestConfig.Groups.Normal.ResetLabel, "Persistent")
 		local ids = {}
 		local counts = { Daily = 0, Weekly = 0, Normal = 0 }
 		for _, quest in ipairs(QuestConfig.Quests) do

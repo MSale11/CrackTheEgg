@@ -207,7 +207,7 @@ function PetIndexMath.getRewardText(milestone)
     table.insert(parts, string.format("%d Gems", milestone.Gems))
   end
   if #parts == 0 then
-    return "Keine Belohnung"
+    return "No reward"
   end
   return table.concat(parts, " + ")
 end

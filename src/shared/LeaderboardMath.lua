@@ -78,13 +78,13 @@ end
 
 function LeaderboardMath.formatEntries(entries, kind)
   if type(entries) ~= "table" or #entries == 0 then
-    return "Noch keine Einträge"
+    return "No entries yet"
   end
   local lines = {}
   for index, entry in ipairs(entries) do
     if type(entry) == "table" then
       local rank = finiteNumber(entry.rank) or index
-      local displayName = tostring(entry.displayName or "Unbekannt"):gsub("[\r\n]+", " ")
+      local displayName = tostring(entry.displayName or "Unknown"):gsub("[\r\n]+", " ")
       table.insert(
         lines,
         string.format("%d. %s · %s", rank, displayName, LeaderboardMath.formatValue(kind, entry.value))
@@ -92,7 +92,7 @@ function LeaderboardMath.formatEntries(entries, kind)
     end
   end
   if #lines == 0 then
-    return "Noch keine Einträge"
+    return "No entries yet"
   end
   return table.concat(lines, "\n")
 end

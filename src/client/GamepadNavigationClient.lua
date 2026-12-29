@@ -20,10 +20,10 @@ local directions = {
   [Enum.KeyCode.DPadLeft] = "Left",
 }
 local actionLabels = {
-  Marketplace = "Marktplatz",
-  Fusion = "Fusionslab",
-  Rebirth = "Rebirth-Station",
-  PetIndex = "Pet-Index",
+  Marketplace = "Marketplace",
+  Fusion = "Fusion Lab",
+  Rebirth = "Rebirth Station",
+  PetIndex = "Pet Index",
 }
 
 local function isSeated()
@@ -54,12 +54,12 @@ local function handleInput(input, gameProcessed)
   local handler = handlers[actionName]
   local label = actionLabels[actionName] or actionName
   if not handler then
-    GamepadNavigationClient.NotificationRequested:Fire(label .. " ist derzeit nicht verfügbar.")
+    GamepadNavigationClient.NotificationRequested:Fire(label .. " is currently unavailable.")
     return
   end
   local handled = handler()
   if handled == false then
-    GamepadNavigationClient.NotificationRequested:Fire(label .. ": Gehe näher an die Station.")
+    GamepadNavigationClient.NotificationRequested:Fire(label .. ": Move closer to the station.")
   end
 end
 

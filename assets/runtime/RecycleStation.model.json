@@ -98,8 +98,8 @@
           "Name": "RecyclePrompt",
           "ClassName": "ProximityPrompt",
           "Properties": {
-            "ActionText": "Recycling öffnen",
-            "ObjectText": "Pets in Rarity-Shards umwandeln",
+            "ActionText": "Open Recycling",
+            "ObjectText": "Convert Pets into Rarity Shards",
             "KeyboardKeyCode": "E",
             "HoldDuration": 0,
             "MaxActivationDistance": 8,

@@ -1294,8 +1294,8 @@
           "Name": "RebirthPrompt",
           "ClassName": "ProximityPrompt",
           "Properties": {
-            "ActionText": "Rebirth öffnen",
-            "ObjectText": "Reset gegen permanenten Bonus",
+            "ActionText": "Open Rebirth",
+            "ObjectText": "Reset for a permanent Bonus",
             "KeyboardKeyCode": "E",
             "HoldDuration": 0,
             "MaxActivationDistance": 8,
@@ -1550,7 +1550,7 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "REBIRTH\nRESET GEGEN PERMANENTEN BONUS",
+                "Text": "REBIRTH\nRESET FOR A PERMANENT BONUS",
                 "TextColor3": [
                   0.9686274509803922,
                   0.7843137254901961,

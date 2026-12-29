@@ -454,3 +454,23 @@ Dieser Abschnitt ersetzt die ältere unbegrenzte Boss-Tier-Auswahl; frühere Spr
 Aktuell lokal verifiziert: **246 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.140.462 Bytes**; `BOSS_EGG_V7_OK ... dps_target=60 ... built=true` bestätigt den Built-Stand.
 
 Die Standalone-Suite prüft die 60-Sekunden-Grenzen, ungültige DPS-Eingaben, konfigurierbare Zielzeit, übereinstimmende Cap-/Layer-HP, gültig ausgerüstete eindeutige Pets und die DPS-Erhaltung auf mehreren Turret-Leveln. `scripts/validate_boss_egg_v7.py` prüft zusätzlich Spawn-, State-, HUD- und Built-Place-Verdrahtung. Offen bleiben das tatsächliche Schussgefühl, die HUD-Lesbarkeit auf Desktop/Mobile/Gamepad sowie echte 1/2/4/8-Spieler-Läufe mit unterschiedlichen DPS-Werten und Änderungen während einer Runde.
+
+## 24. Sprint-Update – Separater Rebirth-Tab und einheitlich englische Spieltexte
+
+### 24.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ergänzt die aktuelle UI-Regel, ohne ältere Sprint-Abschnitte nachträglich umzuschreiben.
+
+1. **Index-Tab-Reihenfolge:** Die verbindliche Reihenfolge lautet **PETS → REBIRTH → R1–R10**. Tab 1 (`State = "Collection"`) rendert ausschließlich die persistente Pet-Sammlung. Tab 2 (`State = "Milestones"`) ist immer freigeschaltet und rendert ausschließlich die aktuellen Meilensteine mit dem Hinweis **REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH**. Erst ab Tab 3 rendert der Client mit `rebirth = index - 2` die lesenden R1–R10-Archive. Der frühere Meilenstein-Block unter dem Pets-Inhalt ist entfernt.
+2. **Englische Spieltexte:** Alle spielerseitigen Texte verwenden Englisch: HUD, Menüs, Tabs, Tooltips, Quests, Inventar, Fusion Lab, Marketplace, Prompts, Benachrichtigungen, Leaderboards, Config-Namen/-Beschreibungen und statische Welt-Schilder. Einheitliche Begriffe sind unter anderem **Slot / PET SLOTS**, **Inventory**, **Marketplace**, **Fusion Lab**, **Damage**, **Fire Rate**, **Progress**, **Claim / CLAIMED**, **Locked / Unlocked**, **Collection**, **Milestones** und **No entries yet**.
+3. **Stabile interne Werte:** Remote-Namen, Reason-Codes, Save-Felder, Migrationen und Spiellogik bleiben unverändert. `Normal` als Quest-Gruppe, `Void` als Element-/Cannon-Evolution, die französischen `Style`-/`ModelName`-IDs und `CannonConfig.EvolutionStages[].Id = "Stahl"` sind keine sichtbaren Übersetzungsziele. Die sichtbaren Egg-Namen lauten dagegen **Common, Rare, Ice, Fire, Magma, Legendary, Mythic und Galaxy**.
+4. **Statische Welt:** `assets/blender/create_static_stations.py` enthält die englischen Schilder und Prompts; alle sechs Runtime-Modelle wurden reproduzierbar neu erzeugt. Es wurden keine Remote-Schemas oder Datenfelder geändert.
+5. **Qualitätssicherung:** `scripts/validate_english_game_text.py` prüft Lua-String-Literale, Generator-Texte, sichtbare Runtime-JSON-Texte und optional die sichtbaren Texte sowie die Tab-Verdrahtung im Built-Place. CI führt den Validator vor und nach dem Rojo-Build aus. Die aktuellen GDD-/Interface-/Index-Tests und der GDD-Completion-Validator verwenden die englischen Labels; historische Dokumente, `docs/GDD.prev.md` und `tasks/` werden nicht global übersetzt.
+
+Offen bleibt die visuelle Roblox-Studio-Abnahme der längeren englischen Texte, Umbrüche, Tab-Breite und Lesbarkeit auf Desktop, Mobile und Gamepad. Die statischen Prüfungen ersetzen diese Abnahme nicht.
+
+### 24.2 Verifikation des neuen Stands
+
+Aktuell lokal verifiziert: **247 Standalone-Tests**, **122 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Remote-Wiring bleibt mit **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client** grün. `STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53` und ein erneuter Hash-Vergleich bestätigen die reproduzierbare Generierung.
+
+Der Rojo-Build umfasst **11.140.981 Bytes**. `ENGLISH_GAME_TEXT_OK lua_strings=6651 generator_strings=401 runtime_strings=22 tabs=PETS,REBIRTH,R1-R10 built_strings=22 built=true` bestätigt Source, Generator, Runtime und Built-Place. `LEADERBOARD_DISPLAY_OK`, `BOSS_EGG_V7_OK` und `GDD_COMPLETION_OK` enden jeweils mit `built=true`; `ANIMAL_SCALING_OK` bestätigt zusätzlich alle 161 Scale-Beziehungen und 3.563 Bones. Die visuelle Studio-/Geräte-Abnahme der englischen Textlängen und des neuen Tab-Layouts bleibt wie in 24.1 ausdrücklich offen.

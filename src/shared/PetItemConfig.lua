@@ -6,8 +6,8 @@ local PetItemConfig = {
   UpgradeCosts = { Common = 25, Rare = 50, Epic = 75, Legendary = 100, Mythic = 150 },
   Tabs = {
     { Id = "Fusion", Label = "FUSION" },
-    { Id = "Extract", Label = "TRAIT ABZIEHEN" },
-    { Id = "Apply", Label = "TRAIT ANLEGEN" },
+    { Id = "Extract", Label = "EXTRACT TRAIT" },
+    { Id = "Apply", Label = "APPLY TRAIT" },
     { Id = "Rarity", Label = "RARITY" },
   },
 }

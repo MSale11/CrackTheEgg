@@ -3,7 +3,7 @@ local PetIndexConfig = {
   Milestones = {
     {
       Id = "Discover1",
-      Name = "Erster Fund",
+      Name = "First Discovery",
       RequiredUnique = 1,
       Coins = 100,
       Shards = 0,
@@ -11,7 +11,7 @@ local PetIndexConfig = {
     },
     {
       Id = "Discover3",
-      Name = "Kleiner Schwarm",
+      Name = "Small Swarm",
       RequiredUnique = 3,
       Coins = 90,
       Shards = 0,
@@ -19,7 +19,7 @@ local PetIndexConfig = {
     },
     {
       Id = "Discover5",
-      Name = "Wachsende Sammlung",
+      Name = "Growing Collection",
       RequiredUnique = 5,
       Coins = 250,
       Shards = 100,
@@ -27,7 +27,7 @@ local PetIndexConfig = {
     },
     {
       Id = "Discover8",
-      Name = "Seltene Runde",
+      Name = "Rare Round",
       RequiredUnique = 8,
       Coins = 180,
       Shards = 0,
@@ -35,7 +35,7 @@ local PetIndexConfig = {
     },
     {
       Id = "Discover11",
-      Name = "Vollständige Tier-Sammlung",
+      Name = "Complete Tier Collection",
       RequiredUnique = 42,
       Coins = 860,
       Shards = 250,

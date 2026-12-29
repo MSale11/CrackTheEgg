@@ -53,7 +53,9 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		assertEqual(#activePetIds, 42)
 		assertEqual(#PetIndexConfig.Milestones, 5)
 		local expected = { 1, 3, 5, 8, 42 }
+		local expectedNames = { "First Discovery", "Small Swarm", "Growing Collection", "Rare Round", "Complete Tier Collection" }
 		for index, milestone in ipairs(PetIndexConfig.Milestones) do
+			assertEqual(milestone.Name, expectedNames[index])
 			assertEqual(milestone.RequiredUnique, expected[index])
 			assertEqual(type(PetIndexMath.getRewardText(milestone)), "string")
 			assertEqual(milestone.EggRewards, nil)

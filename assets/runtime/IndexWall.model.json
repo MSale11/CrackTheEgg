@@ -236,8 +236,8 @@
           "Name": "PetIndexPrompt",
           "ClassName": "ProximityPrompt",
           "Properties": {
-            "ActionText": "Pet-Index öffnen",
-            "ObjectText": "Sammlung und Meilensteine",
+            "ActionText": "Open Pet Index",
+            "ObjectText": "Collection and Milestones",
             "KeyboardKeyCode": "E",
             "HoldDuration": 0,
             "MaxActivationDistance": 8,
@@ -454,7 +454,7 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "Sammlung 0 / 0 · Rebirth 0 / 0",
+                "Text": "Collection 0 / 0 · Rebirth 0 / 0",
                 "TextColor3": [
                   0.15294117647058825,
                   0.8980392156862745,

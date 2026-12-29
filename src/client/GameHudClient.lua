@@ -253,13 +253,13 @@ end
 
 local function openShop()
   if not MarketplaceClient.toggleShop() then
-    showToast("Der Shop ist derzeit nicht verfügbar.", "warning")
+    showToast("The Shop is currently unavailable.", "warning")
   end
 end
 
 local function openCollection()
   if not collectionHandler then
-    showToast("Die Sammlung ist derzeit nicht verfügbar.", "warning")
+    showToast("The Collection is currently unavailable.", "warning")
     return
   end
   collectionHandler()
@@ -272,13 +272,13 @@ end
 
 local function applySettings()
   if settingButtons.Animations then
-    settingButtons.Animations.Text = "HUD-Animationen: " .. (if settings.Animations then "AN" else "AUS")
+    settingButtons.Animations.Text = "HUD Animations: " .. (if settings.Animations then "ON" else "OFF")
   end
   if settingButtons.Tooltips then
-    settingButtons.Tooltips.Text = "Pet-Tooltips: " .. (if settings.Tooltips then "AN" else "AUS")
+    settingButtons.Tooltips.Text = "Pet Tooltips: " .. (if settings.Tooltips then "ON" else "OFF")
   end
   if settingButtons.Compact then
-    settingButtons.Compact.Text = "Kompaktes HUD: " .. (if settings.Compact then "AN" else "AUS")
+    settingButtons.Compact.Text = "Compact HUD: " .. (if settings.Compact then "ON" else "OFF")
   end
   PetTooltipClient.setEnabled(settings.Tooltips)
   applyActionVisibility()
@@ -345,12 +345,12 @@ local function updateBoss(state)
   local eggName = string.upper(tostring(state.eggName or "COLOSSUS EGG"))
   bossTitle.Text = string.format("%s  ·  TIER %d", eggName, state.tier or 1)
   bossHpLabel.Text = string.format("%.0f / %.0f HP", hp, maxHP)
-  bossLayerLabel.Text = string.format("SCHICHT %d/%d", state.layer or 0, state.layerCount or 0)
+  bossLayerLabel.Text = string.format("LAYER %d/%d", state.layer or 0, state.layerCount or 0)
   local rewardText = if state.rewardTier
     then string.format("Reward T%d", state.rewardTier)
-    else "Reward: Schaden nötig"
+    else "Reward: Damage required"
   bossTotalLabel.Text = string.format(
-    "Gesamt-HP: %.0f · Pets: %d · Boss-Luck +%d/%d · %s",
+    "Total HP: %.0f · Pets: %d · Boss Luck +%d/%d · %s",
     state.totalHP or 0,
     state.petCount or 0,
     state.bossLuck or 0,
@@ -368,9 +368,9 @@ local function updateOffers(state)
   local paused = active and state.seated == true
   local percentage = math.floor((tonumber(state.autoFireMultiplier) or 0.8) * 100 + 0.5)
   local text = if paused
-    then "AUTO pausiert · Manuell 100 %"
-    elseif active then string.format("AUTO-TURRET · %d %% Schaden/Tempo", percentage)
-    else "AUTO-TURRET INAKTIV · Im Marktplatz aktivieren"
+    then "AUTO paused · Manual 100%"
+    elseif active then string.format("AUTO-TURRET · %d%% Damage/Speed", percentage)
+    else "AUTO-TURRET INACTIVE · Activate at the Marketplace"
   HudShellClient.setAutoStatus(text, if active and not paused then C.Green else C.Gold)
 end
 
@@ -491,7 +491,7 @@ local function createMainInterface()
   bossLayerLabel = makeLabel(
     bar,
     "Layer",
-    "SCHICHT 0/0",
+    "LAYER 0/0",
     UDim2.new(0, 8, 0, 0),
     UDim2.new(1, -16, 1, 0),
     11,
@@ -533,7 +533,7 @@ local function createSettingsInterface()
   settingButtons.Animations = makeButton(
     settingsPanel,
     "Animations",
-    "HUD-Animationen: AN",
+    "HUD Animations: ON",
     UDim2.new(0, 20, 0, 70),
     UDim2.new(1, -40, 0, 40),
     C.Cyan
@@ -545,7 +545,7 @@ local function createSettingsInterface()
   settingButtons.Tooltips = makeButton(
     settingsPanel,
     "Tooltips",
-    "Pet-Tooltips: AN",
+    "Pet Tooltips: ON",
     UDim2.new(0, 20, 0, 120),
     UDim2.new(1, -40, 0, 40),
     C.Cyan
@@ -557,7 +557,7 @@ local function createSettingsInterface()
   settingButtons.Compact = makeButton(
     settingsPanel,
     "Compact",
-    "Kompaktes HUD: AUS",
+    "Compact HUD: OFF",
     UDim2.new(0, 20, 0, 170),
     UDim2.new(1, -40, 0, 40),
     C.Purple
@@ -569,7 +569,7 @@ local function createSettingsInterface()
   local info = makeLabel(
     settingsPanel,
     "CameraInfo",
-    "KAMERA / MAUS\nDein Zustand vor dem Turret wird beim Absteigen wiederhergestellt.",
+    "CAMERA / MOUSE\nYour pre-Turret state is restored when you dismount.",
     UDim2.new(0, 20, 0, 224),
     UDim2.new(1, -40, 0, 48),
     12,
@@ -580,7 +580,7 @@ local function createSettingsInterface()
   local help = makeLabel(
     settingsPanel,
     "Help",
-    "STEUERUNG\nI Bag · 2 Markt · 3 Fusion · 4 Rebirth · 5 Index\n1 ist frei · E interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug\nQuests: Daily/Weekly/Normal · Belohnungen in Coins/Shards/Gems.",
+    "CONTROLS\nI Bag · 2 Market · 3 Fusion · 4 Rebirth · 5 Index\n1 is free · E interact · LMB/F/R2 fire · Esc/B close · F3 Debug\nQuests: Daily/Weekly/Normal · Rewards in Coins/Shards/Gems.",
     UDim2.new(0, 20, 0, 278),
     UDim2.new(1, -40, 0, 68),
     11,
@@ -591,7 +591,7 @@ local function createSettingsInterface()
   local credit = makeLabel(
     settingsPanel,
     "Credit",
-    "UIverse Main HUD Kit (Free) by BeePlayz000 · Simulator GUI Pack by Vexyron_PluginDev (nur Stilreferenz).\nEigene Luau-Umsetzung · keine Original-Skripte, Decals oder Asset-Dateien.",
+    "UIverse Main HUD Kit (Free) by BeePlayz000 · Simulator GUI Pack by Vexyron_PluginDev (style reference only).\nOriginal Luau implementation · no original scripts, decals, or asset files.",
     UDim2.new(0, 20, 0, 356),
     UDim2.new(1, -40, 0, 58),
     11,
@@ -675,13 +675,13 @@ function GameHudClient.init()
     end
   end)
   Remotes.waitFor("Notice").OnClientEvent:Connect(function(notice)
-    showToast(tostring(notice.message or notice.code or "Hinweis"), "warning")
+    showToast(tostring(notice.message or notice.code or "Notice"), "warning")
   end)
   Remotes.waitFor("LayerBroken").OnClientEvent:Connect(function(result)
-    showToast(string.format("Schicht %d gebrochen!", result.layer or 0), "success")
+    showToast(string.format("Layer %d broken!", result.layer or 0), "success")
   end)
   Remotes.waitFor("HatchResult").OnClientEvent:Connect(function(result)
-    local message = "Neues Pet: " .. tostring(result.petId or "Unbekannt")
+    local message = "New Pet: " .. tostring(result.petId or "Unknown")
     if result.trait then
       message ..= string.format(" · Trait: %s", result.trait)
     end
@@ -692,7 +692,7 @@ function GameHudClient.init()
   end)
   MarketplaceClient.PurchaseCompleted.Event:Connect(function(result)
     local message = if result.slotIndex
-      then string.format("Pet-Sockel %d freigeschaltet", result.slotIndex)
+      then string.format("Pet Slot %d unlocked", result.slotIndex)
       else "Turret-Upgrade · Level " .. tostring(result.level or "?")
     showToast(message, "success")
     task.spawn(refreshState)

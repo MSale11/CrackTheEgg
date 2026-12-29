@@ -172,9 +172,9 @@ local function getRequirementText(requirement, config)
     return if value == 1 then "1 Quest-Claim" else string.format("%d Quest-Claims", value)
   elseif requirement.Type == "Group" then
     local groupId = tonumber(config.Slots.GroupId) or 0
-    return if groupId > 0 then "Gruppe beitreten" else "Gruppe (ID fehlt)"
+    return if groupId > 0 then "Join group" else "Group (ID missing)"
   end
-  return "Unbekannter Fortschritt"
+  return "Unknown requirement"
 end
 
 local function getRequirementCurrent(requirement, data, context, config)
@@ -219,35 +219,35 @@ end
 function PetCombatMath.getSlotUnlockText(slotIndex, config)
   local index = PetCombatMath.normalizeSlotIndex(slotIndex, config.Slots.MaxSlots)
   if not index then
-    return "Ungültiger Slot"
+    return "Invalid slot"
   end
   if index == 1 then
-    return "Erster Hatch"
+    return "First hatch"
   end
   local requirements = getUnlockRequirements(index, config)
   if not requirements or #requirements == 0 then
-    return "Fortschritt erforderlich"
+    return "Progress required"
   end
   local labels = {}
   for _, requirement in ipairs(requirements) do
     table.insert(labels, getRequirementText(requirement, config))
   end
-  return table.concat(labels, " oder ")
+  return table.concat(labels, " or ")
 end
 
 function PetCombatMath.getSlotProgressText(evaluation)
   if type(evaluation) ~= "table" or type(evaluation.requirements) ~= "table" then
-    return "Fortschritt erforderlich"
+    return "Progress required"
   end
   local parts = {}
   for _, requirement in ipairs(evaluation.requirements) do
     if requirement.met then
-      table.insert(parts, "ERFÜLLT · " .. requirement.text)
+      table.insert(parts, "MET · " .. requirement.text)
     else
       table.insert(parts, string.format("%s: %d/%d", requirement.text, requirement.current, requirement.required))
     end
   end
-  return if #parts > 0 then table.concat(parts, " · ") else "Fortschritt erforderlich"
+  return if #parts > 0 then table.concat(parts, " · ") else "Progress required"
 end
 
 function PetCombatMath.evaluateSlotUnlock(data, slotIndex, config, context)

@@ -390,7 +390,7 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "Noch keine Einträge",
+                "Text": "No entries yet",
                 "TextColor3": [
                   1.0,
                   1.0,
@@ -594,7 +594,7 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "Noch keine Einträge",
+                "Text": "No entries yet",
                 "TextColor3": [
                   1.0,
                   1.0,
@@ -798,7 +798,7 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "Noch keine Einträge",
+                "Text": "No entries yet",
                 "TextColor3": [
                   1.0,
                   1.0,

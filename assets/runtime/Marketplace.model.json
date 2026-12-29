@@ -98,8 +98,8 @@
           "Name": "MarketplacePrompt",
           "ClassName": "ProximityPrompt",
           "Properties": {
-            "ActionText": "Marktplatz öffnen",
-            "ObjectText": "Kanonen-Upgrades",
+            "ActionText": "Open Marketplace",
+            "ObjectText": "Cannon Upgrades",
             "KeyboardKeyCode": "E",
             "HoldDuration": 0,
             "MaxActivationDistance": 16,
@@ -352,7 +352,7 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "MARKTPLATZ",
+                "Text": "MARKETPLACE",
                 "TextColor3": [
                   0.9686274509803922,
                   0.7843137254901961,

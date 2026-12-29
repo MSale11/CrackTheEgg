@@ -27,17 +27,17 @@ local openGeneration = 0
 local initialized = false
 
 local reasonMessages = {
-  InvalidData = "Spielerdaten sind derzeit nicht verfügbar.",
-  InvalidPayload = "Ungültige Anfrage.",
-  Unavailable = "Rebirth ist derzeit nicht verfügbar.",
-  ArchiveFailed = "Der Index-Verlauf konnte nicht archiviert werden; es wurde nichts zurückgesetzt.",
-  MaxRebirth = "Das maximale Rebirth-Level ist erreicht.",
-  CycleActive = "Rebirth ist nur zwischen zwei Ei-Zyklen möglich.",
-  RewardsPending = "Zuerst müssen alle offenen Hatch-Belohnungen abgeholt werden.",
-  HatchesRequired = "Es fehlen noch lebenslange Hatches.",
-  NotEnoughCoins = "Es fehlen noch Coins für diesen Rebirth.",
-  TooFar = "Geh näher an die Rebirth-Konsole.",
-  RebirthInFlight = "Ein Rebirth wird bereits verarbeitet.",
+  InvalidData = "Player data is currently unavailable.",
+  InvalidPayload = "Invalid request.",
+  Unavailable = "Rebirth is currently unavailable.",
+  ArchiveFailed = "The Index history could not be archived; nothing was reset.",
+  MaxRebirth = "The maximum Rebirth Level has been reached.",
+  CycleActive = "Rebirth is only possible between two Egg cycles.",
+  RewardsPending = "Claim all pending Hatch Rewards first.",
+  HatchesRequired = "More lifetime Hatches are required.",
+  NotEnoughCoins = "More Coins are required for this Rebirth.",
+  TooFar = "Move closer to the Rebirth Console.",
+  RebirthInFlight = "A Rebirth is already being processed.",
 }
 
 local function createTextLabel(parent, name, text, position, size, textSize, font, color)
@@ -102,27 +102,27 @@ local function renderStatusContent()
   end
   local status = latestStatus
   if not status or not status.ok then
-    requirementsLabel.Text = "Rebirth-Status wird geladen ..."
-    bonusLabel.Text = "Aktueller Bonus: –\nNächster Bonus: –"
-    statusLabel.Text = overrideMessage or "Serverseitige Voraussetzungen werden geprüft."
+    requirementsLabel.Text = "Loading Rebirth Status ..."
+    bonusLabel.Text = "Current Bonus: –\nNext Bonus: –"
+    statusLabel.Text = overrideMessage or "The Server is checking the requirements."
     confirmButton.Active = false
     confirmButton.Selectable = false
     confirmButton.AutoButtonColor = false
     confirmButton.BackgroundColor3 = Color3.fromRGB(71, 85, 105)
-    confirmButton.Text = "STATUS LADEN"
+    confirmButton.Text = "LOADING STATUS"
     return
   end
   if status.maxReached then
     requirementsLabel.Text =
-      string.format("REBIRTH %d / %d · MAXIMUM ERREICHT", status.rebirths, RebirthConfig.MaxRebirths)
+      string.format("REBIRTH %d / %d · MAXIMUM REACHED", status.rebirths, RebirthConfig.MaxRebirths)
     bonusLabel.Text = string.format(
-      "Permanenter Bonus: Schaden ×%.2f · Layer-Coins ×%.2f",
+      "Permanent Bonus: Damage ×%.2f · Layer Coins ×%.2f",
       status.damageMultiplier,
       status.coinMultiplier
     )
   else
     requirementsLabel.Text = string.format(
-      "NÄCHSTER REBIRTH: %d\nHatches %d / %d  ·  Coins %d / %d",
+      "NEXT REBIRTH: %d\nHatches %d / %d  ·  Coins %d / %d",
       status.rebirths + 1,
       status.totalHatches,
       status.requiredHatches,
@@ -130,7 +130,7 @@ local function renderStatusContent()
       status.coinCost
     )
     bonusLabel.Text = string.format(
-      "Aktuell: Schaden ×%.2f · Coins ×%.2f\nDanach: Schaden ×%.2f · Coins ×%.2f",
+      "Current: Damage ×%.2f · Coins ×%.2f\nAfter: Damage ×%.2f · Coins ×%.2f",
       status.damageMultiplier,
       status.coinMultiplier,
       status.nextDamageMultiplier,
@@ -141,15 +141,15 @@ local function renderStatusContent()
     confirmArmed = false
   end
   if requestInFlight then
-    statusLabel.Text = "Rebirth wird atomar serverseitig ausgeführt ..."
+    statusLabel.Text = "The Server is performing the Rebirth atomically ..."
   elseif confirmArmed then
-    statusLabel.Text = "LETZTE WARNING: Nochmal klicken löscht alle Pets und setzt Coins sowie Upgrades zurück."
+    statusLabel.Text = "FINAL WARNING: Click again to delete all Pets and reset Coins and Upgrades."
   elseif overrideMessage then
     statusLabel.Text = overrideMessage
   elseif status.canRebirth then
-    statusLabel.Text = "Voraussetzungen erfüllt. Erster Klick bereitet den Reset vor."
+    statusLabel.Text = "Requirements met. The first click prepares the Reset."
   else
-    statusLabel.Text = reasonMessages[status.reason] or tostring(status.reason or "Nicht verfügbar")
+    statusLabel.Text = reasonMessages[status.reason] or tostring(status.reason or "Unavailable")
   end
   local canConfirm = status.canRebirth and not requestInFlight
   confirmButton.Active = canConfirm
@@ -160,11 +160,11 @@ local function renderStatusContent()
     elseif confirmArmed then Color3.fromRGB(185, 28, 28)
     else Color3.fromRGB(21, 128, 61)
   confirmButton.Text = if requestInFlight
-    then "REBIRTH LÄUFT ..."
-    elseif confirmArmed then "JETZT ENDGÜLTIG ZURÜCKSETZEN"
+    then "REBIRTH IN PROGRESS ..."
+    elseif confirmArmed then "RESET NOW — FINAL CONFIRMATION"
     elseif status.maxReached then "MAXIMUM"
-    elseif canConfirm then "REBIRTH VORBEREITEN"
-    else "VORAUSSETZUNGEN FEHLEN"
+    elseif canConfirm then "PREPARE REBIRTH"
+    else "REQUIREMENTS MISSING"
 end
 
 local function renderStatus()
@@ -188,7 +188,7 @@ local function refreshStatus(generation)
     latestStatus = response
     overrideMessage = if response.ok then nil else reasonMessages[response.reason] or tostring(response.reason)
   elseif not ok then
-    overrideMessage = "Verbindungsfehler: " .. tostring(response)
+    overrideMessage = "Connection error: " .. tostring(response)
   end
   renderStatus()
 end
@@ -260,7 +260,7 @@ local function performRebirth()
       latestStatus = nil
       overrideMessage = reasonMessages[response.reason] or tostring(response.reason or "Unavailable")
     else
-      overrideMessage = "Verbindungsfehler: " .. tostring(response)
+      overrideMessage = "Connection error: " .. tostring(response)
     end
     renderStatus()
     refreshStatus(generation)
@@ -311,7 +311,7 @@ local function createInterface()
   local title = createTextLabel(
     panel,
     "Title",
-    "REBIRTH-STATION",
+    "REBIRTH STATION",
     UDim2.new(0, 18, 0, 12),
     UDim2.new(1, -90, 0, 34),
     24,
@@ -340,7 +340,7 @@ local function createInterface()
   requirementsLabel = createTextLabel(
     panel,
     "Requirements",
-    "Status wird geladen ...",
+    "Loading Status ...",
     UDim2.new(0, 18, 0, 52),
     UDim2.new(1, -36, 0, 46),
     16,
@@ -360,16 +360,16 @@ local function createInterface()
   createPane(
     panel,
     "ResetPane",
-    "WIRD ZURÜCKGESETZT",
-    "• Coins auf 0\n• Alle Pets, Varianten, Traits und Trait-Items\n• Alle Equipment-Zuordnungen\n• Kanone auf Stufe 1, Auto-Feuer aus\n• Index-Fortschritt und Claims",
+    "WILL BE RESET",
+    "• Coins set to 0\n• All Pets, variants, Traits and Trait Items\n• All Equipment assignments\n• Cannon set to Level 1, Auto-Fire off\n• Index Progress and Claims",
     UDim2.new(0, 18, 0, 154),
     Color3.fromRGB(248, 113, 113)
   )
   createPane(
     panel,
     "KeepPane",
-    "BLEIBT ERHALTEN",
-    "• Freigeschaltete Pet-Sockel\n• Shards, Rarity-Shards und Gems\n• Lebenslange Hatches und Tierrekord\n• Pity\n• Server-/Rarity-Luck und Receipts\n• Pass-Daten, TeamSlot-Käufe und Monetarisierung\n• Entdeckte Pet-Index-Sammlung",
+    "KEPT",
+    "• Unlocked Pet Slots\n• Shards, Rarity Shards and Gems\n• Lifetime Hatches and Tier Record\n• Pity\n• Server/Rarity Luck and Receipts\n• Pass data, Team Slot purchases and Monetization\n• Discovered Pet Index Collection",
     UDim2.new(0.5, 6, 0, 154),
     Color3.fromRGB(52, 211, 153)
   )
@@ -386,7 +386,7 @@ local function createInterface()
   createTextLabel(
     panel,
     "CycleHint",
-    "Nur zwischen Ei-Zyklen und ohne offene Belohnungen. Die Celebration nach der Reward-Verteilung zählt als Zwischenphase.",
+    "Only between Egg cycles and with no pending Rewards. The Celebration after Reward distribution counts as an intermission.",
     UDim2.new(0, 18, 0, 394),
     UDim2.new(1, -36, 0, 42),
     12,
@@ -403,7 +403,7 @@ local function createInterface()
   confirmButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   confirmButton.Font = Enum.Font.GothamBold
   confirmButton.TextSize = 15
-  confirmButton.Text = "STATUS LADEN"
+  confirmButton.Text = "LOADING STATUS"
   confirmButton.Active = false
   confirmButton.Selectable = false
   confirmButton.Parent = panel
@@ -426,7 +426,7 @@ local function createInterface()
   local footer = createTextLabel(
     panel,
     "Footer",
-    "4 / E / Esc / Gamepad B: schließen · Zwei Klicks zur Bestätigung",
+    "4 / E / Esc / Gamepad B: close · Two clicks to confirm",
     UDim2.new(0, 18, 1, -10),
     UDim2.new(1, -36, 0, 20),
     11,

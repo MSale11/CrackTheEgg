@@ -31,15 +31,15 @@ local tabButtons = {}
 local tabList = nil
 
 local reasonMessages = {
-  InvalidData = "Index-Daten sind derzeit nicht verfügbar.",
-  InvalidPayload = "Ungültige Index-Anfrage.",
-  InvalidReward = "Diese Beispiel-Belohnung ist ungültig konfiguriert.",
-  Unavailable = "Der Pet-Index ist derzeit nicht verfügbar.",
-  UnknownMilestone = "Unbekannter Meilenstein.",
-  AlreadyClaimed = "Diese Belohnung wurde in der aktuellen Rebirth-Runde bereits abgeholt.",
-  MilestoneLocked = "Für diesen Meilenstein fehlen noch verschiedene aktive Animals in der aktuellen Rebirth-Runde.",
-  TooFar = "Geh näher an die IndexWall-Konsole.",
-  ClaimInFlight = "Eine Belohnung wird bereits verarbeitet.",
+  InvalidData = "Index data is currently unavailable.",
+  InvalidPayload = "Invalid Index request.",
+  InvalidReward = "This sample Reward is configured incorrectly.",
+  Unavailable = "The Pet Index is currently unavailable.",
+  UnknownMilestone = "Unknown Milestone.",
+  AlreadyClaimed = "This Reward was already claimed in the current Rebirth round.",
+  MilestoneLocked = "This Milestone requires more different active Pets in the current Rebirth round.",
+  TooFar = "Move closer to the Index Wall Console.",
+  ClaimInFlight = "A Reward is already being processed.",
 }
 
 local function createTextLabel(parent, name, text, position, size, textSize, font, color)
@@ -75,7 +75,7 @@ local function updateWall(snapshot)
   local progress = wall:FindFirstChild("IndexWallProgress", true)
   if progress and progress:IsA("TextLabel") then
     progress.Text = string.format(
-      "Sammlung %d / %d · Rebirth %d / %d",
+      "Collection %d / %d · Rebirth %d / %d",
       snapshot.collectionCount,
       snapshot.collectionTotal,
       snapshot.progressCount,
@@ -131,7 +131,7 @@ local function claimReward(milestoneId)
     return
   end
   claimInFlight = true
-  setStatus("Belohnung wird serverseitig geprüft ...")
+  setStatus("The Server is verifying the Reward ...")
   render()
   task.spawn(function()
     local ok, response = pcall(function()
@@ -142,11 +142,11 @@ local function claimReward(milestoneId)
       if response.snapshot then
         applySnapshot(response.snapshot)
       end
-      setStatus("Abgeholt: " .. tostring(response.rewardText or "Belohnung"))
+      setStatus("Claimed: " .. tostring(response.rewardText or "Reward"))
     elseif ok and response then
       setStatus(reasonMessages[response.reason] or tostring(response.reason or "Unavailable"))
     else
-      setStatus("Verbindungsfehler: " .. tostring(response))
+      setStatus("Connection error: " .. tostring(response))
     end
     render()
   end)
@@ -161,7 +161,7 @@ local function createMilestoneRow(parent, milestone, index)
   createTextLabel(
     row,
     "Name",
-    string.format("%s · %d verschiedene aktive Animals", milestone.name, milestone.requiredUnique),
+    string.format("%s · %d different active Pets", milestone.name, milestone.requiredUnique),
     UDim2.new(0, 12, 0, 7),
     UDim2.new(1, -156, 0, 24),
     15,
@@ -182,7 +182,7 @@ local function createMilestoneRow(parent, milestone, index)
   createTextLabel(
     row,
     "Progress",
-    string.format("Rebirth-Fortschritt %d / %d", progress, milestone.requiredUnique),
+    string.format("Rebirth Progress %d / %d", progress, milestone.requiredUnique),
     UDim2.new(0, 12, 0, 61),
     UDim2.new(1, -156, 0, 20),
     12,
@@ -200,7 +200,7 @@ local function createMilestoneRow(parent, milestone, index)
   button.TextColor3 = Color3.fromRGB(255, 255, 255)
   button.Font = Enum.Font.GothamBold
   button.TextSize = 13
-  button.Text = if milestone.claimed then "ABGEHOLT" elseif milestone.canClaim then "ABHOLEN" else "GESPERRT"
+  button.Text = if milestone.claimed then "CLAIMED" elseif milestone.canClaim then "CLAIM" else "LOCKED"
   button.Active = milestone.canClaim and not claimInFlight
   button.Selectable = button.Active
   button.AutoButtonColor = button.Active
@@ -271,15 +271,13 @@ local function setActiveTab(tabIndex)
     render()
   end
   if tabIndex == 1 then
-    setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
+    setStatus("The Collection is kept through Rebirth; Progress and Claims start over.")
   elseif tabIndex == 2 then
-    setStatus("Aktuelle Rebirth-Meilensteine · Fortschritt und Claims starten nach Rebirth neu.")
+    setStatus("Current Rebirth Milestones · Progress and Claims reset after Rebirth.")
   elseif state.HasData then
-    setStatus(string.format("Rebirth %d · archivierter Sammlungs-Snapshot.", state.Rebirth))
+    setStatus(string.format("Rebirth %d · archived Collection snapshot.", state.Rebirth))
   else
-    setStatus(
-      string.format("Rebirth %d liegt vor der Snapshot-Aufzeichnung · es werden keine Daten erfunden.", state.Rebirth)
-    )
+    setStatus(string.format("Rebirth %d predates Snapshot recording · no data is invented.", state.Rebirth))
   end
   if UserInputService.GamepadEnabled then
     GuiService.SelectedObject = tabButtons[tabIndex] or closeButton
@@ -330,7 +328,7 @@ local function renderHistoryPetRows(pets)
     createTextLabel(
       row,
       "Name",
-      if pet.discovered then pet.displayName else "??? · Nicht entdeckt",
+      if pet.discovered then pet.displayName else "??? · Undiscovered",
       UDim2.new(0, 60, 0, 7),
       UDim2.new(1, -72, 0, 23),
       15,
@@ -342,13 +340,13 @@ local function renderHistoryPetRows(pets)
       "Details",
       if pet.discovered
         then string.format(
-          "%s · %d Hatches bis Rundenende · Rundenfund: %s%s",
+          "%s · %d Hatches until round end · Round discovery: %s%s",
           pet.element,
           pet.hatchCount,
-          if pet.progressDiscovered then "ja" else "nein",
+          if pet.progressDiscovered then "yes" else "no",
           if pet.legacy then " · Legacy" else ""
         )
-        else "In dieser archivierten Runde noch nicht entdeckt",
+        else "Not discovered in this archived round",
       UDim2.new(0, 60, 0, 33),
       UDim2.new(1, -72, 0, 20),
       12,
@@ -362,13 +360,13 @@ local function renderRebirthHistory()
   local state = getCollectionTabState(activeTab)
   local history = latestHistoryLookup[state.Rebirth]
   if not history then
-    summaryLabel.Text = string.format("REBIRTH %d · NICHT AUFGEZEICHNET", state.Rebirth)
-    createSection(list, "HISTORIE VOR DER SNAPSHOT-AUFZEICHNUNG", 0)
+    summaryLabel.Text = string.format("REBIRTH %d · NOT RECORDED", state.Rebirth)
+    createSection(list, "HISTORY BEFORE SNAPSHOT RECORDING", 0)
     local row = createRow(list, "RebirthMissingHistory", 116, 1, UIStyleClient.Colors.Muted)
     createTextLabel(
       row,
       "Name",
-      "Für diese Runde existiert kein archivierter Snapshot",
+      "No archived Snapshot exists for this round",
       UDim2.new(0, 12, 0, 10),
       UDim2.new(1, -24, 0, 28),
       17,
@@ -378,7 +376,7 @@ local function renderRebirthHistory()
     createTextLabel(
       row,
       "Details",
-      "Die Runde liegt vor DataStore v6 oder ihre Daten sind nicht rekonstruierbar. Es werden keine Funde erfunden. Jeder neue Rebirth archiviert die abgeschlossene Runde vor dem Reset.",
+      "This round predates DataStore v6 or its data cannot be reconstructed. No discoveries are invented. Every new Rebirth archives the completed round before the Reset.",
       UDim2.new(0, 12, 0, 42),
       UDim2.new(1, -24, 0, 60),
       12,
@@ -389,9 +387,9 @@ local function renderRebirthHistory()
   end
   local completedAt = if history.completedAt > 0
     then os.date("!%Y-%m-%d %H:%M UTC", history.completedAt)
-    else "Zeit nicht aufgezeichnet"
+    else "Time not recorded"
   summaryLabel.Text = string.format(
-    "R%d · Sammlung %d/%d · Rundenfunde %d/%d · %d Hatches · %s",
+    "R%d · Collection %d/%d · Round discoveries %d/%d · %d Hatches · %s",
     history.rebirth,
     history.collectionCount,
     history.collectionTotal,
@@ -400,15 +398,15 @@ local function renderRebirthHistory()
     history.roundHatches,
     completedAt
   )
-  createSection(list, "ARCHIVIERTE PET-SAMMLUNG ZUM RUNDENENDE", 0)
+  createSection(list, "ARCHIVED PET COLLECTION AT ROUND END", 0)
   renderHistoryPetRows(history.pets)
-  createSection(list, "MEILENSTEINE DIESER RUNDE · NUR LESEND", 1000)
+  createSection(list, "MILESTONES FROM THIS ROUND · READ ONLY", 1000)
   for index, milestone in ipairs(history.milestones) do
     local row = createRow(list, "HistoryMilestone_" .. milestone.id, 62, 1000 + index, UIStyleClient.Colors.Purple)
     createTextLabel(
       row,
       "Name",
-      string.format("%s · %d aktive Animals", milestone.name, milestone.requiredUnique),
+      string.format("%s · %d active Pets", milestone.name, milestone.requiredUnique),
       UDim2.new(0, 12, 0, 6),
       UDim2.new(1, -24, 0, 23),
       14,
@@ -421,10 +419,7 @@ local function renderRebirthHistory()
       string.format(
         "%s · %s",
         milestone.rewardText,
-        if milestone.claimed
-          then "abgeholt"
-          elseif milestone.unlocked then "freigeschaltet, nicht abgeholt"
-          else "gesperrt"
+        if milestone.claimed then "claimed" elseif milestone.unlocked then "unlocked, not claimed" else "locked"
       ),
       UDim2.new(0, 12, 0, 32),
       UDim2.new(1, -24, 0, 22),
@@ -468,7 +463,7 @@ local function renderContent()
     return
   end
   summaryLabel.Text = string.format(
-    "Sammlung %d / %d (%d %%) · Rebirth-Fortschritt %d / %d (%d %%)",
+    "Collection %d / %d (%d %%) · Rebirth Progress %d / %d (%d %%)",
     latestSnapshot.collectionCount,
     latestSnapshot.collectionTotal,
     latestSnapshot.collectionPercent,
@@ -479,7 +474,7 @@ local function renderContent()
   createSection(
     list,
     string.format(
-      "PET-SAMMLUNG · %d AKTIVE ANIMALS + %d LEGACY",
+      "PET COLLECTION · %d ACTIVE PETS + %d LEGACY",
       latestSnapshot.progressTotal,
       latestSnapshot.collectionTotal - latestSnapshot.progressTotal
     ),
@@ -505,7 +500,7 @@ local function renderContent()
       "Name",
       if pet.discovered
         then pet.displayName .. (if pet.legacy then " · Legacy" else "")
-        else if pet.legacy then "??? · Legacy" else "??? · Unentdeckt",
+        else if pet.legacy then "??? · Legacy" else "??? · Undiscovered",
       UDim2.new(0, 60, 0, 7),
       UDim2.new(1, -72, 0, 23),
       15,
@@ -518,20 +513,20 @@ local function renderContent()
       if pet.legacy
         then if pet.discovered
           then string.format(
-            "%s · %d Hatch%s · Legacy-Bestand, kein Active-Pool-Fortschritt",
+            "%s · %d Hatch%s · Legacy stock, no Active Pool Progress",
             pet.element,
             pet.hatchCount,
             if pet.hatchCount == 1 then "" else "es"
           )
-          else "Legacy-Pet aus altem Bestand; nicht in aktiven Egg-Pools"
+          else "Legacy Pet from old stock; not in active Egg Pools"
         elseif pet.discovered then string.format(
-          "%s · %d Hatch%s · Diese Rebirth: %s",
+          "%s · %d Hatch%s · This Rebirth: %s",
           pet.element,
           pet.hatchCount,
           if pet.hatchCount == 1 then "" else "es",
-          if pet.progressDiscovered then "erfasst" else "noch offen"
+          if pet.progressDiscovered then "recorded" else "still pending"
         )
-        else "Bei der Zerstörung eines Boss-Eis entdecken",
+        else "Discover by destroying a Boss Egg",
       UDim2.new(0, 60, 0, 33),
       UDim2.new(1, -72, 0, 20),
       12,
@@ -590,7 +585,7 @@ local function refreshSnapshot()
       setStatus(reasonMessages[response.reason] or tostring(response.reason))
     end
   elseif not ok then
-    setStatus("Verbindungsfehler: " .. tostring(response))
+    setStatus("Connection error: " .. tostring(response))
   end
 end
 
@@ -608,15 +603,15 @@ local function setOpen(open)
     GuiService.SelectedObject = closeButton
     render()
     if activeTab == 1 then
-      setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
+      setStatus("The Collection is kept through Rebirth; Progress and Claims start over.")
     elseif activeTab == 2 then
-      setStatus("Aktuelle Rebirth-Meilensteine · Fortschritt und Claims starten nach Rebirth neu.")
+      setStatus("Current Rebirth Milestones · Progress and Claims reset after Rebirth.")
     else
       local state = getCollectionTabState(activeTab)
       if state.HasData then
-        setStatus(string.format("Rebirth %d · archivierter Sammlungs-Snapshot.", state.Rebirth))
+        setStatus(string.format("Rebirth %d · archived Collection snapshot.", state.Rebirth))
       else
-        setStatus(string.format("Rebirth %d · keine historische Aufzeichnung vorhanden.", state.Rebirth))
+        setStatus(string.format("Rebirth %d · no historical record available.", state.Rebirth))
       end
     end
     task.spawn(refreshSnapshot)
@@ -701,7 +696,7 @@ local function createInterface()
   summaryLabel = createTextLabel(
     panel,
     "Summary",
-    "Index wird geladen ...",
+    "Loading Index ...",
     UDim2.new(0, 18, 0, 52),
     UDim2.new(1, -36, 0, 28),
     15,
@@ -711,7 +706,7 @@ local function createInterface()
   createTextLabel(
     panel,
     "Rules",
-    "5/E/Esc/B: schließen · Pets: aktuelle Sammlung · Rebirth: aktuelle Meilensteine · R1–R10: Archive",
+    "5/E/Esc/B: close · Pets: current Collection · Rebirth: current Milestones · R1–R10: Archives",
     UDim2.new(0, 18, 0, 80),
     UDim2.new(1, -36, 0, 22),
     11,

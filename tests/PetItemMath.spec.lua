@@ -37,6 +37,10 @@ function PetItemMathSpec.run(PetItemMath, PetItemConfig, EggTiers, TraitConfig)
 			end
 		end
 		assertEqual(#PetItemConfig.Tabs, 4)
+		local expectedLabels = { "FUSION", "EXTRACT TRAIT", "APPLY TRAIT", "RARITY" }
+		for index, tab in ipairs(PetItemConfig.Tabs) do
+			assertEqual(tab.Label, expectedLabels[index])
+		end
 	end
 
 	function tests.extractMovesTraitToItemAndKeepsPet()

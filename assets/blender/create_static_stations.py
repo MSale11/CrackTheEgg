@@ -276,11 +276,11 @@ def marketplace():
         anchor("MarketplaceAnchor", (0, 2.5, -3.2)),
     ])
     sign = next(child for child in children if child["Name"] == "MarketplaceSign")
-    sign["Children"].append(surface_gui("MarketplaceSignText", [text_label("TextLabel", "MARKTPLATZ", "Gold", size=(1, 0, 1, 0))]))
+    sign["Children"].append(surface_gui("MarketplaceSignText", [text_label("TextLabel", "MARKETPLACE", "Gold", size=(1, 0, 1, 0))]))
     for index in range(-2, 3):
         children.append(block("MarketplaceCoin", (0.55, 0.55, 0.18), (index * 1.1, 3.55, -2.95), "Gold", "Neon"))
     counter = next(child for child in children if child["Name"] == "MarketplaceCounter")
-    counter["Children"].append(prompt("MarketplacePrompt", "Marktplatz öffnen", "Kanonen-Upgrades", config_number("Marketplace", "PromptDistance", 8)))
+    counter["Children"].append(prompt("MarketplacePrompt", "Open Marketplace", "Cannon Upgrades", config_number("Marketplace", "PromptDistance", 8)))
     model = instance("Marketplace", "Model", children=children, attrs={"StationType": "Marketplace", "StaticWorld": True})
     position = config_position("Marketplace")
     scale = config_number("Marketplace", "VisualScale", 1)
@@ -314,10 +314,10 @@ def fusion():
     for side in (-1, 1):
         children.append(block("FusionSignPost", (0.3, 4.2, 0.3), (side * 5, 2.9, -9), "Gold"))
     sign = block("FusionSign", (11, 1.8, 0.35), (0, 4.6, -9), "Navy")
-    sign["Children"].append(surface_gui("FusionSignText", [text_label("TextLabel", "FUSIONSLAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
+    sign["Children"].append(surface_gui("FusionSignText", [text_label("TextLabel", "FUSION LAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
     children.append(sign)
     console = next(child for child in children if child["Name"] == "FusionConsole")
-    console["Children"].append(prompt("FusionPrompt", "Fusion öffnen", "3 Pets fusionieren", 8, True, True))
+    console["Children"].append(prompt("FusionPrompt", "Open Fusion Lab", "Fuse 3 Pets", 8, True, True))
     model = instance("FusionStation", "Model", children=children, attrs={"StationType": "Fusion", "StaticWorld": True})
     position = config_position("FusionStation")
     set_primary_part(model, "FusionStationBase")
@@ -336,7 +336,7 @@ def recycle():
     sign["Children"].append(surface_gui("RecycleSignText", [text_label("TextLabel", "RECYCLE\nPETS → RARITY-SHARDS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
     children.append(sign)
     console = next(child for child in children if child["Name"] == "RecycleConsole")
-    console["Children"].append(prompt("RecyclePrompt", "Recycling öffnen", "Pets in Rarity-Shards umwandeln", config_number("RecycleStation", "PromptDistance", 8), True, True))
+    console["Children"].append(prompt("RecyclePrompt", "Open Recycling", "Convert Pets into Rarity Shards", config_number("RecycleStation", "PromptDistance", 8), True, True))
     model = instance("RecycleStation", "Model", children=children, attrs={"StationType": "Recycle", "StaticWorld": True})
     position = config_position("RecycleStation")
     set_primary_part(model, "RecycleStationBase")
@@ -358,10 +358,10 @@ def rebirth():
     for side in (-1, 1):
         children.append(block("RebirthSignPost", (0.3, 4.5, 0.3), (side * 5.5, 3.05, -5.5), "Gold"))
     sign = block("RebirthSign", (12, 2, 0.35), (0, 5.1, -5.5), "Navy")
-    sign["Children"].append(surface_gui("RebirthSignText", [text_label("TextLabel", "REBIRTH\nRESET GEGEN PERMANENTEN BONUS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
+    sign["Children"].append(surface_gui("RebirthSignText", [text_label("TextLabel", "REBIRTH\nRESET FOR A PERMANENT BONUS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
     children.append(sign)
     console = next(child for child in children if child["Name"] == "RebirthConsole")
-    console["Children"].append(prompt("RebirthPrompt", "Rebirth öffnen", "Reset gegen permanenten Bonus", 8, True, True))
+    console["Children"].append(prompt("RebirthPrompt", "Open Rebirth", "Reset for a permanent Bonus", 8, True, True))
     model = instance("RebirthStation", "Model", children=children, attrs={"StationType": "Rebirth", "StaticWorld": True})
     position = config_position("RebirthStation")
     set_primary_part(model, "RebirthStationBase")
@@ -384,7 +384,7 @@ def index_wall():
     sign = block("IndexWallSign", (32, 8.5, 0.12), (0, 6.5, 1.02), "Blue", "Neon", 0.25)
     sign["Children"].append(surface_gui("IndexWallSignText", [
         text_label("IndexWallTitle", "PET INDEX · HATCH COLLECTION", "Gold", (0, 0, 0, 0), (1, 0, 0.2, 0), scaled=False, text_size=48, stroke_transparency=0.15),
-        text_label("IndexWallProgress", "Sammlung 0 / 0 · Rebirth 0 / 0", "Cyan", (0, 0, 0.82, 0), (1, 0, 0.16, 0), scaled=False, text_size=36, stroke_transparency=0.15),
+        text_label("IndexWallProgress", "Collection 0 / 0 · Rebirth 0 / 0", "Cyan", (0, 0, 0.82, 0), (1, 0, 0.16, 0), scaled=False, text_size=36, stroke_transparency=0.15),
     ], canvas_size=(1024, 256)))
     children.append(sign)
     column_count = min(len(ids), 18)
@@ -402,7 +402,7 @@ def index_wall():
         children[-1]["Properties"]["Attributes"]["PetId"] = {"String": pet_id}
         children.append(anchor(f"IndexPetAnchor_{index:02d}", (x, y, 0.45)))
     console = next(child for child in children if child["Name"] == "IndexWallConsole")
-    console["Children"].append(prompt("PetIndexPrompt", "Pet-Index öffnen", "Sammlung und Meilensteine", 8, True, True))
+    console["Children"].append(prompt("PetIndexPrompt", "Open Pet Index", "Collection and Milestones", 8, True, True))
     model = instance("IndexWall", "Model", children=children, attrs={"StationType": "PetIndex", "StaticWorld": True})
     position = config_position("PetIndexStation")
     set_primary_part(model, "IndexWallBase")
@@ -414,7 +414,7 @@ def leaderboard_panel(name, title, x, accent):
     sign = block(name + "Text", (18.2, 17.2, 0.12), (x, 9.6, 1.02), accent, "Neon", 0.1)
     sign["Children"].append(surface_gui(name + "Surface", [
         text_label(name + "Title", title, "Gold", (0, 0, 0.02, 0), (1, 0, 0.12, 0)),
-        text_label(name + "List", "Noch keine Einträge", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=False, align_x="Left", align_y="Top"),
+        text_label(name + "List", "No entries yet", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=False, align_x="Left", align_y="Top"),
     ], canvas_size=(2048, 2048)))
     return [panel, sign]
 

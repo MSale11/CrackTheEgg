@@ -23,7 +23,7 @@ REQUIRED = {
     ],
     "src/shared/InterfaceShellMath.lua": [
         '{ Id = "Turret", Label = "TURRET" }',
-        '{ Id = "PetSlots", Label = "PET-SOCKEL" }',
+        '{ Id = "PetSlots", Label = "PET SLOTS" }',
     ],
     "src/server/RecycleService.lua": [
         "return isNearRoot(player, TeamService.getRecyclePrompt(), GameConfig.RecycleStation.PromptDistance)",
@@ -115,9 +115,12 @@ REQUIRED = {
         "PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)",
     ],
     "src/client/PetIndexClient.lua": [
+        "local function renderMilestones()",
         "local function renderRebirthHistory()",
         "latestHistoryLookup[history.rebirth] = history",
-        "NICHT AUFGEZEICHNET",
+        "for tabIndex = 1, RebirthConfig.MaxRebirths + 2 do",
+        "REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH",
+        "NOT RECORDED",
     ],
     "scripts/standalone-tests.lua": [
         "HatchRewardMathSpec.run(HatchRewardMath)",
@@ -146,6 +149,7 @@ FORBIDDEN = {
     ],
     "src/shared/InterfaceShellMath.lua": [
         '{ Id = "Recycle", Label = "RECYCLE" }',
+        'Label = "PET-SOCKEL"',
     ],
     "src/server/RecycleService.lua": [
         "getMarketplacePrompt",
@@ -163,6 +167,9 @@ FORBIDDEN = {
         "renderRebirthPlaceholder",
         "DEAKTIVER DATEN-PLATZHALTER",
         "· BALD",
+        "NICHT AUFGEZEICHNET",
+        "REBIRTH-MEILENSTEINE",
+        "Sammlung %d / %d",
     ],
     "src/server/HatchPoolService.lua": [
         "data.pendingRewards = {}",
@@ -213,7 +220,9 @@ def main() -> int:
             place = args.place.read_text(errors="replace")
             for snippet in (
                 "HatchRewardMath",
+                "renderMilestones",
                 "renderRebirthHistory",
+                "MaxRebirths + 2",
                 "totalLayerBreaks",
                 "basePivot",
                 "Recycle = 135",

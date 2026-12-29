@@ -108,8 +108,8 @@ local function ensureWorld()
   if not marketplacePrompt then
     marketplacePrompt = Instance.new("ProximityPrompt")
     marketplacePrompt.Name = "MarketplacePrompt"
-    marketplacePrompt.ActionText = "Marktplatz öffnen"
-    marketplacePrompt.ObjectText = "Kanonen-Upgrades"
+    marketplacePrompt.ActionText = "Open Marketplace"
+    marketplacePrompt.ObjectText = "Cannon Upgrades"
     marketplacePrompt.KeyboardKeyCode = Enum.KeyCode.E
     marketplacePrompt.HoldDuration = 0
     marketplacePrompt.MaxActivationDistance = GameConfig.Marketplace.PromptDistance
@@ -178,8 +178,8 @@ local function ensureFusionStation()
   if not fusionPrompt then
     fusionPrompt = Instance.new("ProximityPrompt")
     fusionPrompt.Name = "FusionPrompt"
-    fusionPrompt.ActionText = "Fusion öffnen"
-    fusionPrompt.ObjectText = "3 Pets fusionieren"
+    fusionPrompt.ActionText = "Open Fusion Lab"
+    fusionPrompt.ObjectText = "Fuse 3 Pets"
     fusionPrompt.KeyboardKeyCode = Enum.KeyCode.E
     fusionPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
     fusionPrompt.ClickablePrompt = true
@@ -212,8 +212,8 @@ local function ensureRecycleStation()
   if not recyclePrompt then
     recyclePrompt = Instance.new("ProximityPrompt")
     recyclePrompt.Name = "RecyclePrompt"
-    recyclePrompt.ActionText = "Recycling öffnen"
-    recyclePrompt.ObjectText = "Pets in Rarity-Shards umwandeln"
+    recyclePrompt.ActionText = "Open Recycling"
+    recyclePrompt.ObjectText = "Convert Pets into Rarity Shards"
     recyclePrompt.KeyboardKeyCode = Enum.KeyCode.E
     recyclePrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
     recyclePrompt.ClickablePrompt = true
@@ -246,8 +246,8 @@ local function ensureRebirthStation()
   if not rebirthPrompt then
     rebirthPrompt = Instance.new("ProximityPrompt")
     rebirthPrompt.Name = "RebirthPrompt"
-    rebirthPrompt.ActionText = "Rebirth öffnen"
-    rebirthPrompt.ObjectText = "Reset gegen permanenten Bonus"
+    rebirthPrompt.ActionText = "Open Rebirth"
+    rebirthPrompt.ObjectText = "Reset for a Permanent Bonus"
     rebirthPrompt.KeyboardKeyCode = Enum.KeyCode.E
     rebirthPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
     rebirthPrompt.ClickablePrompt = true
@@ -285,8 +285,8 @@ local function ensurePetIndexStation()
   if not indexPrompt then
     indexPrompt = Instance.new("ProximityPrompt")
     indexPrompt.Name = "PetIndexPrompt"
-    indexPrompt.ActionText = "Pet-Index öffnen"
-    indexPrompt.ObjectText = "Sammlung und Meilensteine"
+    indexPrompt.ActionText = "Open Pet Index"
+    indexPrompt.ObjectText = "Collection and Milestones"
     indexPrompt.KeyboardKeyCode = Enum.KeyCode.E
     indexPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
     indexPrompt.ClickablePrompt = true
@@ -439,7 +439,7 @@ local function connectSlotPrompt(owner, slotIndex, prompt)
   prompt.Triggered:Connect(function(player)
     if player.UserId ~= owner.UserId then
       if remotes.Notice then
-        remotes.Notice:FireClient(player, { code = "WrongStation", message = "Das ist nicht dein Pet-Sockel." })
+        remotes.Notice:FireClient(player, { code = "WrongStation", message = "This is not your Pet Slot." })
       end
       return
     end
@@ -456,7 +456,7 @@ local function updateSlotAttributes(player, station)
       PetCombatMath.isSlotUnlocked(data, slotIndex, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
     slotModel:SetAttribute("Unlocked", isUnlocked)
     local unlockText = if isUnlocked and slotIndex > (tonumber(data.slots.unlocked) or 0)
-      then "Team-Slots-Pass aktiv"
+      then "Team Slots Pass active"
       else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig)
     slotModel:SetAttribute("UnlockText", unlockText)
     local equippedUid = data.slots.equipped[slotIndex] or data.slots.equipped[tostring(slotIndex)]
@@ -468,11 +468,8 @@ local function updateSlotAttributes(player, station)
     end
     local prompt = slotModel:FindFirstChild("PetSlotPrompt", true)
     if prompt then
-      prompt.ActionText = if equippedUid
-        then "Pet verwalten"
-        elseif isUnlocked then "Pet einsetzen"
-        else "Sockel ansehen"
-      prompt.ObjectText = string.format("Pet-Sockel %d", slotIndex)
+      prompt.ActionText = if equippedUid then "Manage Pet" elseif isUnlocked then "Equip Pet" else "View Slot"
+      prompt.ObjectText = string.format("Pet Slot %d", slotIndex)
     end
   end
 end
@@ -586,7 +583,7 @@ local function onSeatOccupantChanged(userId)
   end
   local occupied = station.seat.Occupant ~= nil
   station.prompt.Enabled = not occupied
-  station.prompt.ActionText = if occupied then "Aufstehen" else "Auf Turret setzen"
+  station.prompt.ActionText = if occupied then "Stand Up" else "Sit on Turret"
   local player = Players:GetPlayerByUserId(userId)
   if player then
     TeamService.SeatingChanged:Fire(player)
@@ -691,8 +688,8 @@ function TeamService.createStation(player)
     slots[slotIndex] = slotModel:FindFirstChild("PetAnchor", true)
     local slotPrompt = Instance.new("ProximityPrompt")
     slotPrompt.Name = "PetSlotPrompt"
-    slotPrompt.ActionText = "Pet verwalten"
-    slotPrompt.ObjectText = string.format("Pet-Sockel %d", slotIndex)
+    slotPrompt.ActionText = "Manage Pet"
+    slotPrompt.ObjectText = string.format("Pet Slot %d", slotIndex)
     slotPrompt.KeyboardKeyCode = Enum.KeyCode.E
     slotPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
     slotPrompt.ClickablePrompt = true
@@ -725,8 +722,8 @@ function TeamService.createStation(player)
   backrest.CFrame = frameLookCFrame(backrest.Position, frame)
 
   local prompt = Instance.new("ProximityPrompt")
-  prompt.ActionText = "Auf Turret setzen"
-  prompt.ObjectText = "Kanone"
+  prompt.ActionText = "Sit on Turret"
+  prompt.ObjectText = "Cannon"
   prompt.KeyboardKeyCode = Enum.KeyCode.E
   prompt.Enabled = true
   prompt.HoldDuration = 0

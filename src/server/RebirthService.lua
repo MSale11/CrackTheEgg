@@ -93,7 +93,7 @@ local function requestRebirth(player, payload)
     remotes.Notice:FireClient(player, {
       code = "RebirthComplete",
       message = string.format(
-        "Rebirth %d: Schaden ×%.2f · Layer-Coins ×%.2f",
+        "Rebirth %d: Damage ×%.2f · Layer Coins ×%.2f",
         response.rebirths,
         response.damageMultiplier,
         response.coinMultiplier

@@ -65,10 +65,10 @@ local function renderTooltip(target, slot)
   local extraHeight = 0
   local unlocked = ownSlot and slot:GetAttribute("Unlocked") == true
   if ownSlot then
-    local status = if unlocked then "Freigeschaltet" else "Gesperrt"
-    local unlockText = slot:GetAttribute("UnlockText") or "Fortschritt erforderlich"
+    local status = if unlocked then "Unlocked" else "Locked"
+    local unlockText = slot:GetAttribute("UnlockText") or "Progress required"
     table.insert(lines, string.format("Slot %d  |  %s", slotIndex, status))
-    table.insert(lines, "Freischaltung: " .. unlockText)
+    table.insert(lines, "Unlock: " .. unlockText)
   end
   if definition then
     local rarity = target:GetAttribute("PetRarity") or "Common"
@@ -98,9 +98,9 @@ local function renderTooltip(target, slot)
     table.insert(lines, combatLine)
   elseif ownSlot then
     if unlocked then
-      table.insert(lines, "Leer – Pet im Inventar einsetzen")
+      table.insert(lines, "Empty – Equip a Pet from your Inventory")
     else
-      table.insert(lines, "Noch nicht freigeschaltet")
+      table.insert(lines, "Not unlocked yet")
     end
   end
 

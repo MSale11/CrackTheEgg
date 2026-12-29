@@ -62,21 +62,21 @@ local function isNearMarketplace()
 end
 
 local reasonMessages = {
-  UnknownPet = "Pet nicht gefunden",
-  NoFreeSlot = "Kein freier freigeschalteter Slot",
-  SlotLocked = "Dieser Slot ist noch gesperrt",
-  SlotOccupied = "Dieser Slot ist bereits belegt",
-  InvalidSlot = "Ungültiger Slot",
-  NotEquipped = "Das Pet ist nicht ausgerüstet",
-  InvalidPayload = "Ungültige Anfrage",
-  NotEnoughCoins = "Nicht genug Coins",
-  MilestoneRequired = "Noch nicht genug Hatches",
-  RebirthRequired = "Die nötige Rebirth-Stufe fehlt",
-  ProgressionRequired = "Diese Freischaltung ist derzeit nicht verfügbar",
-  TooFar = "Geh für diese Freischaltung zum Marktplatz",
-  NoUnlockedSlots = "Schalte zuerst einen Pet-Sockel frei",
-  NoPets = "Du hast noch keine gültigen Pets",
-  Unavailable = "Aktion vorübergehend nicht verfügbar",
+  UnknownPet = "Pet not found",
+  NoFreeSlot = "No free unlocked Slot",
+  SlotLocked = "This Slot is still Locked",
+  SlotOccupied = "This Slot is already occupied",
+  InvalidSlot = "Invalid Slot",
+  NotEquipped = "The Pet is not equipped",
+  InvalidPayload = "Invalid request",
+  NotEnoughCoins = "Not enough Coins",
+  MilestoneRequired = "Not enough Hatches yet",
+  RebirthRequired = "The required Rebirth Level is missing",
+  ProgressionRequired = "This unlock is currently unavailable",
+  TooFar = "Go to the Marketplace for this unlock",
+  NoUnlockedSlots = "Unlock a Pet Slot first",
+  NoPets = "You have no valid Pets yet",
+  Unavailable = "Action temporarily unavailable",
 }
 
 local function setStatus(message)
@@ -91,13 +91,13 @@ local function sendPetAction(pet)
   if remoteName == "EquipPet" and selectedSlotIndex then
     payload.slotIndex = selectedSlotIndex
   end
-  setStatus(if pet.slotIndex then "Pet wird abgelegt ..." else "Pet wird ausgerüstet ...")
+  setStatus(if pet.slotIndex then "Unequipping Pet ..." else "Equipping Pet ...")
   task.spawn(function()
     local ok, response = pcall(function()
       return Remotes.waitFor(remoteName):InvokeServer(payload)
     end)
     if not ok then
-      setStatus("Verbindungsfehler: " .. tostring(response))
+      setStatus("Connection error: " .. tostring(response))
       return
     end
     if not response or not response.ok then
@@ -107,9 +107,9 @@ local function sendPetAction(pet)
     end
     setStatus(
       if pet.slotIndex
-        then "Pet liegt jetzt im Inventar."
-        elseif selectedSlotIndex then string.format("Pet feuert jetzt von Sockel %d.", selectedSlotIndex)
-        else "Pet feuert jetzt vom Podest."
+        then "Pet is now in your Inventory."
+        elseif selectedSlotIndex then string.format("Pet now fires from Slot %d.", selectedSlotIndex)
+        else "Pet now fires from the Podium."
     )
     if refreshInventory then
       task.spawn(refreshInventory)
@@ -134,13 +134,13 @@ local function sendUnlockSlot()
     setStatus(PetCombatMath.getSlotProgressText(evaluation))
     return
   end
-  setStatus("Slot wird freigeschaltet ...")
+  setStatus("Unlocking Slot ...")
   task.spawn(function()
     local ok, response = pcall(function()
       return Remotes.waitFor("UnlockSlot"):InvokeServer({ slotIndex = slotIndex })
     end)
     if not ok then
-      setStatus("Verbindungsfehler: " .. tostring(response))
+      setStatus("Connection error: " .. tostring(response))
       return
     end
     if not response or not response.ok then
@@ -148,7 +148,7 @@ local function sendUnlockSlot()
       setStatus(reasonMessages[reason] or tostring(reason))
       return
     end
-    setStatus(string.format("Slot %d ist jetzt freigeschaltet.", slotIndex))
+    setStatus(string.format("Slot %d is now unlocked.", slotIndex))
     if refreshInventory then
       task.spawn(refreshInventory)
     end
@@ -164,9 +164,9 @@ local function sendAutoEquipBest()
     autoEquipButton.Active = false
     autoEquipButton.Selectable = false
     autoEquipButton.AutoButtonColor = false
-    autoEquipButton.Text = "OPTIMIERE ..."
+    autoEquipButton.Text = "OPTIMIZING ..."
   end
-  setStatus("Beste Pets werden nach DPS und Element-Bonus sortiert ...")
+  setStatus("Sorting best Pets by DPS and element bonus ...")
   task.spawn(function()
     local ok, response = pcall(function()
       return Remotes.waitFor("AutoEquipBest"):InvokeServer({})
@@ -179,7 +179,7 @@ local function sendAutoEquipBest()
       autoEquipButton.Text = "AUTO-EQUIP BEST"
     end
     if not ok then
-      setStatus("Verbindungsfehler: " .. tostring(response))
+      setStatus("Connection error: " .. tostring(response))
       return
     end
     if not response or not response.ok then
@@ -189,7 +189,7 @@ local function sendAutoEquipBest()
     end
     setStatus(
       string.format(
-        "%d beste Pets ausgerüstet · Ziel: %s",
+        "%d best Pets equipped · Target: %s",
         response.equippedCount or 0,
         tostring(response.targetElement or "Neutral")
       )
@@ -221,7 +221,7 @@ local function createPetRow(parent, pet, index)
   corner.CornerRadius = UDim.new(0, 10)
   corner.Parent = row
 
-  local slotText = if pet.slotIndex then string.format("  |  Slot %d", pet.slotIndex) else "  |  Inventar"
+  local slotText = if pet.slotIndex then string.format("  |  Slot %d", pet.slotIndex) else "  |  Inventory"
   local nameLabel = Instance.new("TextLabel")
   nameLabel.BackgroundTransparency = 1
   nameLabel.Position = UDim2.new(0, 12, 0, 7)
@@ -244,11 +244,11 @@ local function createPetRow(parent, pet, index)
   statsLabel.TextYAlignment = Enum.TextYAlignment.Top
   statsLabel.TextWrapped = true
   statsLabel.Text = string.format(
-    "%s | Tier %d | %s | Trait: %s\n%s | DPS %.1f | Schlag %.1f | %.2fs",
+    "%s | Tier %d | %s | Trait: %s\n%s | DPS %.1f | Hit %.1f | %.2fs",
     pet.rarity,
     pet.tier,
     pet.variant,
-    pet.trait or "Keiner",
+    pet.trait or "None",
     pet.element,
     pet.dps,
     pet.damage,
@@ -264,7 +264,7 @@ local function createPetRow(parent, pet, index)
   actionButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   actionButton.Font = Enum.Font.GothamBold
   actionButton.TextSize = 14
-  actionButton.Text = if pet.slotIndex then "Ablegen" else "Ausrüsten"
+  actionButton.Text = if pet.slotIndex then "Unequip" else "Equip"
   actionButton.Parent = row
   local actionCorner = Instance.new("UICorner")
   actionCorner.CornerRadius = UDim.new(0, 8)
@@ -305,9 +305,9 @@ local function updateUnlockButton()
   local passAvailable = isSlotAvailable(inventory, slotIndex) and slotIndex > inventory.unlockedSlots
   local evaluation = PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)
   if passAvailable then
-    unlockButton.Text = string.format("Slot %d: Zusatz-Slot aktiv · Gratis-Fortschritt bleibt optional", slotIndex)
+    unlockButton.Text = string.format("Slot %d: Bonus Slot active · Free progression remains optional", slotIndex)
   elseif evaluation.ok then
-    unlockButton.Text = string.format("Slot %d: Jetzt freischalten · %d Coins", slotIndex, evaluation.cost or 0)
+    unlockButton.Text = string.format("Slot %d: Unlock now · %d Coins", slotIndex, evaluation.cost or 0)
   else
     unlockButton.Text = string.format("Slot %d: %s", slotIndex, PetCombatMath.getSlotProgressText(evaluation))
   end
@@ -322,11 +322,11 @@ local function renderInventoryContent()
     autoEquipButton.Visible = false
     unlockButton.Visible = false
     if not latestInventory then
-      summaryLabel.Text = "ITEMS · WIRD GELADEN"
+      summaryLabel.Text = "ITEMS · LOADING"
       return
     end
     local items = latestInventory.traitItems or {}
-    summaryLabel.Text = string.format("%d Trait-Item-Stapel · Rarity-Shards und Gems", #items)
+    summaryLabel.Text = string.format("%d Trait Item stacks · Rarity Shards and Gems", #items)
     if #items == 0 then
       local empty = Instance.new("TextLabel")
       empty.Size = UDim2.new(1, -8, 0, 52)
@@ -334,7 +334,7 @@ local function renderInventoryContent()
       empty.Font = Enum.Font.Gotham
       empty.TextSize = 15
       empty.TextColor3 = UIStyleClient.Colors.Muted
-      empty.Text = "Noch keine Trait-Items. Ziehe einen Trait im Fusionslab von einem Pet ab."
+      empty.Text = "No Trait Items yet. Extract a Trait from a Pet at the Fusion Lab."
       empty.TextWrapped = true
       empty.Parent = list
     end
@@ -376,7 +376,7 @@ local function renderInventoryContent()
   end
   local inventory = latestInventory
   if not inventory then
-    summaryLabel.Text = "Inventar wird geladen ..."
+    summaryLabel.Text = "Loading Inventory ..."
     unlockButton.Visible = false
     autoEquipButton.Visible = false
     return
@@ -384,7 +384,7 @@ local function renderInventoryContent()
   local availableSlots = getAvailableSlots(inventory)
   local freeSlots = math.max(0, #availableSlots - inventory.equippedCount)
   summaryLabel.Text = string.format(
-    "%d Pets | %d ausgerüstet | %d im Inventar | %d freie Slots | %d verfügbar | %d/%d gratis",
+    "%d Pets | %d equipped | %d in Inventory | %d free Slots | %d available | %d/%d free",
     #inventory.pets,
     inventory.equippedCount,
     inventory.inventoryCount,
@@ -403,7 +403,7 @@ local function renderInventoryContent()
     empty.Font = Enum.Font.Gotham
     empty.TextSize = 16
     empty.TextColor3 = Color3.fromRGB(203, 213, 225)
-    empty.Text = "Noch keine Pets. Knacke ein Ei, um dein erstes Pet zu erhalten."
+    empty.Text = "No Pets yet. Hatch an Egg to get your first Pet."
     empty.TextWrapped = true
     empty.Parent = list
   else
@@ -460,9 +460,9 @@ local function setActiveTab(tabId)
   activeTab = tabId
   list.CanvasPosition = Vector2.zero
   if tabId == "Items" then
-    setStatus("Trait-Items aus dem Fusionslab · Rarity-Shards aus Recycling und Gems.")
+    setStatus("Trait Items from the Fusion Lab · Rarity Shards from Recycling and Gems.")
   else
-    setStatus("Wähle ein Pet zum Ausrüsten oder ein ausgerüstetes Pet zum Ablegen.")
+    setStatus("Choose a Pet to Equip or an equipped Pet to Unequip.")
   end
   updateTabButtons()
   renderInventory()
@@ -512,7 +512,7 @@ local function applyInventory(inventory)
     renderInventory()
   end
   if not panel.Visible then
-    toggleButton.Text = string.format("Inventar (%d)", inventory.inventoryCount)
+    toggleButton.Text = string.format("Inventory (%d)", inventory.inventoryCount)
   end
 end
 
@@ -525,7 +525,7 @@ refreshInventory = function()
   elseif ok and response then
     setStatus(reasonMessages[response.reason] or tostring(response.reason))
   elseif not ok then
-    setStatus("Verbindungsfehler: " .. tostring(response))
+    setStatus("Connection error: " .. tostring(response))
   end
 end
 
@@ -542,13 +542,13 @@ local function setOpen(open)
     if selectedSlotIndex and activeTab == "Pets" then
       setStatus(
         string.format(
-          "Sockel %d ausgewählt · %s",
+          "Slot %d selected · %s",
           selectedSlotIndex,
           PetCombatMath.getSlotUnlockText(selectedSlotIndex, GameConfig)
         )
       )
     else
-      setStatus("Wähle ein Pet zum Ausrüsten oder ein ausgerüstetes Pet zum Ablegen.")
+      setStatus("Choose a Pet to Equip or an equipped Pet to Unequip.")
     end
     task.spawn(refreshInventory)
   else
@@ -562,8 +562,8 @@ local function setOpen(open)
     selectedSlotIndex = nil
   end
   toggleButton.Text = if open
-    then "Inventar schließen"
-    else string.format("Inventar (%d)", latestInventory and latestInventory.inventoryCount or 0)
+    then "Close Inventory"
+    else string.format("Inventory (%d)", latestInventory and latestInventory.inventoryCount or 0)
 end
 
 function InventoryClient.toggle()
@@ -590,7 +590,7 @@ local function createInterface()
   toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   toggleButton.Font = Enum.Font.GothamBold
   toggleButton.TextSize = 15
-  toggleButton.Text = "Inventar (0)"
+  toggleButton.Text = "Inventory (0)"
   toggleButton.Parent = gui
   toggleButton.Activated:Connect(function()
     InventoryClient.toggle()
@@ -660,7 +660,7 @@ local function createInterface()
   summaryLabel.TextColor3 = Color3.fromRGB(203, 213, 225)
   summaryLabel.TextXAlignment = Enum.TextXAlignment.Left
   summaryLabel.TextWrapped = true
-  summaryLabel.Text = "Inventar wird geladen ..."
+  summaryLabel.Text = "Loading Inventory ..."
   summaryLabel.Parent = panel
 
   statusLabel = Instance.new("TextLabel")
@@ -672,7 +672,7 @@ local function createInterface()
   statusLabel.TextColor3 = Color3.fromRGB(165, 180, 252)
   statusLabel.TextXAlignment = Enum.TextXAlignment.Left
   statusLabel.TextWrapped = true
-  statusLabel.Text = "Ausrüsten wählt den ersten freien Slot."
+  statusLabel.Text = "Equip chooses the first free Slot."
   statusLabel.Parent = panel
 
   for index, tab in ipairs(InterfaceShellMath.BackpackTabs) do
@@ -733,7 +733,7 @@ local function createInterface()
   unlockButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   unlockButton.Font = Enum.Font.GothamBold
   unlockButton.TextSize = 13
-  unlockButton.Text = "Nächsten Slot freischalten"
+  unlockButton.Text = "Unlock Next Slot"
   unlockButton.Visible = false
   unlockButton.Parent = panel
   local unlockCorner = Instance.new("UICorner")
@@ -757,7 +757,7 @@ local function createInterface()
   footer.TextSize = 12
   footer.TextColor3 = Color3.fromRGB(148, 163, 184)
   footer.TextXAlignment = Enum.TextXAlignment.Left
-  footer.Text = "I/Esc: schließen · Pets + Trait-Items: echte Bestände · Auto-Equip: DPS + Element-Bonus."
+  footer.Text = "I/Esc: close · Pets + Trait Items: real counts · Auto-Equip: DPS + element bonus."
   footer.Parent = panel
   UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
@@ -784,7 +784,7 @@ function InventoryClient.init()
     setActiveTab("Pets")
     setOpen(true)
     setStatus(
-      string.format("Sockel %d ausgewählt · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
+      string.format("Slot %d selected · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
     )
   end)
   UserInputService.InputBegan:Connect(function(input, gameProcessed)

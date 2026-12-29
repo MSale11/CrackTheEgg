@@ -78,6 +78,9 @@ jobs:
       - name: Check remote wiring
         run: python3 scripts/validate_remote_wiring.py
 
+      - name: Check English game text
+        run: python3 scripts/validate_english_game_text.py
+
       - name: Check animal template scaling
         run: python3 scripts/validate_animal_scaling.py
 
@@ -91,6 +94,9 @@ jobs:
 
       - name: Build place with Rojo
         run: rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
+
+      - name: Check English game text in built place
+        run: python3 scripts/validate_english_game_text.py --place /tmp/ColossusHatch.rbxlx
 
       - name: Check leaderboard size and single-line entries
         run: python3 scripts/validate_leaderboard_display.py --place /tmp/ColossusHatch.rbxlx

@@ -220,7 +220,7 @@ local function dismountTurret()
   end
   dismountInFlight = false
   local reason = if ok and result then result.reason else result
-  targetLabel.Text = "Absteigen fehlgeschlagen: " .. tostring(reason or "Unavailable")
+  targetLabel.Text = "Dismount failed: " .. tostring(reason or "Unavailable")
   noticeUntil = os.clock() + 2
   setCrosshairColor(Color3.fromRGB(248, 113, 113))
 end
@@ -301,7 +301,7 @@ local function updateCrosshair()
   local aim = getAim()
   if not aim then
     setCrosshairColor(Color3.fromRGB(255, 255, 255))
-    targetLabel.Text = if latestState.active then "Ei anvisieren" else "Kein aktives Ei"
+    targetLabel.Text = if latestState.active then "Aim at the Egg" else "No active Egg"
     return
   end
   local weakspotRadius = tonumber(latestState.weakspotRadius) or GameConfig.Boss.WeakspotRadius
@@ -310,7 +310,7 @@ local function updateCrosshair()
     targetLabel.Text = "WEAKSPOT"
   else
     setCrosshairColor(Color3.fromRGB(39, 229, 242))
-    targetLabel.Text = "EI"
+    targetLabel.Text = "EGG"
   end
 end
 
@@ -324,18 +324,18 @@ local function attemptFire()
   end
   lastAttempt = now
   if not latestState or not latestState.seated then
-    targetLabel.Text = "Erst auf den Turret setzen"
+    targetLabel.Text = "Sit on the Turret first"
     noticeUntil = now + 1
     return false
   end
   if not latestState.active then
-    targetLabel.Text = "Kein aktives Ei"
+    targetLabel.Text = "No active Egg"
     noticeUntil = now + 1
     return false
   end
   local aim = getAim()
   if not aim then
-    targetLabel.Text = "Ei mit dem Fadenkreuz treffen"
+    targetLabel.Text = "Hit the Egg with the crosshair"
     noticeUntil = now + 0.75
     return false
   end
@@ -384,7 +384,7 @@ local function createInterface()
   targetLabel.Font = Enum.Font.GothamBold
   targetLabel.TextSize = 14
   targetLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-  targetLabel.Text = "Ei anvisieren"
+  targetLabel.Text = "Aim at the Egg"
   targetLabel.Visible = false
   targetLabel.Parent = gui
 
@@ -398,9 +398,9 @@ local function createInterface()
   hintLabel.TextSize = 15
   hintLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
   hintLabel.Text = if UserInputService.GamepadEnabled
-    then "R2 = feuern"
-    elseif UserInputService.TouchEnabled then "FEUER tippen oder halten"
-    else "E = absteigen  |  Linksklick oder F = feuern"
+    then "R2 = fire"
+    elseif UserInputService.TouchEnabled then "Tap or hold FIRE"
+    else "E = dismount  |  Left click or F = fire"
   hintLabel.Visible = false
   hintLabel.Parent = gui
 
@@ -413,7 +413,7 @@ local function createInterface()
   fireButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   fireButton.Font = Enum.Font.GothamBold
   fireButton.TextSize = 20
-  fireButton.Text = "FEUER"
+  fireButton.Text = "FIRE"
   fireButton.Visible = false
   fireButton.Selectable = false
   fireButton.Parent = gui
