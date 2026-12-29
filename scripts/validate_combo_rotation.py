@@ -11,8 +11,8 @@ REQUIRED = {
         "DamagePerCombo = 0.125",
         "MaxMultiplier = 3.5",
         "HighSpeedThreshold = 2",
-        'RotationSoundId = ""',
-        'PowerDownSoundId = ""',
+        'RotationSoundId = "rbxassetid://141268701"',
+        'PowerDownSoundId = "rbxassetid://162611968"',
         "TargetLowerThird = {",
     ],
     "src/shared/ComboMath.lua": [
@@ -77,8 +77,10 @@ REQUIRED = {
 FORBIDDEN = {
     "src/shared/GameConfig.lua": [
         "RotationSpeed = 0.08",
-        'RotationSoundId = "rbxassetid://',
-        'PowerDownSoundId = "rbxassetid://',
+        'RotationSoundId = ""',
+        'PowerDownSoundId = ""',
+        "9112795295",
+        "9117870273",
     ],
     "src/client/TurretClient.lua": [
         'SoundId = "rbxassetid://',
@@ -146,6 +148,8 @@ def main() -> int:
                 "getPetTargetOffset",
                 "comboTimeRemaining",
                 "RotationSoundId",
+                "rbxassetid://141268701",
+                "rbxassetid://162611968",
             ):
                 if snippet not in place:
                     errors.append(f"built place missing {snippet!r}")
@@ -156,7 +160,7 @@ def main() -> int:
         return 1
     print(
         "COMBO_ROTATION_OK base_deg=25 spin_step=0.08 damage_step=0.125 "
-        f"cap=3.5 reset=3 manual_only=true pet_lower_third=true audio_ids=empty built={str(built).lower()}"
+        f"cap=3.5 reset=3 manual_only=true pet_lower_third=true audio_ids=approved_non_pse built={str(built).lower()}"
     )
     return 0
 

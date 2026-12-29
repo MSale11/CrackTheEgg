@@ -79,21 +79,21 @@ COMBO TIMER  2.4s
 
 Jeder Ei-Layer besitzt einen prozeduralen `ParticleEmitter` namens `ComboSpeedTrails` an seiner `PrimaryPart`. Nur der aktuelle Layer emittiert, nur während eines aktiven Bosses und erst ab tatsächlichem **2,0× Spin**. Die goldenen Partikel verwenden kurze Lifetime, abnehmende Size und steigende Transparency. Es werden keine neuen Roblox-Asset-IDs erzeugt. Beim Abbremsen unter 2,0×, beim Layer-Wechsel und beim Hatch werden die Emitter deaktiviert.
 
-## 8. Audio-Hooks und ausdrücklich offener Asset-Blocker
+## 8. Konfiguriertes Combo-Audio und Quellen
 
 `GameConfig.Boss.Combo` enthält:
 
 ```lua
-RotationSoundId = ""
-PowerDownSoundId = ""
+RotationSoundId = "rbxassetid://141268701"
+PowerDownSoundId = "rbxassetid://162611968"
 MaxPlaybackSpeed = 3.5
 RotationSoundVolume = 0.18
 PowerDownSoundVolume = 0.25
 ```
 
-`TurretClient` besitzt bereits die Verdrahtung für einen loopenden Rotations-Sound ab 2,0×, dynamisches `PlaybackSpeed` und einen einmaligen Power-Down-Sound beim Übergang der letzten Lobby-Combo auf 0. **Beide IDs sind leer; deshalb werden aktuell keine Sound-Instanzen erzeugt und das Feature ist stumm.** Es werden keine Sound-IDs erfunden.
+`TurretClient` erstellt jetzt die beiden Sound-Instanzen aus den vom Owner angehörten und ausgewählten IDs. Der **Engine Loop** startet ab 2,0× Spin und folgt mit `PlaybackSpeed` bis 3,5; **PowerDown** ertönt einmal beim Übergang der letzten Lobby-Combo auf 0. Die Lautstärken bleiben bei 0,18 beziehungsweise 0,25.
 
-Für die echte Audio-Abnahme muss der Owner zwei freigegebene Audio-Dateien oder Roblox-Audio-Asset-IDs einschließlich Nutzungsrecht liefern und in diese beiden Config-Felder eintragen lassen. Erst danach können Wiedergabe, Lautstärke, Clipping und Pitch auf echten Geräten geprüft werden.
+Die Herkunft und die Rechtehinweise beider Assets sind in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) dokumentiert: iiSiv beschreibt den Loop als selbst synthetisch erzeugt; FlyScript gibt seine Audio-Assets ausdrücklich auch für kommerzielle Nutzung unter Creative Commons frei, sofern kein Ausnahmevermerk vorliegt. **PowerDown enthält keinen solchen Vermerk.** Die tatsächliche Wiedergabe, der Loop-Übergang, Lautstärke, Clipping und Pitch müssen trotzdem noch in Roblox Studio und auf echten Geräten geprüft werden.
 
 ## 9. Remote-Vertrag
 
@@ -113,9 +113,9 @@ Die Remote-Anzahl bleibt **40: 24 Client→Server und 16 Server→Client**. Es g
 
 `tests/ComboMath.spec.lua` prüft Formeln, Caps, 3-Sekunden-Grenze, Refresh, Lobby-Maximum, Disconnect-Ausschluss, Timer, `math.lerp`, High-Speed, PlaybackSpeed, Damage-Scope und HUD-Text. `tests/BossMath.spec.lua` prüft 20 Slot-Offsets auf das untere Ei-Drittel. `tests/RemoteSchemas.spec.lua` prüft die neuen Pflichtfelder und ihre Grenzen. Beide Test-Registries enthalten die Suite.
 
-`scripts/validate_combo_rotation.py` prüft Source und optional den Built-Place: genau ein Rotations-Heartbeat und ein `PivotTo`, manueller Damage-Scope, kein Combo-Damage in `recordPetShot`, Pet-Ziel-Offset, HUD-/VFX-/Schema-Verdrahtung und leere Audio-IDs. CI führt den Validator vor und nach dem Rojo-Build aus.
+`scripts/validate_combo_rotation.py` prüft Source und optional den Built-Place: genau ein Rotations-Heartbeat und ein `PivotTo`, manueller Damage-Scope, kein Combo-Damage in `recordPetShot`, Pet-Ziel-Offset, HUD-/VFX-/Schema-Verdrahtung und die freigegebenen Nicht-PSE-Audio-IDs. CI führt den Validator vor und nach dem Rojo-Build aus.
 
-Aktuell lokal verifiziert: **274 Standalone-Tests**, **127 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 0 Parse Errors** bei 2.748 erlaubten Warnungen, StyLua, **478 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.236.719 Bytes**. `COMBO_ROTATION_OK ... built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
+Aktuell lokal verifiziert: **275 Standalone-Tests**, **127 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 0 Parse Errors** bei 2.748 erlaubten Warnungen, StyLua, **478 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.236.951 Bytes**. `COMBO_ROTATION_OK ... built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
 
 Nicht durch Linux-Prüfungen ersetzbar sind die visuelle und akustische Abnahme in Roblox Studio, Partikel-Dichte und Performance, Textmetriken auf Desktop/Mobile/Gamepad sowie echte 1/2/4/8-Spieler-Läufe mit Combo-Reset, Layer-Wechsel und Disconnect.
 

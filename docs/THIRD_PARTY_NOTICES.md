@@ -85,3 +85,29 @@ Nicht integriert sind das Showcase-Layout, `Trees/Alternatives`, `Editable_PartV
 `assets/blender/create_animal_templates.py` liest ausschließlich den Owner-Export und erzeugt `assets/runtime/AnimalTemplates.rbxmx`, ein Manifest und `src/shared/AnimalVariants.lua`. Die abgeleiteten Templates enthalten die 161 Original-MeshParts, SurfaceAppearances, vorhandenen VFX-Instanzen und alle 3.563 für Skinning benötigten Bones; alte Texture-Instanzen, leere Animationscontroller/Animators und nicht benötigte Editor-/Physics-Metadaten werden entfernt. Die individuellen Mesh-/Textur-Referenzen stammen aus dem Export und werden nicht erfunden. Hamster-/Crab-Fehlvarianten und die Idle-Bewegung sind als prozedurale Ergänzungen dokumentiert.
 
 Die Nutzung erfolgt für den Owner in diesem Projekt. Vor einer öffentlichen Verteilung, einem Release oder einer eigenständigen Weitergabe des Packs beziehungsweise abgeleiteter Templates müssen Lizenz, kommerzielle Nutzung und Weitergaberechte mit dem Rechteinhaber geklärt werden. Die Store-Paket-ID wird nicht als einzelne Runtime-Mesh-ID verwendet und es gibt keinen `InsertService:LoadAsset`-Pfad.
+
+## Combo-Audio – Engine Loop und PowerDown
+
+### Engine Loop
+
+- **Asset:** [Engine Loop](https://create.roblox.com/store/asset/141268701/Engine-Loop)
+- **Asset-ID:** `141268701`
+- **Creator:** [iiSiv](https://www.roblox.com/users/19674004/profile)
+- **Technische Prüfung:** Die öffentliche [Roblox-Economy-API](https://economy.roblox.com/v2/assets/141268701/details) bestätigt `AssetTypeId = 3` für Audio und `IsPublicDomain = true`.
+- **Herkunftsangabe des Creators:** iiSiv beschreibt im Asset-Text, dass der Sound nicht von einem Automotor aufgenommen, sondern mit Software aus Frequenz-Tönen und Tremolo **von Grund auf selbst erzeugt** wurde. Das Asset ist als `looped` getaggt.
+
+### PowerDown
+
+- **Asset:** [PowerDown](https://create.roblox.com/store/asset/162611968)
+- **Asset-ID:** `162611968`
+- **Creator:** [FlyScript](https://www.roblox.com/users/9509309/profile)
+- **Technische Prüfung:** Die öffentliche [Roblox-Economy-API](https://economy.roblox.com/v2/assets/162611968/details) bestätigt `AssetTypeId = 3` für Audio und `IsPublicDomain = true`.
+- **Lizenzhinweis des Creators:** FlyScripts öffentlich indexierter Profiltext erklärt alle seine Audio-Assets für nichtkommerzielle **und kommerzielle** Nutzung unter Creative Commons für frei verwendbar, sofern nichts Abweichendes angegeben ist. Die Beschreibung von `PowerDown` enthält keinen solchen Ausnahmevermerk.
+
+### Roblox-Rahmen und Verwendung im Projekt
+
+[Roblox erklärt zu Public Domain](https://en.help.roblox.com/hc/en-us/articles/203313230-How-Do-I-Make-Something-Public-Domain), dass Kopieren erlaubt ist und Creator-Store-Assets zur Verwendung in eigenen Experiences in Studio veröffentlicht werden. Die [Audio-Dokumentation](https://create.roblox.com/docs/audio/assets) bezeichnet Creator-Store-Audio als free-to-use für eigene Spiele; die [Creator Store Terms](https://en.help.roblox.com/hc/en-us/articles/21308223046932-Creator-Store-Terms) begrenzen die Asset-Nutzung auf Roblox Studio.
+
+`GameConfig.Boss.Combo.RotationSoundId` verwendet `rbxassetid://141268701` und `PowerDownSoundId` verwendet `rbxassetid://162611968`. Die vorhandene `TurretClient`-Logik startet den Loop ab 2,0× Spin, folgt mit `PlaybackSpeed` und spielt Power-Down beim Verlust der letzten Lobby-Combo. Es wurden keine Audiodateien heruntergeladen oder hochgeladen und keine Pro-Sound-Effects-Assets verwendet.
+
+**Credits:** Engine Loop by **iiSiv**; PowerDown by **FlyScript**. Die Quellen und Lizenzhinweise sind hier bewusst mit Links dokumentiert. Diese Zusammenstellung ist keine Rechtsberatung; vor einer Veröffentlichung sollen die verlinkten Asset- und Profilhinweise erneut geprüft werden.

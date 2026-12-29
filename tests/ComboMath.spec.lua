@@ -118,6 +118,11 @@ function ComboMathSpec.run(ComboMath, GameConfig)
 		)
 	end
 
+	function tests.comboAudioUsesApprovedNonPseAssets()
+		assertEqual(config.RotationSoundId, "rbxassetid://141268701")
+		assertEqual(config.PowerDownSoundId, "rbxassetid://162611968")
+	end
+
 	function tests.invalidComboValuesAreSafe()
 		assertEqual(ComboMath.normalizeCombo(-4), 0)
 		assertEqual(ComboMath.normalizeCombo(2.9), 2)

@@ -80,18 +80,18 @@ Particles und PointLights werden **nur in den kleinen UI-Portraits** deaktiviert
 
 Aktuell lokal verifiziert:
 
-- **274 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests, erweiterte `UIAssetConfig`-Tests für 28 Icons sowie ComboMath-, BossMath- und RemoteSchemas-Tests.
+- **275 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests, erweiterte `UIAssetConfig`-Tests für 28 Icons sowie ComboMath-, BossMath- und RemoteSchemas-Tests.
 - **127 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, StyLua grün.
 - Selene **0 Errors** bei 2.748 erlaubten Warnungen und **0 Parse Errors**.
 - **478 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
 - `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true`.
-- Rojo-Build mit **11.236.719 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion- und Combo-Rotation-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
+- Rojo-Build mit **11.236.951 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion- und Combo-Rotation-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
 
-CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, Tab-Schriftregeln, viewport-sichere Panel-Anmeldung, entkoppelte Fokus-Strokes und die Quest-Push-Verdrahtung ohne generisches State-Polling. `scripts/validate_combo_rotation.py` läuft ebenfalls in beiden Phasen und sichert Combo-HUD, Rotation, Damage-Scope, Pet-Ziele, State-Felder und leere Audio-IDs.
+CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, Tab-Schriftregeln, viewport-sichere Panel-Anmeldung, entkoppelte Fokus-Strokes und die Quest-Push-Verdrahtung ohne generisches State-Polling. `scripts/validate_combo_rotation.py` läuft ebenfalls in beiden Phasen und sichert Combo-HUD, Rotation, Damage-Scope, Pet-Ziele, State-Felder und die freigegebenen Nicht-PSE-Audio-IDs.
 
 ## Offene Abnahme
 
-Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben insbesondere die echte EditableImage-/Glyph-Darstellung auf der verwendeten Roblox-Version, Icon-Erkennbarkeit, FredokaOne-Textmetriken, Bevel-/ZIndex-Verhalten, Floating-Header- und Close-Button-Abstände, Grid- und Scroll-Layouts auf Desktop/Mobile/Gamepad, Viewport-Kamerawinkel sowie Instance Count, Speicher und FPS mit großen Inventaren und mehreren Spielern. Auch die sichtbare Rahmenstabilität während echter Boss-Schaden-, Quest- und Gamepad-Wechsel muss auf Geräten bestätigt werden. Auch Combo-Rotation, Weakspot-Treffergefühl, goldene Trails, Combo-Timer und die Andockung bei kurzen Viewports müssen in Studio und auf Geräten geprüft werden; Combo-Audio bleibt bis zur Bereitstellung der beiden Sound-IDs stumm. Statische und Built-Place-Prüfungen ersetzen diese visuelle, akustische und performancebezogene Abnahme nicht.
+Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben insbesondere die echte EditableImage-/Glyph-Darstellung auf der verwendeten Roblox-Version, Icon-Erkennbarkeit, FredokaOne-Textmetriken, Bevel-/ZIndex-Verhalten, Floating-Header- und Close-Button-Abstände, Grid- und Scroll-Layouts auf Desktop/Mobile/Gamepad, Viewport-Kamerawinkel sowie Instance Count, Speicher und FPS mit großen Inventaren und mehreren Spielern. Auch die sichtbare Rahmenstabilität während echter Boss-Schaden-, Quest- und Gamepad-Wechsel muss auf Geräten bestätigt werden. Auch Combo-Rotation, Weakspot-Treffergefühl, goldene Trails, Combo-Timer und die Andockung bei kurzen Viewports müssen in Studio und auf Geräten geprüft werden; die tatsächliche Wiedergabe, der Loop-Übergang, das Pitch-Verhalten und der Mix der beiden konfigurierten Combo-Sounds müssen in Studio und auf Geräten bestätigt werden. Statische und Built-Place-Prüfungen ersetzen diese visuelle, akustische und performancebezogene Abnahme nicht.
 
 Lokaler Build:
 
