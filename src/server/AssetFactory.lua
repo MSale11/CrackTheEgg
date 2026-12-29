@@ -135,7 +135,7 @@ local function ring(parent, radius, y, count, size, color)
 	end
 end
 
-function AssetFactory.createCannon(scale)
+function AssetFactory.createCannon()
 	local model = Instance.new("Model")
 	model.Name = "Cannon"
 	cylinder(model, "Base", Vector3.new(0.7, 2.9, 2.9), CFrame.new(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal, 0, false)
@@ -154,7 +154,6 @@ function AssetFactory.createCannon(scale)
 	end
 	anchor(model, "Cannon_Muzzle", Vector3.new(0, 1.75, -3.05))
 	model.PrimaryPart = pivot
-	model:ScaleTo(scale or 1)
 	return model
 end
 
@@ -570,7 +569,7 @@ function AssetFactory.createPetSlot(scale)
 	return model
 end
 
-function AssetFactory.createHatchConsole(scale)
+function AssetFactory.createHatchConsole()
 	local model = Instance.new("Model")
 	model.Name = "HatchConsole"
 	local base = block(model, "ConsoleBase", Vector3.new(1.8, 1.1, 1.4), Vector3.new(0, 0.55, 0), C.Navy, Enum.Material.Metal)
@@ -579,11 +578,10 @@ function AssetFactory.createHatchConsole(scale)
 	ring(model, 0.55, 1.25, 12, 0.08, C.Purple)
 	anchor(model, "SubmittedEggAnchor", Vector3.new(0, 1.45, 0.05))
 	model.PrimaryPart = base
-	model:ScaleTo(scale or 1)
 	return model
 end
 
-function AssetFactory.createMarketplace(scale)
+function AssetFactory.createMarketplace()
 	local model = Instance.new("Model")
 	model.Name = "Marketplace"
 	local base = block(model, "MarketplaceBase", Vector3.new(10, 0.5, 7), Vector3.new(0, 0.25, 0), C.Navy, Enum.Material.Metal, 0, true)
@@ -612,7 +610,6 @@ function AssetFactory.createMarketplace(scale)
 	end
 	anchor(model, "MarketplaceAnchor", Vector3.new(0, 2.5, -3.2))
 	model.PrimaryPart = base
-	model:ScaleTo(scale or 1)
 	return model
 end
 
@@ -801,7 +798,7 @@ function AssetFactory.createLeaderboard()
 	return model
 end
 
-local function createPlatform(name, radius, topColor, accentColor, material, withSpawn, glowCount)
+local function createPlatform(name, radius, topColor, accentColor, material, withSpawn)
 	local thickness = 2
 	local model = Instance.new("Model")
 	model.Name = name
@@ -813,7 +810,7 @@ local function createPlatform(name, radius, topColor, accentColor, material, wit
 	top.BottomSurface = Enum.SurfaceType.Smooth
 	cylinder(model, "FloatingRock", Vector3.new(10, radius * 1.6, radius * 1.6), CFrame.new(0, -7, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Rock, Enum.Material.Rock)
 	cylinder(model, "RockTip", Vector3.new(12, radius * 0.5, radius * 0.5), CFrame.new(0, -17, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Rock, Enum.Material.Rock)
-	ring(model, radius * 0.9, 0.15, glowCount or 48, 0.35, accentColor)
+	ring(model, radius * 0.9, 0.15, 48, 0.35, accentColor)
 	for index = 0, 15 do
 		local angle = index * math.pi * 2 / 16
 		block(model, "RailPost", Vector3.new(0.35, 2.5, 0.35), Vector3.new(math.cos(angle) * radius * 0.88, 1.25, math.sin(angle) * radius * 0.88), C.Gold, Enum.Material.Metal)
@@ -841,10 +838,6 @@ end
 
 function AssetFactory.createStarterPlatform(radius)
 	return createPlatform("StarterPlatform", radius or 100, C.Grass, C.Cyan, Enum.Material.Grass, true)
-end
-
-function AssetFactory.createPlayerPlatform(radius)
-	return createPlatform("PlayerPlatform", radius or 70, C.Grass, C.Cyan, Enum.Material.Grass, false, 24)
 end
 
 function AssetFactory.createBossPlatform(radius)

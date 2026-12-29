@@ -12,9 +12,6 @@
         "BossPlatform": {
           "$path": "assets/runtime/BossPlatform.model.json"
         },
-        "PlayerPlatforms": {
-          "$path": "assets/runtime/PlayerPlatforms.model.json"
-        },
         "Marketplace": {
           "$path": "assets/runtime/Marketplace.model.json"
         },

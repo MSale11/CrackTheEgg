@@ -26,9 +26,11 @@ local TeamService = {
 local stations = {}
 local remotes = {}
 local world = nil
+local stationCount = 0
 
-local function frameLookCFrame(position, frame)
-	return CFrame.lookAt(position, position + Vector3.new(frame.ForwardX, 0, frame.ForwardZ))
+local function bossPosition()
+	local position = GameConfig.Boss.Position
+	return Vector3.new(position.X, position.Y, position.Z)
 end
 
 local function stationPart(parent, name, size, position, color)
@@ -83,10 +85,9 @@ local function ensureWorld()
 	end
 	local marketplace = world:FindFirstChild("Marketplace")
 	if not marketplace then
-		local scale = GameConfig.Marketplace.VisualScale or 1
-		marketplace = AssetFactory.createMarketplace(scale)
+		marketplace = AssetFactory.createMarketplace()
 		local position = GameConfig.Marketplace.Position
-		movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25 * scale, position.Z))
+		movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25, position.Z))
 		marketplace.Parent = world
 	end
 	ensurePrimaryPart(marketplace, "MarketplaceBase")
@@ -244,16 +245,6 @@ function TeamService.getStationModels()
 	local models = {}
 	for _, station in pairs(stations) do
 		table.insert(models, station.model)
-		if station.platform then
-			table.insert(models, station.platform)
-		end
-		if station.bridge then
-			table.insert(models, station.bridge)
-		end
-	end
-	local playerPlatforms = world and world:FindFirstChild("PlayerPlatforms")
-	if playerPlatforms then
-		table.insert(models, playerPlatforms)
 	end
 	return models
 end
@@ -264,7 +255,7 @@ local function teleportToStation(player, station)
 	if root and station.model.Parent then
 		local spawnPosition = station.model:GetAttribute("SpawnPosition")
 		if spawnPosition then
-			root.CFrame = frameLookCFrame(spawnPosition + Vector3.new(0, 4, 0), station.frame)
+			root.CFrame = CFrame.new(spawnPosition + Vector3.new(0, 4, 0))
 		end
 	end
 end
@@ -451,7 +442,6 @@ local function spawnPetVisual(station, slotIndex, pet)
 		yOffset = boundingSize.Y / 2 + 0.25 * GameConfig.Slots.VisualScale + petLift
 	end
 	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, yOffset, 0))
-	visual:PivotTo(frameLookCFrame(visual.PrimaryPart.Position, station.frame))
 	return visual
 end
 
@@ -545,126 +535,36 @@ function TeamService.attachPlayer(player)
 	return station
 end
 
-local function ensurePlayerPlatform(platformInfo)
-	local root = world:FindFirstChild("PlayerPlatforms")
-	if not root then
-		root = Instance.new("Folder")
-		root.Name = "PlayerPlatforms"
-		root.Parent = world
-	end
-	local index = platformInfo.Index
-	local frame = platformInfo.Frame
-	local platformName = "PlayerPlatform_" .. tostring(index + 1)
-	local bridgeName = "Bridge_" .. tostring(index + 1)
-	local platform = root:FindFirstChild(platformName)
-	if not platform then
-		platform = AssetFactory.createPlayerPlatform(platformInfo.Radius)
-		platform.Name = platformName
-		platform.Parent = root
-		movePrimaryPartTo(platform, Vector3.new(frame.X, -1, frame.Z))
-		platform:PivotTo(frameLookCFrame(platform.PrimaryPart.Position, frame))
-		platform:SetAttribute("PlayerIndex", index)
-		platform:SetAttribute("PlatformRadius", platformInfo.Radius)
-		platform:SetAttribute("ForwardX", frame.ForwardX)
-		platform:SetAttribute("ForwardZ", frame.ForwardZ)
-		platform:SetAttribute("StaticWorld", true)
-		local markerPosition = Vector3.new(
-			frame.X + frame.ForwardX * platformInfo.Radius * 0.65,
-			frame.Y + 0.25,
-			frame.Z + frame.ForwardZ * platformInfo.Radius * 0.65
-		)
-		local marker = stationPart(platform, "PlatformForward", Vector3.new(1, 0.25, 6), markerPosition, Color3.fromRGB(39, 229, 242))
-		marker.Material = Enum.Material.Neon
-		marker.CanQuery = false
-		marker.CanTouch = false
-		marker.CFrame = frameLookCFrame(marker.Position, frame)
-	end
-	local primaryPart = platform.PrimaryPart or platform:FindFirstChild("PlatformTop", true)
-	if primaryPart then
-		local position = primaryPart.Position
-		local forwardX = tonumber(platform:GetAttribute("ForwardX")) or frame.ForwardX
-		local forwardZ = tonumber(platform:GetAttribute("ForwardZ")) or frame.ForwardZ
-		local length = math.sqrt(forwardX * forwardX + forwardZ * forwardZ)
-		if length > 0 then
-			forwardX /= length
-			forwardZ /= length
-			platformInfo.Frame = {
-				X = position.X,
-				Y = position.Y + 1,
-				Z = position.Z,
-				ForwardX = forwardX,
-				ForwardZ = forwardZ,
-				RightX = -forwardZ,
-				RightZ = forwardX,
-			}
-		end
-	end
-	local bridge = root:FindFirstChild(bridgeName)
-	if not bridge then
-		local data = platformInfo.Bridge
-		bridge = stationPart(root, bridgeName, Vector3.new(data.Width, 0.5, data.Length), Vector3.new(data.CenterX, -0.25, data.CenterZ), Color3.fromRGB(247, 200, 67))
-		bridge.CanCollide = true
-		bridge.CanQuery = true
-		bridge.CanTouch = true
-		bridge.CFrame = CFrame.lookAt(bridge.Position, bridge.Position + Vector3.new(data.RadialX, 0, data.RadialZ))
-	end
-	return platform, bridge
-end
-
 function TeamService.createStation(player)
 	local userId = player.UserId
 	if stations[userId] then
 		return stations[userId]
 	end
 	ensureWorld()
-	local usedIndices = {}
-	for _, station in pairs(stations) do
-		if station.platformIndex ~= nil then
-			usedIndices[station.platformIndex] = true
-		end
-	end
-	local index = nil
-	for candidate = 0, GameConfig.MaxPlayers - 1 do
-		if not usedIndices[candidate] then
-			index = candidate
-			break
-		end
-	end
-	assert(index, "No free player platform")
-	local platformInfo = StationLayoutMath.getPlayerPlatforms(GameConfig)[index + 1]
-	assert(platformInfo, "Missing player platform config")
-	local platform, bridge = ensurePlayerPlatform(platformInfo)
-	local frame = platformInfo.Frame
-	local origin = Vector3.new(frame.X, frame.Y, frame.Z)
-	local forward = Vector3.new(frame.ForwardX, 0, frame.ForwardZ)
-	local right = Vector3.new(frame.RightX, 0, frame.RightZ)
+	stationCount += 1
+	local index = (stationCount - 1) % GameConfig.MaxPlayers
+	local originOffset = StationLayoutMath.getPlayerOrigin(index, GameConfig.Station)
+	local origin = Vector3.new(originOffset.X, originOffset.Y, originOffset.Z)
 
 	local model = Instance.new("Model")
 	model.Name = "CannonPad_" .. tostring(userId)
 	model:SetAttribute("OwnerUserId", userId)
-	model:SetAttribute("SpawnPosition", origin + forward * 4)
+	model:SetAttribute("SpawnPosition", origin + Vector3.new(0, 0, -4))
 
 	local pad = AssetFactory.createCannonPad()
 	pad.Parent = model
 	movePrimaryPartTo(pad, origin + Vector3.new(0, 0.25, 0))
-	pad:PivotTo(frameLookCFrame(pad.PrimaryPart.Position, frame))
 
-	local cannonScale = GameConfig.Turret.VisualScale or 1
-	local cannon = AssetFactory.createCannon(cannonScale)
+	local cannon = AssetFactory.createCannon()
 	cannon.Parent = model
-	local pivotPosition = origin + Vector3.new(0, 1.5 * cannonScale, 0) + forward * (0.5 * cannonScale)
-	local boss = GameConfig.Boss.Position
-	local aimDistance = math.sqrt((boss.X - pivotPosition.X) ^ 2 + (boss.Z - pivotPosition.Z) ^ 2)
-	local aimDirection = forward * math.max(aimDistance, 0.001) + Vector3.new(0, boss.Y - pivotPosition.Y, 0)
-	cannon:PivotTo(CFrame.lookAt(pivotPosition, pivotPosition + aimDirection))
+	local pivotPosition = origin + Vector3.new(0, 1.5, -0.5)
+	cannon:PivotTo(CFrame.lookAt(pivotPosition, bossPosition()))
 	local pivot = cannon.PrimaryPart
 	local muzzle = cannon:FindFirstChild("Cannon_Muzzle", true)
 
-	local consoleScale = GameConfig.Turret.ConsoleVisualScale or 1
-	local console = AssetFactory.createHatchConsole(consoleScale)
+	local console = AssetFactory.createHatchConsole()
 	console.Parent = model
-	movePrimaryPartTo(console, origin + right * (5 * consoleScale) + Vector3.new(0, 0.55 * consoleScale, 0))
-	console:PivotTo(frameLookCFrame(console.PrimaryPart.Position, frame))
+	movePrimaryPartTo(console, origin + Vector3.new(5, 0.55, 0))
 
 	local formation = Instance.new("Folder")
 	formation.Name = "PetFormation"
@@ -681,9 +581,8 @@ function TeamService.createStation(player)
 		slotModel.Parent = formation
 		slotModels[slotIndex] = slotModel
 		local slotOffset = FormationMath.getSlotOffset(slotIndex, GameConfig.Slots)
-		local slotPosition = StationLayoutMath.getFormationPosition(frame, slotOffset)
-		movePrimaryPartTo(slotModel, Vector3.new(slotPosition.X, slotPosition.Y, slotPosition.Z))
-		slotModel:PivotTo(frameLookCFrame(slotModel.PrimaryPart.Position, frame))
+		local slotPosition = origin + Vector3.new(slotOffset.X, slotOffset.Y, slotOffset.Z)
+		movePrimaryPartTo(slotModel, slotPosition)
 		slots[slotIndex] = slotModel:FindFirstChild("PetAnchor", true)
 		local slotPrompt = Instance.new("ProximityPrompt")
 		slotPrompt.Name = "PetSlotPrompt"
@@ -702,17 +601,16 @@ function TeamService.createStation(player)
 
 	local seat = Instance.new("Seat")
 	seat.Name = "TurretSeat"
-	seat.Size = Vector3.new(1.8 * cannonScale, 0.45 * cannonScale, 1.8 * cannonScale)
-	seat.Position = origin + Vector3.new(0, 1.0 * cannonScale, 0) - forward * (2.0 * cannonScale)
+	seat.Size = Vector3.new(1.8, 0.45, 1.8)
+	seat.Position = origin + Vector3.new(0, 1.0, 2.0)
 	seat.Color = Color3.fromRGB(23, 35, 60)
 	seat.Material = Enum.Material.Metal
 	seat.Anchored = true
 	seat.CanCollide = false
 	seat.Disabled = false
 	seat.Parent = model
-	seat.CFrame = frameLookCFrame(seat.Position, frame)
-	local backrest = stationPart(model, "SeatBackrest", Vector3.new(1.8 * cannonScale, 1.2 * cannonScale, 0.25 * cannonScale), seat.Position + Vector3.new(0, 0.75 * cannonScale, 0) - forward * (0.75 * cannonScale), Color3.fromRGB(51, 74, 120))
-	backrest.CFrame = frameLookCFrame(backrest.Position, frame)
+	seat.CFrame = CFrame.lookAt(seat.Position, bossPosition())
+	stationPart(model, "SeatBackrest", Vector3.new(1.8, 1.2, 0.25), seat.Position + Vector3.new(0, 0.75, 0.75), Color3.fromRGB(51, 74, 120))
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Auf Turret setzen"
@@ -726,10 +624,6 @@ function TeamService.createStation(player)
 
 	stations[userId] = {
 		model = model,
-		frame = frame,
-		platformIndex = index,
-		platform = platform,
-		bridge = bridge,
 		cannonModel = cannon,
 		muzzle = muzzle,
 		pivot = pivot,
@@ -863,7 +757,7 @@ local function restoreAfterDismount(station, humanoid, root)
 	root.Anchored = false
 	local spawnPosition = station.model:GetAttribute("SpawnPosition")
 	if spawnPosition then
-		root.CFrame = frameLookCFrame(spawnPosition + Vector3.new(0, 2, 0), station.frame)
+		root.CFrame = CFrame.lookAt(spawnPosition + Vector3.new(0, 2, 0), bossPosition())
 	end
 	root.AssemblyLinearVelocity = Vector3.zero
 	root.AssemblyAngularVelocity = Vector3.zero

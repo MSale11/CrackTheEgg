@@ -45,45 +45,15 @@ def look_rotation(origin, target=(0, 0, 0)):
     return tuple(tuple((x_axis[row], y_axis[row], z_axis[row])[column] for column in range(3)) for row in range(3))
 
 
-def config_section(section):
-    text = (ROOT / "src" / "shared" / "GameConfig.lua").read_text(encoding="utf-8")
-    match = re.search(rf"\b{re.escape(section)} = \{{\n(.*?)\n\t\}},", text, re.DOTALL)
-    if not match:
-        raise RuntimeError(f"Missing config section: {section}")
-    return match.group(1)
-
-
-def config_number(section, key, default=None):
-    match = re.search(rf"\b{re.escape(key)} = (-?[0-9.]+)", config_section(section))
-    if not match:
-        if default is not None:
-            return default
-        raise RuntimeError(f"Missing config value: {section}.{key}")
-    value = float(match.group(1))
-    return int(value) if value.is_integer() else value
-
-
 def config_position(section):
+    text = (ROOT / "src" / "shared" / "GameConfig.lua").read_text(encoding="utf-8")
     match = re.search(
-        r"Position = \{ X = (-?[0-9.]+), Y = (-?[0-9.]+), Z = (-?[0-9.]+) \}",
-        config_section(section),
+        rf"\b{re.escape(section)} = \{{\n\t\tPosition = \{{ X = (-?[0-9.]+), Y = (-?[0-9.]+), Z = (-?[0-9.]+) \}}",
+        text,
     )
     if not match:
         raise RuntimeError(f"Missing position for {section}")
     return tuple(float(value) for value in match.groups())
-
-
-def scale_model(model, scale):
-    def visit(item):
-        properties = item.get("Properties", {})
-        size = properties.get("Size")
-        if isinstance(size, list) and all(isinstance(component, (int, float)) for component in size):
-            properties["Size"] = [component * scale for component in size]
-        if "StaticLocalPosition" in properties:
-            properties["StaticLocalPosition"] = [component * scale for component in properties["StaticLocalPosition"]]
-        for child in item.get("Children", []):
-            visit(child)
-    visit(model)
 
 
 def pet_ids():
@@ -278,14 +248,11 @@ def marketplace():
     for index in range(-2, 3):
         children.append(block("MarketplaceCoin", (0.55, 0.55, 0.18), (index * 1.1, 3.55, -2.95), "Gold", "Neon"))
     counter = next(child for child in children if child["Name"] == "MarketplaceCounter")
-    counter["Children"].append(prompt("MarketplacePrompt", "Marktplatz öffnen", "Kanonen-Upgrades", config_number("Marketplace", "PromptDistance", 8)))
+    counter["Children"].append(prompt("MarketplacePrompt", "Marktplatz öffnen", "Kanonen-Upgrades", 8))
     model = instance("Marketplace", "Model", children=children, attrs={"StationType": "Marketplace", "StaticWorld": True})
     position = config_position("Marketplace")
-    scale = config_number("Marketplace", "VisualScale", 1)
-    model["Properties"]["Attributes"]["VisualScale"] = {"Float64": scale}
     set_primary_part(model, "MarketplaceBase")
-    scale_model(model, scale)
-    return finalize(model, (position[0], position[1] + 0.25 * scale, position[2]), 0.25 * scale)
+    return finalize(model, (position[0], position[1] + 0.25, position[2]), 0.25)
 
 
 def fusion():

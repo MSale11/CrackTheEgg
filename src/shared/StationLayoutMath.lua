@@ -3,7 +3,7 @@ local StationLayoutMath = {}
 local serviceDefinitions = {
 	{ Id = "Leaderboard", Config = "Leaderboards", Width = 48, Depth = 8, OffsetZ = 0, Rotated = true },
 	{ Id = "Fusion", Config = "FusionStation", Width = 30, Depth = 24, OffsetZ = 0, Rotated = true },
-	{ Id = "Marketplace", Config = "Marketplace", Width = 10, Depth = 7, OffsetZ = 0, Rotated = false, ScaleProperty = "VisualScale" },
+	{ Id = "Marketplace", Config = "Marketplace", Width = 10, Depth = 7, OffsetZ = 0, Rotated = false },
 	{ Id = "Rebirth", Config = "RebirthStation", Width = 18, Depth = 16, OffsetZ = 0, Rotated = true },
 	{ Id = "PetIndex", Config = "PetIndexStation", Width = 36, Depth = 11, OffsetZ = -1.5, Rotated = true },
 }
@@ -56,19 +56,6 @@ function StationLayoutMath.getPlayerOrigin(index, config)
 	if not rawIndex or rawIndex < 0 or rawIndex ~= math.floor(rawIndex) then
 		return nil
 	end
-	if type(config.Angles) == "table" then
-		local angle = tonumber(config.Angles[rawIndex + 1])
-		local radius = tonumber(config.RingRadius) or 0
-		if not angle or radius <= 0 then
-			return nil
-		end
-		local radians = math.rad(angle)
-		return {
-			X = radius * math.cos(radians),
-			Y = 0,
-			Z = radius * math.sin(radians),
-		}
-	end
 	local column = rawIndex % 2
 	local row = math.floor(rawIndex / 2)
 	local z = nil
@@ -84,52 +71,6 @@ function StationLayoutMath.getPlayerOrigin(index, config)
 		X = (column - 0.5) * (tonumber(config.ColumnSpacing) or 0),
 		Y = 0,
 		Z = z,
-	}
-end
-
-function StationLayoutMath.getPlayerFrame(index, config, bossPosition)
-	local origin = StationLayoutMath.getPlayerOrigin(index, config)
-	if not origin or type(bossPosition) ~= "table" then
-		return nil
-	end
-	local targetX = tonumber(bossPosition.X)
-	local targetZ = tonumber(bossPosition.Z)
-	if not targetX or not targetZ then
-		return nil
-	end
-	local deltaX = targetX - origin.X
-	local deltaZ = targetZ - origin.Z
-	local length = math.sqrt(deltaX * deltaX + deltaZ * deltaZ)
-	if length <= 0 then
-		return nil
-	end
-	local forwardX = deltaX / length
-	local forwardZ = deltaZ / length
-	return {
-		X = origin.X,
-		Y = origin.Y,
-		Z = origin.Z,
-		ForwardX = forwardX,
-		ForwardZ = forwardZ,
-		RightX = -forwardZ,
-		RightZ = forwardX,
-	}
-end
-
-function StationLayoutMath.getFormationPosition(frame, offset)
-	if type(frame) ~= "table" or type(offset) ~= "table" then
-		return nil
-	end
-	local x = finiteNumber(offset.X)
-	local y = finiteNumber(offset.Y)
-	local z = finiteNumber(offset.Z)
-	if not x or not y or not z then
-		return nil
-	end
-	return {
-		X = frame.X + frame.RightX * x + frame.ForwardX * z,
-		Y = frame.Y + y,
-		Z = frame.Z + frame.RightZ * x + frame.ForwardZ * z,
 	}
 end
 
@@ -156,13 +97,6 @@ function StationLayoutMath.getServiceFootprints(config)
 			end
 			local centerX = x + uzX * definition.OffsetZ
 			local centerZ = z + uzZ * definition.OffsetZ
-			local scale = 1
-			if definition.ScaleProperty then
-				scale = finiteNumber(section[definition.ScaleProperty]) or 1
-				if scale <= 0 then
-					scale = 1
-				end
-			end
 			table.insert(footprints, makeFootprint(
 				definition.Id,
 				"Service",
@@ -172,8 +106,8 @@ function StationLayoutMath.getServiceFootprints(config)
 				uxZ,
 				uzX,
 				uzZ,
-				definition.Width * scale / 2,
-				definition.Depth * scale / 2
+				definition.Width / 2,
+				definition.Depth / 2
 			))
 		end
 	end
@@ -181,7 +115,7 @@ function StationLayoutMath.getServiceFootprints(config)
 end
 
 function StationLayoutMath.getPlayerFootprints(config)
-	if type(config) ~= "table" or type(config.Station) ~= "table" or type(config.Slots) ~= "table" or type(config.Boss) ~= "table" then
+	if type(config) ~= "table" or type(config.Station) ~= "table" or type(config.Slots) ~= "table" then
 		return {}
 	end
 	local slots = config.Slots
@@ -193,80 +127,21 @@ function StationLayoutMath.getPlayerFootprints(config)
 	local maxPlayers = math.max(0, math.floor(tonumber(config.MaxPlayers) or 0))
 	local footprints = {}
 	for index = 0, maxPlayers - 1 do
-		local frame = StationLayoutMath.getPlayerFrame(index, config.Station, config.Boss.Position)
-		if frame then
-			local center = StationLayoutMath.getFormationPosition(frame, { X = 0, Y = 0, Z = formationZOffset })
+		local origin = StationLayoutMath.getPlayerOrigin(index, config.Station)
+		if origin then
 			table.insert(footprints, makeFootprint(
 				"Player_" .. tostring(index),
 				"Player",
-				center.X,
-				center.Z,
-				frame.RightX,
-				frame.RightZ,
-				frame.ForwardX,
-				frame.ForwardZ,
+				origin.X,
+				origin.Z + formationZOffset,
+				1,
+				0,
+				0,
+				1,
 				rowWidth / 2,
 				halfDepth
 			))
 		end
-	end
-	return footprints
-end
-
-function StationLayoutMath.getPlayerPlatforms(config)
-	if type(config) ~= "table" or type(config.World) ~= "table" or type(config.Station) ~= "table" or type(config.Boss) ~= "table" then
-		return {}
-	end
-	local mainRadius = finiteNumber(config.World.MainPlatformRadius) or 0
-	local playerRadius = finiteNumber(config.World.PlayerPlatformRadius) or 0
-	local ringRadius = finiteNumber(config.Station.RingRadius) or 0
-	local bridgeWidth = finiteNumber(config.Station.BridgeWidth) or 0
-	local bridgeOverlap = finiteNumber(config.Station.BridgeOverlap) or 0
-	local maxPlayers = math.max(0, math.floor(tonumber(config.MaxPlayers) or 0))
-	local platforms = {}
-	for index = 0, maxPlayers - 1 do
-		local frame = StationLayoutMath.getPlayerFrame(index, config.Station, config.Boss.Position)
-		if frame and mainRadius > 0 and playerRadius > 0 and ringRadius > 0 and bridgeWidth > 0 then
-			local radialLength = math.sqrt(frame.X * frame.X + frame.Z * frame.Z)
-			local radialX = frame.X / radialLength
-			local radialZ = frame.Z / radialLength
-			local bridgeStart = mainRadius - bridgeOverlap
-			local bridgeEnd = ringRadius - playerRadius + bridgeOverlap
-			local bridgeCenter = (bridgeStart + bridgeEnd) / 2
-			table.insert(platforms, {
-				Index = index,
-				Frame = frame,
-				Radius = playerRadius,
-				Bridge = {
-					CenterX = radialX * bridgeCenter,
-					CenterZ = radialZ * bridgeCenter,
-					RadialX = radialX,
-					RadialZ = radialZ,
-					Length = bridgeEnd - bridgeStart,
-					Width = bridgeWidth,
-				},
-			})
-		end
-	end
-	return platforms
-end
-
-function StationLayoutMath.getBridgeFootprints(config)
-	local footprints = {}
-	for _, platform in ipairs(StationLayoutMath.getPlayerPlatforms(config)) do
-		local bridge = platform.Bridge
-		table.insert(footprints, makeFootprint(
-			"Bridge_" .. tostring(platform.Index),
-			"Bridge",
-			bridge.CenterX,
-			bridge.CenterZ,
-			-bridge.RadialZ,
-			bridge.RadialX,
-			bridge.RadialX,
-			bridge.RadialZ,
-			bridge.Width / 2,
-			bridge.Length / 2
-		))
 	end
 	return footprints
 end
@@ -425,15 +300,11 @@ function StationLayoutMath.getMinimumClearance(firstGroup, secondGroup)
 	return minimum
 end
 
-function StationLayoutMath.getMaximumRadius(footprints, origin)
-	local originX = type(origin) == "table" and finiteNumber(origin.X) or 0
-	local originZ = type(origin) == "table" and finiteNumber(origin.Z) or 0
+function StationLayoutMath.getMaximumRadius(footprints)
 	local maximum = 0
 	for _, footprint in ipairs(footprints or {}) do
 		for _, corner in ipairs(StationLayoutMath.getCorners(footprint)) do
-			local deltaX = corner.X - originX
-			local deltaZ = corner.Z - originZ
-			maximum = math.max(maximum, math.sqrt(deltaX * deltaX + deltaZ * deltaZ))
+			maximum = math.max(maximum, math.sqrt(corner.X * corner.X + corner.Z * corner.Z))
 		end
 	end
 	return maximum

@@ -31,7 +31,7 @@ PromptMonetizationPurchase { offerId = string }
 RefreshMonetization { }
 ```
 
-Der Client sendet beim Kauf nur `offerId`. Der Server prüft Payload, Marktplatz-Nähe (höchstens `PromptDistance + 2`, aktuell 18 Studs), Cooldown (1 s), In-Flight-Sperre, Offer, konfigurierte Store-ID, Kontext und vorhandenen Ownership-Status. Bei `StoreId = 0` lautet der Grund `NotConfigured`.
+Der Client sendet beim Kauf nur `offerId`. Der Server prüft Payload, Marktplatz-Nähe (höchstens `PromptDistance + 2`, aktuell 10 Studs), Cooldown (1 s), In-Flight-Sperre, Offer, konfigurierte Store-ID, Kontext und vorhandenen Ownership-Status. Bei `StoreId = 0` lautet der Grund `NotConfigured`.
 
 Nach erfolgreicher Prüfung sendet der Server das RemoteEvent:
 

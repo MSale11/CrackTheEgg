@@ -72,26 +72,22 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 | Marketplace | X = 0 / Z = 85 |
 | RebirthStation | X = −55,43 / Z = 47,96 |
 | IndexWall | X = −42,43 / Z = −17,43 |
-| Spielerplattformen | 8 × Radius 70 auf Ring 260; Brücken je 14 × 8 Studs |
+| Spielerreihen | Z = −130, −90, 5, 90 |
 
-`StationLayoutMath` prüft orientierte Rechtecke einschließlich Index-Konsole, Spielerformationen und Natur. Die acht Formationen folgen jeweils der lokalen Achse ihrer eigenen Spielerplattform zum Ei, mit fünf Slots links und fünf rechts. Aktuelle Messwerte:
+`StationLayoutMath` prüft orientierte Rechtecke einschließlich Index-Konsole, Spielerformationen und Natur. Aktuelle Messwerte:
 
-- Minimaler Service-/Spielerformations-Abstand: **121,0724 Studs** zwischen Fusion und Player_2.
+- Minimaler Service-/Spieler-Abstand: **6,2002 Studs** zwischen Leaderboard und Player_5.
 - Minimaler Service-/Service-Abstand: **23,9658 Studs** zwischen Leaderboard und Fusion.
-- Minimaler Service-/Natur-Abstand: **2,6088 Studs** zwischen Marketplace und Flower_Market_East_B; der Marketplace ist jetzt 2× skaliert.
-- Minimaler Spielerformations-/Natur-Abstand: **45,6309 Studs** zwischen Player_1 und Rock_Southeast.
-- Minimaler Spielerformations-Abstand: **56,4903 Studs** zwischen Player_3 und Player_4.
-- Maximaler Formationsradius: **62,6907 Studs** bei 70 Studs Radius der eigenen Spielerplattform.
-- Minimaler Spielerplattform-Abstand: **37,8505 Studs**; minimaler Abstand zur Bossplattform: **7,0031 Studs**.
+- Minimaler Natur-/World-Abstand: **4,6658 Studs** zwischen Flower_Market_West_B und Player_6.
 - Maximaler Naturradius: **157,3251 Studs**, innerhalb `RailClearanceRadius = 157.5`.
+- Maximaler bestehender Service-/Spieler-Flächenradius: **170,4503 Studs** bei 180 Studs Plattformradius.
 - Der Viertelkreis **225°–315°** zum Ei bleibt frei von Service-Stationen und Natur.
 
 ## Verifikation
 
-- **175 Standalone-Tests**, davon neun `StationLayoutMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
+- **173 Standalone-Tests**, davon sieben `StationLayoutMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`; ein erneuter Export aus dem Original-RBXM ist nach dem Entfernen derselben 26 leeren Legacy-Referenzen bytegleich mit `NatureTemplates.rbxmx`.
-- Plattform-/Stationsgeneratoren: `RUNTIME_PLATFORMS_OK player_platforms=8 bridges=8` und `STATIC_STATIONS_OK models=5 index_sockets=53 index_anchors=53`; zwei aufeinanderfolgende Läufe aller drei Generatoren sind für elf erzeugte Dateien byte-identisch.
-- Rojo 7.8.1: Build erfolgreich mit **2.688.737 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, acht Spielerplattformen, acht Brücken, acht `PlatformForward`-Marker und gültige PrimaryParts; CFrames, Sizes, Richtungsattribute und JSON-/Build-Transformationen stimmen mit den Generator-Dateien überein.
+- Rojo 7.8.1: Build erfolgreich mit **2.271.952 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
 - Studio-Kompatibilitätsprüfung der erzeugten XML: **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und alle **62 Union-`Content`-URIs** aus Templates und Platzierungen weiterhin vorhanden. Das tatsächliche Öffnen in Roblox Studio bleibt ein separater Abnahmenpunkt.
 - Require-Auflösung: **335 Referenzen**, davon 187 relativ und 148 Shared, **0 fehlend**.
 
@@ -103,5 +99,3 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 4. Desktop-/Mobile-/Gamepad-Lauf mit 1/2/4/8 Spielern sowie Speicher-, Instance-Count- und FPS-Messung.
 5. Fallback testen, indem `NatureDecor` in einer lokalen Studio-Kopie entfernt wird; dabei dürfen keine Core-Fehler entstehen.
 6. Die Pack-Rechte bei einer etwaigen öffentlichen Verteilung der Originaldateien gesondert prüfen; dieser Task integriert nur die owner-bereitgestellten Modelle in das Spiel.
-7. In Studio alle acht Plattformen, Brücken und 5/5-Formationen sowie Marketplace, Turret und HatchConsole in 2× prüfen; `PlatformTop`-Position und `ForwardX`/`ForwardZ` an einer lokalen Kopie ändern und bestätigen, dass Formation, Spawn, Sitz und Dismount folgen.
-8. Prompt-, Kamera-, Kollisions- und Ei-Sichtlinien an allen acht Plattformen prüfen; Plattformen und Brücken dürfen Client-Aim und Server-LOS nicht blockieren.

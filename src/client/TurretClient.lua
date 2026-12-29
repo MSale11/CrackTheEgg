@@ -260,7 +260,7 @@ local function getAim()
 		table.insert(params.FilterDescendantsInstances, player.Character)
 	end
 	for _, child in ipairs(world:GetChildren()) do
-		if child.Name == "PlayerPlatforms" or string.sub(child.Name, 1, 10) == "CannonPad_" then
+		if string.sub(child.Name, 1, 10) == "CannonPad_" then
 			table.insert(params.FilterDescendantsInstances, child)
 		end
 	end

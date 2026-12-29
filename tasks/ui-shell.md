@@ -51,19 +51,15 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Doppelter Generatorlauf deterministisch; **168 Standalone-Tests** bestanden; struktureller Nature-Diff ohne unerwartete Änderungen.
 - [x] Rojo 7.8.1: **2.262.445 Bytes**; **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und 62 Union-`Content`-URIs in der gebauten Place.
 
-### Separate Spielerplattformen und 2×-Stationen
+### Main-/Egg-Platform-Layout wiederhergestellt
 
-- [x] Acht Spielerplattformen mit je 70 Studs Radius auf einem 260-Studs-Ring und acht kollidierenden Brücken mit je 14 × 8 Studs als statische, vor Play editierbare Rojo-Modelle ergänzt.
-- [x] Lokale Spielerplattform-→-Ei-Achsen mit exakt fünf Pet-Slots links und fünf rechts; Formationsradius höchstens 62,69 Studs.
-- [x] `TeamService` übernimmt statische `PlatformTop`-Positionen und `ForwardX`/`ForwardZ` für CannonPad, Turret, HatchConsole, Pets, Spawn und Dismount; Fallbacks erhalten dieselben Attribute und Richtungsmarker, freie Indizes verhindern Doppelbelegung bei Rejoin.
-- [x] Marketplace, Turret und HatchConsole mit Faktor 2 in Config, statischen Modellen und Runtime-Fallbacks skaliert; Marketplace-Prompt auf 16 Studs erhöht.
-- [x] Rojo-Attributspeicherung korrigiert, sodass PrimaryParts sowie `ForwardX`/`ForwardZ`, `StaticWorld`, `StationType` und `VisualScale` im Build erhalten bleiben.
-- [x] `PlayerPlatforms` in Client-Aim und Server-LOS ausgenommen, damit Plattformen und Brücken keine Schüsse blockieren.
-- [x] Finalverifikation: **96 Luau-Dateien** fehlerfrei kompiliert, **175 Standalone-Tests** bestanden, gezielter Analyzer Exit `0` und **335 Requires** ohne fehlende Referenz (187 relativ, 148 Shared, 14 Client-Init).
-- [x] `origin/main` ohne Force-Push gemergt; die neue Fusions-**AUTO-AUSWAHL** und ihre Tests/Doku bleiben erhalten, während die zwischenzeitlich veraltete Main-Layoutbeschreibung an die acht Spielerplattformen angeglichen wurde.
-- [x] Doppelter Generatorlauf für elf Plattform-, Stations- und Nature-Dateien byte-identisch; struktureller Asset-Diff ohne unerwartete Änderungen.
-- [x] Rojo 7.8.1: **2.688.737 Bytes**; acht Plattformen, acht Brücken, acht Richtungsmarker, gültige PrimaryParts und serialisierte Richtungsattribute in der gebauten Place verifiziert.
-- [x] Asset-Integration: Marketplace 20 × 1 × 14 Studs und Prompt 16, lokale Spawn-/Dismount-Ausrichtung sowie Client-/Server-Raycastfreigabe bestätigt; Nature weiterhin 323 SharedString-Referenzen, 0 fehlende Definitionen, 0 `NetAssetRef` und 62 Union-Content-URIs.
+- [x] Nach Owner-Feedback den Plattform-Commit `195b8bc` vollständig revertiert: keine acht separaten Spielerplattformen, Brücken, lokalen 5/5-Formationen oder zugehörigen 2×-Stations-Skalierungen mehr.
+- [x] Das vorherige Layout mit `StarterPlatform`/Main Platform (180 Studs Radius), separater `BossPlatform`/Egg Platform bei Z = −330 und den Spielerreihen Z = −130, −90, 5 und 90 auf der Hauptplattform ist wiederhergestellt.
+- [x] Marketplace, Turret und HatchConsole verwenden wieder die ursprüngliche Skalierung; Marketplace-Prompt und Turret-Seat-Distance liegen wieder bei 8 Studs.
+- [x] Die später gemergte Fusions-**AUTO-AUSWAHL** einschließlich Tests und Dokumentation bleibt erhalten.
+- [x] Der unabhängige Rojo-Attributfix bleibt erhalten, damit `StaticWorld` und `StationType` auch nach dem Layout-Revert in der gebauten Place serialisiert bleiben.
+- [x] Generatoren für zehn Dateien doppelt byte-identisch; Asset-Validierung bestätigt Main-/Bossplattform, fünf Stationen, 53 Index-Sockets/Anker, Marketplace in Originalgröße mit Prompt 8 sowie null Spielerplattformen, Brücken oder Richtungsmarker.
+- [x] Finalverifikation: **96 Luau-Dateien** fehlerfrei kompiliert, **173 Standalone-Tests** bestanden, gezielter Analyzer Exit `0`, **335 Requires** ohne fehlende Referenz und Rojo-Build mit **2.271.952 Bytes**.
 
 ## Offene Abnahme
 
@@ -72,10 +68,6 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
 - [ ] Roblox Studio: alle 25 Nature-Platzierungen, Unions, Texturen, Skalierungen, PrimaryParts und Baum-Collider visuell prüfen; Fallback durch Entfernen von `NatureDecor` in einer lokalen Kopie testen.
 - [ ] Desktop/Mobile/Gamepad: Deko blockiert keine Prompts, Spawn, Camera oder Ei-Sichtachse; Instance Count, Speicher und FPS mit 1/2/4/8 Spielern messen.
-- [ ] Roblox Studio: alle acht Spielerplattformen, Brücken und lokalen 5/5-Formationen sowie 2×-Marketplace, 2×-Turret und 2×-HatchConsole visuell prüfen.
-- [ ] Roblox Studio: `PlatformTop`-Position und `ForwardX`/`ForwardZ` an einer lokalen Kopie ändern und die Übernahme durch Formation, Turret, Pets, Spawn und Dismount bestätigen.
-- [ ] Desktop/Mobile/Gamepad: Prompt-, Sitz-/Absteig-, Kamera-, Kollisions- und Ei-Sichtlinien an allen acht Plattformen prüfen; Plattformen und Brücken dürfen keine Schüsse blockieren.
-- [ ] Leave/Rejoin und Fallback: freie `platformIndex`-Werte nicht doppelt belegen; nach Entfernen einer Plattform in einer lokalen Kopie Attribut-/Marker-Fallback und Formation prüfen.
 - [ ] Owner-Entscheidung für echte historische Rebirth-Snapshots inklusive Save-Migration.
 - [ ] Separate System-Sprints für Quests, Quest-Währung und Items inklusive Server-Autorität.
 - [ ] Separate QA der bestehenden fehlenden Marktplatz-Distanzprüfung in `CannonService.upgrade`; durch diese UI-Shell nicht verändert.

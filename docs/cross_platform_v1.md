@@ -82,11 +82,4 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 ## Studio-Kompatibilitätsfix – Nature-RBXMX
 
 - Der Generator entfernt die leeren Legacy-`SolidMeshHolder`-`NetAssetRef` aus 26 Templates und 36 Platzierungen und kopiert alle fünf noch referenzierten SharedString-Definitionen in die Deko-Ausgabe. Die 62 tatsächlichen Union-`Content`-Asset-URIs bleiben unverändert.
-- Aktueller Stand: Rojo-Build mit **2.262.445 Bytes**, **323 SharedString-Referenzen**, **0 fehlende Definitionen** und **0 `NetAssetRef`**. Das Öffnen der neu erzeugten Place und die visuelle Union-Prüfung in Roblox Studio bleiben als echte Abnahme offen.
-
-## Owner-Follow-up – separate Spielerplattformen und 2×-Stationen
-
-- Acht statische Spielerplattformen mit Brücken liegen vor Play unter `Workspace/ColossusHatch-World/PlayerPlatforms`. Ihre zehn Pet-Slots bilden pro Plattform eine lokale 5/5-Reihe auf der Achse zum Ei; Marketplace, Turret und HatchConsole verwenden Faktor 2.
-- Der Marktplatz-Prompt besitzt jetzt **16 Studs** Reichweite. Marktplatz-Hotkey **2** und D-pad **Up** verwenden weiterhin dieselbe Nähe-Regel `PromptDistance + 2`, aktuell also **18 Studs**; Fusion, Rebirth und Pet-Index bleiben unverändert.
-- Die komplette `PlayerPlatforms`-Gruppe ist in `TurretClient` und über `TeamService.getStationModels` im Server-LOS ausgenommen. Sitz-, Dismount-, Kamera-, Prompt- und Schussprüfungen an allen acht Plattformen bleiben eine echte Studio-/Geräte-Abnahme.
-- Die früheren Verifikationswerte in diesem Dokument sind historische Follow-ups; die aktuelle Gesamtverifikation steht in `docs/ui_shell_v1.md` und `tasks/ui-shell.md`.
+- Aktueller Stand: Rojo-Build mit **2.271.952 Bytes**, **323 SharedString-Referenzen**, **0 fehlende Definitionen** und **0 `NetAssetRef`**. Das Öffnen der neu erzeugten Place und die visuelle Union-Prüfung in Roblox Studio bleiben als echte Abnahme offen.
