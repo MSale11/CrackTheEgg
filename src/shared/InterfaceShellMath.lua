@@ -12,6 +12,12 @@ local InterfaceShellMath = {
     { Id = "Turret", Label = "TURRET" },
     { Id = "PetSlots", Label = "PET SLOTS" },
   },
+  PanelViewport = {
+    HorizontalAllowance = 16,
+    TopAllowance = 30,
+    BottomAllowance = 12,
+    CenterOffsetY = 9,
+  },
   Navigation = {
     Width = 76,
     HorizontalMargin = 16,
@@ -38,6 +44,31 @@ local function normalizeInteger(value)
     return nil
   end
   return number
+end
+
+local function finiteNonnegative(value)
+  local number = tonumber(value)
+  if not number or number ~= number or number == math.huge or number == -math.huge or number < 0 then
+    return nil
+  end
+  return number
+end
+
+function InterfaceShellMath.getPanelSize(viewportWidth, viewportHeight, maxWidth, maxHeight, widthScale, heightScale)
+  local maximumWidth = finiteNonnegative(maxWidth) or 0
+  local maximumHeight = finiteNonnegative(maxHeight) or 0
+  local width = finiteNonnegative(viewportWidth)
+  local height = finiteNonnegative(viewportHeight)
+  if not width or not height then
+    return maximumWidth, maximumHeight
+  end
+  local horizontalScale = finiteNonnegative(widthScale) or 1
+  local verticalScale = finiteNonnegative(heightScale) or 1
+  local allowances = InterfaceShellMath.PanelViewport
+  local availableWidth = math.max(0, width - 2 * allowances.HorizontalAllowance)
+  local availableHeight = math.max(0, height - allowances.TopAllowance - allowances.BottomAllowance)
+  return math.max(0, math.min(maximumWidth, width * horizontalScale, availableWidth)),
+    math.max(0, math.min(maximumHeight, height * verticalScale, availableHeight))
 end
 
 function InterfaceShellMath.getNavigationWidth(viewportWidth)

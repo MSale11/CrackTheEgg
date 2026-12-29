@@ -21,6 +21,18 @@ local function getSnapshot(player)
   return snapshot
 end
 
+function QuestService.notifyChanged(player)
+  if not remotes.QuestChanged then
+    return
+  end
+  local ok, snapshot = pcall(getSnapshot, player)
+  if ok and type(snapshot) == "table" then
+    remotes.QuestChanged:FireClient(player, snapshot)
+  else
+    warn("[Quests] Change notification failed: " .. tostring(snapshot))
+  end
+end
+
 local function requestSnapshot(player, payload)
   if not RemoteValidation.validate(player, "RequestQuests", payload) then
     return { ok = false, reason = "InvalidPayload" }

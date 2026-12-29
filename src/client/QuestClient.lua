@@ -391,6 +391,7 @@ local function createInterface()
   )
   footer.TextXAlignment = Enum.TextXAlignment.Center
   updateTabButtons()
+  UIStyleClient.fitPanelToViewport(panel, 760, 540, 0.92, 0.86)
   UIStyleClient.styleScreen(gui, panel, Orange)
 end
 
@@ -414,13 +415,6 @@ function QuestClient.init(options)
       notifySnapshot()
     end
   end)
-  for _, eventName in ipairs({ "HatchResult", "LayerBroken", "InventoryChanged", "StateChanged", "PetIndexChanged" }) do
-    Remotes.waitFor(eventName).OnClientEvent:Connect(function()
-      if panel.Visible and not requestInFlight then
-        requestSnapshot()
-      end
-    end)
-  end
 end
 
 return QuestClient

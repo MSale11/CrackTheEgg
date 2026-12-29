@@ -125,6 +125,35 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		assertEqual(InterfaceShellMath.getCollectionTabState(math.huge, 1, 10).State, "Invalid")
 	end
 
+	function tests.panelSizeClampsToViewportAndFloatingHeader()
+		local allowances = InterfaceShellMath.PanelViewport
+		assertEqual(allowances.HorizontalAllowance, 16)
+		assertEqual(allowances.TopAllowance, 30)
+		assertEqual(allowances.BottomAllowance, 12)
+		assertEqual(allowances.CenterOffsetY, 9)
+		local width, height = InterfaceShellMath.getPanelSize(1000, 700, 900, 680, 0.92, 0.88)
+		assertEqual(width, 900)
+		assertEqual(height, 616)
+		width, height = InterfaceShellMath.getPanelSize(800, 600, 850, 650, 0.94, 0.92)
+		assertEqual(width, 752)
+		assertEqual(height, 552)
+		width, height = InterfaceShellMath.getPanelSize(500, 400, 850, 650, 0.94, 0.92)
+		assertEqual(width, 468)
+		assertEqual(height, 358)
+	end
+
+	function tests.panelSizeHandlesTinyAndInvalidViewports()
+		local width, height = InterfaceShellMath.getPanelSize(100, 30, 850, 650, 0.94, 0.92)
+		assertEqual(width, 68)
+		assertEqual(height, 0)
+		width, height = InterfaceShellMath.getPanelSize(nil, math.huge, 850, 650, 0.94, 0.92)
+		assertEqual(width, 850)
+		assertEqual(height, 650)
+		width, height = InterfaceShellMath.getPanelSize(800, 600, -1, -1, -2, -2)
+		assertEqual(width, 0)
+		assertEqual(height, 0)
+	end
+
 	return tests
 end
 

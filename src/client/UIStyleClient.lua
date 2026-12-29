@@ -2,6 +2,7 @@ local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local InterfaceShellMath = require(Shared.InterfaceShellMath)
 local UIThemeConfig = require(Shared.UIThemeConfig)
 local UIAssetClient = require(script.Parent.UIAssetClient)
 
@@ -44,6 +45,7 @@ local styledButtons = setmetatable({}, { __mode = "k" })
 local buttonBackgrounds = setmetatable({}, { __mode = "k" })
 local styledFrames = setmetatable({}, { __mode = "k" })
 local frameBackgrounds = setmetatable({}, { __mode = "k" })
+local fittedPanels = setmetatable({}, { __mode = "k" })
 
 local function isFocused(instance)
   return GuiService.SelectedObject == instance
@@ -151,7 +153,7 @@ local function ensureTextStroke(instance, title, button)
   stroke.Thickness = if title then 2 elseif button then 1.25 else 1.5
   stroke.Transparency = if button then 0.15 else 0
   stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-  stroke.Enabled = true
+  stroke.Enabled = not button
   return stroke
 end
 
@@ -183,6 +185,7 @@ local function ensureHighlight(instance)
   end
   highlight.BackgroundColor3 = C.Text
   highlight.BackgroundTransparency = metrics.HighlightTransparency
+  highlight.Visible = not instance:IsA("TextButton")
   highlight.Position = UDim2.new((1 - metrics.HighlightWidthScale) / 2, 0, 0.04, 0)
   highlight.Size = UDim2.new(metrics.HighlightWidthScale, 0, metrics.HighlightHeightScale, 0)
   highlight.ZIndex = instance.ZIndex + 1
@@ -271,19 +274,17 @@ local function styleText(instance, button)
     instance.Font = Enum.Font.GothamBlack
   end
   instance.TextStrokeColor3 = rgb(UIThemeConfig.Colors.TextOutline)
-  instance.TextStrokeTransparency = if button then 0.15 else 0
+  instance.TextStrokeTransparency = if button then 0.25 else 0
   if tab then
     instance.TextColor3 = C.Text
     instance.TextScaled = true
     instance.TextWrapped = false
-    instance.TextStrokeTransparency = 0.1
+    instance.TextStrokeTransparency = 0.2
   elseif instance.TextColor3 == Color3.new(0, 0, 0) then
     instance.TextColor3 = C.Text
   end
-  local stroke = ensureTextStroke(instance, title, button)
+  ensureTextStroke(instance, title, button)
   if tab then
-    stroke.Thickness = 1
-    stroke.Transparency = 0.1
     local constraint = instance:FindFirstChildOfClass("UITextSizeConstraint")
     if not constraint then
       constraint = Instance.new("UITextSizeConstraint")
@@ -544,6 +545,45 @@ function UIStyleClient.styleTree(root, normalizeColors)
         styleFrame(descendant, normalizeColors == true)
       end
     end
+  end
+end
+
+function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale, heightScale)
+  if not panel then
+    return
+  end
+  local layout = fittedPanels[panel] or { connected = false }
+  layout.maxWidth = maxWidth
+  layout.maxHeight = maxHeight
+  layout.widthScale = widthScale
+  layout.heightScale = heightScale
+  fittedPanels[panel] = layout
+  local function fit()
+    local current = fittedPanels[panel]
+    if not current or not panel.Parent then
+      return
+    end
+    local camera = workspace.CurrentCamera
+    local viewport = camera and camera.ViewportSize or nil
+    local width, height = InterfaceShellMath.getPanelSize(
+      viewport and viewport.X or nil,
+      viewport and viewport.Y or nil,
+      current.maxWidth,
+      current.maxHeight,
+      current.widthScale,
+      current.heightScale
+    )
+    panel.Size = UDim2.new(0, width, 0, height)
+    panel.Position = UDim2.new(0.5, 0, 0.5, InterfaceShellMath.PanelViewport.CenterOffsetY)
+  end
+  fit()
+  if layout.connected then
+    return
+  end
+  layout.connected = true
+  local camera = workspace.CurrentCamera
+  if camera then
+    camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
   end
 end
 

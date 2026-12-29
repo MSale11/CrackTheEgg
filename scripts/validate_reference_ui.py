@@ -97,6 +97,9 @@ def check_style(errors):
             "Enum.ApplyStrokeMode.Contextual",
             "function UIStyleClient.stylePill",
             "function UIStyleClient.getRarityColor",
+            "function UIStyleClient.fitPanelToViewport",
+            "stroke.Enabled = not button",
+            "highlight.Visible = not instance:IsA(\"TextButton\")",
             "ensureTextStroke(instance, title, button)",
             'local tab = string.match(instance.Name, "^Tab_") ~= nil',
             "constraint.MaxTextSize = 14",
@@ -275,6 +278,63 @@ def check_integrations(errors):
     )
 
 
+def check_viewport_stability(errors):
+    require(
+        errors,
+        "src/shared/InterfaceShellMath.lua",
+        [
+            "PanelViewport = {",
+            "HorizontalAllowance = 16",
+            "TopAllowance = 30",
+            "BottomAllowance = 12",
+            "CenterOffsetY = 9",
+            "function InterfaceShellMath.getPanelSize",
+        ],
+    )
+    require(
+        errors,
+        "src/client/MenuInputClient.lua",
+        [
+            "if not UserInputService.GamepadEnabled then",
+            'selected:FindFirstChild("SelectionFocusStroke")',
+            "stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border",
+        ],
+    )
+    menu_input = read("src/client/MenuInputClient.lua")
+    if 'selected:FindFirstChild("ReferenceOuterStroke")' in menu_input:
+        errors.append("MenuInputClient: gamepad focus must not mutate ReferenceOuterStroke")
+    require(
+        errors,
+        "src/client/InventoryClient.lua",
+        [
+            'title.Name = "Title"',
+            'closeButton.Name = "Close"',
+            "UIStyleClient.fitPanelToViewport(panel, 900, 680, 0.92, 0.88)",
+        ],
+    )
+    fits = {
+        "src/client/PetIndexClient.lua": "UIStyleClient.fitPanelToViewport(panel, 850, 650, 0.94, 0.92)",
+        "src/client/QuestClient.lua": "UIStyleClient.fitPanelToViewport(panel, 760, 540, 0.92, 0.86)",
+        "src/client/MarketplaceClient.lua": "UIStyleClient.fitPanelToViewport(panel, 720, 520, 0.9, 0.84)",
+        "src/client/FusionClient.lua": "UIStyleClient.fitPanelToViewport(panel, 850, 650, 0.92, 0.86)",
+        "src/client/PetItemClient.lua": "UIStyleClient.fitPanelToViewport(root, 850, 650, 0.92, 0.86)",
+        "src/client/RebirthClient.lua": "UIStyleClient.fitPanelToViewport(panel, 720, 650, 0.92, 0.86)",
+        "src/client/GameHudClient.lua": "UIStyleClient.fitPanelToViewport(settingsPanel, 600, 460, 0.82, 0.72)",
+    }
+    for relative, snippet in fits.items():
+        require(errors, relative, [snippet])
+    quest_client = read("src/client/QuestClient.lua")
+    if "StateChanged" in quest_client or 'for _, eventName in ipairs({ "HatchResult"' in quest_client:
+        errors.append("QuestClient: generic state polling must not rebuild quest rows")
+    require(errors, "src/server/QuestService.lua", ["function QuestService.notifyChanged(player)"])
+    for relative in [
+        "src/server/HatchPoolService.lua",
+        "src/server/FusionService.lua",
+        "src/server/RebirthService.lua",
+    ]:
+        require(errors, relative, ["QuestService.notifyChanged(player)"])
+
+
 def check_built(errors, place):
     text = Path(place).read_text(errors="replace")
     for snippet in [
@@ -284,6 +344,8 @@ def check_built(errors, place):
         "ReferenceFloatingHeader",
         "CreateEditableImage",
         "GlyphFallback",
+        "getPanelSize",
+        "fitPanelToViewport",
         "PetViewport",
         "ShopTools",
         "LayerPill",
@@ -303,6 +365,7 @@ def main():
     check_style(errors)
     icon_count = check_icons(errors)
     check_integrations(errors)
+    check_viewport_stability(errors)
     built = args.place is not None
     if built:
         check_built(errors, args.place)

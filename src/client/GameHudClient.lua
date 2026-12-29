@@ -612,6 +612,7 @@ local function createSettingsInterface()
     C.Gold
   )
   credit.TextYAlignment = Enum.TextYAlignment.Top
+  UIStyleClient.fitPanelToViewport(settingsPanel, 600, 460, 0.82, 0.72)
   UIStyleClient.styleScreen(gui, settingsPanel, C.Purple)
 end
 

@@ -532,3 +532,23 @@ Aktuell lokal verifiziert: **255 Standalone-Tests**, **125 kompilierte Luau-Date
 `scripts/validate_reference_ui.py` prüft Theme, Style-Layer, Drawer- und Glyph-Vollständigkeit, Fallback-IDs, Tab-Lesbarkeit, Screen-Integrationen und optional den Built-Place. CI führt ihn vor und nach dem Rojo-Build aus. Der aktuelle Build umfasst **11.208.681 Bytes**; `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true` sowie `ENGLISH_GAME_TEXT_OK`, `LEADERBOARD_DISPLAY_OK`, `BOSS_EGG_V7_OK` und `GDD_COMPLETION_OK` mit `built=true` bestätigen denselben Kandidaten; `ANIMAL_SCALING_OK` läuft zusätzlich erfolgreich gegen diesen Built-Place.
 
 Offen bleiben die echte EditableImage-Darstellung auf der verwendeten Roblox-Version, Icon-Erkennbarkeit, FredokaOne-Textmetriken, Bevel-/ZIndex-Verhalten, Floating-Header-Überlappungen, Grid- und Scroll-Layouts auf Desktop/Mobile/Gamepad, Viewport-Kamerawinkel sowie Instance Count, Speicher und FPS mit großen Inventaren und mehreren Spielern. Statische und Built-Place-Prüfungen ersetzen diese visuelle und performancebezogene Abnahme nicht.
+
+## 27. Sprint-Update – Viewport-sichere Fenster, lesbare Tabs und stabile Quest-Rahmen
+
+### 27.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt antwortet auf die Owner-Screenshots zu abgeschnittenen Fenstern, schlecht lesbaren Tabs und flackernden Rahmen. Ältere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Viewport-Clamps:** `InterfaceShellMath.getPanelSize` begrenzt Breite und Höhe auf Viewport, bisherige Maximalgröße und feste Reserven: **16 Pixel pro Seite, 30 Pixel oben und 12 Pixel unten**. Der Mittelpunkt erhält **9 Pixel Y-Offset**. Damit bleiben Floating-Header, Close-Button und BottomBevel innerhalb des Screens. `UIStyleClient.fitPanelToViewport` setzt absolute Pixelmaße und reagiert auf `ViewportSize`-Änderungen. Angemeldet sind Bag, Index, Quests, Marketplace, Fusion, Pet-Items, Recycling, Rebirth und Options. Bag besitzt wieder die erforderlichen Namen `Title` und `Close`.
+2. **Lesbare Buttons und Tabs:** Auf TextButtons sind die zusätzliche kontextuelle Text-Stroke und das TopHighlight deaktiviert. Der roblox-eigene `TextStroke` mit 0,20–0,25 Transparency übernimmt die Kontur. Tabs verwenden weiße beziehungsweise helle Eisblaue Schrift, `TextScaled` und 9–14 Pixel; inaktive Marketplace-Tabs bleiben hell.
+3. **Entkoppelte Fokus-Rahmen:** `MenuInputClient` verändert `ReferenceOuterStroke` nicht mehr. Der Cyan-Fokus liegt in einem eigenen `SelectionFocusStroke` und erscheint nur bei `UserInputService.GamepadEnabled = true`. Theme-, Hover- und Fokus-Darstellung überschreiben dadurch nicht mehr dieselbe Umrandung.
+4. **Quest-Pushes statt Dauer-Polling:** `QuestService.notifyChanged` sendet nach tatsächlichem Hatch-/Discovery-, Layer-, Fusions- oder Rebirth-Fortschritt einen frischen `QuestChanged`-Snapshot. Der Client lädt beim Öffnen einmal über `RequestQuests` und baut die Liste nicht mehr bei jedem allgemeinen `StateChanged` neu auf. Remote-Namen, Payload-Schemas, Claims und serverseitige Autorität bleiben unverändert.
+5. **Absicherung:** `tests/InterfaceShellMath.spec.lua` prüft normale, kleine und ungültige Viewports sowie die Reserven. `scripts/validate_reference_ui.py` prüft Panel-Anmeldungen, Fokus-Trennung, Bag-Namen und die Quest-Push-Verdrahtung in Source und Built-Place.
+
+### 27.2 Verifikation und offene Abnahme
+
+Aktuell lokal verifiziert: **257 Standalone-Tests**, **125 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.694 erlaubten Warnungen, StyLua grün und **471 Requires ohne fehlende Referenz**. Remote-Wiring bleibt mit **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client** grün.
+
+Der Rojo-Build umfasst **11.213.283 Bytes**. `REFERENCE_UI_OK ... built=true`, `ENGLISH_GAME_TEXT_OK ... built=true`, `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen denselben Kandidaten; `ANIMAL_SCALING_OK` läuft zusätzlich erfolgreich gegen diesen Built-Place.
+
+Offen bleibt die echte Studio-/Geräte-Abnahme der Fensterränder auf unterschiedlichen Viewports, der Tab-Lesbarkeit sowie der Rahmenstabilität während Boss-Schaden, Quest-Pushes und Gamepad-Wechseln. Statische Prüfungen und Screenshots ersetzen diese Laufzeitabnahme nicht.

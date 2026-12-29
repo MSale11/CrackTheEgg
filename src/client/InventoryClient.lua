@@ -573,6 +573,7 @@ local function createInterface()
   sizeConstraint.Parent = panel
 
   local title = Instance.new("TextLabel")
+  title.Name = "Title"
   title.BackgroundTransparency = 1
   title.Position = UDim2.new(0, 16, 0, 12)
   title.Size = UDim2.new(1, -90, 0, 32)
@@ -584,6 +585,7 @@ local function createInterface()
   title.Parent = panel
 
   closeButton = Instance.new("TextButton")
+  closeButton.Name = "Close"
   closeButton.AnchorPoint = Vector2.new(1, 0)
   closeButton.Position = UDim2.new(1, -16, 0, 12)
   closeButton.Size = UDim2.new(0, 42, 0, 32)
@@ -705,6 +707,7 @@ local function createInterface()
   footer.TextXAlignment = Enum.TextXAlignment.Left
   footer.Text = "I/Esc: close · Pets + Trait Items: real counts · Auto-Equip: DPS + element bonus."
   footer.Parent = panel
+  UIStyleClient.fitPanelToViewport(panel, 900, 680, 0.92, 0.88)
   UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
 

@@ -798,6 +798,7 @@ local function createInterface()
   list.AutomaticCanvasSize = Enum.AutomaticSize.Y
   list.CanvasSize = UDim2.new()
   list.Parent = panel
+  UIStyleClient.fitPanelToViewport(panel, 850, 650, 0.94, 0.92)
   UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
 

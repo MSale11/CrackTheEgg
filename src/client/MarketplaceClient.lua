@@ -1214,6 +1214,7 @@ local function createInterface()
     Color3.fromRGB(148, 163, 184)
   )
   footer.AnchorPoint = Vector2.new(0, 1)
+  UIStyleClient.fitPanelToViewport(panel, 720, 520, 0.9, 0.84)
   UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Gold)
 end
 

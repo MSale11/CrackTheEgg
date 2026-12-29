@@ -31,9 +31,15 @@ Jedes zentrale Fenster, jede Karte und jeder Button erhält über den gemeinsame
 3. **Doppelter Rahmen:** außen 3 Pixel Navy beziehungsweise 3,5 Pixel SteelBlue bei Fenstern; innen 2 Pixel Weiß mit `Transparency = 0.25` und `ApplyStrokeMode = Border`.
 4. **TopHighlight:** weißer Frame mit 92 % Breite, 22 % Höhe und `Transparency = 0.78`.
 
-Titel und Button-Labels verwenden **FredokaOne**, Zahlen und Stats **GothamBlack**, Fließtext weiterhin Gotham. Text erhält eine dunkle Kontur über `TextStroke` und einen kontextuellen `UIStroke`: 2 Pixel bei Titeln, 1,5 Pixel bei übrigen Texten und nur 1,25 Pixel bei Buttons. Tabs verwenden ausdrücklich weiße Schrift, `TextScaled`, 9–14 Pixel und eine 1-Pixel-Kontur; inaktive Marketplace-Tabs nutzen helles IceBlue statt dunklem Grau. So überdeckt die Outline kleine Labels nicht mehr. Die äußere Button-Stroke wird vor der Text-Stroke erzeugt, damit bestehende Fokus- und Statuslogik weiterhin den Button-Rahmen adressiert. `MenuInputClient` nutzt ausdrücklich `ReferenceOuterStroke` und erhält den Cyan-Gamepad-Fokus.
+Titel und Button-Labels verwenden **FredokaOne**, Zahlen und Stats **GothamBlack**, Fließtext weiterhin Gotham. Titel und normale Labels behalten ihre kontextuelle Kontur. Auf **TextButtons** sind die zusätzliche kontextuelle Text-Stroke und das TopHighlight deaktiviert, damit kleine Labels nicht überdeckt werden; dort sorgt der roblox-eigene `TextStroke` mit 0,20–0,25 Transparency für den Kontrast. Tabs verwenden weiße Schrift, `TextScaled` und 9–14 Pixel, inaktive Marketplace-Tabs helles IceBlue. Der Cyan-Gamepad-Fokus liegt in einem separaten `SelectionFocusStroke`, wird nur bei aktiviertem Gamepad angezeigt und verändert keine Theme-Rahmen mehr.
 
 Dynamische Buttons und Frames speichern ihren letzten Hintergrund. Bei Änderungen zwischen LockedGrey, ActionGreen, ActionGold, ActionRed oder Selection wird auch der Gradient aktualisiert; ein alter `UIGradient` überdeckt keine neue Zustandsfarbe mehr. Vorhandene individuelle Karten-Gradienten bleiben beim ersten Styling erhalten.
+
+## Viewport- und Rahmenstabilität
+
+`InterfaceShellMath.getPanelSize` clamped jede zentrale Fenstergröße auf den aktuellen Viewport und die bisherige Maximalgröße. Reserviert sind **16 Pixel pro Seite**, **30 Pixel oben** für Floating-Header/Close-Button und **12 Pixel unten** für BottomBevel und Abstand. Der Mittelpunkt erhält einen Y-Offset von 9 Pixeln. `UIStyleClient.fitPanelToViewport` setzt absolute Pixelmaße und reagiert auf `ViewportSize`-Änderungen; Bag, Index, Quests, Marketplace, Fusion, Pet-Items, Recycling, Rebirth und Options sind angemeldet. Bag besitzt außerdem wieder die benötigten Instanznamen `Title` und `Close`.
+
+Quest-Listen werden nicht mehr bei jedem allgemeinen `StateChanged` neu angefragt und aufgebaut. `QuestService.notifyChanged` sendet nach tatsächlichem Hatch-/Discovery-, Layer-, Fusions- oder Rebirth-Fortschritt einen frischen `QuestChanged`-Snapshot. Der Client fragt beim Öffnen einmal über `RequestQuests` ab und empfängt danach die Pushes. Dadurch entfallen die bis zu zehn Listen-Rebuilds pro Sekunde bei Boss-Schaden und das damit verbundene Rahmenflackern.
 
 ## HUD und Fenster-Layout
 
@@ -71,18 +77,18 @@ Particles und PointLights werden **nur in den kleinen UI-Portraits** deaktiviert
 
 Aktuell lokal verifiziert:
 
-- **255 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests und erweiterte `UIAssetConfig`-Tests für 28 Icons, Aliase und vollständige Glyph-Fallbacks.
+- **257 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests und erweiterte `UIAssetConfig`-Tests für 28 Icons, Aliase und vollständige Glyph-Fallbacks.
 - **125 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, StyLua grün.
-- Selene **0 Errors** bei 2.685 erlaubten Warnungen.
-- **467 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
+- Selene **0 Errors** bei 2.694 erlaubten Warnungen.
+- **471 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
 - `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true`.
-- Rojo-Build mit **11.208.681 Bytes**; English-, Leaderboard-, Boss-Egg- und GDD-Completion-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
+- Rojo-Build mit **11.213.283 Bytes**; English-, Leaderboard-, Boss-Egg- und GDD-Completion-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
 
-CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, die Tab-Schriftregeln und die helle Marketplace-Textfarbe.
+CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, Tab-Schriftregeln, viewport-sichere Panel-Anmeldung, entkoppelte Fokus-Strokes und die Quest-Push-Verdrahtung ohne generisches State-Polling.
 
 ## Offene Abnahme
 
-Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben insbesondere die echte EditableImage-Darstellung auf der verwendeten Roblox-Version, Icon-Erkennbarkeit, FredokaOne-Textmetriken, Bevel-/ZIndex-Verhalten, Floating-Header-Überlappungen, Grid- und Scroll-Layouts auf Desktop/Mobile/Gamepad, Viewport-Kamerawinkel sowie Instance Count, Speicher und FPS mit großen Inventaren und mehreren Spielern. Statische und Built-Place-Prüfungen ersetzen diese visuelle und performancebezogene Abnahme nicht.
+Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben insbesondere die echte EditableImage-/Glyph-Darstellung auf der verwendeten Roblox-Version, Icon-Erkennbarkeit, FredokaOne-Textmetriken, Bevel-/ZIndex-Verhalten, Floating-Header- und Close-Button-Abstände, Grid- und Scroll-Layouts auf Desktop/Mobile/Gamepad, Viewport-Kamerawinkel sowie Instance Count, Speicher und FPS mit großen Inventaren und mehreren Spielern. Auch die sichtbare Rahmenstabilität während echter Boss-Schaden-, Quest- und Gamepad-Wechsel muss auf Geräten bestätigt werden. Statische und Built-Place-Prüfungen ersetzen diese visuelle und performancebezogene Abnahme nicht.
 
 Lokaler Build:
 

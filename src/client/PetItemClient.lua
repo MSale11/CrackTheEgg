@@ -187,6 +187,7 @@ local function createPanel(guiName, title, displayOrder)
   end)
   close.AnchorPoint = Vector2.new(1, 0)
   close.Position = UDim2.new(1, -16, 0, 12)
+  UIStyleClient.fitPanelToViewport(root, 850, 650, 0.92, 0.86)
   return root
 end
 

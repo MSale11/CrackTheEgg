@@ -24,6 +24,7 @@ local DataManager = require(script.Parent.DataManager)
 local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 local PetIndexService = require(script.Parent.PetIndexService)
+local QuestService = require(script.Parent.QuestService)
 local LeaderboardService = require(script.Parent.LeaderboardService)
 local JuiceService = require(script.Parent.JuiceService)
 local AssetFactory = require(script.Parent.AssetFactory)
@@ -370,6 +371,7 @@ local function grantReward(player, reward, presentReveal)
   reward.index = indexResult
   remotes.HatchResult:FireClient(player, reward)
   PetIndexService.notifyChanged(player)
+  QuestService.notifyChanged(player)
   return reward
 end
 
@@ -506,6 +508,7 @@ local function handleLayerBreak(player)
     data.totalLayerBreaks += 1
     QuestMath.addProgress(data, "layer", 1, QuestConfig, os.time())
   end)
+  QuestService.notifyChanged(player)
   local layerModel = boss.layerModels[brokenLayer]
   if layerModel then
     presentLayerBreak(layerModel, boss.layers[brokenLayer].element or "Neutral")
