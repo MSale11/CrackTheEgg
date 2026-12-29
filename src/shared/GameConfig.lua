@@ -20,12 +20,13 @@ local GameConfig = {
     WeakspotCount = 5,
     WeakspotHitsToRespawn = 2,
     WeakspotRespawnDelay = 0.65,
+    SpawnCapExclusionFraction = 0.1,
     WeakspotDirections = {
       { X = 0, Y = 0.25, Z = 1 },
       { X = -0.85, Y = -0.35, Z = -0.55 },
       { X = 0.85, Y = 0.35, Z = -0.55 },
       { X = 0, Y = -0.75, Z = 0.65 },
-      { X = 0, Y = 0.85, Z = -0.35 },
+      { X = 0.23, Y = 0.72, Z = -0.65 },
       { X = -1, Y = 0.05, Z = 0.25 },
       { X = 1, Y = -0.15, Z = 0.25 },
       { X = -0.55, Y = 0.75, Z = -0.75 },
@@ -38,7 +39,7 @@ local GameConfig = {
     ArmorMaxCount = 8,
     ArmorDirections = {
       { X = -1, Y = 0.55, Z = 0.15 },
-      { X = 0.35, Y = -1, Z = -0.25 },
+      { X = -0.1, Y = -0.74, Z = -0.67 },
       { X = 1, Y = -0.55, Z = 0.15 },
       { X = -0.35, Y = 0.85, Z = 0.45 },
       { X = 0.75, Y = -0.55, Z = -0.65 },

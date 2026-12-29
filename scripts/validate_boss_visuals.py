@@ -14,6 +14,7 @@ REQUIRED = {
         "WeakspotCount = 5",
         "WeakspotHitsToRespawn = 2",
         "WeakspotRespawnDelay = 0.65",
+        "SpawnCapExclusionFraction = 0.1",
         "ArmorBaseCount = 3",
         "ArmorMaxCount = 8",
     ],
@@ -27,6 +28,8 @@ REQUIRED = {
         "function BossMath.getArmorHit",
         "function BossMath.getWeakspotRadius",
         "function BossMath.getEllipsoidSurface",
+        "function BossMath.isInSpawnCap",
+        "function BossMath.getSpawnSurface",
     ],
     "src/shared/RemoteSchemas.lua": [
         "weakspotPositions = optionalVector3Array",
@@ -38,7 +41,7 @@ REQUIRED = {
         "local function createArmorGui",
         "local function createSpeedRing",
         "local function surfaceFrame(shell, direction, thickness, lift)",
-        "BossMath.getEllipsoidSurface(direction, shell.Size)",
+        "BossMath.getSpawnSurface(direction, shell.Size, GameConfig.Boss.SpawnCapExclusionFraction)",
         "local surfaceLift = 0.02",
         "surfaceFrame(shell, direction, thickness, surfaceLift)",
         "local frame = surfaceFrame(shell, direction, thickness)",
@@ -68,6 +71,8 @@ REQUIRED = {
         "local function respawnWeakspot",
         "WeakspotMath.recordHit",
         "AssetFactory.relocateWeakspot",
+        "BossMath.getSpawnSurface",
+        "keeping cap-excluded or invalid position inactive",
         "if attemptNumber < 3 then",
         "ComboMath.getArmorPlateCount",
         "function HatchPoolService.recordArmorBlock",
@@ -122,11 +127,14 @@ REQUIRED = {
         "ArmorPlate_1",
         "ArmorPlate_8",
         "ComboSpeedSegment",
+        "10 % der lokalen Ei-Höhe",
     ],
     "tests/BossMath.spec.lua": [
         "function tests.armorBoxesUseOrientedBoundsAndFirstHit()",
         "function tests.weakspotRadiusScalesWithEveryLayer()",
         "function tests.ellipsoidSurfacePointsSitOnShellAndFaceOutward()",
+        "function tests.spawnCapsExcludeTopAndBottomTenPercent()",
+        "function tests.configuredSpawnDirectionsAvoidCapsForEveryEggGeometry()",
     ],
     "tests/JuiceMath.spec.lua": [
         "function tests.damageTextFormatsCritsAndThousands()",
@@ -144,6 +152,7 @@ REQUIRED = {
     "tests/WeakspotMath.spec.lua": [
         "function tests.secondHitRequestsRespawnOnlyForActiveWeakspot()",
         "function tests.respawnChoosesDifferentFreeDirectionAwayFromArmor()",
+        "function tests.respawnSkipsTopAndBottomCapDirections()",
     ],
 }
 
@@ -181,16 +190,38 @@ def check_surface_distribution() -> list[str]:
     if len(weakspots) < 5 or len(armor) < 8:
         return errors
 
+    cap_match = re.search(r"SpawnCapExclusionFraction = ([-0-9.]+)", config)
+    cap_fraction = float(cap_match.group(1)) if cap_match else 0
+    if cap_fraction != 0.1:
+        errors.append(f"expected 0.1 cap exclusion, found {cap_fraction}")
+
     radii = (2.5559523 / 2, 3.2999997 / 2, 2.5559518 / 2)
 
-    def point(direction: tuple[float, float, float]) -> tuple[float, float, float]:
+    def point(
+        direction: tuple[float, float, float], active_radii: tuple[float, float, float]
+    ) -> tuple[float, float, float]:
         length = math.sqrt(sum(component * component for component in direction))
         unit = tuple(component / length for component in direction)
-        distance = 1 / math.sqrt(sum((unit[index] / radii[index]) ** 2 for index in range(3)))
+        distance = 1 / math.sqrt(sum((unit[index] / active_radii[index]) ** 2 for index in range(3)))
         return tuple(unit[index] * distance for index in range(3))
 
-    weakspot_points = [point(direction) for direction in weakspots]
-    armor_points = [point(direction) for direction in armor]
+    geometries = (
+        (radii, "imported"),
+        ((2.5 / 2, 4.1 / 2, 2.5 / 2), "fallback"),
+    )
+    for active_radii, geometry in geometries:
+        for group_name, group in (("weakspot", weakspots), ("armor", armor)):
+            for index, direction in enumerate(group, 1):
+                position = point(direction, active_radii)
+                normalized_y = abs(position[1]) / active_radii[1]
+                if normalized_y >= 1 - 2 * cap_fraction - 1e-9:
+                    errors.append(
+                        f"{geometry} {group_name} direction {index} lies in an excluded cap: "
+                        f"abs(normalizedY)={normalized_y:.6f}"
+                    )
+
+    weakspot_points = [point(direction, radii) for direction in weakspots]
+    armor_points = [point(direction, radii) for direction in armor]
     initial = weakspots[:5]
     for axis, label in ((0, "left/right"), (1, "upper/lower"), (2, "front/back")):
         if not any(direction[axis] < 0 for direction in initial) or not any(
@@ -291,6 +322,9 @@ def main() -> int:
                 "relocateWeakspot",
                 "getArmorPlateCount",
                 "chooseRespawnDirection",
+                "getSpawnSurface",
+                "isInSpawnCap",
+                "SpawnCapExclusionFraction",
             ):
                 if snippet not in place:
                     errors.append(f"built place missing {snippet!r}")
@@ -302,7 +336,7 @@ def main() -> int:
     print(
         "BOSS_VISUALS_OK weakspots=5 armor_plates=3-8 respawn_hits=2 combo_zero_visible=true "
         "distributed=true half_size=true flat=true weakspot_lift=0.02 trail_threshold=1.2 "
-        "audio_threshold=2 combo_bottom=true crit=true blocked=true "
+        "audio_threshold=2 combo_bottom=true crit=true blocked=true cap_exclusion=0.1 "
         f"built={str(built).lower()}"
     )
     return 0

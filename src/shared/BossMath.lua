@@ -111,6 +111,31 @@ function BossMath.getEllipsoidSurface(direction, shellSize)
   return { Position = position, Normal = normal }
 end
 
+function BossMath.isInSpawnCap(position, shellSize, capFraction)
+  if not BossMath.isFiniteVector(position) or not BossMath.isFiniteVector(shellSize) then
+    return true
+  end
+  local height = math.abs(tonumber(shellSize.Y) or 0)
+  local vertical = math.abs(tonumber(position.Y) or 0)
+  local fraction = tonumber(capFraction) or 0
+  if height <= 0 or not isFiniteNumber(fraction) then
+    return true
+  end
+  fraction = math.clamp(fraction, 0, 0.5)
+  if fraction == 0 then
+    return false
+  end
+  return vertical >= height * (0.5 - fraction)
+end
+
+function BossMath.getSpawnSurface(direction, shellSize, capFraction)
+  local surface = BossMath.getEllipsoidSurface(direction, shellSize)
+  if not surface or BossMath.isInSpawnCap(surface.Position, shellSize, capFraction) then
+    return nil
+  end
+  return surface
+end
+
 function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance, layerCFrame)
   if
     not BossMath.isFiniteVector(aimPosition)

@@ -99,6 +99,41 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assertEqual(BossMath.getEllipsoidSurface({ X = 1e308, Y = 1e308, Z = 1e308 }, size), nil)
 	end
 
+	function tests.spawnCapsExcludeTopAndBottomTenPercent()
+		local size = { X = 2, Y = 10, Z = 2 }
+		assertEqual(BossMath.isInSpawnCap({ X = 0, Y = 3.999, Z = 0 }, size, 0.1), false)
+		assertEqual(BossMath.isInSpawnCap({ X = 0, Y = 4, Z = 0 }, size, 0.1), true)
+		assertEqual(BossMath.isInSpawnCap({ X = 0, Y = -4, Z = 0 }, size, 0.1), true)
+		assertEqual(BossMath.isInSpawnCap({ X = 0, Y = -3.999, Z = 0 }, size, 0.1), false)
+		assertEqual(BossMath.isInSpawnCap({ X = 0, Y = 0, Z = 0 }, size, 0.1), false)
+		assertEqual(BossMath.getSpawnSurface({ X = 0, Y = 1, Z = 0 }, size, 0.1), nil)
+		assertEqual(BossMath.getSpawnSurface({ X = 0, Y = -1, Z = 0 }, size, 0.1), nil)
+		assert(BossMath.getSpawnSurface({ X = 1, Y = 0, Z = 0 }, size, 0.1) ~= nil)
+		assert(BossMath.getSpawnSurface({ X = 0, Y = 1, Z = 0 }, size, 0) ~= nil)
+	end
+
+	function tests.configuredSpawnDirectionsAvoidCapsForEveryEggGeometry()
+		local sizes = {
+			{ X = 2.5559523, Y = 3.2999997, Z = 2.5559518 },
+			{ X = 2.5, Y = 4.1, Z = 2.5 },
+		}
+		local directionGroups = {
+			GameConfig.Boss.WeakspotDirections,
+			GameConfig.Boss.ArmorDirections,
+		}
+		assertEqual(#directionGroups[1], 12)
+		assertEqual(#directionGroups[2], 8)
+		for _, size in ipairs(sizes) do
+			for _, directions in ipairs(directionGroups) do
+				for index, direction in ipairs(directions) do
+					local surface = BossMath.getSpawnSurface(direction, size, GameConfig.Boss.SpawnCapExclusionFraction)
+					assertEqual(surface ~= nil, true, "cap-excluded direction " .. tostring(index))
+					assertEqual(BossMath.isInSpawnCap(surface.Position, size, GameConfig.Boss.SpawnCapExclusionFraction), false)
+				end
+			end
+		end
+	end
+
 	function tests.petCountScalesHPAndCapsAtConfiguredMaximum()
 		assertNear(BossMath.scaleHPWithPets(240, 1, 4, GameConfig.Boss), 4800)
 		local capped = BossMath.scaleHPWithPets(240, 1, GameConfig.Boss.MaxPetCount, GameConfig.Boss)

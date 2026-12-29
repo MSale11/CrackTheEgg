@@ -66,6 +66,40 @@ function WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig)
 		assertEqual(WeakspotMath.chooseRespawnDirection({}, 1, directions, {}, shellSize, BossMath.getEllipsoidSurface), nil)
 	end
 
+	function tests.respawnSkipsTopAndBottomCapDirections()
+		local directions = {
+			{ X = 1, Y = 0, Z = 0 },
+			{ X = -1, Y = 0, Z = 0 },
+			{ X = 0, Y = 1, Z = 0 },
+			{ X = 0, Y = -1, Z = 0 },
+			{ X = 0, Y = 0, Z = 1 },
+			{ X = 0, Y = 0, Z = -1 },
+		}
+		local states = {
+			{ directionIndex = 1, active = false, hits = 2 },
+			{ directionIndex = 2, active = true, hits = 0 },
+		}
+		local shellSize = { X = 2, Y = 2, Z = 2 }
+		local function spawnProjector(direction, size)
+			return BossMath.getSpawnSurface(direction, size, GameConfig.Boss.SpawnCapExclusionFraction)
+		end
+		local chosen = WeakspotMath.chooseRespawnDirection(
+			states,
+			1,
+			directions,
+			{ directions[6] },
+			shellSize,
+			spawnProjector
+		)
+		assertEqual(chosen, 5)
+		local capOnlyDirections = { directions[1], directions[3], directions[4] }
+		local capOnlyStates = { { directionIndex = 1, active = false, hits = 2 } }
+		assertEqual(
+			WeakspotMath.chooseRespawnDirection(capOnlyStates, 1, capOnlyDirections, {}, shellSize, spawnProjector),
+			nil
+		)
+	end
+
 	return tests
 end
 

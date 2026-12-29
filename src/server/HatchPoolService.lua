@@ -783,7 +783,9 @@ local function respawnWeakspot(cycleId, layerIndex, index, attempt)
         GameConfig.Boss.WeakspotDirections,
         armorDirections,
         layerModel.PrimaryPart.Size / scale,
-        BossMath.getEllipsoidSurface
+        function(direction, shellSize)
+          return BossMath.getSpawnSurface(direction, shellSize, GameConfig.Boss.SpawnCapExclusionFraction)
+        end
       )
     end
     local movedOk, moved = false, false
@@ -794,11 +796,23 @@ local function respawnWeakspot(cycleId, layerIndex, index, attempt)
       if attemptNumber < 3 then
         respawnWeakspot(cycleId, layerIndex, index, attemptNumber)
       else
-        warn("[HatchPool] Weakspot respawn failed; reactivating current position")
-        state.hits = 0
-        state.active = true
-        setWeakspotActive(layerIndex, index, true)
-        broadcastState()
+        local currentDirection = GameConfig.Boss.WeakspotDirections[state.directionIndex]
+        local currentSurface = if scale > 0 and currentDirection
+          then BossMath.getSpawnSurface(
+            currentDirection,
+            layerModel.PrimaryPart.Size / scale,
+            GameConfig.Boss.SpawnCapExclusionFraction
+          )
+          else nil
+        if currentSurface then
+          warn("[HatchPool] Weakspot respawn failed; reactivating valid current position")
+          state.hits = 0
+          state.active = true
+          setWeakspotActive(layerIndex, index, true)
+          broadcastState()
+        else
+          warn("[HatchPool] Weakspot respawn failed; keeping cap-excluded or invalid position inactive")
+        end
       end
       return
     end

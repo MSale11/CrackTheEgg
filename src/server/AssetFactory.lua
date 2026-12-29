@@ -579,7 +579,10 @@ local function createArmorGui(parent)
 end
 
 local function surfaceFrame(shell, direction, thickness, lift)
-  local surface = assert(BossMath.getEllipsoidSurface(direction, shell.Size), "Invalid egg surface direction")
+  local surface = assert(
+    BossMath.getSpawnSurface(direction, shell.Size, GameConfig.Boss.SpawnCapExclusionFraction),
+    "Invalid or cap-excluded egg spawn direction"
+  )
   local position = Vector3.new(surface.Position.X, surface.Position.Y, surface.Position.Z)
   local normal = Vector3.new(surface.Normal.X, surface.Normal.Y, surface.Normal.Z)
   local anchorPosition = position + normal * (lift or 0)
@@ -672,7 +675,10 @@ function AssetFactory.relocateWeakspot(layerModel, index, directionIndex)
   if scale <= 0 then
     return false
   end
-  local surface = assert(BossMath.getEllipsoidSurface(direction, shell.Size / scale), "Invalid egg surface direction")
+  local surface = BossMath.getSpawnSurface(direction, shell.Size / scale, GameConfig.Boss.SpawnCapExclusionFraction)
+  if not surface then
+    return false
+  end
   local nativePosition = Vector3.new(surface.Position.X, surface.Position.Y, surface.Position.Z)
   local nativeNormal = Vector3.new(surface.Normal.X, surface.Normal.Y, surface.Normal.Z)
   local thickness = 0.004
