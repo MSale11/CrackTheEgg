@@ -122,10 +122,9 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		assertEqual(InterfaceShellMath.getCollectionTabState(math.huge, 1, 10).State, "Invalid")
 	end
 
-	function tests.textContrastUsesDarkTextOnlyOnBrightBackgrounds()
-		assertEqual(InterfaceShellMath.getContrastingTextRole(0.8), "Dark")
-		assertEqual(InterfaceShellMath.getContrastingTextRole(0.55), "Dark")
-		assertEqual(InterfaceShellMath.getContrastingTextRole(0.549), "Light")
+	function tests.coloredButtonTextAlwaysUsesTheLightRole()
+		assertEqual(InterfaceShellMath.getContrastingTextRole(0.8), "Light")
+		assertEqual(InterfaceShellMath.getContrastingTextRole(0.55), "Light")
 		assertEqual(InterfaceShellMath.getContrastingTextRole(0.2), "Light")
 		assertEqual(InterfaceShellMath.getContrastingTextRole(nil), "Light")
 		assertEqual(InterfaceShellMath.getContrastingTextRole(0 / 0), "Light")

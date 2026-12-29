@@ -330,9 +330,13 @@
           "Properties": {
             "Face": "Front",
             "CanvasSize": [
-              2048,
-              2048
-            ]
+              512,
+              512
+            ],
+            "SizingMode": "FixedSize",
+            "LightInfluence": 0,
+            "ZOffset": 1,
+            "AlwaysOnTop": false
           },
           "Children": [
             {
@@ -343,9 +347,9 @@
                 "Font": "GothamBold",
                 "Text": "TOP BOSS DAMAGE · SESSION",
                 "TextColor3": [
-                  0.9686274509803922,
-                  0.7843137254901961,
-                  0.2627450980392157
+                  1.0,
+                  1.0,
+                  1.0
                 ],
                 "TextScaled": true,
                 "TextWrapped": false,
@@ -356,7 +360,7 @@
                   0.13725490196078433,
                   0.23529411764705882
                 ],
-                "TextStrokeTransparency": 0.2,
+                "TextStrokeTransparency": 0,
                 "Position": {
                   "UDim2": [
                     [
@@ -380,7 +384,8 @@
                       0
                     ]
                   ]
-                }
+                },
+                "ZIndex": 2
               },
               "Children": []
             },
@@ -405,7 +410,7 @@
                   0.13725490196078433,
                   0.23529411764705882
                 ],
-                "TextStrokeTransparency": 0.2,
+                "TextStrokeTransparency": 0,
                 "Position": {
                   "UDim2": [
                     [
@@ -429,7 +434,8 @@
                       0
                     ]
                   ]
-                }
+                },
+                "ZIndex": 2
               },
               "Children": []
             }
@@ -534,9 +540,13 @@
           "Properties": {
             "Face": "Front",
             "CanvasSize": [
-              2048,
-              2048
-            ]
+              512,
+              512
+            ],
+            "SizingMode": "FixedSize",
+            "LightInfluence": 0,
+            "ZOffset": 1,
+            "AlwaysOnTop": false
           },
           "Children": [
             {
@@ -547,9 +557,9 @@
                 "Font": "GothamBold",
                 "Text": "TOTAL HATCHES",
                 "TextColor3": [
-                  0.9686274509803922,
-                  0.7843137254901961,
-                  0.2627450980392157
+                  1.0,
+                  1.0,
+                  1.0
                 ],
                 "TextScaled": true,
                 "TextWrapped": false,
@@ -560,7 +570,7 @@
                   0.13725490196078433,
                   0.23529411764705882
                 ],
-                "TextStrokeTransparency": 0.2,
+                "TextStrokeTransparency": 0,
                 "Position": {
                   "UDim2": [
                     [
@@ -584,7 +594,8 @@
                       0
                     ]
                   ]
-                }
+                },
+                "ZIndex": 2
               },
               "Children": []
             },
@@ -609,7 +620,7 @@
                   0.13725490196078433,
                   0.23529411764705882
                 ],
-                "TextStrokeTransparency": 0.2,
+                "TextStrokeTransparency": 0,
                 "Position": {
                   "UDim2": [
                     [
@@ -633,7 +644,8 @@
                       0
                     ]
                   ]
-                }
+                },
+                "ZIndex": 2
               },
               "Children": []
             }
@@ -738,9 +750,13 @@
           "Properties": {
             "Face": "Front",
             "CanvasSize": [
-              2048,
-              2048
-            ]
+              512,
+              512
+            ],
+            "SizingMode": "FixedSize",
+            "LightInfluence": 0,
+            "ZOffset": 1,
+            "AlwaysOnTop": false
           },
           "Children": [
             {
@@ -751,9 +767,9 @@
                 "Font": "GothamBold",
                 "Text": "HIGHEST EGG TIER",
                 "TextColor3": [
-                  0.9686274509803922,
-                  0.7843137254901961,
-                  0.2627450980392157
+                  1.0,
+                  1.0,
+                  1.0
                 ],
                 "TextScaled": true,
                 "TextWrapped": false,
@@ -764,7 +780,7 @@
                   0.13725490196078433,
                   0.23529411764705882
                 ],
-                "TextStrokeTransparency": 0.2,
+                "TextStrokeTransparency": 0,
                 "Position": {
                   "UDim2": [
                     [
@@ -788,7 +804,8 @@
                       0
                     ]
                   ]
-                }
+                },
+                "ZIndex": 2
               },
               "Children": []
             },
@@ -813,7 +830,7 @@
                   0.13725490196078433,
                   0.23529411764705882
                 ],
-                "TextStrokeTransparency": 0.2,
+                "TextStrokeTransparency": 0,
                 "Position": {
                   "UDim2": [
                     [
@@ -837,7 +854,8 @@
                       0
                     ]
                   ]
-                }
+                },
+                "ZIndex": 2
               },
               "Children": []
             }

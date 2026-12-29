@@ -56,6 +56,17 @@ local function isStyleHelper(instance)
   return string.match(instance.Name, "^Reference") ~= nil
 end
 
+local function isPetCardContent(instance)
+  local current = instance
+  while current do
+    if current:GetAttribute("PetCardRoot") == true then
+      return true
+    end
+    current = current.Parent
+  end
+  return false
+end
+
 local function isDynamicStyleInstance(instance)
   local name = instance.Name
   return name == "FusionDropZone"
@@ -307,32 +318,12 @@ local function styleText(instance, button)
   end
 end
 
-local function colorLuminance(color)
-  return color.R * 0.299 + color.G * 0.587 + color.B * 0.114
-end
-
-local function buttonGradientColors(button)
-  local gradient = button:FindFirstChildOfClass("UIGradient")
-  if gradient then
-    local keypoints = gradient.Color.Keypoints
-    if #keypoints > 0 then
-      return keypoints[1].Value, keypoints[#keypoints].Value
-    end
-  end
-  return gradientForBackground(button.BackgroundColor3, roleForButton(button))
-end
-
 local function applyButtonTextContrast(button)
-  local top, bottom = buttonGradientColors(button)
-  local luminance = (colorLuminance(top) + colorLuminance(bottom)) / 2
-  local role = InterfaceShellMath.getContrastingTextRole(luminance)
-  local darkText = role == "Dark"
-  local tab = string.match(button.Name, "^Tab_") ~= nil
-  local claim = string.match(button.Name, "^Claim_") ~= nil
-  button.TextColor3 = if darkText then C.Outline else C.Text
+  local role = InterfaceShellMath.getContrastingTextRole()
+  button.TextColor3 = if role == "Dark" then C.Outline else C.Text
   button.TextTransparency = 0
-  button.TextStrokeColor3 = if darkText then C.Text else C.Outline
-  button.TextStrokeTransparency = if tab or claim then 1 else 0.35
+  button.TextStrokeColor3 = C.Outline
+  button.TextStrokeTransparency = 0.12
 end
 
 local function styleButton(button, normalizeColors)
@@ -569,6 +560,7 @@ function UIStyleClient.styleTree(root, normalizeColors)
   for _, descendant in ipairs(root:GetDescendants()) do
     if
       not isStyleHelper(descendant)
+      and not isPetCardContent(descendant)
       and descendant.Name ~= "AccentHeader"
       and descendant.Name ~= "SelectionFocusStroke"
     then
@@ -589,12 +581,12 @@ function UIStyleClient.refreshTextContrast(root)
   if not root then
     return
   end
-  if root:IsA("TextButton") then
+  if root:IsA("TextButton") and not isPetCardContent(root) then
     styleText(root, true)
     applyButtonTextContrast(root)
   end
   for _, descendant in ipairs(root:GetDescendants()) do
-    if descendant:IsA("TextButton") then
+    if descendant:IsA("TextButton") and not isPetCardContent(descendant) then
       styleText(descendant, true)
       applyButtonTextContrast(descendant)
     end

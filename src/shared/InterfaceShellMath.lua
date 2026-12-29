@@ -146,12 +146,8 @@ function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirth
   }
 end
 
-function InterfaceShellMath.getContrastingTextRole(luminance)
-  local value = tonumber(luminance)
-  if not value or value ~= value or value == math.huge or value == -math.huge then
-    return "Light"
-  end
-  return if value >= 0.55 then "Dark" else "Light"
+function InterfaceShellMath.getContrastingTextRole(_luminance)
+  return "Light"
 end
 
 return InterfaceShellMath

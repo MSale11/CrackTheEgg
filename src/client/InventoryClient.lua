@@ -244,7 +244,8 @@ local function updateUnlockButton()
   if passAvailable then
     unlockButton.Text = string.format("Slot %d: Bonus Slot active · Free progression remains optional", slotIndex)
   elseif evaluation.ok then
-    unlockButton.Text = string.format("Slot %d: Unlock now · %d Coins", slotIndex, evaluation.cost or 0)
+    unlockButton.Text =
+      string.format("Slot %d: Unlock now · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
   else
     unlockButton.Text = string.format("Slot %d: %s", slotIndex, PetCombatMath.getSlotProgressText(evaluation))
   end
@@ -682,9 +683,15 @@ local function createInterface()
   unlockButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   unlockButton.Font = Enum.Font.GothamBold
   unlockButton.TextSize = 13
+  unlockButton.TextScaled = true
+  unlockButton.TextWrapped = false
   unlockButton.Text = "Unlock Next Slot"
   unlockButton.Visible = false
   unlockButton.Parent = panel
+  local unlockTextConstraint = Instance.new("UITextSizeConstraint")
+  unlockTextConstraint.MinTextSize = 10
+  unlockTextConstraint.MaxTextSize = 14
+  unlockTextConstraint.Parent = unlockButton
   local unlockCorner = Instance.new("UICorner")
   unlockCorner.CornerRadius = UDim.new(0, 8)
   unlockCorner.Parent = unlockButton

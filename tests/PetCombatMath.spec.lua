@@ -314,10 +314,12 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		local layerUnlock = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
 		assertEqual(layerUnlock.ok, true)
 		assertEqual(layerUnlock.cost, 0)
+		assertEqual(layerUnlock.coinCost, 250)
 		assertEqual(layerUnlock.requirementType, "LayerBreaks")
 		data.coins = 250
 		local freePreferred = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
 		assertEqual(freePreferred.cost, 0)
+		assertEqual(freePreferred.coinCost, 250)
 		assertEqual(freePreferred.requirementType, "LayerBreaks")
 		data.totalLayerBreaks = 0
 		local coinUnlock = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
@@ -327,7 +329,9 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		data.slots.unlocked = 2
 		data.coins = 0
 		data.totalLayerBreaks = 3
-		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).cost, 0)
+		local freeThree = PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig)
+		assertEqual(freeThree.cost, 0)
+		assertEqual(freeThree.coinCost, 750)
 	end
 
 	function tests.questClaimsAndServerGroupContextAreRealAlternatives()
@@ -411,6 +415,7 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		local free = PetCombatMath.evaluateInventorySlotUnlock(inventory, 2, GameConfig)
 		assertEqual(free.ok, true)
 		assertEqual(free.cost, 0)
+		assertEqual(free.coinCost, 250)
 		assertEqual(free.requirementType, "LayerBreaks")
 		inventory.coins = 250
 		inventory.totalLayerBreaks = 0

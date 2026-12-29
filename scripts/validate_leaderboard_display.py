@@ -48,9 +48,23 @@ def check_model(errors):
             errors.append(f"Leaderboard.model.json: expected one {board}Surface")
             continue
         surface = surfaces[0]
-        if surface.get("Properties", {}).get("CanvasSize") != [2048, 2048]:
-            errors.append(f"Leaderboard.model.json: {board}Surface CanvasSize must be 2048x2048")
+        surface_properties = surface.get("Properties", {})
+        if surface_properties.get("CanvasSize") != [512, 512]:
+            errors.append(f"Leaderboard.model.json: {board}Surface CanvasSize must be 512x512")
+        if surface_properties.get("SizingMode") != "FixedSize":
+            errors.append(f"Leaderboard.model.json: {board}Surface must use FixedSize")
+        if surface_properties.get("LightInfluence") != 0 or surface_properties.get("ZOffset") != 1:
+            errors.append(f"Leaderboard.model.json: {board}Surface needs LightInfluence=0 and ZOffset=1")
+        if surface_properties.get("AlwaysOnTop") is not False:
+            errors.append(f"Leaderboard.model.json: {board}Surface must disable AlwaysOnTop")
         labels = {child.get("Name"): child for child in surface.get("Children", [])}
+        for suffix in ("Title", "List"):
+            label = labels.get(board + suffix)
+            properties = label and label.get("Properties", {})
+            if not properties or properties.get("TextColor3") != [1.0, 1.0, 1.0]:
+                errors.append(f"Leaderboard.model.json: {board}{suffix} must use white text")
+            if not properties or properties.get("TextStrokeTransparency") != 0 or properties.get("ZIndex") != 2:
+                errors.append(f"Leaderboard.model.json: {board}{suffix} needs an opaque stroke and ZIndex=2")
         label = labels.get(board + "List")
         properties = label and label.get("Properties", {})
         if not properties or properties.get("TextWrapped") is not False or properties.get("TextScaled") is not True:
@@ -86,14 +100,25 @@ def check_built(errors, place):
         scaled = label.find("./Properties/bool[@name='TextScaled']")
         if wrapped is None or wrapped.text != "false" or scaled is None or scaled.text != "true":
             errors.append(f"built place: {board}List must use TextScaled=true and TextWrapped=false")
+        color = label.find("./Properties/Color3[@name='TextColor3']")
+        color_values = [color.findtext(axis) for axis in ("R", "G", "B")] if color is not None else None
+        if not color_values or any(abs(float(value) - 1) > 0.0001 for value in color_values):
+            errors.append(f"built place: {board}List must use white text")
+        stroke = label.find("./Properties/float[@name='TextStrokeTransparency']")
+        if stroke is None or abs(float(stroke.text)) > 0.0001:
+            errors.append(f"built place: {board}List needs an opaque text stroke")
         surfaces = by_name.get(board + "Surface", [])
         if len(surfaces) != 1:
             errors.append(f"built place: expected one {board}Surface")
             continue
         canvas = surfaces[0].find("./Properties/Vector2[@name='CanvasSize']")
         values = [canvas.findtext(axis) for axis in ("X", "Y")] if canvas is not None else None
-        if values != ["2048", "2048"]:
-            errors.append(f"built place: {board}Surface expected CanvasSize 2048x2048, got {values}")
+        if values != ["512", "512"]:
+            errors.append(f"built place: {board}Surface expected CanvasSize 512x512, got {values}")
+        light = surfaces[0].find("./Properties/float[@name='LightInfluence']")
+        offset = surfaces[0].find("./Properties/float[@name='ZOffset']")
+        if light is None or abs(float(light.text)) > 0.0001 or offset is None or abs(float(offset.text) - 1) > 0.0001:
+            errors.append(f"built place: {board}Surface needs LightInfluence=0 and ZOffset=1")
 
 
 def main():
@@ -105,7 +130,7 @@ def main():
     require(errors, "assets/blender/create_static_stations.py", [
         "block(\"LeaderboardBase\", (60, 0.6, 8)",
         "block(name, (19, 18, 0.8)",
-        "canvas_size=(2048, 2048)",
+        "canvas_size=(512, 512)",
         "wrapped=False, align_x=\"Left\", align_y=\"Top\"",
         "leaderboard_panel(\"DamageBoard\", \"TOP BOSS DAMAGE · SESSION\", -20, \"Orange\")",
         "leaderboard_panel(\"TierBoard\", \"HIGHEST EGG TIER\", 20, \"Purple\")",
@@ -118,7 +143,12 @@ def main():
         "Vector3.new(60, 0.6, 8)",
         "Vector3.new(19, 18, 0.8)",
         "Vector3.new(18.2, 17.2, 0.12)",
-        "gui.CanvasSize = Vector2.new(2048, 2048)",
+        "gui.CanvasSize = Vector2.new(512, 512)",
+        "gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize",
+        "gui.LightInfluence = 0",
+        "gui.ZOffset = 1",
+        "titleLabel.TextStrokeTransparency = 0",
+        "listLabel.TextStrokeTransparency = 0",
         "listLabel.TextWrapped = false",
         "createLeaderboardPanel(model, \"DamageBoard\", \"TOP BOSS DAMAGE · SESSION\", -20, C.Orange)",
         "createLeaderboardPanel(model, \"TierBoard\", \"HIGHEST EGG TIER\", 20, C.Purple)",
@@ -149,7 +179,7 @@ def main():
             print(f"LEADERBOARD_DISPLAY_ERROR {error}")
         return 1
     print(
-        "LEADERBOARD_DISPLAY_OK width=60 depth=8 panel=19x18 canvas=2048 "
+        "LEADERBOARD_DISPLAY_OK width=60 depth=8 panel=19x18 canvas=512 "
         f"wrapped=false explicit_lines=true built={str(built).lower()}"
     )
     return 0

@@ -49,6 +49,7 @@ REQUIRED = {
         "slots = { unlocked = inventory.unlockedSlots }",
         "function PetCombatMath.migrateSlotProgress",
         "selected.type == \"Coins\"",
+        "coinCost = coinCost",
         "context.groupMember == true",
     ],
     "src/shared/HatchRewardMath.lua": [
@@ -114,10 +115,15 @@ REQUIRED = {
         "local currentLevel = tonumber(current.cannon[key]) or 0",
         "if (tonumber(current.coins) or 0) < cost then",
     ],
-    "src/client/MarketplaceClient.lua": [],
+    "src/client/MarketplaceClient.lua": [
+        "evaluation.coinCost",
+        "Free progression · Alternative met",
+    ],
     "src/client/InventoryClient.lua": [
         "PetCombatMath.evaluateInventorySlotUnlock(latestInventory, slotIndex, GameConfig)",
         "PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)",
+        "PetCombatMath.getSlotUnlockText(slotIndex, GameConfig)",
+        "unlockTextConstraint.MinTextSize = 10",
     ],
     "src/client/PetIndexClient.lua": [
         "local function renderRebirthHistory()",
@@ -171,6 +177,11 @@ FORBIDDEN = {
         "PetItemClient",
         "Tab_Recycle",
         'tab == "Recycle"',
+        "Cost: 0 Coins",
+        "Confirm free progression · 0 Coins",
+    ],
+    "src/client/InventoryClient.lua": [
+        "evaluation.cost or 0",
     ],
     "src/client/PetItemClient.lua": [
         "MARKTPLATZ · RECYCLING",
@@ -261,6 +272,8 @@ def main() -> int:
                 "GroupId = 0",
                 "RebirthConfig.MaxRebirths + 2",
                 "local function renderMilestones()",
+                "Cost: 0 Coins",
+                "evaluation.cost or 0",
             ):
                 if snippet in place:
                     errors.append(f"built place contains forbidden {snippet!r}")

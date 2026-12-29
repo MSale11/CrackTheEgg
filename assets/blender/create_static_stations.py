@@ -412,10 +412,19 @@ def index_wall():
 def leaderboard_panel(name, title, x, accent):
     panel = block(name, (19, 18, 0.8), (x, 9.6, 1.5), "Navy")
     sign = block(name + "Text", (18.2, 17.2, 0.12), (x, 9.6, 1.02), accent, "Neon", 0.1)
-    sign["Children"].append(surface_gui(name + "Surface", [
-        text_label(name + "Title", title, "Gold", (0, 0, 0.02, 0), (1, 0, 0.12, 0)),
-        text_label(name + "List", "No entries yet", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=False, align_x="Left", align_y="Top"),
-    ], canvas_size=(2048, 2048)))
+    surface = surface_gui(name + "Surface", [
+        text_label(name + "Title", title, "White", (0, 0, 0.02, 0), (1, 0, 0.12, 0), stroke_transparency=0),
+        text_label(name + "List", "No entries yet", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=False, align_x="Left", align_y="Top", stroke_transparency=0),
+    ], canvas_size=(512, 512))
+    surface["Properties"].update({
+        "SizingMode": "FixedSize",
+        "LightInfluence": 0,
+        "ZOffset": 1,
+        "AlwaysOnTop": False,
+    })
+    for label in surface["Children"]:
+        label["Properties"]["ZIndex"] = 2
+    sign["Children"].append(surface)
     return [panel, sign]
 
 

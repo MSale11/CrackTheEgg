@@ -109,8 +109,9 @@ def check_style(errors):
             "constraint.MinTextSize = if tab then 11 else 10",
             "constraint.MaxTextSize = if tab then 18 else 14",
             "local function applyButtonTextContrast",
-            "InterfaceShellMath.getContrastingTextRole(luminance)",
-            "button.TextStrokeTransparency = if tab or claim then 1 else 0.35",
+            "InterfaceShellMath.getContrastingTextRole()",
+            "button.TextStrokeColor3 = C.Outline",
+            "button.TextStrokeTransparency = 0.12",
             "function UIStyleClient.refreshTextContrast",
             "buttonBackgrounds[button] ~= current",
             "frameBackgrounds[frame]",
@@ -377,7 +378,7 @@ def check_viewport_stability(errors):
         errors,
         "tests/InterfaceShellMath.spec.lua",
         [
-            "function tests.textContrastUsesDarkTextOnlyOnBrightBackgrounds()",
+            "function tests.coloredButtonTextAlwaysUsesTheLightRole()",
             "function tests.collectionTabIsFollowedDirectlyByRebirthHistory()",
             "InterfaceShellMath.getPanelSize(866, 672, 850, 620, 0.94, 0.88)",
         ],
@@ -409,8 +410,8 @@ def check_menu_wide_layout(errors):
         errors,
         "src/client/UIStyleClient.lua",
         [
-            "local function buttonGradientColors",
-            "gradient.Color.Keypoints",
+            "local function isPetCardContent",
+            "not isPetCardContent(descendant)",
             "RunService.RenderStepped:Connect(fit)",
             "current.renderConnection:Disconnect()",
             "if panel.Size ~= size then",
@@ -418,7 +419,7 @@ def check_menu_wide_layout(errors):
             "instance:IsA(\"TextLabel\") and instance.Parent and instance.Parent:IsA(\"GuiObject\")",
         ],
     )
-    style_text = style.split("local function styleText", 1)[1].split("local function colorLuminance", 1)[0]
+    style_text = style.split("local function styleText", 1)[1].split("local function applyButtonTextContrast", 1)[0]
     if "if instance.Parent and instance.Parent:IsA(\"GuiObject\") then" in style_text:
         errors.append("UIStyleClient: TextButtons must not be raised above their own child content")
     if not re.search(r"else\n\s+instance\.TextStrokeTransparency = 1\n\s+end\n\s+if tab or claim then", style_text):
@@ -435,6 +436,10 @@ def check_menu_wide_layout(errors):
         "src/client/UIPetCardClient.lua",
         [
             "card.ZIndex = parent.ZIndex + 1",
+            "card:SetAttribute(\"PetCardRoot\", true)",
+            "local ok, result = pcall(buildPetViewport, parent, pet, name, position, size)",
+            "viewport:SetAttribute(\"PortraitError\", if ok then \"Portrait unavailable\" else tostring(result))",
+            "label.TextStrokeColor3 = C.Outline",
             "header.ZIndex = card.ZIndex + 1",
             "info.ZIndex = card.ZIndex + 1",
             "variantBadge.ZIndex = card.ZIndex + 2",
@@ -530,8 +535,9 @@ def check_built(errors, place):
         "applyButtonTextContrast",
         "getContrastingTextRole",
         "renderRebirthMilestones",
-        "buttonGradientColors",
         "RenderStepped:Connect(fit)",
+        "PetCardRoot",
+        "PortraitError",
         "PortraitBounds",
         "card.ZIndex = parent.ZIndex + 1",
         "ColorMapContent",
@@ -567,7 +573,7 @@ def main():
         return 1
     print(
         f"REFERENCE_UI_OK version=2 colors=exact icons={icon_count} navigation=76x76 "
-        f"grids=inventory,fusion,shop,recycle headers=floating quest_tabs=4 contrast=dynamic refit=true "
+        f"grids=inventory,fusion,shop,recycle headers=floating quest_tabs=4 contrast=white refit=true "
         f"menu_coverage=8 card_layers=true inventory_bottom=true built={str(built).lower()}"
     )
     return 0

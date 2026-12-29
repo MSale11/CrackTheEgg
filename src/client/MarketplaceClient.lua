@@ -814,10 +814,14 @@ local function createPetSlotRow(parent, slotIndex, index)
     row,
     "Cost",
     if passProgress
-      then "Confirm free progression · 0 Coins"
+      then "Bonus Slot active · No coin payment"
       elseif unlocked then "Equip a Pet from your Inventory to this Slot"
       elseif evaluation.ok and evaluation.cost > 0 then string.format("Cost: %d Coins", evaluation.cost)
-      elseif evaluation.ok then "Cost: 0 Coins · Alternative met"
+      elseif evaluation.ok and evaluation.coinCost and evaluation.coinCost > 0 then string.format(
+        "Cost: %s",
+        PetCombatMath.getSlotUnlockText(slotIndex, GameConfig)
+      )
+      elseif evaluation.ok then "Free progression · Alternative met"
       else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig),
     UDim2.new(0, 12, 0, 85),
     UDim2.new(1, -160, 0, 20),

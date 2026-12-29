@@ -21,7 +21,7 @@ Status: **verbindlicher Ist-Zustand**. Authoritative Definitionen stehen in `src
 | `EquipPet` | Function | `{ petUid: string, slotIndex?: integer >= 1 }` | `{ ok, slotIndex?, reason? }` |
 | `UnequipPet` | Function | `{ petUid: string }` | `{ ok, reason? }` |
 | `AutoEquipBest` | Function | `{}` | `{ ok, equippedCount?, targetElement?, reason? }` |
-| `UnlockSlot` | Function | `{ slotIndex: integer >= 1 }` | `{ ok, slotIndex?, cost?, passUnlocked?, requirementType?, requirements?, reason?, required?, rebirthRequired? }` |
+| `UnlockSlot` | Function | `{ slotIndex: integer >= 1 }` | `{ ok, slotIndex?, cost?, coinCost?, passUnlocked?, requirementType?, requirements?, reason?, required?, rebirthRequired? }`; `cost` ist die tatsächliche Zahlung, `coinCost` der konfigurierte Coin-Preis |
 | `RequestInventory` | Function | `{}` | `{ ok, inventory?: InventorySnapshot, reason? }` |
 | `RequestState` | Function | `{}` | `StateSnapshot` |
 | `RequestRebirthStatus` | Function | `{}` | Status mit Rebirths, Hatches, Coins, Kosten, Multiplikatoren und Zyklus-/Pending-Flags |

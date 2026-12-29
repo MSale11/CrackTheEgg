@@ -2220,7 +2220,11 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
   local gui = Instance.new("SurfaceGui")
   gui.Name = boardName .. "Surface"
   gui.Face = Enum.NormalId.Front
-  gui.CanvasSize = Vector2.new(2048, 2048)
+  gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+  gui.CanvasSize = Vector2.new(512, 512)
+  gui.LightInfluence = 0
+  gui.ZOffset = 1
+  gui.AlwaysOnTop = false
   gui.Parent = sign
   local titleLabel = Instance.new("TextLabel")
   titleLabel.Name = boardName .. "Title"
@@ -2229,7 +2233,10 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
   titleLabel.Size = UDim2.new(1, 0, 0.12, 0)
   titleLabel.Font = Enum.Font.GothamBold
   titleLabel.TextScaled = true
-  titleLabel.TextColor3 = C.Gold
+  titleLabel.TextColor3 = C.White
+  titleLabel.TextStrokeColor3 = C.Navy
+  titleLabel.TextStrokeTransparency = 0
+  titleLabel.ZIndex = 2
   titleLabel.Text = title
   titleLabel.Parent = gui
   local listLabel = Instance.new("TextLabel")
@@ -2243,6 +2250,9 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
   listLabel.TextXAlignment = Enum.TextXAlignment.Left
   listLabel.TextYAlignment = Enum.TextYAlignment.Top
   listLabel.TextColor3 = C.White
+  listLabel.TextStrokeColor3 = C.Navy
+  listLabel.TextStrokeTransparency = 0
+  listLabel.ZIndex = 2
   listLabel.Text = "No entries yet"
   listLabel.Parent = gui
 end

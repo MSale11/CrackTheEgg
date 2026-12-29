@@ -47,12 +47,18 @@ local function makeLabel(parent, name, text, position, size, textSize, font, col
   label.Font = font
   label.TextSize = textSize
   label.TextColor3 = color
+  label.TextTransparency = 0
+  label.TextStrokeColor3 = C.Outline
+  label.TextStrokeTransparency = 0.12
   label.TextScaled = true
   label.TextWrapped = false
   label.TextXAlignment = Enum.TextXAlignment.Center
   label.TextYAlignment = Enum.TextYAlignment.Center
   label.Text = text
   label.Parent = parent
+  if parent:IsA("GuiObject") then
+    label.ZIndex = parent.ZIndex + 2
+  end
   local constraint = Instance.new("UITextSizeConstraint")
   constraint.MinTextSize = 9
   constraint.MaxTextSize = textSize
@@ -130,7 +136,7 @@ local function framePortrait(viewport, model, definition)
   return true
 end
 
-function UIPetCardClient.createPetViewport(parent, pet, name, position, size)
+local function buildPetViewport(parent, pet, name, position, size)
   local viewport = parent:FindFirstChild(name)
   if viewport and not viewport:IsA("ViewportFrame") then
     viewport:Destroy()
@@ -155,6 +161,7 @@ function UIPetCardClient.createPetViewport(parent, pet, name, position, size)
   viewport.LightEnergy = 1.25
   viewport.LightDirection = Vector3.new(-1, -2, -1).Unit
   viewport.ZIndex = parent.ZIndex + 1
+  viewport:SetAttribute("PortraitError", nil)
   addCorner(viewport, 10)
 
   if pet.discovered == false then
@@ -187,6 +194,57 @@ function UIPetCardClient.createPetViewport(parent, pet, name, position, size)
     UDim2.new(0.15, 0, 0.08, 0),
     UDim2.new(0.7, 0, 0.84, 0),
     "Pet"
+  )
+  return viewport
+end
+
+function UIPetCardClient.createPetViewport(parent, pet, name, position, size)
+  local ok, result = pcall(buildPetViewport, parent, pet, name, position, size)
+  if ok and result then
+    return result
+  end
+  local viewport = parent:FindFirstChild(name)
+  if viewport and not viewport:IsA("ViewportFrame") then
+    viewport:Destroy()
+    viewport = nil
+  end
+  if not viewport then
+    viewport = Instance.new("ViewportFrame")
+    viewport.Name = name
+    viewport.Parent = parent
+  end
+  viewport:ClearAllChildren()
+  viewport.BackgroundColor3 = C.InnerDark
+  viewport.BackgroundTransparency = 0.12
+  viewport.ImageColor3 = C.Text
+  viewport.ImageTransparency = 0
+  viewport.BorderSizePixel = 0
+  viewport.Position = position
+  viewport.Size = size
+  viewport.ZIndex = parent.ZIndex + 1
+  viewport.Visible = true
+  viewport:SetAttribute("PortraitSource", "ProceduralFallback")
+  viewport:SetAttribute("PortraitError", if ok then "Portrait unavailable" else tostring(result))
+  addCorner(viewport, 10)
+  makeLabel(
+    viewport,
+    "FallbackGlyph",
+    "?",
+    UDim2.new(0.2, 0, 0.04, 0),
+    UDim2.new(0.6, 0, 0.62, 0),
+    38,
+    Enum.Font.FredokaOne,
+    C.Muted
+  )
+  makeLabel(
+    viewport,
+    "FallbackName",
+    tostring(pet.displayName or pet.petId or "PET"),
+    UDim2.new(0.05, 0, 0.68, 0),
+    UDim2.new(0.9, 0, 0.24, 0),
+    11,
+    Enum.Font.GothamBlack,
+    C.Text
   )
   return viewport
 end
@@ -242,6 +300,7 @@ function UIPetCardClient.createCard(parent, pet, options)
   card.Text = ""
   card.Parent = parent
   card.ZIndex = parent.ZIndex + 1
+  card:SetAttribute("PetCardRoot", true)
   card:SetAttribute("PetUid", pet.uid)
   card:SetAttribute("PetId", pet.petId)
   card:SetAttribute("PetRarity", rarity)
@@ -285,6 +344,8 @@ function UIPetCardClient.createCard(parent, pet, options)
     variantBadge.BorderSizePixel = 0
     variantBadge.Font = Enum.Font.GothamBlack
     variantBadge.TextColor3 = C.Gold
+    variantBadge.TextStrokeColor3 = C.Outline
+    variantBadge.TextStrokeTransparency = 0.12
     variantBadge.TextScaled = true
     variantBadge.Text = string.upper(tostring(pet.variant))
     variantBadge.Parent = card
@@ -301,6 +362,8 @@ function UIPetCardClient.createCard(parent, pet, options)
     traitBadge.BorderSizePixel = 0
     traitBadge.Font = Enum.Font.GothamBlack
     traitBadge.TextColor3 = C.Gold
+    traitBadge.TextStrokeColor3 = C.Outline
+    traitBadge.TextStrokeTransparency = 0.12
     traitBadge.TextScaled = true
     traitBadge.Text = "TRAIT · " .. string.upper(tostring(pet.trait))
     traitBadge.Parent = card
@@ -354,6 +417,8 @@ function UIPetCardClient.createCard(parent, pet, options)
     equipped.BorderSizePixel = 0
     equipped.Font = Enum.Font.GothamBlack
     equipped.TextColor3 = C.Text
+    equipped.TextStrokeColor3 = C.Outline
+    equipped.TextStrokeTransparency = 0.12
     equipped.TextScaled = true
     equipped.Text = "EQUIPPED"
     equipped.Parent = card
@@ -368,7 +433,6 @@ function UIPetCardClient.createCard(parent, pet, options)
       end
     end)
   end
-  UIStyleClient.styleRenderedTree(card)
   return card
 end
 

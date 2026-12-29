@@ -500,6 +500,7 @@ local RemoteSchemas = {
           ok = booleanField,
           slotIndex = optionalNumber,
           cost = optionalNumber,
+          coinCost = optionalNumber,
           passUnlocked = optionalBoolean,
           requirementType = optionalString,
           requirements = { Type = "table", Items = slotRequirementStatus, Optional = true },
