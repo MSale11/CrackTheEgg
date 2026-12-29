@@ -126,3 +126,12 @@ Die Nutzung erfolgt für den Owner in diesem Projekt. Vor einer öffentlichen Ve
 `GameConfig.Turret.ShotSoundId` verwendet `rbxassetid://134876319507428` ausschließlich nach einem serverseitig akzeptierten manuellen oder automatischen Cannon-Schuss. Es wurden keine Audiodateien heruntergeladen oder hochgeladen. Details stehen in [`cannon_audio_v1.md`](cannon_audio_v1.md).
 
 **Credits:** Short laser gun shot via **Mixkit**; Roblox-Uploader **WeezyNaye**. Die Nennung erfolgt zur transparenten Herkunftsdokumentation. Diese Zusammenstellung ist keine Rechtsberatung.
+
+## Hintergrundmusik – Owner-ausgewählte Roblox-Audio-Assets
+
+- **Track 1:** [Marimba Street Celebrations](https://create.roblox.com/store/asset/129345637953330/Marimba-Street-Celebrations?keyword=marimba&pageNumber=0&pagePosition=11), Asset-ID `129345637953330`.
+- **Track 2:** [Marimba Sunshine](https://create.roblox.com/store/asset/86098854099019/Marimba-Sunshine?keyword=marimba&pageNumber=0&pagePosition=6), Asset-ID `86098854099019`.
+
+Beide Links und IDs stammen ausdrücklich vom Owner. **Die Rechte wurden nicht unabhängig verifiziert**; aus der Owner-Auswahl allein werden weder Public Domain noch kommerzielle Nutzungs- oder Weitergaberechte abgeleitet. Vor einer Veröffentlichung sind Asset-Seiten, Uploader und Rechte erneut zu prüfen. Es wurden keine Audiodateien heruntergeladen, umcodiert oder hochgeladen und keine Creator-Angaben erfunden.
+
+`GameConfig.Music` enthält beide URIs in der oben genannten Reihenfolge und `Volume = 0.35`. `MusicClient` spielt sie klientseitig unter `SoundService` mit `Looped = false` und verkettet ihre natürlichen `Ended`-Events zu **Track 1 → Track 2 → Track 1 → …**. Es gibt kein neues Remote und kein Server-Audio; Combo- und Turret-Sounds bleiben unverändert. Details und offene Audio-Abnahme stehen in [`background_music_v1.md`](background_music_v1.md).

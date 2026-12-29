@@ -6,6 +6,7 @@ local HatchRewardMath = require("../src/shared/HatchRewardMath")
 local BossMath = require("../src/shared/BossMath")
 local ComboMath = require("../src/shared/ComboMath")
 local WeakspotMath = require("../src/shared/WeakspotMath")
+local MusicMath = require("../src/shared/MusicMath")
 local BossEggConfig = require("../src/shared/BossEggConfig")
 local BossEggMath = require("../src/shared/BossEggMath")
 local CannonConfig = require("../src/shared/CannonConfig")
@@ -51,6 +52,7 @@ local HatchRewardMathSpec = require("../tests/HatchRewardMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local ComboMathSpec = require("../tests/ComboMath.spec")
 local WeakspotMathSpec = require("../tests/WeakspotMath.spec")
+local MusicMathSpec = require("../tests/MusicMath.spec")
 local BossEggMathSpec = require("../tests/BossEggMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
 local TurretMathSpec = require("../tests/TurretMath.spec")
@@ -89,6 +91,7 @@ local suites = {
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "ComboMath", tests = ComboMathSpec.run(ComboMath, GameConfig) },
 	{ name = "WeakspotMath", tests = WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig) },
+	{ name = "MusicMath", tests = MusicMathSpec.run(MusicMath, GameConfig) },
 	{ name = "BossEggMath", tests = BossEggMathSpec.run(BossEggMath, BossEggConfig) },
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig, GameConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },

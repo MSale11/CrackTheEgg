@@ -22,6 +22,11 @@ MarketplaceClient.init()
 GameHudClient.init()
 SliceDebugClient.init()
 
+InitGuard.runOptional("MusicClient", function()
+  local MusicClient = require(script.MusicClient)
+  MusicClient.init()
+end, warn)
+
 InitGuard.runOptional("PetItemClient", function()
   local PetItemClient = require(script.PetItemClient)
   PetItemClient.init()

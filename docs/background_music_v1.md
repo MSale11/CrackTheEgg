@@ -1,0 +1,40 @@
+# Hintergrundmusik v1
+
+## Owner-Auswahl
+
+Die Hintergrundmusik verwendet ausschließlich die beiden vom Owner verlinkten Roblox-Audio-Assets in dieser Reihenfolge:
+
+1. [Marimba Street Celebrations](https://create.roblox.com/store/asset/129345637953330/Marimba-Street-Celebrations?keyword=marimba&pageNumber=0&pagePosition=11) — `rbxassetid://129345637953330`
+2. [Marimba Sunshine](https://create.roblox.com/store/asset/86098854099019/Marimba-Sunshine?keyword=marimba&pageNumber=0&pagePosition=6) — `rbxassetid://86098854099019`
+
+Die Asset-IDs wurden nicht aus anderen Assets abgeleitet oder erfunden. Es wurden keine Audiodateien heruntergeladen, umcodiert oder hochgeladen. Die Rechte wurden nicht unabhängig verifiziert; vor einer öffentlichen Veröffentlichung sind die verlinkten Asset-Seiten, Uploader und Nutzungsrechte erneut zu prüfen. Die Owner-Auswahl ist keine abschließende Rechtsfreigabe.
+
+## Laufzeitverhalten
+
+- `GameConfig.Music.Tracks` legt die verbindliche Reihenfolge und beide vollständigen `rbxassetid://`-URIs fest. `GameConfig.Music.Volume = 0.35` ist der konservative Startwert für die Hintergrundlautstärke.
+- `MusicClient` wird einmal über den vorhandenen optionalen `InitGuard` in `src/client/init.client.lua` initialisiert. Ein erneuter Init-Aufruf erzeugt keine zusätzlichen Sounds oder Event-Verbindungen.
+- Pro konfiguriertem Track entsteht genau ein wiederverwendeter `Sound` namens `BackgroundMusic_1` beziehungsweise `BackgroundMusic_2` unter dem klientseitigen `SoundService`. Die Wiedergabe ist damit nicht an ein Workspace-Part oder eine Spielerposition gebunden.
+- Beide Sounds besitzen ausdrücklich `Looped = false`. Der erste Track startet bei `TimePosition = 0`; sein natürliches `Ended`-Event startet den zweiten. Dessen `Ended`-Event springt über `MusicMath.getNextIndex` wieder zu Track 1. Dadurch lautet die Sequenz **Street Celebrations → Sunshine → Street Celebrations → …**.
+- Vor jedem Trackwechsel werden die anderen Musik-Sounds gestoppt und die Position des nächsten Tracks auf 0 gesetzt. Die Prüfung `currentIndex ~= index` verwirft veraltete Events, sodass ein alter Track nicht unerwartet die Sequenz umschalten kann.
+- Es gibt **kein neues Remote**, kein Server-Audio, keine Server-Autorität und keinen Timer, der Tracks abschneidet. Remote-Schemas, DataStore v7, Combo-Audio und Turret-Schusssound bleiben unverändert. Die Musik wird bei Menu-/State-Updates nicht neu gestartet.
+
+## Tests und statische Verträge
+
+`tests/MusicMath.spec.lua` prüft die Owner-IDs und ihre Reihenfolge, die Lautstärke, den Wechsel 1 → 2 → 1, mehrere aufeinanderfolgende Wrap-arounds, längere Playlists sowie ungültige Indizes und Track-Anzahlen. Die Spec ist in `scripts/standalone-tests.lua` und `tests/init.server.lua` registriert.
+
+`scripts/validate_music.py` prüft Source und optional den Built-Place auf beide IDs in der richtigen Reihenfolge, genau eine wiederverwendete Sound-Factory, nicht loopende Sounds, die `Ended`-Kette, Wrap-around, optionalen Client-Init, Dokumentation und das Fehlen von Remotes, Timern und Server-Events. CI führt den Validator vor und nach dem Rojo-Build aus; `validate_remote_wiring.py` bleibt zusätzlich bei **40 Remotes: 24 incoming / 16 outgoing**.
+
+## Aktueller Verifikationsstand
+
+Lokal verifiziert: **288 Standalone-Tests**, **132 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 2.880 erlaubte Warnungen / 0 Parse Errors**, StyLua, **492 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24**, reproduzierbare statische Stationen und ein Rojo-Build mit **11.286.517 Bytes**. `MUSIC_OK tracks=129345637953330>86098854099019>129345637953330 client_only=true ended_sequenced=true looped=false volume=0.35 remotes=0 built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
+
+## Offene Abnahme
+
+Linux-Tests und der Rojo-Build können keine echte Audiowiedergabe bestätigen. In Roblox Studio und auf physischen Geräten sind insbesondere Asset-Ladefreigabe, tatsächlicher Start, Lautstärke **0,35**, hörbare Übergänge ohne ungewollte Pause oder Überschneidung, der wiederholte Wrap-around sowie der Mix mit Combo-, Turret- und übrigen Effektaudio zu prüfen. Ein von Roblox blockiertes oder nicht ladbares Audio-Asset kann in dieser Sandbox nicht erkannt werden.
+
+```bash
+luau scripts/standalone-tests.lua
+python3 scripts/validate_music.py
+rojo build default.project.json -o ColossusHatch.rbxlx
+python3 scripts/validate_music.py --place ColossusHatch.rbxlx
+```

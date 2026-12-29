@@ -123,6 +123,14 @@ local GameConfig = {
     ShotSoundMaxDistance = 150,
   },
 
+  Music = {
+    Volume = 0.35,
+    Tracks = {
+      { Name = "Marimba Street Celebrations", SoundId = "rbxassetid://129345637953330" },
+      { Name = "Marimba Sunshine", SoundId = "rbxassetid://86098854099019" },
+    },
+  },
+
   Marketplace = {
     Position = { X = 0, Y = 0, Z = 85 },
     VisualScale = 2,

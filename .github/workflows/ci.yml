@@ -84,6 +84,9 @@ jobs:
       - name: Check cannon audio contracts
         run: python3 scripts/validate_cannon_audio.py
 
+      - name: Check background music contracts
+        run: python3 scripts/validate_music.py
+
       - name: Check boss visuals
         run: python3 scripts/validate_boss_visuals.py
 
@@ -127,6 +130,9 @@ jobs:
 
       - name: Check cannon audio in built place
         run: python3 scripts/validate_cannon_audio.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check background music in built place
+        run: python3 scripts/validate_music.py --place /tmp/ColossusHatch.rbxlx
 
       - name: Check boss visuals in built place
         run: python3 scripts/validate_boss_visuals.py --place /tmp/ColossusHatch.rbxlx
