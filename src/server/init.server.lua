@@ -23,11 +23,11 @@ DataManager.init()
 MonetizationService.init()
 TeamService.init()
 local natureDecorOk = InitGuard.runOptional("NatureDecorService", function()
-	local NatureDecorService = require(script.NatureDecorService)
-	NatureDecorService.init()
+  local NatureDecorService = require(script.NatureDecorService)
+  NatureDecorService.init()
 end, warn)
 if natureDecorOk then
-	print("[ColossusHatch] Nature decor initialized")
+  print("[ColossusHatch] Nature decor initialized")
 end
 PetIndexService.init()
 QuestService.init()
@@ -47,25 +47,25 @@ print("[ColossusHatch] Juice initialized")
 print("[ColossusHatch] Monetization initialized")
 
 local fusionOk = InitGuard.runOptional("FusionService", function()
-	local FusionService = require(script.FusionService)
-	FusionService.init()
+  local FusionService = require(script.FusionService)
+  FusionService.init()
 end, warn)
 if fusionOk then
-	print("[ColossusHatch] Fusion initialized")
+  print("[ColossusHatch] Fusion initialized")
 end
 
 local petItemsOk = InitGuard.runOptional("PetItemService", function()
-	local PetItemService = require(script.PetItemService)
-	PetItemService.init()
+  local PetItemService = require(script.PetItemService)
+  PetItemService.init()
 end, warn)
 if petItemsOk then
-	print("[ColossusHatch] Pet items initialized")
+  print("[ColossusHatch] Pet items initialized")
 end
 
 local recycleOk = InitGuard.runOptional("RecycleService", function()
-	local RecycleService = require(script.RecycleService)
-	RecycleService.init()
+  local RecycleService = require(script.RecycleService)
+  RecycleService.init()
 end, warn)
 if recycleOk then
-	print("[ColossusHatch] Recycling initialized")
+  print("[ColossusHatch] Recycling initialized")
 end

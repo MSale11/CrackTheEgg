@@ -17,94 +17,94 @@ local remotes = {}
 local inFlight = {}
 
 local function getStatus(player)
-	local data = DataManager.getData(player)
-	return RebirthMath.getStatus(data, RebirthConfig, HatchPoolService.isCycleInProgress())
+  local data = DataManager.getData(player)
+  return RebirthMath.getStatus(data, RebirthConfig, HatchPoolService.isCycleInProgress())
 end
 
 local function isNearStation(player)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local prompt = TeamService.getRebirthPrompt()
-	local promptPart = prompt and prompt.Parent
-	if not root or not promptPart or not promptPart:IsA("BasePart") then
-		return false
-	end
-	return (root.Position - promptPart.Position).Magnitude <= GameConfig.RebirthStation.PromptDistance
+  local character = player.Character
+  local root = character and character:FindFirstChild("HumanoidRootPart")
+  local prompt = TeamService.getRebirthPrompt()
+  local promptPart = prompt and prompt.Parent
+  if not root or not promptPart or not promptPart:IsA("BasePart") then
+    return false
+  end
+  return (root.Position - promptPart.Position).Magnitude <= GameConfig.RebirthStation.PromptDistance
 end
 
 local function requestStatus(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("RequestRebirthStatus")) then
-		return { ok = false, reason = "InvalidPayload" }
-	end
-	local ok, result = pcall(getStatus, player)
-	if ok then
-		return result
-	end
-	warn("[Rebirth] Status rejected: " .. tostring(result))
-	return { ok = false, reason = "Unavailable" }
+  if not Remotes.validate(payload, Remotes.getDefinition("RequestRebirthStatus")) then
+    return { ok = false, reason = "InvalidPayload" }
+  end
+  local ok, result = pcall(getStatus, player)
+  if ok then
+    return result
+  end
+  warn("[Rebirth] Status rejected: " .. tostring(result))
+  return { ok = false, reason = "Unavailable" }
 end
 
 local function requestRebirth(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("Rebirth")) then
-		return { ok = false, reason = "InvalidPayload" }
-	end
-	if not isNearStation(player) then
-		return { ok = false, reason = "TooFar" }
-	end
-	local userId = player.UserId
-	if inFlight[userId] then
-		return { ok = false, reason = "RebirthInFlight" }
-	end
-	inFlight[userId] = true
-	local response = nil
-	local ok, err = pcall(function()
-		DataManager.updatePlayer(player, function(data)
-			response = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, HatchPoolService.isCycleInProgress())
-			if response.ok then
-				QuestMath.addProgress(data, "rebirth", 1, QuestConfig, os.time())
-			end
-		end)
-	end)
-	inFlight[userId] = nil
-	if not ok then
-		warn("[Rebirth] Mutation rejected: " .. tostring(err))
-		return { ok = false, reason = "Unavailable" }
-	end
-	if not response or not response.ok then
-		return response or { ok = false, reason = "Unavailable" }
-	end
-	local sideEffectsOk, sideEffectsErr = pcall(function()
-		HatchPoolService.handleRebirth(player)
-		TeamService.refreshAfterRebirth(player)
-		PetIndexService.notifyChanged(player)
-		task.spawn(DataManager.savePlayer, player)
-		remotes.Notice:FireClient(player, {
-			code = "RebirthComplete",
-			message = string.format(
-				"Rebirth %d: Schaden ×%.2f · Layer-Coins ×%.2f",
-				response.rebirths,
-				response.damageMultiplier,
-				response.coinMultiplier
-			),
-		})
-	end)
-	if not sideEffectsOk then
-		warn("[Rebirth] Post-reset refresh failed: " .. tostring(sideEffectsErr))
-	end
-	return response
+  if not Remotes.validate(payload, Remotes.getDefinition("Rebirth")) then
+    return { ok = false, reason = "InvalidPayload" }
+  end
+  if not isNearStation(player) then
+    return { ok = false, reason = "TooFar" }
+  end
+  local userId = player.UserId
+  if inFlight[userId] then
+    return { ok = false, reason = "RebirthInFlight" }
+  end
+  inFlight[userId] = true
+  local response = nil
+  local ok, err = pcall(function()
+    DataManager.updatePlayer(player, function(data)
+      response = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, HatchPoolService.isCycleInProgress())
+      if response.ok then
+        QuestMath.addProgress(data, "rebirth", 1, QuestConfig, os.time())
+      end
+    end)
+  end)
+  inFlight[userId] = nil
+  if not ok then
+    warn("[Rebirth] Mutation rejected: " .. tostring(err))
+    return { ok = false, reason = "Unavailable" }
+  end
+  if not response or not response.ok then
+    return response or { ok = false, reason = "Unavailable" }
+  end
+  local sideEffectsOk, sideEffectsErr = pcall(function()
+    HatchPoolService.handleRebirth(player)
+    TeamService.refreshAfterRebirth(player)
+    PetIndexService.notifyChanged(player)
+    task.spawn(DataManager.savePlayer, player)
+    remotes.Notice:FireClient(player, {
+      code = "RebirthComplete",
+      message = string.format(
+        "Rebirth %d: Schaden ×%.2f · Layer-Coins ×%.2f",
+        response.rebirths,
+        response.damageMultiplier,
+        response.coinMultiplier
+      ),
+    })
+  end)
+  if not sideEffectsOk then
+    warn("[Rebirth] Post-reset refresh failed: " .. tostring(sideEffectsErr))
+  end
+  return response
 end
 
 function RebirthService.init()
-	remotes.RequestRebirthStatus = Remotes.get("RequestRebirthStatus")
-	remotes.Rebirth = Remotes.get("Rebirth")
-	remotes.RebirthStationOpened = Remotes.get("RebirthStationOpened")
-	remotes.Notice = Remotes.get("Notice")
-	remotes.RequestRebirthStatus.OnServerInvoke = requestStatus
-	remotes.Rebirth.OnServerInvoke = requestRebirth
-	local prompt = assert(TeamService.getRebirthPrompt(), "Rebirth prompt missing")
-	prompt.Triggered:Connect(function(player)
-		remotes.RebirthStationOpened:FireClient(player)
-	end)
+  remotes.RequestRebirthStatus = Remotes.get("RequestRebirthStatus")
+  remotes.Rebirth = Remotes.get("Rebirth")
+  remotes.RebirthStationOpened = Remotes.get("RebirthStationOpened")
+  remotes.Notice = Remotes.get("Notice")
+  remotes.RequestRebirthStatus.OnServerInvoke = requestStatus
+  remotes.Rebirth.OnServerInvoke = requestRebirth
+  local prompt = assert(TeamService.getRebirthPrompt(), "Rebirth prompt missing")
+  prompt.Triggered:Connect(function(player)
+    remotes.RebirthStationOpened:FireClient(player)
+  end)
 end
 
 return RebirthService

@@ -1,98 +1,98 @@
 local InterfaceShellMath = {
-	BackpackTabs = {
-		{ Id = "Pets", Label = "PETS", Enabled = true },
-		{ Id = "Eggs", Label = "EGGS", Enabled = true },
-		{ Id = "Items", Label = "ITEMS", Enabled = true },
-	},
-	QuestTabs = {
-		{ Id = "Daily", Label = "DAILY", Enabled = true },
-		{ Id = "Weekly", Label = "WEEKLY", Enabled = true },
-		{ Id = "Normal", Label = "NORMAL", Enabled = true },
-	},
-	MarketplaceTabs = {
-		{ Id = "Turret", Label = "TURRET" },
-		{ Id = "PetSlots", Label = "PET-SOCKEL" },
-		{ Id = "Recycle", Label = "RECYCLE" },
-	},
-	Navigation = {
-		Width = 140,
-		HorizontalMargin = 16,
-		ButtonHeight = 48,
-		ButtonInset = 2,
-		Padding = 8,
-		IconSize = 34,
-		LabelTextSize = 13,
-		LabelMinTextSize = 9,
-		Labels = {
-			Backpack = "BAG",
-			Collection = "INDEX",
-			Quests = "QUESTS",
-			Shop = "SHOP",
-		},
-	},
+  BackpackTabs = {
+    { Id = "Pets", Label = "PETS", Enabled = true },
+    { Id = "Eggs", Label = "EGGS", Enabled = true },
+    { Id = "Items", Label = "ITEMS", Enabled = true },
+  },
+  QuestTabs = {
+    { Id = "Daily", Label = "DAILY", Enabled = true },
+    { Id = "Weekly", Label = "WEEKLY", Enabled = true },
+    { Id = "Normal", Label = "NORMAL", Enabled = true },
+  },
+  MarketplaceTabs = {
+    { Id = "Turret", Label = "TURRET" },
+    { Id = "PetSlots", Label = "PET-SOCKEL" },
+    { Id = "Recycle", Label = "RECYCLE" },
+  },
+  Navigation = {
+    Width = 140,
+    HorizontalMargin = 16,
+    ButtonHeight = 48,
+    ButtonInset = 2,
+    Padding = 8,
+    IconSize = 34,
+    LabelTextSize = 13,
+    LabelMinTextSize = 9,
+    Labels = {
+      Backpack = "BAG",
+      Collection = "INDEX",
+      Quests = "QUESTS",
+      Shop = "SHOP",
+    },
+  },
 }
 
 local function normalizeInteger(value)
-	local number = tonumber(value)
-	if not number or number ~= number or number == math.huge or number == -math.huge or number % 1 ~= 0 then
-		return nil
-	end
-	return number
+  local number = tonumber(value)
+  if not number or number ~= number or number == math.huge or number == -math.huge or number % 1 ~= 0 then
+    return nil
+  end
+  return number
 end
 
 function InterfaceShellMath.getNavigationWidth(viewportWidth)
-	local navigation = InterfaceShellMath.Navigation
-	local width = tonumber(viewportWidth)
-	if not width or width ~= width or width == math.huge or width == -math.huge then
-		return navigation.Width
-	end
-	return math.max(0, math.min(navigation.Width, width - 2 * navigation.HorizontalMargin))
+  local navigation = InterfaceShellMath.Navigation
+  local width = tonumber(viewportWidth)
+  if not width or width ~= width or width == math.huge or width == -math.huge then
+    return navigation.Width
+  end
+  return math.max(0, math.min(navigation.Width, width - 2 * navigation.HorizontalMargin))
 end
 
 function InterfaceShellMath.getBackpackTab(tabId)
-	for _, tab in ipairs(InterfaceShellMath.BackpackTabs) do
-		if tab.Id == tabId then
-			return tab
-		end
-	end
-	return nil
+  for _, tab in ipairs(InterfaceShellMath.BackpackTabs) do
+    if tab.Id == tabId then
+      return tab
+    end
+  end
+  return nil
 end
 
 function InterfaceShellMath.isBackpackTabEnabled(tabId)
-	local tab = InterfaceShellMath.getBackpackTab(tabId)
-	return tab ~= nil and tab.Enabled == true
+  local tab = InterfaceShellMath.getBackpackTab(tabId)
+  return tab ~= nil and tab.Enabled == true
 end
 
 function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirths)
-	local index = normalizeInteger(tabIndex)
-	local maximum = normalizeInteger(maxRebirths)
-	if not index or index < 1 or not maximum or maximum < 0 then
-		return { State = "Invalid", Unlocked = false, HasData = false }
-	end
-	local rebirthCount = math.max(0, normalizeInteger(rebirths) or 0)
-	if index == 1 then
-		return { State = "Collection", Unlocked = true, HasData = true, Rebirth = 0, RequiredRebirths = 0 }
-	end
-	local rebirth = index - 1
-	if rebirth > maximum then
-		return { State = "Invalid", Unlocked = false, HasData = false, Rebirth = rebirth, RequiredRebirths = rebirth }
-	end
-	if rebirthCount < rebirth then
-		return {
-			State = "Locked",
-			Unlocked = false,
-			HasData = false,
-			Rebirth = rebirth,
-			RequiredRebirths = rebirth,
-		}
-	end
-	return {
-		State = "Placeholder",
-		Unlocked = true,
-		HasData = false,
-		Rebirth = rebirth,
-		RequiredRebirths = rebirth,
-	}
+  local index = normalizeInteger(tabIndex)
+  local maximum = normalizeInteger(maxRebirths)
+  if not index or index < 1 or not maximum or maximum < 0 then
+    return { State = "Invalid", Unlocked = false, HasData = false }
+  end
+  local rebirthCount = math.max(0, normalizeInteger(rebirths) or 0)
+  if index == 1 then
+    return { State = "Collection", Unlocked = true, HasData = true, Rebirth = 0, RequiredRebirths = 0 }
+  end
+  local rebirth = index - 1
+  if rebirth > maximum then
+    return { State = "Invalid", Unlocked = false, HasData = false, Rebirth = rebirth, RequiredRebirths = rebirth }
+  end
+  if rebirthCount < rebirth then
+    return {
+      State = "Locked",
+      Unlocked = false,
+      HasData = false,
+      Rebirth = rebirth,
+      RequiredRebirths = rebirth,
+    }
+  end
+  return {
+    State = "Placeholder",
+    Unlocked = true,
+    HasData = false,
+    Rebirth = rebirth,
+    RequiredRebirths = rebirth,
+  }
 end
 
 return InterfaceShellMath

@@ -12,68 +12,68 @@ local remotes = {}
 local inFlight = {}
 
 local function getSnapshot(player)
-	local snapshot, changed = QuestMath.getSnapshot(DataManager.getData(player), QuestConfig, os.time())
-	if changed then
-		DataManager.updatePlayer(player, function() end)
-		task.spawn(DataManager.savePlayer, player)
-	end
-	return snapshot
+  local snapshot, changed = QuestMath.getSnapshot(DataManager.getData(player), QuestConfig, os.time())
+  if changed then
+    DataManager.updatePlayer(player, function() end)
+    task.spawn(DataManager.savePlayer, player)
+  end
+  return snapshot
 end
 
 local function requestSnapshot(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("RequestQuests")) then
-		return { ok = false, reason = "InvalidPayload" }
-	end
-	local ok, result = pcall(getSnapshot, player)
-	if ok and type(result) == "table" then
-		return result
-	end
-	warn("[Quests] Snapshot rejected: " .. tostring(result))
-	return { ok = false, reason = "Unavailable" }
+  if not Remotes.validate(payload, Remotes.getDefinition("RequestQuests")) then
+    return { ok = false, reason = "InvalidPayload" }
+  end
+  local ok, result = pcall(getSnapshot, player)
+  if ok and type(result) == "table" then
+    return result
+  end
+  warn("[Quests] Snapshot rejected: " .. tostring(result))
+  return { ok = false, reason = "Unavailable" }
 end
 
 local function claimReward(player, payload)
-	if not Remotes.validate(payload, Remotes.getDefinition("ClaimQuestReward")) then
-		return { ok = false, reason = "InvalidPayload" }
-	end
-	local userId = player.UserId
-	if inFlight[userId] then
-		return { ok = false, reason = "ClaimInFlight" }
-	end
-	inFlight[userId] = true
-	local response = nil
-	local ok, err = pcall(function()
-		DataManager.updatePlayer(player, function(data)
-			response = QuestMath.claim(data, payload.questId, QuestConfig, os.time())
-		end)
-	end)
-	inFlight[userId] = nil
-	if not ok then
-		warn("[Quests] Claim rejected: " .. tostring(err))
-		return { ok = false, reason = "Unavailable" }
-	end
-	if not response or not response.ok then
-		return response or { ok = false, reason = "Unavailable" }
-	end
-	local snapshot = getSnapshot(player)
-	response.snapshot = snapshot
-	TeamService.notifyCurrencyChanged(player)
-	remotes.QuestChanged:FireClient(player, snapshot)
-	remotes.Notice:FireClient(player, {
-		code = "QuestReward",
-		message = string.format("Quest · %s: %s", response.name or payload.questId, response.rewardText),
-	})
-	task.spawn(DataManager.savePlayer, player)
-	return response
+  if not Remotes.validate(payload, Remotes.getDefinition("ClaimQuestReward")) then
+    return { ok = false, reason = "InvalidPayload" }
+  end
+  local userId = player.UserId
+  if inFlight[userId] then
+    return { ok = false, reason = "ClaimInFlight" }
+  end
+  inFlight[userId] = true
+  local response = nil
+  local ok, err = pcall(function()
+    DataManager.updatePlayer(player, function(data)
+      response = QuestMath.claim(data, payload.questId, QuestConfig, os.time())
+    end)
+  end)
+  inFlight[userId] = nil
+  if not ok then
+    warn("[Quests] Claim rejected: " .. tostring(err))
+    return { ok = false, reason = "Unavailable" }
+  end
+  if not response or not response.ok then
+    return response or { ok = false, reason = "Unavailable" }
+  end
+  local snapshot = getSnapshot(player)
+  response.snapshot = snapshot
+  TeamService.notifyCurrencyChanged(player)
+  remotes.QuestChanged:FireClient(player, snapshot)
+  remotes.Notice:FireClient(player, {
+    code = "QuestReward",
+    message = string.format("Quest · %s: %s", response.name or payload.questId, response.rewardText),
+  })
+  task.spawn(DataManager.savePlayer, player)
+  return response
 end
 
 function QuestService.init()
-	remotes.RequestQuests = Remotes.get("RequestQuests")
-	remotes.ClaimQuestReward = Remotes.get("ClaimQuestReward")
-	remotes.QuestChanged = Remotes.get("QuestChanged")
-	remotes.Notice = Remotes.get("Notice")
-	remotes.RequestQuests.OnServerInvoke = requestSnapshot
-	remotes.ClaimQuestReward.OnServerInvoke = claimReward
+  remotes.RequestQuests = Remotes.get("RequestQuests")
+  remotes.ClaimQuestReward = Remotes.get("ClaimQuestReward")
+  remotes.QuestChanged = Remotes.get("QuestChanged")
+  remotes.Notice = Remotes.get("Notice")
+  remotes.RequestQuests.OnServerInvoke = requestSnapshot
+  remotes.ClaimQuestReward.OnServerInvoke = claimReward
 end
 
 return QuestService
