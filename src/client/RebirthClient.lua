@@ -316,7 +316,7 @@ local function createInterface()
 		panel,
 		"ResetPane",
 		"WIRD ZURÜCKGESETZT",
-		"• Coins auf 0\n• Alle Pets, Varianten und Traits\n• Alle Equipment-Zuordnungen\n• Kanone auf Stufe 1, Auto-Feuer aus\n• 3 Common Eggs + Auto-Refill\n• Index-Fortschritt und Claims",
+		"• Coins auf 0\n• Alle Pets, Varianten, Traits und Trait-Items\n• Alle Equipment-Zuordnungen\n• Kanone auf Stufe 1, Auto-Feuer aus\n• 3 Common Eggs + Auto-Refill\n• Index-Fortschritt und Claims",
 		UDim2.new(0, 18, 0, 154),
 		Color3.fromRGB(248, 113, 113)
 	)
@@ -324,7 +324,7 @@ local function createInterface()
 		panel,
 		"KeepPane",
 		"BLEIBT ERHALTEN",
-		"• Freigeschaltete Pet-Sockel\n• Shards und Gems\n• Lebenslange Hatches und Tierrekord\n• Pity und Consumables\n• Server-Luck und Receipts\n• Starter-Pack, Pass-Daten und Monetarisierung\n• Entdeckte Pet-Index-Sammlung",
+		"• Freigeschaltete Pet-Sockel\n• Shards, Rarity-Shards und Gems\n• Lebenslange Hatches und Tierrekord\n• Pity und Consumables\n• Server-Luck und Receipts\n• Starter-Pack, Pass-Daten und Monetarisierung\n• Entdeckte Pet-Index-Sammlung",
 		UDim2.new(0.5, 6, 0, 154),
 		Color3.fromRGB(52, 211, 153)
 	)

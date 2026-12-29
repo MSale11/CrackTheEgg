@@ -2,7 +2,7 @@
 
 ## Owner-freigegebener Umfang
 
-Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhandene Spieldaten. Nach dem Owner-Feedback heißen die sichtbaren Buttons **BAG**, **INDEX**, **QUESTS** und **SHOP**, die Navigation ist schmaler und die ehemaligen Quest-Platzhalter sind durch ein echtes System ersetzt. Items und historische Rebirth-Sammlungs-Snapshots bleiben ausdrücklich deaktivierte Platzhalter. Die ToolToolbar und die Inventar-Bindung auf Taste 1 bleiben entfernt. Eier, Pets, Lootpols, Traits, Rarity, Rebirth-Werte und Monetarisierung werden nicht neu balanciert.
+Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhandene Spieldaten. Nach dem Owner-Feedback heißen die sichtbaren Buttons **BAG**, **INDEX**, **QUESTS** und **SHOP**, die Navigation ist schmaler und die ehemaligen Quest-Platzhalter sind durch ein echtes System ersetzt. **Items** zeigt jetzt echte Trait-Items, Gems und Rarity-Shards; historische Rebirth-Sammlungs-Snapshots bleiben ausdrücklich deaktivierte Platzhalter. Die ToolToolbar und die Inventar-Bindung auf Taste 1 bleiben entfernt.
 
 ## Layout
 
@@ -23,7 +23,7 @@ Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhanden
 | --- | --- |
 | Bag → Pets | Verwendet `RequestInventory`/`InventoryChanged` sowie die vorhandenen Equip-, Unequip-, Unlock- und Auto-Equip-Remotes. |
 | Bag → Eggs | Zeigt acht serverseitig aus `DataManager` abgeleitete Ei-Zeilen in Tier-Reihenfolge: `eggId`, `displayName`, `tier`, `count`, `submitted`. Der Tab verändert den eingereichten Egg nicht. |
-| Bag → Items | Sichtbar, aber deaktiviert; kein Item-Remote und keine erfundenen Gegenstände. |
+| Bag → Items | Aktiv; echte Trait-Item-Stapel, Gems und sechs Rarity-Shard-Bestände aus `RequestInventory`. |
 | Index → Pets | Zeigt die vorhandene persistente Pet-Sammlung, den aktuellen Rebirth-Fortschritt und die vorhandenen Meilensteine über `RequestPetIndex`. Claims bleiben serverseitig an die IndexWall-Nähe gebunden. |
 | Index → R1–R10 | Tabs schalten nach der jeweiligen Rebirth-Zahl frei. Freigeschaltete historische Tabs bleiben gekennzeichnete Platzhalter, weil keine früheren Sammlungs-Snapshots vorhanden sind. |
 | Quests → Daily/Weekly/Normal | Je drei echte Quests mit serverseitigem Fortschritt, Fortschrittsbalken, Belohnungstexten und Claim-Buttons. Daily resetet täglich um 00:00 UTC, Weekly montags um 00:00 UTC; Normal bleibt persistent. Details stehen in `docs/quests_v1.md`. |
@@ -56,13 +56,13 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 - `QuestClient` registriert `Quests` genau einmal über `MenuInputClient`; `HudShellClient` öffnet nur noch über diese Modulgrenze das Fenster.
 - `GameHudClient` requirt das optionale `PetIndexClient` nicht direkt. `init.client.lua` registriert den Index-Callback erst nach erfolgreicher `InitGuard`-Initialisierung.
 - Taste 1 ist frei; Hotkeys 2–5, D-pad-Weltaktionen, Kamera-/Maus-Snapshots, Turret-Sperren und Gamepad-Fokuslogik bleiben bestehen.
-- Deaktivierte Items und historische Index-Tabs besitzen keine Serveraufrufe. Echte Quests verwenden dagegen eigene validierte Remotes und das DataStore-Schema v4.
+- Echte Trait-Items und Rarity-Shards verwenden die validierten Pet-Item-/Recycling-Remotes und das DataStore-Schema v5. Historische Index-Tabs besitzen weiterhin keine Serveraufrufe. Echte Quests verwenden ihre eigenen validierten Remotes.
 
 ## Bewusst offen
 
 1. Visuelle Abnahme aller Fenster, Tabs, Icons, Kontraste und Viewport-Größen in Roblox Studio auf Desktop, Mobile und Gamepad, insbesondere der rechten Navigationsränder und des ortsunabhängigen SHOP-Fensters.
 2. Owner-Entscheidung und Save-Migration für echte historische Rebirth-Sammlungs-Snapshots.
-3. Eigener System-Sprint für Items einschließlich Server-Autorität.
+3. Eigene System-Sprints für historische Rebirth-Sammlungs-Snapshots und weitere Item-Arten; Trait-Items und Rarity-Shards sind bereits in [`pet_items_v1.md`](pet_items_v1.md) umgesetzt.
 4. Separate QA der bestehenden Diskrepanz zwischen Dokumentation und `CannonService.upgrade`.
 5. Echte DataStore-, Mehrspieler-, Performance- und Store-Tests sind durch die Linux-Sandbox nicht abgedeckt. Für Quests sind insbesondere v2 → v3, Rejoin, UTC-Reset und Doppelclaims zu prüfen.
 6. Die visuelle Abnahme der Turret-Ringe und 3× HatchConsoles sowie echte 1/2/4/8-Spieler-Läufe für Sitz, Absteigen, Kamera, Prompts, Sichtlinien, Schussbahnen und Performance bleiben offen.

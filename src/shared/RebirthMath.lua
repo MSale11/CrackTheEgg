@@ -79,6 +79,7 @@ function RebirthMath.applyRebirth(data, config, gameConfig, cycleInProgress)
 	data.rebirths = status.rebirths + 1
 	data.coins = 0
 	data.pets = {}
+	data.traitItems = {}
 	data.slots.unlocked = unlockedSlots
 	data.slots.equipped = {}
 	data.cannon = {

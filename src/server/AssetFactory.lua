@@ -737,9 +737,36 @@ function AssetFactory.createFusionStation()
 	signLabel.TextScaled = true
 	signLabel.TextWrapped = true
 	signLabel.TextColor3 = C.Gold
-	signLabel.Text = "FUSIONSLAB\n3 × NORMAL → SHINY  |  3 × SHINY → VOID"
+	signLabel.Text = "FUSIONSLAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY"
 	signLabel.Parent = signGui
 	anchor(model, "FusionStationAnchor", Vector3.new(0, 1.5, -11))
+	model.PrimaryPart = base
+	return model
+end
+
+function AssetFactory.createRecycleStation()
+	local model = Instance.new("Model")
+	model.Name = "RecycleStation"
+	model:SetAttribute("StationType", "Recycle")
+	local base = block(model, "RecycleStationBase", Vector3.new(14, 0.6, 10), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
+	block(model, "RecycleConsole", Vector3.new(7, 2.2, 1.8), Vector3.new(0, 1.7, -3.5), C.Blue, Enum.Material.Metal, 0, true)
+	block(model, "RecycleConsoleScreen", Vector3.new(6.1, 1.25, 0.18), Vector3.new(0, 2, -4.45), C.Cyan, Enum.Material.Neon)
+	cylinder(model, "RecycleCore", Vector3.new(2.4, 2.4, 2.4), CFrame.new(0, 2.1, 1.5) * CFrame.Angles(0, 0, math.pi / 2), C.Purple, Enum.Material.Neon, 0.2, false)
+	local sign = block(model, "RecycleSign", Vector3.new(10, 1.8, 0.35), Vector3.new(0, 4.6, -3.5), C.Navy, Enum.Material.Metal)
+	local signGui = Instance.new("SurfaceGui")
+	signGui.Name = "RecycleSignText"
+	signGui.Face = Enum.NormalId.Front
+	signGui.Parent = sign
+	local signLabel = Instance.new("TextLabel")
+	signLabel.BackgroundTransparency = 1
+	signLabel.Size = UDim2.new(1, 0, 1, 0)
+	signLabel.Font = Enum.Font.GothamBold
+	signLabel.TextScaled = true
+	signLabel.TextWrapped = true
+	signLabel.TextColor3 = C.Gold
+	signLabel.Text = "RECYCLE\nPETS → RARITY-SHARDS"
+	signLabel.Parent = signGui
+	anchor(model, "RecycleStationAnchor", Vector3.new(0, 1.5, -5))
 	model.PrimaryPart = base
 	return model
 end

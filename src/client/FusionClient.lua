@@ -7,9 +7,11 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EggTiers = require(Shared.EggTiers)
 local GameConfig = require(Shared.GameConfig)
 local FusionMath = require(Shared.FusionMath)
+local PetItemConfig = require(Shared.PetItemConfig)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local PetItemClient = require(script.Parent.PetItemClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
@@ -47,7 +49,6 @@ local reasonMessages = {
 	UnknownPet = "Mindestens ein Pet ist nicht mehr im Inventar",
 	MaxVariant = "Diese Variante ist für das Tier die höchste verfügbare Fusionsstufe",
 	MixedPets = "Alle Pets brauchen dieselbe Pet-ID und Variante",
-	MixedTraits = "Alle Pets brauchen denselben Trait (oder keinen)",
 	InvalidTrait = "Unbekannter Trait",
 	PetEquipped = "Lege ausgerüstete Pets zuerst im Inventar ab",
 	InvalidRarity = "Eine Pet-Seltenheit ist ungültig",
@@ -72,6 +73,20 @@ local function findPet(uid)
 		end
 	end
 	return nil
+end
+
+local function getSelectedTraitLabel()
+	local first = findPet(selectedUids[1])
+	if not first then
+		return "Keiner"
+	end
+	for _, uid in ipairs(selectedUids) do
+		local pet = findPet(uid)
+		if pet and pet.trait ~= first.trait then
+			return "Gemischt → Keiner"
+		end
+	end
+	return first.trait or "Keiner"
 end
 
 local function getAutoFillUids()
@@ -137,6 +152,7 @@ end
 local function updateSelectionSummary()
 	local required = getRequiredCount()
 	local first = findPet(selectedUids[1])
+	local traitLabel = getSelectedTraitLabel()
 	if first then
 		local variant = first.variant or "Base"
 		selectionLabel.Text = string.format(
@@ -146,10 +162,10 @@ local function updateSelectionSummary()
 			first.displayName or first.petId,
 			variant,
 			getNextVariant(first.petId, variant),
-			first.trait or "Keiner"
+			traitLabel
 		)
 	else
-		selectionLabel.Text = string.format("0/%d ausgewählt  |  Gleiche Pet-ID, Variante und Traits", required)
+		selectionLabel.Text = string.format("0/%d ausgewählt  |  Gleiche Pet-ID und Variante · Traits egal", required)
 	end
 	local ready = latestInventory ~= nil and #selectedUids == required and not fusionInFlight
 	fuseButton.Active = ready
@@ -208,9 +224,7 @@ local function selectPet(uid, onlyAdd)
 	else
 		local first = findPet(selectedUids[1])
 		local firstVariant = first and EggTiers.normalizeVariant(first.petId, first.variant) or "Base"
-		if first and first.trait ~= pet.trait then
-			setStatus(reasonMessages.MixedTraits)
-		elseif first and (first.petId ~= pet.petId or firstVariant ~= variant) then
+		if first and (first.petId ~= pet.petId or firstVariant ~= variant) then
 			setStatus(reasonMessages.MixedPets)
 		elseif #selectedUids >= getRequiredCount() then
 			setStatus(reasonMessages.InvalidCount)
@@ -262,16 +276,17 @@ local function renderPreview()
 	local nextVariant = getNextVariant(first.petId, variant)
 	local multiplier = getVariantMultiplier(nextVariant)
 	local highestTier = 0
-	local highestRarity = first.rarity or "Common"
-	local highestRank = 0
+	local lowestRarity = first.rarity or "Common"
+	local lowestRank = math.huge
+	local traitLabel = getSelectedTraitLabel()
 	for _, uid in ipairs(selectedUids) do
 		local pet = findPet(uid)
 		if pet then
 			highestTier = math.max(highestTier, tonumber(pet.tier) or 1)
 			local rank = EggTiers.getRarityRank(pet.rarity)
-			if rank > highestRank then
-				highestRank = rank
-				highestRarity = pet.rarity
+			if rank > 0 and rank < lowestRank then
+				lowestRank = rank
+				lowestRarity = pet.rarity
 			end
 		end
 	end
@@ -283,8 +298,8 @@ local function renderPreview()
 			multiplier,
 			missing,
 			highestTier,
-			highestRarity,
-			first.trait or "Keiner"
+			lowestRarity,
+			traitLabel
 		)
 		resultLabel.TextColor3 = Color3.fromRGB(39, 229, 242)
 	else
@@ -294,8 +309,8 @@ local function renderPreview()
 			multiplier,
 			first.displayName or first.petId,
 			highestTier,
-			highestRarity,
-			first.trait or "Keiner"
+			lowestRarity,
+			traitLabel
 		)
 		resultLabel.TextColor3 = Color3.fromRGB(247, 200, 67)
 	end
@@ -540,11 +555,12 @@ local function performAutoFill()
 		selectedLookup[uid] = true
 	end
 	local first = findPet(selectedUids[1])
+	local traitLabel = getSelectedTraitLabel()
 	setStatus(string.format(
 		"Auto-Auswahl: %s · %s · Trait: %s. Vorschau gefüllt; die Fusion ist noch nicht gestartet.",
 		first and (first.displayName or first.petId) or "Pets",
 		first and (first.variant or "Base") or "Base",
-		first and (first.trait or "Keiner") or "Keiner"
+		traitLabel
 	))
 	renderFusion()
 end
@@ -683,25 +699,51 @@ local function createInterface()
 		setOpen(false)
 	end)
 
+	for index, tab in ipairs(PetItemConfig.Tabs) do
+		local tabId = tab.Id
+		local tabButton = Instance.new("TextButton")
+		tabButton.Name = "Tab_" .. tabId
+		tabButton.Position = UDim2.new((index - 1) / #PetItemConfig.Tabs, if index == 1 then 18 else 0, 0, 48)
+		tabButton.Size = UDim2.new(1 / #PetItemConfig.Tabs, -24, 0, 34)
+		tabButton.BackgroundColor3 = if tabId == "Fusion" then Color3.fromRGB(124, 58, 237) else Color3.fromRGB(30, 41, 59)
+		tabButton.BorderSizePixel = 0
+		tabButton.Font = Enum.Font.GothamBold
+		tabButton.TextSize = 13
+		tabButton.TextScaled = true
+		tabButton.TextWrapped = true
+		tabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+		tabButton.Text = tab.Label
+		tabButton.Parent = panel
+		local tabCorner = Instance.new("UICorner")
+		tabCorner.CornerRadius = UDim.new(0, 8)
+		tabCorner.Parent = tabButton
+		tabButton.Activated:Connect(function()
+			if tabId ~= "Fusion" then
+				setOpen(false)
+				PetItemClient.setOpen(true, tabId)
+			end
+		end)
+	end
+
 	createTextLabel(
 		panel,
 		"Rules",
-		"3 × Base → Gold (×1.6)  |  3 × Gold → Diamond (×2.8)\n3 × Diamond → Rainbow (×5)  |  kostenlos  |  Snail max. Diamond",
-		UDim2.new(0, 18, 0, 48),
+		"Base → Gold ×1.6  |  Gold → Diamond ×2.8  |  Diamond → Rainbow ×5\nJe 3 Pets · niedrigste Rarity · Trait nur wenn alle gleich · Snail max. Diamond",
+		UDim2.new(0, 18, 0, 90),
 		UDim2.new(1, -36, 0, 38),
 		12,
 		Enum.Font.GothamBold,
 		Color3.fromRGB(247, 200, 67)
 	)
-	statusLabel = createTextLabel(panel, "Status", "Wähle drei Pets.", UDim2.new(0, 18, 0, 90), UDim2.new(1, -36, 0, 34), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
-	selectionLabel = createTextLabel(panel, "Selection", "0/3 ausgewählt", UDim2.new(0, 18, 0, 126), UDim2.new(1, -36, 0, 28), 15, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
+	statusLabel = createTextLabel(panel, "Status", "Wähle drei Pets.", UDim2.new(0, 18, 0, 132), UDim2.new(1, -36, 0, 34), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
+	selectionLabel = createTextLabel(panel, "Selection", "0/3 ausgewählt", UDim2.new(0, 18, 0, 168), UDim2.new(1, -36, 0, 28), 15, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
 
 	previewSlots = {}
 	previewSlotLabels = {}
 	local inventoryPane = Instance.new("Frame")
 	inventoryPane.Name = "InventoryPane"
-	inventoryPane.Position = UDim2.new(0, 18, 0, 162)
-	inventoryPane.Size = UDim2.new(0.48, -24, 1, -298)
+	inventoryPane.Position = UDim2.new(0, 18, 0, 204)
+	inventoryPane.Size = UDim2.new(0.48, -24, 1, -340)
 	inventoryPane.BackgroundTransparency = 1
 	inventoryPane.BorderSizePixel = 0
 	inventoryPane.Parent = panel
@@ -735,8 +777,8 @@ local function createInterface()
 
 	dropZone = Instance.new("Frame")
 	dropZone.Name = "FusionDropZone"
-	dropZone.Position = UDim2.new(0.52, 6, 0, 162)
-	dropZone.Size = UDim2.new(0.48, -24, 1, -298)
+	dropZone.Position = UDim2.new(0.52, 6, 0, 204)
+	dropZone.Size = UDim2.new(0.48, -24, 1, -340)
 	dropZone.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
 	dropZone.BackgroundTransparency = 0.05
 	dropZone.BorderSizePixel = 0
@@ -900,7 +942,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"3 / X / Esc / B: schließen · Auto-Auswahl oder ziehen/klicken · höchstes Tier und höchste Seltenheit.",
+		"3 / X / Esc / B: schließen · höchstes Tier · niedrigste Rarity · Trait nur bei Übereinstimmung.",
 		UDim2.new(0, 18, 1, -12),
 		UDim2.new(1, -36, 0, 22),
 		11,

@@ -6,16 +6,15 @@ Dieses Dokument ergänzt `docs/GDD.md` um die für CH-022 ausdrücklich freigege
 
 - Jeder berechtigte Hatch-Roll hat serverseitig **10 % Chance** auf genau einen Trait.
 - Bei einem erfolgreichen Wurf wird gleichverteilt einer der fünf Traits gewählt: **Splitter, Shatter, Volt, Greed, Overclock** (jeweils 2 % Gesamtchance pro Hatch).
-- Ein Pet besitzt höchstens einen Trait. Das optionale Feld `pets[].trait` ist ein String oder fehlt bei keinem Trait; die Trait-Erweiterung erforderte zunächst Schema v2, das aktuelle Schema ist durch Quests **v3**, und ältere Pets bleiben durch die v1→v2→v3-Migration gültig.
+- Ein Pet besitzt höchstens einen Trait. Das optionale Feld `pets[].trait` ist ein String oder fehlt bei keinem Trait; das aktuelle Schema ist **v5**. `traitItems` speichert zusätzlich abgezogene Traits als stapelbare Items und ältere Pets bleiben durch die additive Migration gültig.
 - Hatch-Roll, Reward und Speicherung erfolgen ausschließlich auf dem Server. Auch Offline-Rewards in `pendingRewards` übernehmen das Feld.
-- Es gibt in diesem Slice keinen Trait-Kauf, kein gezieltes Rollen und keine separate Entfernungsfunktion.
+- Es gibt keinen Trait-Kauf und kein gezieltes Rollen. Im Fusionslab kann ein vorhandener Trait für 25 Gems als Item abgezogen und für 40 Gems plus Item an ein anderes Pet ohne Trait angelegt werden; Details stehen in [`pet_items_v1.md`](pet_items_v1.md).
 
 ## Fusion
 
-- Alle drei Eingangspets brauchen **denselben Trait**. Drei Pets ohne Trait dürfen fusionieren; ein Mix aus „kein Trait“ und einem beliebigen Trait wird abgelehnt.
-- Unterschiedliche Traits werden mit `MixedTraits`, ein unbekannter gespeicherter Trait mit `InvalidTrait` abgelehnt.
-- Das Ergebnis erbt den gemeinsamen Trait. Bei drei Pets ohne Trait bleibt das Feld weiterhin leer.
-- Die Prüfung läuft innerhalb von `DataManager.updatePlayer` erneut, bevor die Eingangspets verbraucht werden. Der Client darf nur eine Vorschau anzeigen und ist nicht autoritär.
+- Unterschiedliche Traits blockieren die Fusion nicht mehr. Drei Pets ohne Trait sind ebenfalls kompatibel; ein unbekannter gespeicherter Trait wird mit `InvalidTrait` abgelehnt.
+- Das Ergebnis erbt den Trait nur, wenn alle drei Eingangspets denselben Wert einschließlich „kein Trait“ besitzen. Bei gemischten Traits bleibt das Ergebnis ohne Trait; die Rarity des Ergebnisses ist die niedrigste Input-Rarity.
+- Die Auto-Auswahl gruppiert nicht mehr nach Trait. Die Prüfung läuft innerhalb von `DataManager.updatePlayer` erneut, bevor die Eingangspets verbraucht werden. Der Client darf nur eine Vorschau anzeigen und ist nicht autoritär.
 
 ## Werte und Stacking
 

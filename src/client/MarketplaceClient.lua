@@ -490,7 +490,19 @@ local function createTabButton(parent, tab, text, position)
 	stroke.Parent = button
 	tabButtons[tab] = button
 	button.Activated:Connect(function()
-		setActiveTab(tab)
+		if tab == "Recycle" then
+			local ok, PetItemClient = pcall(function()
+				return require(script.Parent.PetItemClient)
+			end)
+			if ok then
+				setOpen(false)
+				PetItemClient.setRecycleOpen(true)
+			else
+				setStatus("Recycling ist vorübergehend nicht verfügbar")
+			end
+		else
+			setActiveTab(tab)
+		end
 	end)
 	return button
 end

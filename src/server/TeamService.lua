@@ -12,6 +12,7 @@ local InventoryMath = require(Shared.InventoryMath)
 local FormationMath = require(Shared.FormationMath)
 local StationLayoutMath = require(Shared.StationLayoutMath)
 local TraitConfig = require(Shared.TraitConfig)
+local PetItemMath = require(Shared.PetItemMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local AssetFactory = require(script.Parent.AssetFactory)
@@ -159,6 +160,40 @@ end
 function TeamService.getFusionPrompt()
 	local fusionStation = ensureFusionStation()
 	return fusionStation:FindFirstChild("FusionPrompt", true)
+end
+
+local function ensureRecycleStation()
+	local root = ensureWorld()
+	local recycleStation = root:FindFirstChild("RecycleStation")
+	if not recycleStation then
+		recycleStation = AssetFactory.createRecycleStation()
+		local position = GameConfig.RecycleStation.Position
+		local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
+		recycleStation.Parent = root
+		recycleStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+	end
+	ensurePrimaryPart(recycleStation, "RecycleStationBase")
+	local recyclePrompt = recycleStation:FindFirstChild("RecyclePrompt", true)
+	if not recyclePrompt then
+		recyclePrompt = Instance.new("ProximityPrompt")
+		recyclePrompt.Name = "RecyclePrompt"
+		recyclePrompt.ActionText = "Recycling öffnen"
+		recyclePrompt.ObjectText = "Pets in Rarity-Shards umwandeln"
+		recyclePrompt.KeyboardKeyCode = Enum.KeyCode.E
+		recyclePrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		recyclePrompt.ClickablePrompt = true
+		recyclePrompt.HoldDuration = 0
+		recyclePrompt.MaxActivationDistance = GameConfig.RecycleStation.PromptDistance
+		recyclePrompt.RequiresLineOfSight = false
+		recyclePrompt.Enabled = true
+		recyclePrompt.Parent = recycleStation:FindFirstChild("RecycleConsole", true) or recycleStation.PrimaryPart
+	end
+	return recycleStation
+end
+
+function TeamService.getRecyclePrompt()
+	local recycleStation = ensureRecycleStation()
+	return recycleStation:FindFirstChild("RecyclePrompt", true)
 end
 
 local function ensureRebirthStation()
@@ -333,6 +368,8 @@ local function getInventorySnapshot(player)
 		coins = data.coins,
 		shards = data.shards,
 		gems = data.gems,
+		traitItems = PetItemMath.getTraitItemSnapshot(data, TraitConfig),
+		rarityShards = data.rarityShards,
 		eggs = InventoryMath.getEggSnapshot(data, EggTiers, GameConfig.Coop.MaxTier),
 		totalHatches = data.totalHatches,
 		rebirths = data.rebirths,

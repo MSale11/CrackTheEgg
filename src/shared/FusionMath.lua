@@ -97,14 +97,15 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 		end
 	end
 	local highestTier = 0
-	local highestRarityRank = 0
+	local lowestRarityRank = math.huge
 	local resultRarity = first.rarity or "Common"
+	local traitsMatch = true
 	for _, pet in ipairs(selected) do
 		if pet.trait ~= nil and not traitDefinitions.Traits[pet.trait] then
 			return failure("InvalidTrait")
 		end
 		if pet.trait ~= trait then
-			return failure("MixedTraits")
+			traitsMatch = false
 		end
 		if pet.petId ~= petId or definitions.normalizeVariant(pet.petId, pet.variant) ~= variant then
 			return failure("MixedPets")
@@ -119,8 +120,8 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 		if rank <= 0 then
 			return failure("InvalidRarity")
 		end
-		if rank > highestRarityRank then
-			highestRarityRank = rank
+		if rank < lowestRarityRank then
+			lowestRarityRank = rank
 			resultRarity = rarity
 		end
 	end
@@ -133,7 +134,7 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 			rarity = resultRarity,
 			tier = highestTier,
 			variant = nextVariant,
-			trait = trait,
+			trait = if traitsMatch then trait else nil,
 			acquiredAt = now,
 		},
 	}
@@ -170,7 +171,7 @@ function FusionMath.findAutoFillUids(pets, definitions, config, traitDefinitions
 			local required = FusionMath.getRequiredCount(config, variant)
 			local rarity = pet.rarity or "Common"
 			if required and definitions.getNextVariant(pet.petId, variant) and rarityRank(definitions, rarity) > 0 and isValidAutoFillTrait(traitDefinitions, pet.trait) then
-				local traitKey = pet.trait or ""
+				local traitKey = ""
 				local petGroups = groups[pet.petId]
 				if not petGroups then
 					petGroups = {}

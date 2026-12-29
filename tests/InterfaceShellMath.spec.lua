@@ -9,11 +9,11 @@ end
 function InterfaceShellMathSpec.run(InterfaceShellMath)
 	local tests = {}
 
-	function tests.backpackContainsTwoRealTabsAndOneDisabledPlaceholder()
+	function tests.backpackContainsThreeRealTabs()
 		assertEqual(#InterfaceShellMath.BackpackTabs, 3)
 		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Pets"), true)
 		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Eggs"), true)
-		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Items"), false)
+		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Items"), true)
 		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Unknown"), false)
 	end
 
@@ -50,13 +50,15 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		assertEqual(InterfaceShellMath.getNavigationWidth(math.huge), 140)
 	end
 
-	function tests.marketplaceContainsOnlyUpgradeTabs()
+	function tests.marketplaceContainsUpgradeAndRecycleTabs()
 		local tabs = InterfaceShellMath.MarketplaceTabs
-		assertEqual(#tabs, 2)
+		assertEqual(#tabs, 3)
 		assertEqual(tabs[1].Id, "Turret")
 		assertEqual(tabs[1].Label, "TURRET")
 		assertEqual(tabs[2].Id, "PetSlots")
 		assertEqual(tabs[2].Label, "PET-SOCKEL")
+		assertEqual(tabs[3].Id, "Recycle")
+		assertEqual(tabs[3].Label, "RECYCLE")
 		for _, tab in ipairs(tabs) do
 			assert(tab.Id ~= "Offers")
 			assert(tab.Label ~= "ROBUX & PASSES")

@@ -2,7 +2,7 @@ local InterfaceShellMath = {
 	BackpackTabs = {
 		{ Id = "Pets", Label = "PETS", Enabled = true },
 		{ Id = "Eggs", Label = "EGGS", Enabled = true },
-		{ Id = "Items", Label = "ITEMS · BALD", Enabled = false },
+		{ Id = "Items", Label = "ITEMS", Enabled = true },
 	},
 	QuestTabs = {
 		{ Id = "Daily", Label = "DAILY", Enabled = true },
@@ -12,6 +12,7 @@ local InterfaceShellMath = {
 	MarketplaceTabs = {
 		{ Id = "Turret", Label = "TURRET" },
 		{ Id = "PetSlots", Label = "PET-SOCKEL" },
+		{ Id = "Recycle", Label = "RECYCLE" },
 	},
 	Navigation = {
 		Width = 140,

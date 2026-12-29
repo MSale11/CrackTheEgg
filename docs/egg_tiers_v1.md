@@ -29,9 +29,9 @@ Alle exportierten Eier haben nahezu dieselbe native Größe von rund **2,56 × 3
 
 `BasicEgg` bleibt der technische Starter- und Free-Fallback und zeigt jetzt **Commun** an. Der effektive Co-op-Tier bestimmt Lootpool, `boss.eggId`, Boss-Optik und HUD-Namen.
 
-## Egg- und Varianten-Migration im DataStore v4
+## Egg- und Varianten-Migration (v4, aktuell v5)
 
-Die persistenten Egg-IDs bleiben unverändert. `GameConfig.Version` ist jetzt **4**; `DataManager` ruft `EggTiers.migrateSaveData`, `EggTiers.migratePetVariants` und anschließend die additiven PetIndex-/Quest-Migrationen beim Laden auf:
+Die persistenten Egg-IDs bleiben unverändert. `GameConfig.Version` ist jetzt **5**; `DataManager` ruft `EggTiers.migrateSaveData`, `EggTiers.migratePetVariants`, `PetItemMath.ensureData` und anschließend die additiven PetIndex-/Quest-Migrationen beim Laden auf:
 
 | Alter ID | Stabile aktuelle ID | Angezeigter Name |
 | --- | --- | --- |
@@ -80,6 +80,6 @@ Die native Größe wird für die Sockel normalisiert, damit kleine und große Ar
 
 ## Verifikation und offene Abnahme
 
-`tests/EggTiers.spec.lua` prüft die acht echten Ei-Zuordnungen, Layer-Summen, HP-/Reward-Werte, Migration, Legacy-Bestand und die aus `ShellHeight` abgeleitete Boss-Mitte. `tests/AnimalCatalog.spec.lua` prüft 42 Arten, disjunkte Lootpols, Größenreihenfolge, Stats, reale/prozedurale Varianten, VFX-Summen, Asset-Referenzen und Inventar-/Pending-Migration. `tests/FusionMath.spec.lua` deckt die Kette bis Rainbow und tierabhängige Maxima ab; `tests/PetAnimationMath.spec.lua` die prozedurale Idle-Bewegung. Aktuell bestehen **195 Standalone-Tests**. Der Kandidat kompiliert **105 Luau-Dateien**, besteht den gezielten Shared-Analyzer und löst **372 Requires** ohne fehlende Ziele auf. Bestätigt werden acht Eier, 42 Arten, 161 schlanke Original-Animal-Templates, 771 ParticleEmitter, 117 PointLights und disjunkte Pools `5/5/5/5/5/5/5/7`. Der Generator ist byte-reproduzierbar; der Rojo-Build ist mit **7.814.627 Bytes** erfolgreich.
+`tests/EggTiers.spec.lua` prüft die acht echten Ei-Zuordnungen, Layer-Summen, HP-/Reward-Werte, Migration, Legacy-Bestand und die aus `ShellHeight` abgeleitete Boss-Mitte. `tests/AnimalCatalog.spec.lua` prüft 42 Arten, disjunkte Lootpols, Größenreihenfolge, Stats, reale/prozedurale Varianten, VFX-Summen, Asset-Referenzen und Inventar-/Pending-Migration. `tests/FusionMath.spec.lua` deckt die Kette bis Rainbow und tierabhängige Maxima ab; `tests/PetAnimationMath.spec.lua` die prozedurale Idle-Bewegung. Aktuell bestehen **205 Standalone-Tests**. Der Kandidat kompiliert **111 Luau-Dateien**, besteht den gezielten Shared-Analyzer und löst **410 Requires** ohne fehlende Ziele auf. Bestätigt werden acht Eier, 42 Arten, 161 schlanke Original-Animal-Templates, 771 ParticleEmitter, 117 PointLights und disjunkte Pools `5/5/5/5/5/5/5/7`. Der Generator ist byte-reproduzierbar; der Rojo-Build ist mit **7.873.750 Bytes** erfolgreich.
 
-Offen bleiben das Öffnen und die Sichtprüfung aller Eier, Tierarten, Varianten und VFX in Roblox Studio, echte DataStore-v4-Migration/Rejoin, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern. Echte Pack-Animation-Tracks sind im Export nicht vorhanden; nur die dokumentierte prozedurale Idle-Bewegung ist integriert.
+Offen bleiben das Öffnen und die Sichtprüfung aller Eier, Tierarten, Varianten und VFX in Roblox Studio, echte DataStore-v4→v5-Migration/Rejoin, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern. Echte Pack-Animation-Tracks sind im Export nicht vorhanden; nur die dokumentierte prozedurale Idle-Bewegung ist integriert.

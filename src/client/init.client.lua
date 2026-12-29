@@ -22,8 +22,17 @@ MarketplaceClient.init()
 GameHudClient.init()
 SliceDebugClient.init()
 
+InitGuard.runOptional("PetItemClient", function()
+	local PetItemClient = require(script.PetItemClient)
+	PetItemClient.init()
+end, warn)
+
 InitGuard.runOptional("FusionClient", function()
 	local FusionClient = require(script.FusionClient)
+	local PetItemClient = require(script.PetItemClient)
+	PetItemClient.setFusionHandler(function()
+		FusionClient.setOpen(true)
+	end)
 	FusionClient.init()
 end, warn)
 

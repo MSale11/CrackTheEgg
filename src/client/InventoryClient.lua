@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local InterfaceShellMath = require(Shared.InterfaceShellMath)
 local PetCombatMath = require(Shared.PetCombatMath)
+local PetItemConfig = require(Shared.PetItemConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
@@ -393,19 +394,60 @@ local function renderInventoryContent()
 		renderEggContent()
 		return
 	end
-	if activeTab ~= "Pets" then
-		summaryLabel.Text = "ITEMS · DEAKTIVIERT"
+	if activeTab == "Items" then
 		autoEquipButton.Visible = false
 		unlockButton.Visible = false
-		local placeholder = Instance.new("TextLabel")
-		placeholder.Size = UDim2.new(1, -8, 0, 72)
-		placeholder.BackgroundTransparency = 1
-		placeholder.Font = Enum.Font.GothamBold
-		placeholder.TextSize = 15
-		placeholder.TextColor3 = UIStyleClient.Colors.Muted
-		placeholder.Text = "Items sind in dieser UI-Shell noch nicht implementiert. Es werden keine Gegenstände oder Funktionen vorgetäuscht."
-		placeholder.TextWrapped = true
-		placeholder.Parent = list
+		if not latestInventory then
+			summaryLabel.Text = "ITEMS · WIRD GELADEN"
+			return
+		end
+		local items = latestInventory.traitItems or {}
+		summaryLabel.Text = string.format("%d Trait-Item-Stapel · Rarity-Shards und Gems", #items)
+		if #items == 0 then
+			local empty = Instance.new("TextLabel")
+			empty.Size = UDim2.new(1, -8, 0, 52)
+			empty.BackgroundTransparency = 1
+			empty.Font = Enum.Font.Gotham
+			empty.TextSize = 15
+			empty.TextColor3 = UIStyleClient.Colors.Muted
+			empty.Text = "Noch keine Trait-Items. Ziehe einen Trait im Fusionslab von einem Pet ab."
+			empty.TextWrapped = true
+			empty.Parent = list
+		end
+		for index, item in ipairs(items) do
+			local row = Instance.new("TextLabel")
+			row.Name = "TraitItem_" .. item.traitId
+			row.Size = UDim2.new(1, -8, 0, 68)
+			row.BackgroundTransparency = 1
+			row.Font = Enum.Font.GothamBold
+			row.TextSize = 14
+			row.TextColor3 = UIStyleClient.Colors.Text
+			row.TextXAlignment = Enum.TextXAlignment.Left
+			row.TextYAlignment = Enum.TextYAlignment.Top
+			row.TextWrapped = true
+			row.Text = string.format("%s ×%d\n%s", item.displayName, item.count, item.description)
+			row.LayoutOrder = index
+			row.Parent = list
+		end
+		local shardRow = Instance.new("TextLabel")
+		shardRow.Name = "RarityShards"
+		shardRow.Size = UDim2.new(1, -8, 0, 92)
+		shardRow.BackgroundTransparency = 1
+		shardRow.Font = Enum.Font.GothamBold
+		shardRow.TextSize = 14
+		shardRow.TextColor3 = UIStyleClient.Colors.Gold
+		shardRow.TextWrapped = true
+		shardRow.TextYAlignment = Enum.TextYAlignment.Top
+		local parts = { string.format("Gems: %d", tonumber(latestInventory.gems) or 0) }
+		for _, rarity in ipairs(PetItemConfig.RarityOrder) do
+			table.insert(parts, string.format("%s: %d", rarity, tonumber((latestInventory.rarityShards or {})[rarity]) or 0))
+		end
+		shardRow.Text = table.concat(parts, " · ")
+		shardRow.LayoutOrder = #items + 1
+		shardRow.Parent = list
+		return
+	end
+	if activeTab ~= "Pets" then
 		return
 	end
 	local inventory = latestInventory
@@ -492,6 +534,8 @@ local function setActiveTab(tabId)
 	list.CanvasPosition = Vector2.zero
 	if tabId == "Eggs" then
 		setStatus("Echte Ei-Bestände aus RequestInventory · dieser Tab verändert den eingereichten Egg nicht.")
+	elseif tabId == "Items" then
+		setStatus("Trait-Items aus dem Fusionslab · Rarity-Shards aus Recycling und Gems.")
 	else
 		setStatus("Wähle ein Pet zum Ausrüsten oder ein ausgerüstetes Pet zum Ablegen.")
 	end
@@ -781,7 +825,7 @@ local function createInterface()
 	footer.TextSize = 12
 	footer.TextColor3 = Color3.fromRGB(148, 163, 184)
 	footer.TextXAlignment = Enum.TextXAlignment.Left
-	footer.Text = "I/Esc: schließen · Pets + Eier: echte Bestände · Items: bald · Auto-Equip: DPS + Element-Bonus."
+	footer.Text = "I/Esc: schließen · Pets + Eier + Trait-Items: echte Bestände · Auto-Equip: DPS + Element-Bonus."
 	footer.Parent = panel
 	UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end

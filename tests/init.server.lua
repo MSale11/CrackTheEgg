@@ -16,6 +16,8 @@ local TurretMath = require(Shared.TurretMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local PetAnimationMath = require(Shared.PetAnimationMath)
 local FusionMath = require(Shared.FusionMath)
+local PetItemConfig = require(Shared.PetItemConfig)
+local PetItemMath = require(Shared.PetItemMath)
 local InitGuard = require(Shared.InitGuard)
 local TraitConfig = require(Shared.TraitConfig)
 local TraitMath = require(Shared.TraitMath)
@@ -51,6 +53,7 @@ local TurretMathSpec = require(script:WaitForChild("TurretMath.spec"))
 local PetCombatMathSpec = require(script:WaitForChild("PetCombatMath.spec"))
 local PetAnimationMathSpec = require(script:WaitForChild("PetAnimationMath.spec"))
 local FusionMathSpec = require(script:WaitForChild("FusionMath.spec"))
+local PetItemMathSpec = require(script:WaitForChild("PetItemMath.spec"))
 local InitGuardSpec = require(script:WaitForChild("InitGuard.spec"))
 local TraitMathSpec = require(script:WaitForChild("TraitMath.spec"))
 local MenuInputMathSpec = require(script:WaitForChild("MenuInputMath.spec"))
@@ -80,6 +83,7 @@ local suites = {
 	{ name = "PetCombatMath", tests = PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath) },
 	{ name = "PetAnimationMath", tests = PetAnimationMathSpec.run(PetAnimationMath, GameConfig) },
 	{ name = "FusionMath", tests = FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig) },
+	{ name = "PetItemMath", tests = PetItemMathSpec.run(PetItemMath, PetItemConfig, EggTiers, TraitConfig) },
 	{ name = "InitGuard", tests = InitGuardSpec.run(InitGuard) },
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
 	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },

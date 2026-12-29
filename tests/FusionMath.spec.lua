@@ -57,7 +57,7 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		return evaluation
 	end
 
-	function tests.baseToGoldUsesBestInputStatsAndPreservesEquipment()
+	function tests.baseToGoldUsesLowestRarityAndPreservesEquipment()
 		local other = makePet("other", "EmberPup", "Diamond", 5, "Mythic")
 		local data = makeData({
 			makePet("c", "StarterPup", "Base", 1, "Common"),
@@ -69,7 +69,7 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		assertEqual(evaluation.ok, true)
 		assertEqual(evaluation.result.variant, "Gold")
 		assertEqual(evaluation.result.tier, 3)
-		assertEqual(evaluation.result.rarity, "Epic")
+		assertEqual(evaluation.result.rarity, "Common")
 		assertEqual(evaluation.result.petId, "StarterPup")
 		assertEqual(evaluation.result.uid, "result")
 		assertEqual(evaluation.result.acquiredAt, 100)
@@ -207,21 +207,24 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		assertEqual(data.pets[1].trait, "Volt")
 	end
 
-	function tests.fusionRejectsMixedAndInvalidTraits()
+	function tests.fusionAllowsMixedTraitsButOnlyInheritsUnanimousTrait()
 		local mixed = makeData({
-			makePet("a", "StarterPup", "Base", 1, "Common", "Volt"),
-			makePet("b", "StarterPup", "Base", 1, "Common", "Volt"),
-			makePet("c", "StarterPup", "Base", 1, "Common", "Greed"),
+			makePet("a", "StarterPup", "Base", 1, "Rare", "Volt"),
+			makePet("b", "StarterPup", "Base", 1, "Epic", "Volt"),
+			makePet("c", "StarterPup", "Base", 1, "Legendary", "Greed"),
 		})
 		local mixedResult = evaluate(mixed, { "a", "b", "c" })
-		assertEqual(mixedResult.ok, false)
-		assertEqual(mixedResult.reason, "MixedTraits")
+		assertEqual(mixedResult.ok, true)
+		assertEqual(mixedResult.result.trait, nil)
+		assertEqual(mixedResult.result.rarity, "Rare")
 		local mixedEmpty = makeData({
 			makePet("a", "StarterPup", "Base"),
 			makePet("b", "StarterPup", "Base"),
 			makePet("c", "StarterPup", "Base", 1, "Common", "Volt"),
 		})
-		assertEqual(evaluate(mixedEmpty, { "a", "b", "c" }).reason, "MixedTraits")
+		local emptyResult = evaluate(mixedEmpty, { "a", "b", "c" })
+		assertEqual(emptyResult.ok, true)
+		assertEqual(emptyResult.result.trait, nil)
 		local invalid = makeData({
 			makePet("a", "StarterPup", "Base", 1, "Common", "NotATrait"),
 			makePet("b", "StarterPup", "Base", 1, "Common", "NotATrait"),
@@ -273,13 +276,16 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		assertEqual(evaluation.result.trait, "Volt")
 	end
 
-	function tests.autoFillReturnsNilWithoutCompatibleGroup()
+	function tests.autoFillAllowsMixedTraitsButRejectsOtherMismatches()
 		local mixedTraits = {
 			makePet("a", "StarterPup", "Base", 1, "Common", "Volt"),
 			makePet("b", "StarterPup", "Base", 1, "Common", "Volt"),
 			makePet("c", "StarterPup", "Base", 1, "Common", "Greed"),
 		}
-		assertEqual(findAutoFill(mixedTraits), nil)
+		local mixedUids = findAutoFill(mixedTraits)
+		assertEqual(#mixedUids, 3)
+		local mixedEvaluation = assertAutoFillAccepted(mixedTraits, mixedUids)
+		assertEqual(mixedEvaluation.result.trait, nil)
 		local mixedVariants = {
 			makePet("a", "EmberPup", "Base"),
 			makePet("b", "EmberPup", "Base"),

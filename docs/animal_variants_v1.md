@@ -11,13 +11,13 @@ Status: **Base → Gold → Diamond → Rainbow ist implementiert**. Die Optik f
 | Diamond | 3 × Diamond | Rainbow | ×5.0 |
 | Rainbow | — | Maximum | ×5.0 |
 
-Base selbst hat den Multiplikator ×1. Wie bisher werden drei nicht ausgerüstete Pets mit gleicher `petId`, Variante und Trait verbraucht; „kein Trait“ ist kompatibel. Die Fusion bleibt kostenlos und wird innerhalb `DataManager.updatePlayer` serverseitig erneut geprüft. Das Ergebnis erbt das höchste Tier, die höchste Rarity und den gemeinsamen Trait, erhält eine neue Server-UID und `acquiredAt` und bleibt unausgerüstet. Die Auto-Auswahl verwendet exakt dieselben Verfügbarkeitsregeln und bietet an Variantenmaxima keine unmögliche Gruppe an.
+Base selbst hat den Multiplikator ×1. Es werden drei nicht ausgerüstete Pets mit gleicher `petId` und Variante verbraucht; unterschiedliche Traits blockieren die Fusion nicht mehr. Die Fusion bleibt kostenlos und wird innerhalb `DataManager.updatePlayer` serverseitig erneut geprüft. Das Ergebnis erbt das höchste Tier und die **niedrigste Input-Rarity**. Den Trait erbt es nur, wenn alle drei Pets denselben Wert einschließlich „kein Trait“ besitzen; bei gemischten Traits bleibt es ohne Trait. Es erhält eine neue Server-UID und `acquiredAt` und bleibt unausgerüstet. Die Auto-Auswahl gruppiert nicht mehr nach Trait, verwendet sonst exakt dieselben Verfügbarkeitsregeln und bietet an Variantenmaxima keine unmögliche Gruppe an. Trait-Items, Rarity-Upgrades und Recycling sind in [`pet_items_v1.md`](pet_items_v1.md) dokumentiert.
 
 **Snail** besitzt real nur Base/Gold/Diamond. Diamond ist daher ihr Maximum; ein gespeicherter oder angefragter Rainbow-Wert wird auf Diamond normalisiert und nicht fusioniert. **Hamster und Crab** besitzen im Export nur Diamond. Für sie sind Base/Gold/Rainbow zusätzlich als vollständige spielbare Progressionskette freigegeben, aber ausdrücklich als prozedurale Varianten gekennzeichnet.
 
-## DataStore v4 und Migration
+## DataStore-Migration (v4, aktuell v5)
 
-`GameConfig.Version` ist jetzt **4**. `EggTiers.migratePetVariants` migriert Inventar-Pets und `pendingRewards` idempotent:
+`GameConfig.Version` ist jetzt **5**. Die Variantenmigration wurde in **v4** eingeführt; v5 ergänzt additiv `traitItems` und `rarityShards`. `EggTiers.migratePetVariants` migriert Inventar-Pets und `pendingRewards` idempotent:
 
 | Alter Wert | Neuer Wert |
 | --- | --- |
@@ -26,7 +26,7 @@ Base selbst hat den Multiplikator ×1. Wie bisher werden drei nicht ausgerüstet
 | Void | Diamond |
 | fehlend/unbekannt | Base; Snail Rainbow wird zusätzlich auf Diamond gecappt |
 
-Neue Hatches und das StarterPet starten mit **Base**. `DataManager.loadPlayer` fügt Offline-Rewards erst nach dem ersten `migrateData`-Aufruf in `pendingRewards` ein; deshalb läuft die Variantenmigration nach diesem Einfügen ein zweites Mal. Dadurch werden alte Offline-/Pending-Rewards nicht mit einem Legacy-Wert ausgegeben. Rarity, Tier, Trait, UID und übrige Save-Felder bleiben erhalten. Die echte Produktivmigration v3 → v4 und Rejoin bleiben eine offene DataStore-Abnahme.
+Neue Hatches und das StarterPet starten mit **Base**. `DataManager.loadPlayer` fügt Offline-Rewards erst nach dem ersten `migrateData`-Aufruf in `pendingRewards` ein; deshalb läuft die Variantenmigration nach diesem Einfügen ein zweites Mal. Dadurch werden alte Offline-/Pending-Rewards nicht mit einem Legacy-Wert ausgegeben. Rarity, Tier, Trait, UID und übrige Save-Felder bleiben erhalten. Die echte Produktivmigration v3 → v4 sowie die additive v4 → v5-Migration und Rejoin bleiben eine offene DataStore-Abnahme.
 
 ## Original-Templates und Effekte
 
@@ -63,6 +63,6 @@ Der Export enthält **0 Animation-Instanzen/Tracks und 0 Pack-Skripte**, trotz 1
 
 ## Verifikation und offene Abnahme
 
-`tests/AnimalCatalog.spec.lua` prüft Katalog/Lootpols, Variantenunabhängigkeit von Rarity, reale und prozedurale Verfügbarkeit, vollständige Asset-Referenzen, 161/771/692/117-VFX-Summen und die idempotente Inventar-/Pending-Migration. `tests/FusionMath.spec.lua` prüft die komplette Kette bis Rainbow, Rainbow-Maximum, Snail-Diamond-Cap und Auto-Auswahl. `tests/PetCombatMath.spec.lua` prüft ×1/×1.6/×2.8/×5 unabhängig von der Rarity. `tests/PetAnimationMath.spec.lua` prüft deterministische Phase, Amplituden und Disable-Verhalten.
+`tests/AnimalCatalog.spec.lua` prüft Katalog/Lootpols, Variantenunabhängigkeit von Rarity, reale und prozedurale Verfügbarkeit, vollständige Asset-Referenzen, 161/771/692/117-VFX-Summen und die idempotente Inventar-/Pending-Migration. `tests/FusionMath.spec.lua` prüft die komplette Kette bis Rainbow, Rainbow-Maximum, Snail-Diamond-Cap, Auto-Auswahl, niedrigste Input-Rarity und Trait-Vererbung nur bei Übereinstimmung. `tests/PetCombatMath.spec.lua` prüft ×1/×1.6/×2.8/×5 unabhängig von der Rarity. `tests/PetAnimationMath.spec.lua` prüft deterministische Phase, Amplituden und Disable-Verhalten.
 
-Offen bleiben Roblox-Studio-Sichtprüfung aller Varianten und Original-VFX, das Öffnen der gebauten Place-Datei, prozedurale Donor-Optik, Idle-Bewegung, PrimaryPart-/Anchor-Ausrichtung, Instance Count/Speicher/FPS mit 1/2/4/8 Spielern sowie echte DataStore-v4-Migration und Rejoin. Die Linux-Sandbox kann diese Abnahmen nicht ersetzen.
+Offen bleiben Roblox-Studio-Sichtprüfung aller Varianten und Original-VFX, das Öffnen der gebauten Place-Datei, prozedurale Donor-Optik, Idle-Bewegung, PrimaryPart-/Anchor-Ausrichtung, Instance Count/Speicher/FPS mit 1/2/4/8 Spielern sowie echte DataStore-v4→v5-Migration und Rejoin. Die Linux-Sandbox kann diese Abnahmen nicht ersetzen.

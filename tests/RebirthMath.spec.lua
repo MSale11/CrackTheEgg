@@ -18,6 +18,8 @@ local function makeData()
 		totalHatches = 10,
 		rebirths = 0,
 		pets = { { uid = "pet-1", petId = "StarterPup", variant = "Void", trait = "Volt" } },
+		traitItems = { Volt = 2 },
+		rarityShards = { Common = 40 },
 		slots = { unlocked = 6, equipped = { ["1"] = "pet-1" } },
 		cannon = { caliber = 4, fireRate = 3, shellBreaker = 2, autoFire = 1 },
 		eggs = { BasicEgg = 9, WaterEgg = 2 },
@@ -105,6 +107,8 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.rebirths, 1)
 		assertEqual(data.coins, 0)
 		assertEqual(#data.pets, 0)
+		assertEqual(data.traitItems.Volt, nil)
+		assertEqual(data.rarityShards.Common, 40)
 		assertEqual(data.slots.unlocked, 6)
 		assertEqual(data.slots.equipped[1], nil)
 		assertEqual(data.cannon.caliber, 1)

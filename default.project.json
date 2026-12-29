@@ -18,6 +18,9 @@
         "FusionStation": {
           "$path": "assets/runtime/FusionStation.model.json"
         },
+        "RecycleStation": {
+          "$path": "assets/runtime/RecycleStation.model.json"
+        },
         "RebirthStation": {
           "$path": "assets/runtime/RebirthStation.model.json"
         },

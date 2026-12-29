@@ -11,6 +11,9 @@ local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
 local QuestConfig = require(Shared.QuestConfig)
 local QuestMath = require(Shared.QuestMath)
+local PetItemConfig = require(Shared.PetItemConfig)
+local PetItemMath = require(Shared.PetItemMath)
+local TraitConfig = require(Shared.TraitConfig)
 
 local DataManager = {}
 local sessions = {}
@@ -71,6 +74,15 @@ local function defaultData()
 			claimed = {},
 		},
 		quests = {},
+		traitItems = {},
+		rarityShards = {
+			Common = 0,
+			Rare = 0,
+			Epic = 0,
+			Legendary = 0,
+			Mythic = 0,
+			Godly = 0,
+		},
 		pendingRewards = {},
 	}
 end
@@ -112,6 +124,7 @@ local function migrateData(oldData)
 	end
 	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 	EggTiers.migratePetVariants(data)
+	PetItemMath.ensureData(data, PetItemConfig, TraitConfig)
 	PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
 	QuestMath.ensureData(data, QuestConfig, os.time())
 	data.version = GameConfig.Version

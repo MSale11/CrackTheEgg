@@ -28,6 +28,10 @@ Zur Laufzeit werden die Packdateien nicht vollständig geladen. Eier verwenden e
 
 `blender/create_runtime_platform.py` erzeugt reproduzierbar `runtime/StarterPlatform.model.json` und `runtime/BossPlatform.model.json`. Rojo mappt beide Modelle in `Workspace/ColossusHatch-World`, sodass sie bereits vor dem Play-Test sichtbar sind. Die Hauptplattform hat 360 Studs Durchmesser und einen neutralen Spawn; die separate Bossplattform hat 180 Studs Durchmesser und liegt bei Z = −330. Nach Änderungen am Generator beide JSON-Dateien neu erzeugen und anschließend den Rojo-Build wiederholen.
 
+## Statische Service-Stationen
+
+`blender/create_static_stations.py` erzeugt reproduzierbar `Marketplace`, `FusionStation`, `RecycleStation`, `RebirthStation`, `IndexWall` und `Leaderboard` als Rojo-JSON-Modelle mit Ankern, SurfaceGuis, Prompts und PrimaryPart-Referenzen. Das Fusionslab-Schild zeigt **BASE → GOLD → DIAMOND → RAINBOW / TRAITS & RARITY**. Die neue RecycleStation bei X = 0 / Z = 116 liegt hinter dem Marktplatz und enthält `RecycleStationBase`, `RecycleConsole`, `RecyclePrompt` und das Schild **RECYCLE / PETS → RARITY-SHARDS**. Nach Generator- oder Config-Änderungen den Rojo-Build wiederholen; Details stehen in [`docs/pet_items_v1.md`](../docs/pet_items_v1.md) und [`contracts/asset_anchors.md`](../contracts/asset_anchors.md).
+
 ## UIverse-inspiriertes HUD
 
 `src/client/GameHudClient.lua` enthält eine eigenständige Luau-Umsetzung eines dunklen, animierten Main-HUDs mit Coins, Boss-HP, Navigation, Vorteilskarten, Einstellungen und Toasts. Inventar, Marktplatz und Pet-Tooltips verwenden dasselbe Design. Es wurden keine Originaldateien oder Skripte des Kits importiert.

@@ -1,6 +1,6 @@
 # Rebirth v1 — owner-freigegebener Slice-Stand
 
-Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v3**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere v1-/v2-Daten werden migriert.
+Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v5**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere Daten werden additiv migriert.
 
 ## Voraussetzung und Kosten
 
@@ -24,7 +24,7 @@ Für den nächsten Rebirth bei aktuell `r` abgeschlossenen Rebirths gilt:
 Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte zurück:
 
 - `coins = 0`.
-- Alle Pets einschließlich Varianten und Traits werden gelöscht.
+- Alle Pets einschließlich Varianten und Traits sowie alle `traitItems` werden gelöscht.
 - Alle Equipment-Zuordnungen in `slots.equipped` werden geleert.
 - Kanone: `caliber = 1`, `fireRate = 1`, `shellBreaker = 1`, `autoFire = 0`.
 - Eier: genau `3 Commun Eggs` (`BasicEgg`) aus `GameConfig.StartingEggs`; andere Ei-Bestände werden entfernt.
@@ -35,7 +35,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 ## Bewusst erhalten
 
 - Bereits freigeschaltete Pet-Sockel über `slots.unlocked`.
-- Shards und Gems.
+- Shards und Gems einschließlich aller sechs `rarityShards`-Bestände.
 - `totalHatches` und `highestEggTier`.
 - Pity und Consumables.
 - `serverLuckUntil`, `starterPackClaimed` und `starterLuckUntil`.
@@ -78,7 +78,7 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebir
 
 ## Station und Bestätigungsfenster
 
-- Native `RebirthStation` bei `GameConfig.RebirthStation.Position = { X = -83.15, Y = 0, Z = 54.45 }`, symmetrisch zum Fusionslab auf dem 3/4-Service-Kreis.
+- Native `RebirthStation` bei `GameConfig.RebirthStation.Position = { X = -55.43, Y = 0, Z = 47.96 }`, symmetrisch zum Fusionslab auf dem 3/4-Service-Kreis.
 - `RebirthPrompt` an `RebirthConsole` unterstützt **E**, **Gamepad X** und Touch über `ClickablePrompt`, mit 8 Studs Reichweite.
 - `RebirthStationUI` verwendet **DisplayOrder 56**, ein aktives Panel und den zentralen `MenuInputClient`. Maus, Kamera und Turret-Suspendierung folgen damit dem bestätigten Modal-System.
 - Das Fenster zeigt Anforderungen, aktuelle/nächste Boni sowie Reset- und Behalten-Listen. Ein erster Klick schärft die Bestätigung, erst ein zweiter sendet `Rebirth`.

@@ -1,0 +1,71 @@
+# Trait-Items, Rarity-Shards und Recycling
+
+Status: **Owner-Preset „Ausgewogen“ implementiert**. Alle neuen Aktionen sind serverseitig autoritativ und mutieren innerhalb `DataManager.updatePlayer`.
+
+## Verbindliche Economy
+
+| Aktion | Kosten / Ertrag |
+| --- | --- |
+| Trait abziehen / anlegen | **25 / 40 Gems** |
+| Common/Rare/Epic recyclen | **10/20/40 Shards der gleichen Rarity** |
+| Legendary/Mythic/Godly recyclen | **80/160/320 Shards der gleichen Rarity** |
+| Common → Rare | **25 Common-Shards** |
+| Rare → Epic | **50 Rare-Shards** |
+| Epic → Legendary | **75 Epic-Shards** |
+| Legendary → Mythic | **100 Legendary-Shards** |
+| Mythic → Godly | **150 Mythic-Shards** |
+
+`rarityShards` sind eigene Bestände je Rarity. Die bisherigen allgemeinen `shards` aus Layer-Breaks bleiben separat. Alle Werte stehen in `src/shared/PetItemConfig.lua`.
+
+## Fusion
+
+- Das Ergebnis erhält die **niedrigste Input-Rarity**, nicht mehr die höchste.
+- Unterschiedliche Traits blockieren nicht. Der Trait wird nur vererbt, wenn alle drei Pets denselben Wert einschließlich „kein Trait“ besitzen; sonst bleibt das Ergebnis ohne Trait. Ungültige Trait-IDs werden weiterhin abgelehnt.
+- Die Auto-Auswahl gruppiert nicht mehr nach Trait. Gleiche `petId`/Variante, nicht ausgerüstet, gültige Rarity und verfügbare nächste Variante bleiben Pflicht.
+- Höchstes Tier, Variantenkette, Snail-Diamond-Cap, neue Server-UID, `acquiredAt` und kostenlose Fusion bleiben unverändert.
+
+## Fusionslab-Tabs
+
+Die Tab-Leiste enthält **FUSION / TRAIT ABZIEHEN / TRAIT ANLEGEN / RARITY**. Das statische Schild und der Runtime-Fallback zeigen `BASE → GOLD → DIAMOND → RAINBOW` sowie `TRAITS & RARITY` statt Normal/Shiny/Void.
+
+- **Trait abziehen:** Ein nicht ausgerüstetes Pet mit gültigem Trait per Klick wählen. Für 25 Gems entfernt der Server den Trait, lässt das Pet mit derselben UID erhalten und erhöht das Trait-Item um eins.
+- **Trait anlegen:** Links ein nicht ausgerüstetes Pet ohne Trait und rechts ein Trait-Item wählen. Für 40 Gems plus ein Item setzt der Server den Trait. Belege Slots, fehlende Items und zu wenig Gems werden abgelehnt.
+- **Rarity:** Ein nicht ausgerüstetes Pet steigt mit den Shards seiner aktuellen Rarity genau eine Stufe auf. UID, Tier, Variante, Trait und `acquiredAt` bleiben erhalten. Godly ist das Maximum.
+
+## Recycling-Station und Marktplatz
+
+`RecycleStation` liegt als statisches Modell bei **X = 0 / Y = 0 / Z = 116**, hinter dem Marktplatz bei Z = 85. Sie enthält `RecycleStationBase`, `RecycleConsole`, `RecycleConsoleScreen`, `RecycleCore`, `RecycleSign`, `RecycleSignText`, `RecycleStationAnchor` und `RecyclePrompt`. Der konservative Abstand beträgt **19 Studs** zum Marktplatz, **7 Studs** zur nächsten Nature-Deko und **23 Studs** zur nächsten Spielerformation.
+
+Das Panel öffnet über den E-/Gamepad-X-Prompt oder den Marktplatz-Tab **RECYCLE**. Der Server akzeptiert 8 Studs zur RecycleStation oder 16 Studs zum Marktplatz. Ein nicht ausgerüstetes Pet wird endgültig aus `data.pets` entfernt und die Shards seiner Rarity gutgeschrieben. Die Pet-Index-Sammlung bleibt erhalten.
+
+## Items, Snapshots und DataStore v5
+
+**BAG → ITEMS** zeigt echte Trait-Item-Stapel mit Beschreibung/Anzahl sowie Gems und alle sechs Rarity-Shard-Bestände. `RequestInventory` und `InventoryChanged` enthalten:
+
+```lua
+traitItems = {
+    { traitId = string, displayName = string, description = string, count = number },
+}
+rarityShards = {
+    Common = number, Rare = number, Epic = number,
+    Legendary = number, Mythic = number, Godly = number,
+}
+```
+
+`GameConfig.Version` ist **5**. `PetItemMath.ensureData` ergänzt `traitItems` und `rarityShards` additiv, normalisiert Anzahlen auf nichtnegative ganze Zahlen und entfernt unbekannte Trait-Item-IDs. Beim Rebirth werden Pets und Trait-Items geleert; Gems, allgemeine Shards und Rarity-Shards bleiben erhalten.
+
+Neue Remotes:
+
+- `ExtractTrait { petUid }`
+- `ApplyTrait { petUid, traitId }`
+- `UpgradeRarity { petUid }`
+- `RecyclePet { petUid }`
+- `RecycleStationOpened` als Client-Event
+
+Trait-/Rarity-Aktionen prüfen die Fusionslab-Nähe erneut. Alle Kosten, Besitze, Ausrüstungszustände, Items, Rarities und Shard-Bestände werden innerhalb der Servermutation erneut evaluated, bevor Apply-Daten verändert. Erfolge lösen Inventory-/Currency-Refresh und Save aus.
+
+## Verifikation und offene Abnahme
+
+`tests/PetItemMath.spec.lua` deckt Preset, Extraktion, Anlegung, fehlende Gems/Items/Shards, ausgerüstete Pets, UID-Erhalt, alle Recycling-Werte, Maximum und Normalisierung ab. `tests/FusionMath.spec.lua` prüft niedrigste Rarity, gemischte Traits und unanimous Vererbung. `tests/RebirthMath.spec.lua` prüft Reset und Erhalt. Der Static-Validator prüft Remotes, Guards, UI, Modelle, Schilder und Layout-Abstände.
+
+Offen bleiben echte Roblox-Studio-Bedienung auf Desktop/Mobile/Gamepad, Drag-and-drop im bestehenden Fusionsfenster, Lesbarkeit auf kleinen Viewports, visuelle Stationsposition, echte DataStore-v4→v5-Migration/Rejoin, Remote-Spam/Doppelklicks und Live-Economy-Balancing. Die Linux-Sandbox ersetzt diese Abnahmen nicht.

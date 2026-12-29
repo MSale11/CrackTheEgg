@@ -53,3 +53,19 @@ end, warn)
 if fusionOk then
 	print("[ColossusHatch] Fusion initialized")
 end
+
+local petItemsOk = InitGuard.runOptional("PetItemService", function()
+	local PetItemService = require(script.PetItemService)
+	PetItemService.init()
+end, warn)
+if petItemsOk then
+	print("[ColossusHatch] Pet items initialized")
+end
+
+local recycleOk = InitGuard.runOptional("RecycleService", function()
+	local RecycleService = require(script.RecycleService)
+	RecycleService.init()
+end, warn)
+if recycleOk then
+	print("[ColossusHatch] Recycling initialized")
+end

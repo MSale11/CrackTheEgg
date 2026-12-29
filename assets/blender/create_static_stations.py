@@ -312,13 +312,32 @@ def fusion():
     for side in (-1, 1):
         children.append(block("FusionSignPost", (0.3, 4.2, 0.3), (side * 5, 2.9, -9), "Gold"))
     sign = block("FusionSign", (11, 1.8, 0.35), (0, 4.6, -9), "Navy")
-    sign["Children"].append(surface_gui("FusionSignText", [text_label("TextLabel", "FUSIONSLAB\n3 × NORMAL → SHINY  |  3 × SHINY → VOID", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
+    sign["Children"].append(surface_gui("FusionSignText", [text_label("TextLabel", "FUSIONSLAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
     children.append(sign)
     console = next(child for child in children if child["Name"] == "FusionConsole")
     console["Children"].append(prompt("FusionPrompt", "Fusion öffnen", "3 Pets fusionieren", 8, True, True))
     model = instance("FusionStation", "Model", children=children, attrs={"StationType": "Fusion", "StaticWorld": True})
     position = config_position("FusionStation")
     set_primary_part(model, "FusionStationBase")
+    return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
+
+
+def recycle():
+    children = [
+        block("RecycleStationBase", (14, 0.6, 10), (0, 0.3, 0), "Navy", collidable=True),
+        block("RecycleConsole", (7, 2.2, 1.8), (0, 1.7, -3.5), "Blue", collidable=True),
+        block("RecycleConsoleScreen", (6.1, 1.25, 0.18), (0, 2, -4.45), "Cyan", "Neon"),
+        cylinder("RecycleCore", (2.4, 2.4, 2.4), (0, 2.1, 1.5), "Purple", "Neon", 0.2, False, True),
+        anchor("RecycleStationAnchor", (0, 1.5, -5)),
+    ]
+    sign = block("RecycleSign", (10, 1.8, 0.35), (0, 4.6, -3.5), "Navy")
+    sign["Children"].append(surface_gui("RecycleSignText", [text_label("TextLabel", "RECYCLE\nPETS → RARITY-SHARDS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
+    children.append(sign)
+    console = next(child for child in children if child["Name"] == "RecycleConsole")
+    console["Children"].append(prompt("RecyclePrompt", "Recycling öffnen", "Pets in Rarity-Shards umwandeln", config_number("RecycleStation", "PromptDistance", 8), True, True))
+    model = instance("RecycleStation", "Model", children=children, attrs={"StationType": "Recycle", "StaticWorld": True})
+    position = config_position("RecycleStation")
+    set_primary_part(model, "RecycleStationBase")
     return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
 
 
@@ -419,6 +438,7 @@ RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
 models = {
     "Marketplace.model.json": marketplace(),
     "FusionStation.model.json": fusion(),
+    "RecycleStation.model.json": recycle(),
     "RebirthStation.model.json": rebirth(),
     "IndexWall.model.json": index_wall(),
     "Leaderboard.model.json": leaderboard(),
@@ -434,4 +454,4 @@ assert len({child["Properties"]["Attributes"]["PetId"]["String"] for child in so
 for model in models.values():
     assert model["attributes"]["StaticWorld"] == {"Bool": True}
     assert all("StaticLocalPosition" not in child.get("Properties", {}) for child in model["Children"])
-print("STATIC_STATIONS_OK models=5 index_sockets=53 index_anchors=53")
+print("STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53")

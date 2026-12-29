@@ -242,3 +242,19 @@ Offen bleiben das Öffnen und die Sichtprüfung in Roblox Studio, alle realen un
 
 COLOSSUS HATCH – Master GDD v1.0
 Page 1 of 1
+
+## 16. Sprint-Update – Trait-Items, Rarity-Shards und Recycling
+
+### 16.1 Owner-Follow-up
+
+1. **Korrigierte Stationsbeschriftung:** Das statische Fusionslab-Schild und der Runtime-Fallback zeigen jetzt **BASE → GOLD → DIAMOND → RAINBOW / TRAITS & RARITY** statt Normal/Shiny/Void.
+2. **Neue Fusionsregeln:** Unterschiedliche Traits blockieren nicht mehr. Der Trait wird nur bei vollständiger Übereinstimmung einschließlich „kein Trait“ vererbt; gemischte Eingaben erzeugen ein Pet ohne Trait. Das Ergebnis erhält das höchste Tier und die **niedrigste Input-Rarity**. Auto-Auswahl und Server verwenden dieselben Regeln.
+3. **Vier Fusionslab-Tabs:** **FUSION / TRAIT ABZIEHEN / TRAIT ANLEGEN / RARITY**. Trait-Extraktion kostet **25 Gems**, lässt das Pet ohne Trait erhalten und erzeugt ein Item. Anlegen kostet **40 Gems** plus ein Item und verlangt ein nicht ausgerüstetes Pet ohne Trait. Rarity-Upgrades kosten **25/50/75/100/150 Shards der aktuellen Rarity** und erhalten UID, Tier, Variante, Trait und `acquiredAt`.
+4. **Recycling im Marktplatz-Layout:** Die statische `RecycleStation` bei X = 0 / Z = 116 und der Marktplatz-Tab **RECYCLE** öffnen denselben Dialog. Nicht ausgerüstete Pets werden endgültig zerstört und liefern **10/20/40/80/160/320 Shards ihrer Rarity** für Common/Rare/Epic/Legendary/Mythic/Godly. Der Server akzeptiert 8 Studs zur RecycleStation oder 16 Studs zum Marktplatz.
+5. **DataStore v5 und echte Items:** `traitItems` und sechs `rarityShards` werden additiv migriert und normalisiert. BAG → ITEMS zeigt echte Bestände. Rebirth löscht Pets und Trait-Items, erhält aber Gems, allgemeine Shards und Rarity-Shards. Alle neuen Remotes prüfen Payload, Nähe, Besitz, Ausrüstung und Werte erneut innerhalb `DataManager.updatePlayer`.
+
+### 16.2 Verifikation und offene Abnahme
+
+Aktuell bestehen **205 Standalone-Tests**, **111 kompilierte Luau-Dateien**, gezielter Shared-Analyzer Exit `0` und **410 Requires ohne fehlende Referenz** (`216 script-relative`, `194 shared`, `18 client-init`). Der Pet-Item-Static-Validator bestätigt Economy, fünf neue Remote-Namen, Server-Guards, UI-Verdrahtung, neue Schilder und Built-Instances. Die RecycleStation besitzt 19 Studs Marktplatzabstand, 7 Studs minimalen Nature-Abstand und 23 Studs Abstand zur nächsten Spielerformation. Der Rojo-Build ist mit **7.873.750 Bytes** erfolgreich. Details stehen in `docs/pet_items_v1.md` und den aktualisierten Verträgen.
+
+Offen bleiben die echte Roblox-Studio-Bedienung aller Tabs auf Desktop/Mobile/Gamepad, Drag-and-drop im bestehenden Fusionsfenster, Lesbarkeit auf kleinen Viewports, visuelle Stationsposition, echte DataStore-v4→v5-Migration/Rejoin, Remote-Spam/Doppelklicks, Live-Economy-Balancing sowie 1/2/4/8-Spieler-Tests für Performance und Speicher. Die Linux-Sandbox ersetzt diese Abnahmen nicht.

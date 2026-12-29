@@ -1,0 +1,356 @@
+{
+  "ClassName": "Model",
+  "Properties": {},
+  "Children": [
+    {
+      "Name": "RecycleStationBase",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          14,
+          0.6,
+          10
+        ],
+        "CFrame": [
+          0.0,
+          0.3,
+          116.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block"
+      },
+      "Children": [],
+      "attributes": {
+        "BaseTransparency": {
+          "Float64": 0
+        },
+        "BaseCanQuery": {
+          "Bool": true
+        },
+        "Rojo_Id": "RecycleStationPrimaryPart"
+      }
+    },
+    {
+      "Name": "RecycleConsole",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          7,
+          2.2,
+          1.8
+        ],
+        "CFrame": [
+          0.0,
+          1.7,
+          112.5,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "Color": [
+          0.2,
+          0.2901960784313726,
+          0.47058823529411764
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "RecyclePrompt",
+          "ClassName": "ProximityPrompt",
+          "Properties": {
+            "ActionText": "Recycling öffnen",
+            "ObjectText": "Pets in Rarity-Shards umwandeln",
+            "KeyboardKeyCode": "E",
+            "HoldDuration": 0,
+            "MaxActivationDistance": 8,
+            "RequiresLineOfSight": false,
+            "Enabled": true,
+            "GamepadKeyCode": "ButtonX",
+            "ClickablePrompt": true
+          },
+          "Children": []
+        }
+      ]
+    },
+    {
+      "Name": "RecycleConsoleScreen",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          6.1,
+          1.25,
+          0.18
+        ],
+        "CFrame": [
+          0.0,
+          2.0,
+          111.55,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "Color": [
+          0.15294117647058825,
+          0.8980392156862745,
+          0.9490196078431372
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleCore",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2.4,
+          2.4,
+          2.4
+        ],
+        "CFrame": [
+          0.0,
+          2.1,
+          117.5,
+          0.0,
+          -1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "Neon",
+        "Transparency": 0.2,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.2
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleStationAnchor",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          0.0,
+          1.5,
+          111.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleSign",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          10,
+          1.8,
+          0.35
+        ],
+        "CFrame": [
+          0.0,
+          4.6,
+          112.5,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "RecycleSignText",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "TextLabel",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "RECYCLE\nPETS → RARITY-SHARDS",
+                "TextColor3": [
+                  0.9686274509803922,
+                  0.7843137254901961,
+                  0.2627450980392157
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes": {
+    "StationType": {
+      "String": "Recycle"
+    },
+    "StaticWorld": {
+      "Bool": true
+    },
+    "Rojo_Target_PrimaryPart": "RecycleStationPrimaryPart"
+  }
+}

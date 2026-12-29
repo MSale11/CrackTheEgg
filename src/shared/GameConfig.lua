@@ -1,5 +1,5 @@
 local GameConfig = {
-	Version = 4,
+	Version = 5,
 	MaxPlayers = 8,
 	World = {
 		MainPlatformRadius = 180,
@@ -78,6 +78,12 @@ local GameConfig = {
 		Position = { X = 0, Y = 0, Z = 85 },
 		VisualScale = 2,
 		PromptDistance = 16,
+	},
+
+	RecycleStation = {
+		Position = { X = 0, Y = 0, Z = 116 },
+		PromptDistance = 8,
+		MarketplaceDistance = 16,
 	},
 
 	FusionStation = {
