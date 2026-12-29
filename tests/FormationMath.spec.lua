@@ -18,18 +18,27 @@ function FormationMathSpec.run(FormationMath)
 		MaxSlots = 10,
 		ColumnSpacing = 12,
 		VisualScale = 5.5,
-		FormationZOffset = 12,
+		FormationZOffset = 18,
 	}
 
 	function tests.singleRowCentersAllTenSlots()
 		local seen = {}
+		local left = 0
+		local right = 0
 		for slotIndex = 1, config.MaxSlots do
 			local offset = FormationMath.getSlotOffset(slotIndex, config)
-			assertEqual(offset.Z, 12)
+			assertEqual(offset.Z, 18)
 			assertNear(offset.Y, 0.825)
 			assertEqual(seen[offset.X], nil)
 			seen[offset.X] = true
+			if offset.X < 0 then
+				left += 1
+			elseif offset.X > 0 then
+				right += 1
+			end
 		end
+		assertEqual(left, 5)
+		assertEqual(right, 5)
 		local first = FormationMath.getSlotOffset(1, config)
 		local last = FormationMath.getSlotOffset(10, config)
 		assertNear(first.X, -54)

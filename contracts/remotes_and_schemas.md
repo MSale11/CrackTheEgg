@@ -508,7 +508,7 @@ RefreshMonetization -- RemoteFunction
 { }
 ```
 
-`PromptMonetizationPurchase` akzeptiert ausschließlich eine Offer-ID, niemals eine Client-Store-ID, einen Preis, Ownership oder einen Receipt. Der Server prüft Schema, Marktplatz-Nähe (`PromptDistance + 2`, aktuell 10 Studs), 1-Sekunden-Cooldown, In-Flight-Sperre, Offer, konfigurierte Store-ID, Kontext und Ownership. `StoreId = 0` wird mit `NotConfigured` abgelehnt. Die Antwort `{ ok = true, prompted = true, offerId = string, kind = string }` bestätigt nur den dispatchten Dialog, keinen Kauf.
+`PromptMonetizationPurchase` akzeptiert ausschließlich eine Offer-ID, niemals eine Client-Store-ID, einen Preis, Ownership oder einen Receipt. Der Server prüft Schema, Marktplatz-Nähe (`PromptDistance + 2`, aktuell 18 Studs), 1-Sekunden-Cooldown, In-Flight-Sperre, Offer, konfigurierte Store-ID, Kontext und Ownership. `StoreId = 0` wird mit `NotConfigured` abgelehnt. Die Antwort `{ ok = true, prompted = true, offerId = string, kind = string }` bestätigt nur den dispatchten Dialog, keinen Kauf.
 
 `RequestMonetizationCatalog` liefert Offer-Präsentation, `configured`, `owned`, `visible`, `available`, `reason`, optional `count` sowie Kontext- und Luck-Restzeiten. `RefreshMonetization` aktualisiert die Pass-Ownership serverseitig und liefert danach denselben Katalog. Clients können daraus keine Grants ableiten.
 

@@ -26,7 +26,7 @@ Zur Laufzeit werden die Packdateien nicht vollständig geladen. Eier verwenden e
 
 ## Statische Laufzeit-Plattformen
 
-`blender/create_runtime_platform.py` erzeugt reproduzierbar `runtime/StarterPlatform.model.json` und `runtime/BossPlatform.model.json`. Rojo mappt beide Modelle in `Workspace/ColossusHatch-World`, sodass sie bereits vor dem Play-Test sichtbar sind. Die Hauptplattform hat 360 Studs Durchmesser und einen neutralen Spawn; die separate Bossplattform hat 180 Studs Durchmesser und liegt bei Z = −330. Nach Änderungen am Generator beide JSON-Dateien neu erzeugen und anschließend den Rojo-Build wiederholen.
+`blender/create_runtime_platform.py` erzeugt reproduzierbar `runtime/StarterPlatform.model.json`, `runtime/BossPlatform.model.json` und `runtime/PlayerPlatforms.model.json` aus `src/shared/GameConfig.lua`. Rojo mappt alle drei Modelle in `Workspace/ColossusHatch-World`, sodass sie bereits vor dem Play-Test sichtbar und editierbar sind. Die Hauptplattform hat 360 Studs Durchmesser und einen neutralen Spawn; die separate Bossplattform hat 180 Studs Durchmesser und liegt bei Z = −330. `PlayerPlatforms` enthält acht Plattformen mit je 140 Studs Durchmesser auf einem 260-Studs-Ring sowie acht kollidierende Brücken mit je 14 × 8 Studs. Jede Plattform besitzt `PlatformTop` als PrimaryPart, einen `PlatformForward`-Marker und die Attribute `PlayerIndex`, `PlatformRadius`, `ForwardX`, `ForwardZ` und `StaticWorld`. `TeamService` liest Position und Richtungsattribute zur Runtime und erzeugt nur fehlende Plattformen oder Brücken als Fallback. Nach Config- oder Generatoränderungen alle drei JSON-Dateien neu erzeugen und anschließend den Rojo-Build wiederholen.
 
 ## UIverse-inspiriertes HUD
 

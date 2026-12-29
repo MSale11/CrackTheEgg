@@ -3,6 +3,7 @@ local GameConfig = {
 	MaxPlayers = 8,
 	World = {
 		MainPlatformRadius = 180,
+		PlayerPlatformRadius = 70,
 	},
 	StarterEggId = "BasicEgg",
 	FreeFallbackEggId = "BasicEgg",
@@ -32,8 +33,10 @@ local GameConfig = {
 	},
 
 	Station = {
-		ColumnSpacing = 120,
-		RowOffsets = { -130, -90, 5, 90 },
+		RingRadius = 260,
+		Angles = { -60, -20, 20, 60, 100, 140, 180, 220 },
+		BridgeWidth = 8,
+		BridgeOverlap = 2,
 		ServiceRing = {
 			Radius = 60,
 			CenterZ = 25,
@@ -57,7 +60,9 @@ local GameConfig = {
 	},
 
 	Turret = {
-		SeatDistance = 8,
+		VisualScale = 2,
+		ConsoleVisualScale = 2,
+		SeatDistance = 16,
 		RequireSeatToFire = true,
 		AimRayDistance = 1000,
 		ClientFireInterval = 0.1,
@@ -70,7 +75,8 @@ local GameConfig = {
 
 	Marketplace = {
 		Position = { X = 0, Y = 0, Z = 85 },
-		PromptDistance = 8,
+		VisualScale = 2,
+		PromptDistance = 16,
 	},
 
 	FusionStation = {
@@ -149,7 +155,7 @@ local GameConfig = {
 		PetVisualScale = 0.85 * 5.5,
 		PetLift = 0.60,
 		ColumnSpacing = 12,
-		FormationZOffset = 12,
+		FormationZOffset = 18,
 		TooltipDistance = 120,
 		InteractionDistance = 8,
 		UnlockCosts = {

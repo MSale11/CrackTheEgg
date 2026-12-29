@@ -51,9 +51,9 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 ## 3. Welt, Level-Design & Kamera-Regie
 
 1. **Hauptplattform (Hub):** Schwebende, klar strukturierte Insel mit heller Bodenplatte, Sicherheitsgeländern und klaren Führungslinien zum Geschütz und zu den Seitenstationen.
-2. **Spieler-Station (`CannonPad`):** Individuelle Plattform-Bucht pro Spieler (Standard: 6–8 Plätze pro Server), sauber ausgerichtet in einem Halbkreis auf das Riesenei.
-3. **10-Slot-Team-Formation (`PetFormation`):** Fest definierte, leicht gebogene Sockel-Reihe (`Slot_01` bis `Slot_10`) links und rechts neben dem Geschütz; gesperrte Slots zeigen Schloss und Freischalt-Zahl.
-4. **Brütslot-Konsole (`HatchConsole`):** Interaktives Podest direkt neben dem Geschütz mit schwebender Vorschau des aktuell eingelegten Eis und Live-Anzeige von T̄ und Teff.
+2. **Spieler-Station (`CannonPad`):** Acht separate, vor Play editierbare Spielerplattformen mit je 70 Studs Radius auf einem 260-Studs-Ring; jede ist über eine kurze Brücke mit dem Hub verbunden und über `ForwardX`/`ForwardZ` lokal auf das Riesenei ausgerichtet.
+3. **10-Slot-Team-Formation (`PetFormation`):** Achsensymmetrische Sockel-Reihe (`Slot_01` bis `Slot_10`) auf der lokalen Spielerplattform-→-Ei-Achse, mit fünf Slots links und fünf rechts; gesperrte Slots zeigen Schloss und Freischalt-Zahl.
+4. **Brütslot-Konsole (`HatchConsole`):** Interaktives Podest direkt neben dem zweimal skalierten Geschütz mit schwebender Vorschau des aktuell eingelegten Eis und Live-Anzeige von T̄ und Teff; Konsole und Turret verwenden ebenfalls Faktor 2.
 5. **Ei-Boss-Arena (Ferne):** Gigantischer, leicht rotierender Ei-Monolith auf einer abgesetzten Energie-Insel; Distanz so gewählt, dass Geschosse ca. 0.4–0.7s fliegen.
 6. **Fusion-Station (`FusionStation`):** Rechts auf der Hub-Plattform gelegen; zeigt visuell 3 Eingangs-Podeste und 1 schwebendes Ergebnis-Podest (Normal → Shiny → Void).
 7. **Index- & Collection-Wand (`IndexWall`):** Zeigt alle entdeckten Pets als Silhouetten oder 3D-Icons mit Prozent-Fortschritt und Meilenstein-Belohnungen.
@@ -61,7 +61,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 9. **Beleuchtung & Atmosphäre:** Dynamischer Lichtwechsel je nach aktiver Ei-Schicht (Kalk = warmes Gold, Kristall = kühles Cyan, Core-Shell = Violett/Rot).
 10. **Kamera-Regie:** 1.5s-Intro-Schwenk beim Join vom Geschütz zum Riesenei; Mikro-Shake bei Layer-Break; Zoom-Fokus beim Hatch-Klimax.
 11. **Audio-Raumplanung:** Klarer Kontrast zwischen Schalen-Aufprall, Kristall-Ping, Weakspot-Crit-Chime und Hatch-Fanfare.
-12. **Zentrale Stationen & Nature-Deko:** Marketplace, Fusion, Rebirth, IndexWall und Leaderboard liegen auf einem 3/4-Kreis mit 60 Studs Radius um Z = 25; der Viertelkreis zum Ei bleibt frei. Der Viertelkreis wird nicht durch Deko verstellt. 25 statische Platzierungen aus 19 Modellen des owner-bereitgestellten Stud Nature Starter Packs rahmen den Marktplatz, ohne Spawn, Spielerformationen, Prompts oder Kampf-Raycasts zu blockieren.
+12. **Zentrale Stationen & Nature-Deko:** Marketplace, Fusion, Rebirth, IndexWall und Leaderboard liegen auf einem 3/4-Kreis mit 60 Studs Radius um Z = 25; der Viertelkreis zum Ei bleibt frei. Der Marketplace ist mit Faktor 2 auf 20 × 14 Studs Grundfläche skaliert und besitzt 16 Studs Prompt-Reichweite. Der Viertelkreis wird nicht durch Deko verstellt. 25 statische Platzierungen aus 19 Modellen des owner-bereitgestellten Stud Nature Starter Packs rahmen den Marktplatz, ohne Spawn, Spielerformationen, Prompts oder Kampf-Raycasts zu blockieren.
 
 ## 4. Core Gameplay Loop (0-Pet-Start bis 10-Slot-Squad)
 
@@ -160,6 +160,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 10. **Fail-Safe Defaults:** Sicherer Fallback bei fehlenden Assets oder DataStore-Ausfällen.
 11. **Sprint-Update – UI-Shell:** `HudShellClient` ergänzt die linke Navigation für Backpack, Collection, Quests und Shop, Options unten rechts sowie einen schmalen Auto-Status ohne ToolToolbar. **Taste 1 ist frei**; Backpack öffnet über **I**, Gamepad **Y**, den Navigationsbutton oder einen Pet-Sockel. Backpack nutzt echte Pet-/Ei-Daten; Collection nutzt die persistente Sammlung und schaltet R1–R10 nach Rebirth frei. Historische Rebirth-Daten, Quests, Items und die neue Quest-Währung bleiben ausdrücklich deaktivierte Platzhalter ohne neue Remotes oder DataStore-Migration. Details und offene Abnahme stehen in `docs/ui_shell_v1.md`.
 12. **Sprint-Update – Pack-Assets & Layout:** Acht verifizierte Image-IDs aus `Templates/ImageLabels` des Berry Basic UI Packs ersetzen die bisherigen Text-Icons für Navigation, Coins, Gems, Options und Schließen-Buttons; DemoGallery und Pack-Skripte werden nicht geladen. `NatureDecor` enthält 25 statische Platzierungen aus 19 Nature-Templates mit 43 BaseParts und sieben Baum-Collidern. `NatureTemplates` dient nur als optionaler Fallback. Config, statische Rojo-Modelle, Runtime-Fallbacks, orientierte Footprint-Tests und Rechtehinweise sind synchronisiert; Details stehen in `docs/nature_decor_v1.md` und `docs/THIRD_PARTY_NOTICES.md`.
+13. **Sprint-Update – separate Spielerplattformen:** `PlayerPlatforms` enthält acht statische Plattformen und acht kollidierende Brücken. `TeamService` übernimmt `PlatformTop`-Position und Richtungsattribute für Formation, Turret, HatchConsole, Spawn und Dismount; fehlende Modelle werden nur als Fallback erzeugt. Die orientierten Tests sichern 5/5-Slotverteilung, maximal 62,69 Studs Formationsradius bei 70 Studs Plattformradius, 37,85 Studs minimalen Plattformabstand und 7,00 Studs Abstand zur Bossplattform. Plattformen und Brücken sind in Client-Aim und Server-Sichtlinie ausgenommen. Marketplace, Turret und HatchConsole sind 2× skaliert. Studio-, Geräte- und 1/2/4/8-Spieler-Abnahme bleiben offen.
 
 ## 11. Release-Checkliste & Sprint-Reihenfolge (v1.0)
 

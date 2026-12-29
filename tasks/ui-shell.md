@@ -51,6 +51,19 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Doppelter Generatorlauf deterministisch; **168 Standalone-Tests** bestanden; struktureller Nature-Diff ohne unerwartete Änderungen.
 - [x] Rojo 7.8.1: **2.262.445 Bytes**; **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und 62 Union-`Content`-URIs in der gebauten Place.
 
+### Separate Spielerplattformen und 2×-Stationen
+
+- [x] Acht Spielerplattformen mit je 70 Studs Radius auf einem 260-Studs-Ring und acht kollidierenden Brücken mit je 14 × 8 Studs als statische, vor Play editierbare Rojo-Modelle ergänzt.
+- [x] Lokale Spielerplattform-→-Ei-Achsen mit exakt fünf Pet-Slots links und fünf rechts; Formationsradius höchstens 62,69 Studs.
+- [x] `TeamService` übernimmt statische `PlatformTop`-Positionen und `ForwardX`/`ForwardZ` für CannonPad, Turret, HatchConsole, Pets, Spawn und Dismount; Fallbacks erhalten dieselben Attribute und Richtungsmarker, freie Indizes verhindern Doppelbelegung bei Rejoin.
+- [x] Marketplace, Turret und HatchConsole mit Faktor 2 in Config, statischen Modellen und Runtime-Fallbacks skaliert; Marketplace-Prompt auf 16 Studs erhöht.
+- [x] Rojo-Attributspeicherung korrigiert, sodass PrimaryParts sowie `ForwardX`/`ForwardZ`, `StaticWorld`, `StationType` und `VisualScale` im Build erhalten bleiben.
+- [x] `PlayerPlatforms` in Client-Aim und Server-LOS ausgenommen, damit Plattformen und Brücken keine Schüsse blockieren.
+- [x] Finalverifikation: **96 Luau-Dateien** fehlerfrei kompiliert, **170 Standalone-Tests** bestanden, gezielter Analyzer Exit `0` und **333 Requires** ohne fehlende Referenz (187 relativ, 146 Shared, 14 Client-Init).
+- [x] Doppelter Generatorlauf für elf Plattform-, Stations- und Nature-Dateien byte-identisch; struktureller Asset-Diff ohne unerwartete Änderungen.
+- [x] Rojo 7.8.1: **2.679.850 Bytes**; acht Plattformen, acht Brücken, acht Richtungsmarker, gültige PrimaryParts und serialisierte Richtungsattribute in der gebauten Place verifiziert.
+- [x] Asset-Integration: Marketplace 20 × 1 × 14 Studs und Prompt 16, lokale Spawn-/Dismount-Ausrichtung sowie Client-/Server-Raycastfreigabe bestätigt; Nature weiterhin 323 SharedString-Referenzen, 0 fehlende Definitionen, 0 `NetAssetRef` und 62 Union-Content-URIs.
+
 ## Offene Abnahme
 
 - [ ] Roblox Studio: neu erzeugte Place öffnen und bestätigen, dass `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
@@ -58,6 +71,10 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
 - [ ] Roblox Studio: alle 25 Nature-Platzierungen, Unions, Texturen, Skalierungen, PrimaryParts und Baum-Collider visuell prüfen; Fallback durch Entfernen von `NatureDecor` in einer lokalen Kopie testen.
 - [ ] Desktop/Mobile/Gamepad: Deko blockiert keine Prompts, Spawn, Camera oder Ei-Sichtachse; Instance Count, Speicher und FPS mit 1/2/4/8 Spielern messen.
+- [ ] Roblox Studio: alle acht Spielerplattformen, Brücken und lokalen 5/5-Formationen sowie 2×-Marketplace, 2×-Turret und 2×-HatchConsole visuell prüfen.
+- [ ] Roblox Studio: `PlatformTop`-Position und `ForwardX`/`ForwardZ` an einer lokalen Kopie ändern und die Übernahme durch Formation, Turret, Pets, Spawn und Dismount bestätigen.
+- [ ] Desktop/Mobile/Gamepad: Prompt-, Sitz-/Absteig-, Kamera-, Kollisions- und Ei-Sichtlinien an allen acht Plattformen prüfen; Plattformen und Brücken dürfen keine Schüsse blockieren.
+- [ ] Leave/Rejoin und Fallback: freie `platformIndex`-Werte nicht doppelt belegen; nach Entfernen einer Plattform in einer lokalen Kopie Attribut-/Marker-Fallback und Formation prüfen.
 - [ ] Owner-Entscheidung für echte historische Rebirth-Snapshots inklusive Save-Migration.
 - [ ] Separate System-Sprints für Quests, Quest-Währung und Items inklusive Server-Autorität.
 - [ ] Separate QA der bestehenden fehlenden Marktplatz-Distanzprüfung in `CannonService.upgrade`; durch diese UI-Shell nicht verändert.
