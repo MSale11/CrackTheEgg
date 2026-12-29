@@ -39,6 +39,13 @@ function WeakspotVisualMathSpec.run(WeakspotVisualMath, GameConfig)
 		assertNear(GameConfig.Boss.ArmorMaxCount, 8)
 	end
 
+	function tests.armorSurfaceAlignmentUsesWeakspotLiftAndIndependentCap()
+		assertNear(GameConfig.Boss.ArmorSurfaceLift, 0.05)
+		assertNear(GameConfig.Boss.ArmorSurfaceLift, GameConfig.Boss.WeakspotSurfaceLift)
+		assertNear(GameConfig.Boss.SpawnCapExclusionFraction, 0.1)
+		assertNear(GameConfig.Boss.WeakspotEquatorHalfBandFraction, 0.25)
+	end
+
 	return tests
 end
 

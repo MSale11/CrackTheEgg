@@ -18,6 +18,7 @@ REQUIRED = {
         "ArmorBaseCount = 3",
         "ArmorMaxCount = 8",
         "ArmorVisualScale = 1.45",
+        "ArmorSurfaceLift = 0.05",
         "ArmorPopDuration = 0.35",
         "ArmorHitDuration = 0.18",
         "ArmorHitScale = 1.35",
@@ -61,11 +62,17 @@ REQUIRED = {
         "GameConfig.Boss.ArmorHitDuration",
         "GameConfig.Boss.ArmorHitScale",
         "local function createSpeedRing",
-        "local function surfaceFrame(shell, direction, thickness, lift)",
-        "BossMath.getSpawnSurface(direction, shell.Size, GameConfig.Boss.SpawnCapExclusionFraction)",
-        "local frame = surfaceFrame(shell, direction, thickness)",
+        "local function raycastArmorSurface(shell, direction)",
+        "local insideCap = BossMath.isInSpawnCap(",
+        "local anchorPosition = hit.Position + normal * GameConfig.Boss.ArmorSurfaceLift",
+        "function AssetFactory.alignArmorPlates(layerModel)",
+        "plate.CFrame = surface.Frame",
+        'plate:SetAttribute("ArmorSurfaceValid", false)',
+        'plate:SetAttribute("ArmorSurfaceValid", true)',
+        'plate:SetAttribute("ArmorSurfaceSource", "RaycastFailed")',
+        'plate:SetAttribute("ArmorSurfaceSource", "Raycast")',
         "for index = 1, GameConfig.Boss.ArmorMaxCount do",
-        "createArmorPlate(model, shell, index, GameConfig.Boss.ArmorDirections[index])",
+        "createArmorPlate(model, shell, index)",
         "function AssetFactory.spawnWeakspots",
         "function AssetFactory.relocateWeakspot",
         "function AssetFactory.playWeakspotSpawnAnimation",
@@ -100,6 +107,9 @@ REQUIRED = {
         "boss.combos[player.UserId] = nil",
         "AssetFactory.playArmorHitAnimation",
         "AssetFactory.playArmorSpawnAnimation",
+        "AssetFactory.alignArmorPlates(layerModel)",
+        "local surfaceValid = descendant:GetAttribute(\"ArmorSurfaceValid\") ~= false",
+        "and descendant:GetAttribute(\"ArmorSurfaceValid\") ~= false",
         "Instance = descendant",
         "ArmorPopPending",
         "ComboMath.isTrailSpeed",
@@ -155,7 +165,9 @@ REQUIRED = {
         "0,35 Sekunden",
         "0,18-sekündigen",
         "0 Schaden",
-        "hitbox_unchanged=true",
+        "hitbox_size_unchanged=true",
+        "surface_raycast=true",
+        "ArmorSurfaceLift",
     ],
     "contracts/remotes_and_schemas.md": [
         "weakspotPositions = Vector3[0..5]?",
@@ -179,11 +191,14 @@ REQUIRED = {
         "function tests.weakspotRadiusScalesWithEveryLayer()",
         "function tests.ellipsoidSurfacePointsSitOnShellAndFaceOutward()",
         "function tests.spawnCapsExcludeTopAndBottomTenPercent()",
+        "function tests.armorCapAllowsSurfaceBandsOutsideWeakspotEquator()",
         "function tests.configuredSpawnDirectionsStayInHeightBands()",
     ],
     "tests/WeakspotVisualMath.spec.lua": [
         "function tests.armorPresentationMatchesWeakspotFeedbackWithoutChangingArmorRules()",
+        "function tests.armorSurfaceAlignmentUsesWeakspotLiftAndIndependentCap()",
         "GameConfig.Boss.ArmorVisualScale",
+        "GameConfig.Boss.ArmorSurfaceLift",
         "GameConfig.Boss.ArmorBaseCount",
     ],
     "tests/JuiceMath.spec.lua": [
@@ -292,6 +307,79 @@ def check_surface_distribution() -> list[str]:
     return errors
 
 
+def check_armor_alignment() -> list[str]:
+    errors = []
+    factory = (ROOT / "src/server/AssetFactory.lua").read_text()
+    raycast_start = factory.find("local function raycastArmorSurface")
+    raycast_end = factory.find("local function createArmorPlate", raycast_start)
+    raycast = factory[raycast_start:raycast_end] if raycast_start >= 0 and raycast_end >= 0 else ""
+    for snippet in (
+        "workspace:Raycast(origin, shell.Position - origin, params)",
+        "params.FilterDescendantsInstances = { shell }",
+        "BossMath.isInSpawnCap(",
+        "GameConfig.Boss.SpawnCapExclusionFraction",
+        "hit.Position + normal * GameConfig.Boss.ArmorSurfaceLift",
+        "CFrame.lookAt(anchorPosition, hit.Position + normal)",
+    ):
+        if snippet not in raycast:
+            errors.append(f"armor surface raycast missing {snippet!r}")
+    if "isOutsideWeakspotEquator" in raycast:
+        errors.append("armor raycast must use its own cap rule instead of the weakspot equator")
+
+    align_start = factory.find("function AssetFactory.alignArmorPlates")
+    align_end = factory.find("function AssetFactory.spawnWeakspots", align_start)
+    align = factory[align_start:align_end] if align_start >= 0 and align_end >= 0 else ""
+    if align.count("plate.CFrame = surface.Frame") != 1:
+        errors.append("armor alignment must move the existing logical plate exactly once")
+    for forbidden in (".Size =", 'Instance.new("Part")', 'Instance.new("MeshPart")'):
+        if forbidden in align:
+            errors.append(f"armor alignment must not resize or duplicate hit geometry: {forbidden}")
+    for snippet in (
+        "child:Destroy()",
+        "weldToShell(shell, plate)",
+        'plate:SetAttribute("ArmorSurfaceValid", false)',
+        'plate:SetAttribute("ArmorActive", false)',
+        "plate.CanQuery = false",
+        "plate.Transparency = 1",
+        'plate:SetAttribute("ArmorSurfaceValid", true)',
+        'plate:SetAttribute("ArmorSurfaceNormal", surface.Normal)',
+    ):
+        if snippet not in align:
+            errors.append(f"armor alignment/fail-safe missing {snippet!r}")
+
+    service = (ROOT / "src/server/HatchPoolService.lua").read_text()
+    create_start = service.find("local function createBossVisual")
+    create_end = service.find("local function buildEntries", create_start)
+    create = service[create_start:create_end] if create_start >= 0 and create_end >= 0 else ""
+    parent = create.find("model.Parent = getWorld()")
+    align_call = create.find("AssetFactory.alignArmorPlates(layerModel)")
+    weakspot_call = create.find("AssetFactory.spawnWeakspots(layerModel)")
+    visibility_call = create.find("updateWeakspotAnchor()")
+    if min(parent, align_call, weakspot_call, visibility_call) < 0 or not (
+        parent < align_call < weakspot_call < visibility_call
+    ):
+        errors.append("armor alignment must follow world parenting and precede weakspots, visibility and targets")
+
+    count_start = service.find("local function setArmorPlateCount")
+    count_end = service.find("local function updateWeakspotAnchor", count_start)
+    count = service[count_start:count_end] if count_start >= 0 and count_end >= 0 else ""
+    if "local active = index <= normalized and surfaceValid" not in count:
+        errors.append("failed armor raycasts must remain inactive during later combo updates")
+
+    target_start = service.find("local function getTargetInfo")
+    target_end = service.find("function HatchPoolService.getTargetInfo", target_start)
+    target = service[target_start:target_end] if target_start >= 0 and target_end >= 0 else ""
+    for snippet in (
+        'and descendant:GetAttribute("ArmorSurfaceValid") ~= false',
+        "Position = descendant.Position",
+        "Size = descendant.Size",
+        "CFrame = descendant.CFrame",
+    ):
+        if snippet not in target:
+            errors.append(f"server armor targets must follow the aligned logical plate: missing {snippet!r}")
+    return errors
+
+
 def check_visual_contracts() -> list[str]:
     errors = []
     factory = (ROOT / "src/server/AssetFactory.lua").read_text()
@@ -362,6 +450,7 @@ def main() -> int:
     for relative in REQUIRED:
         errors.extend(check_text(relative))
     errors.extend(check_visual_contracts())
+    errors.extend(check_armor_alignment())
     built = False
     if args.place:
         if not args.place.is_file():
@@ -390,6 +479,11 @@ def main() -> int:
                 "getSpawnSurface",
                 "isInSpawnCap",
                 "SpawnCapExclusionFraction",
+                "raycastArmorSurface",
+                "alignArmorPlates",
+                "ArmorSurfaceLift",
+                "ArmorSurfaceValid",
+                "RaycastFailed",
             ):
                 if snippet not in place:
                     errors.append(f"built place missing {snippet!r}")
@@ -402,11 +496,12 @@ def main() -> int:
         "BOSS_VISUALS_OK weakspots=5 armor_plates=3-8 respawn_hits=2 combo_zero_visible=true "
         "distributed=true weakspot_scale=1.45 flat=true weakspot_lift=0.05 trail_threshold=1.2 "
         "audio_threshold=2 combo_bottom=true crit=true blocked=true cap_exclusion=0.1 "
-        f"built={str(built).lower()}"
+        f"armor_surface_raycast=true built={str(built).lower()}"
     )
     print(
         "ARMOR_PRESENTATION_OK scale=1.45 glow=255,235,110 pop=true pulse=true hit=true "
-        f"hitbox_unchanged=true built={str(built).lower()}"
+        "hitbox_size_unchanged=true surface_raycast=true armor_lift=0.05 fail_safe=true "
+        f"built={str(built).lower()}"
     )
     return 0
 

@@ -112,6 +112,16 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assert(BossMath.getSpawnSurface({ X = 0, Y = 1, Z = 0 }, size, 0) ~= nil)
 	end
 
+	function tests.armorCapAllowsSurfaceBandsOutsideWeakspotEquator()
+		local size = { X = 2, Y = 10, Z = 2 }
+		local armorOnlyPosition = { X = 0, Y = 3, Z = 0 }
+		assertEqual(BossMath.isInSpawnCap(armorOnlyPosition, size, GameConfig.Boss.SpawnCapExclusionFraction), false)
+		assertEqual(
+			BossMath.isOutsideWeakspotEquator(armorOnlyPosition, size, GameConfig.Boss.WeakspotEquatorHalfBandFraction),
+			true
+		)
+	end
+
 	function tests.weakspotEquatorAllowsOnlyMiddleHalf()
 		local size = { X = 2, Y = 10, Z = 2 }
 		assertEqual(BossMath.isOutsideWeakspotEquator({ X = 0, Y = 2.5, Z = 0 }, size, 0.25), false)

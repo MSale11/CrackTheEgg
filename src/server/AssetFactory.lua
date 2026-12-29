@@ -700,18 +700,6 @@ local function createArmorGui(parent)
   return gui
 end
 
-local function surfaceFrame(shell, direction, thickness, lift)
-  local surface = assert(
-    BossMath.getSpawnSurface(direction, shell.Size, GameConfig.Boss.SpawnCapExclusionFraction),
-    "Invalid or cap-excluded egg spawn direction"
-  )
-  local position = Vector3.new(surface.Position.X, surface.Position.Y, surface.Position.Z)
-  local normal = Vector3.new(surface.Normal.X, surface.Normal.Y, surface.Normal.Z)
-  local anchorPosition = position + normal * (lift or 0)
-  local center = anchorPosition - normal * (thickness * 0.25)
-  return CFrame.lookAt(center, center + normal), anchorPosition
-end
-
 local function weldToShell(shell, instance)
   local weld = Instance.new("WeldConstraint")
   weld.Part0 = shell
@@ -1059,15 +1047,52 @@ local function createWeakspot(model, shell, index, direction)
   return weakspotAnchor
 end
 
-local function createArmorPlate(model, shell, index, direction)
+local function raycastArmorSurface(shell, direction)
+  if not shell or type(direction) ~= "table" then
+    return nil
+  end
+  local localDirection = Vector3.new(tonumber(direction.X) or 0, tonumber(direction.Y) or 0, tonumber(direction.Z) or 0)
+  if localDirection.Magnitude <= 0.0001 then
+    return nil
+  end
+  local worldDirection = shell.CFrame:VectorToWorldSpace(localDirection).Unit
+  local rayDistance = math.max(shell.Size.X, shell.Size.Y, shell.Size.Z) * 2
+  local origin = shell.Position + worldDirection * rayDistance
+  local params = RaycastParams.new()
+  params.FilterType = Enum.RaycastFilterType.Include
+  params.FilterDescendantsInstances = { shell }
+  params.IgnoreWater = true
+  local hit = workspace:Raycast(origin, shell.Position - origin, params)
+  if not hit or hit.Instance ~= shell or hit.Normal.Magnitude <= 0.0001 then
+    return nil
+  end
+  local localHit = shell.CFrame:PointToObjectSpace(hit.Position)
+  local insideCap = BossMath.isInSpawnCap(
+    { X = localHit.X, Y = localHit.Y, Z = localHit.Z },
+    { X = shell.Size.X, Y = shell.Size.Y, Z = shell.Size.Z },
+    GameConfig.Boss.SpawnCapExclusionFraction
+  )
+  if insideCap then
+    return nil
+  end
+  local normal = hit.Normal.Unit
+  local anchorPosition = hit.Position + normal * GameConfig.Boss.ArmorSurfaceLift
+  return {
+    Position = hit.Position,
+    Normal = normal,
+    AnchorPosition = anchorPosition,
+    Frame = CFrame.lookAt(anchorPosition, hit.Position + normal),
+  }
+end
+
+local function createArmorPlate(model, shell, index)
   local thickness = 0.008
-  local frame = surfaceFrame(shell, direction, thickness)
   local plate = part(
     model,
     "ArmorPlate_" .. tostring(index),
     Enum.PartType.Block,
     Vector3.new(0.36, 0.475, thickness),
-    frame,
+    shell.CFrame,
     C.Rock,
     Enum.Material.Metal,
     0,
@@ -1082,6 +1107,9 @@ local function createArmorPlate(model, shell, index, direction)
   plate:SetAttribute("ArmorIndex", index)
   plate:SetAttribute("ArmorActive", active)
   plate:SetAttribute("ArmorLayerIndex", model:GetAttribute("LayerIndex") or 0)
+  plate:SetAttribute("ArmorDirectionIndex", index)
+  plate:SetAttribute("ArmorSurfaceValid", false)
+  plate:SetAttribute("ArmorSurfaceSource", "Pending")
   plate:SetAttribute("ArmorBaseScale", GameConfig.Boss.ArmorVisualScale)
   plate:SetAttribute("ArmorPopPending", active)
   plate:SetAttribute("ArmorHitAnimating", false)
@@ -1093,6 +1121,47 @@ local function createArmorPlate(model, shell, index, direction)
   gui.Enabled = active
   weldToShell(shell, plate)
   return plate
+end
+
+function AssetFactory.alignArmorPlates(layerModel)
+  local shell = layerModel and layerModel.PrimaryPart
+  if not shell then
+    return 0
+  end
+  local aligned = 0
+  for index = 1, GameConfig.Boss.ArmorMaxCount do
+    local plate = layerModel:FindFirstChild("ArmorPlate_" .. tostring(index), true)
+    local surface = if plate then raycastArmorSurface(shell, GameConfig.Boss.ArmorDirections[index]) else nil
+    if not plate or not surface then
+      if plate then
+        plate:SetAttribute("ArmorSurfaceValid", false)
+        plate:SetAttribute("ArmorSurfaceSource", "RaycastFailed")
+        plate:SetAttribute("ArmorActive", false)
+        plate.CanQuery = false
+        plate.Transparency = 1
+        local gui = plate:FindFirstChild("ArmorGui")
+        if gui and gui:IsA("SurfaceGui") then
+          gui.Enabled = false
+        end
+      end
+      warn("[AssetFactory] Armor raycast alignment failed for index " .. tostring(index))
+    else
+      plate.CFrame = surface.Frame
+      for _, child in ipairs(plate:GetChildren()) do
+        if child:IsA("WeldConstraint") then
+          child:Destroy()
+        end
+      end
+      weldToShell(shell, plate)
+      plate:SetAttribute("ArmorSurfaceValid", true)
+      plate:SetAttribute("ArmorSurfaceSource", "Raycast")
+      plate:SetAttribute("ArmorSurfaceLift", GameConfig.Boss.ArmorSurfaceLift)
+      plate:SetAttribute("ArmorSurfacePosition", surface.Position)
+      plate:SetAttribute("ArmorSurfaceNormal", surface.Normal)
+      aligned += 1
+    end
+  end
+  return aligned
 end
 
 function AssetFactory.spawnWeakspots(layerModel)
@@ -1284,7 +1353,7 @@ function AssetFactory.createEggShell(layer, scale, egg)
     end
   end
   for index = 1, GameConfig.Boss.ArmorMaxCount do
-    createArmorPlate(model, shell, index, GameConfig.Boss.ArmorDirections[index])
+    createArmorPlate(model, shell, index)
   end
   createSpeedRing(model)
   model:SetAttribute("WeakspotNativeRadius", GameConfig.Boss.WeakspotNativeRadius)

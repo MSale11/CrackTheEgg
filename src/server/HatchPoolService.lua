@@ -207,7 +207,8 @@ local function setArmorPlateCount(layerModel, count)
     if descendant:IsA("BasePart") and descendant:GetAttribute("ArmorPlate") == true then
       local index = descendant:GetAttribute("ArmorIndex") or 0
       local wasActive = descendant:GetAttribute("ArmorActive") == true
-      local active = index <= normalized
+      local surfaceValid = descendant:GetAttribute("ArmorSurfaceValid") ~= false
+      local active = index <= normalized and surfaceValid
       descendant:SetAttribute("ArmorActive", active)
       if active and not wasActive then
         descendant:SetAttribute("ArmorPopPending", true)
@@ -286,6 +287,7 @@ local function createBossVisual()
   core.Parent = model
   model.Parent = getWorld()
   for _, layerModel in pairs(boss.layerModels) do
+    AssetFactory.alignArmorPlates(layerModel)
     AssetFactory.spawnWeakspots(layerModel)
   end
   activateWeakspotLayer(boss.currentLayer, os.clock())
@@ -363,6 +365,7 @@ local function getTargetInfo()
       descendant:IsA("BasePart")
       and descendant:GetAttribute("ArmorPlate") == true
       and descendant:GetAttribute("ArmorActive") ~= false
+      and descendant:GetAttribute("ArmorSurfaceValid") ~= false
     then
       table.insert(armorPlates, {
         Instance = descendant,
