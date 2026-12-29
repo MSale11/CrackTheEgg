@@ -5,6 +5,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EggTiers = require(Shared.EggTiers)
 local AnimalVariants = require(Shared.AnimalVariants)
 local FormationMath = require(Shared.FormationMath)
+local BossMath = require(Shared.BossMath)
 
 local AssetFactory = {}
 local meshPartCache = {}
@@ -502,7 +503,7 @@ local function createWeakspotGui(parent)
   gui.AlwaysOnTop = false
   gui.CanvasSize = Vector2.new(128, 128)
   gui.LightInfluence = 0
-  gui.ZOffset = 0.15
+  gui.ZOffset = 0
   gui.Parent = parent
   local root = guiFrame(gui, "Root", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(1, 0, 1, 0), C.White, 1)
   local timerRing =
@@ -543,7 +544,7 @@ local function createArmorGui(parent)
   gui.AlwaysOnTop = false
   gui.CanvasSize = Vector2.new(128, 160)
   gui.LightInfluence = 0
-  gui.ZOffset = 0.15
+  gui.ZOffset = 0
   gui.Parent = parent
   local root = guiFrame(gui, "Root", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(1, 0, 1, 0), C.White, 1)
   local border = guiFrame(root, "ArmorBorder", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.92, 0, 0.94, 0), C.White, 1)
@@ -576,9 +577,12 @@ local function createArmorGui(parent)
   return gui
 end
 
-local function surfaceCFrame(position)
-  local normal = Vector3.new(position.X / (1.28 * 1.28), position.Y / (1.65 * 1.65), position.Z / (1.28 * 1.28)).Unit
-  return CFrame.lookAt(position, position + normal)
+local function surfaceFrame(shell, direction, thickness)
+  local surface = assert(BossMath.getEllipsoidSurface(direction, shell.Size), "Invalid egg surface direction")
+  local position = Vector3.new(surface.Position.X, surface.Position.Y, surface.Position.Z)
+  local normal = Vector3.new(surface.Normal.X, surface.Normal.Y, surface.Normal.Z)
+  local center = position - normal * (thickness * 0.25)
+  return CFrame.lookAt(center, center + normal), position
 end
 
 local function weldToShell(shell, instance)
@@ -589,16 +593,18 @@ local function weldToShell(shell, instance)
   return weld
 end
 
-local function createWeakspot(model, shell, index, position)
+local function createWeakspot(model, shell, index, direction)
+  local thickness = 0.004
+  local frame, surfacePosition = surfaceFrame(shell, direction, thickness)
   local visual = part(
     model,
     "WeakspotVisual_" .. tostring(index),
     Enum.PartType.Block,
-    Vector3.new(0.9, 0.9, 0.08),
-    surfaceCFrame(position),
+    Vector3.new(0.45, 0.45, thickness),
+    frame,
     C.Gold,
-    Enum.Material.Neon,
-    0,
+    Enum.Material.SmoothPlastic,
+    1,
     false
   )
   visual.CanTouch = false
@@ -608,33 +614,20 @@ local function createWeakspot(model, shell, index, position)
   createWeakspotGui(visual)
   weldToShell(shell, visual)
   local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
-  local weakspotAnchor = anchor(model, anchorName, position)
+  local weakspotAnchor = anchor(model, anchorName, surfacePosition)
   weakspotAnchor:SetAttribute("WeakspotIndex", index)
+  weldToShell(shell, weakspotAnchor)
   return weakspotAnchor
 end
 
-local function createArmorPlate(model, shell, index, position)
-  local frame = surfaceCFrame(position)
-  local bevel = part(
-    model,
-    "ArmorPlateBevel_" .. tostring(index),
-    Enum.PartType.Block,
-    Vector3.new(0.80, 1.03, 0.10),
-    frame * CFrame.new(0, 0, 0.06),
-    C.Navy,
-    Enum.Material.Metal,
-    0,
-    false
-  )
-  bevel.CanQuery = false
-  bevel.CanTouch = false
-  bevel:SetAttribute("BaseCanQuery", false)
-  weldToShell(shell, bevel)
+local function createArmorPlate(model, shell, index, direction)
+  local thickness = 0.008
+  local frame = surfaceFrame(shell, direction, thickness)
   local plate = part(
     model,
     "ArmorPlate_" .. tostring(index),
     Enum.PartType.Block,
-    Vector3.new(0.72, 0.95, 0.14),
+    Vector3.new(0.36, 0.475, thickness),
     frame,
     C.Rock,
     Enum.Material.Metal,
@@ -770,13 +763,13 @@ function AssetFactory.createEggShell(layer, scale, egg)
       )
     end
   end
-  createWeakspot(model, shell, 1, Vector3.new(0, 0, 1.35))
-  createWeakspot(model, shell, 2, Vector3.new(-0.72, 0.55, 1.05))
-  createWeakspot(model, shell, 3, Vector3.new(0.78, -0.45, 1.04))
-  createArmorPlate(model, shell, 1, Vector3.new(-0.95, -0.05, 0.94))
-  createArmorPlate(model, shell, 2, Vector3.new(0.72, 0.85, 0.91))
+  createWeakspot(model, shell, 1, Vector3.new(0, 0.25, 1))
+  createWeakspot(model, shell, 2, Vector3.new(-0.85, -0.35, -0.55))
+  createWeakspot(model, shell, 3, Vector3.new(0.85, 0.35, -0.55))
+  createArmorPlate(model, shell, 1, Vector3.new(-1, 0.55, 0.15))
+  createArmorPlate(model, shell, 2, Vector3.new(0.35, -1, -0.25))
   createSpeedRing(model)
-  model:SetAttribute("WeakspotNativeRadius", 0.55)
+  model:SetAttribute("WeakspotNativeRadius", 0.275)
   if egg then
     model:SetAttribute("EggId", egg.Id)
     model:SetAttribute("EggTier", egg.Tier)

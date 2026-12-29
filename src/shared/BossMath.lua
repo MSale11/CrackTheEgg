@@ -30,7 +30,7 @@ function BossMath.getLayerScale(index, layerCount, config)
 end
 
 function BossMath.getWeakspotRadius(nativeRadius, scale)
-  local native = math.max(0.01, tonumber(nativeRadius) or 0.55)
+  local native = math.max(0.01, tonumber(nativeRadius) or 0.275)
   local factor = math.max(0.01, tonumber(scale) or 1)
   return native * factor
 end
@@ -71,6 +71,44 @@ function BossMath.isFiniteVector(value)
     return isFiniteNumber(value.X) and isFiniteNumber(value.Y) and isFiniteNumber(value.Z)
   end)
   return ok and result == true
+end
+
+function BossMath.getEllipsoidSurface(direction, shellSize)
+  if not BossMath.isFiniteVector(direction) or not BossMath.isFiniteVector(shellSize) then
+    return nil
+  end
+  local radiusX = math.abs(tonumber(shellSize.X) or 0)
+  local radiusY = math.abs(tonumber(shellSize.Y) or 0)
+  local radiusZ = math.abs(tonumber(shellSize.Z) or 0)
+  local directionLength = math.sqrt(direction.X * direction.X + direction.Y * direction.Y + direction.Z * direction.Z)
+  if radiusX <= 0 or radiusY <= 0 or radiusZ <= 0 or not isFiniteNumber(directionLength) or directionLength <= 0 then
+    return nil
+  end
+  radiusX /= 2
+  radiusY /= 2
+  radiusZ /= 2
+  local x = direction.X / directionLength
+  local y = direction.Y / directionLength
+  local z = direction.Z / directionLength
+  local denominator = (x / radiusX) ^ 2 + (y / radiusY) ^ 2 + (z / radiusZ) ^ 2
+  if not isFiniteNumber(denominator) or denominator <= 0 then
+    return nil
+  end
+  local distance = 1 / math.sqrt(denominator)
+  local position = { X = x * distance, Y = y * distance, Z = z * distance }
+  local normal = {
+    X = position.X / (radiusX * radiusX),
+    Y = position.Y / (radiusY * radiusY),
+    Z = position.Z / (radiusZ * radiusZ),
+  }
+  local normalLength = math.sqrt(normal.X * normal.X + normal.Y * normal.Y + normal.Z * normal.Z)
+  if not isFiniteNumber(normalLength) or normalLength <= 0 then
+    return nil
+  end
+  normal.X /= normalLength
+  normal.Y /= normalLength
+  normal.Z /= normalLength
+  return { Position = position, Normal = normal }
 end
 
 function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance, layerCFrame)

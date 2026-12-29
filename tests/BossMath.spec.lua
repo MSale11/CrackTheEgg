@@ -72,10 +72,31 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.weakspotRadiusScalesWithEveryLayer()
-		assertNear(BossMath.getWeakspotRadius(0.55, 60), 33)
-		assertNear(BossMath.getWeakspotRadius(0.55, 16), 8.8)
-		assertNear(BossMath.getWeakspotRadius(nil, nil), 0.55)
+		assertNear(BossMath.getWeakspotRadius(0.275, 60), 16.5)
+		assertNear(BossMath.getWeakspotRadius(0.275, 16), 4.4)
+		assertNear(BossMath.getWeakspotRadius(nil, nil), 0.275)
 		assertNear(BossMath.getWeakspotRadius(-2, -3), 0.0001)
+	end
+
+	function tests.ellipsoidSurfacePointsSitOnShellAndFaceOutward()
+		local size = { X = 2.56, Y = 3.3, Z = 2.56 }
+		local front = BossMath.getEllipsoidSurface({ X = 0, Y = 0, Z = 2 }, size)
+		assertNear(front.Position.X, 0)
+		assertNear(front.Position.Y, 0)
+		assertNear(front.Position.Z, 1.28)
+		assertNear(front.Normal.Z, 1)
+		local angled = BossMath.getEllipsoidSurface({ X = -0.85, Y = -0.35, Z = -0.55 }, size)
+		local equation = (angled.Position.X / 1.28) ^ 2
+			+ (angled.Position.Y / 1.65) ^ 2
+			+ (angled.Position.Z / 1.28) ^ 2
+		assertNear(equation, 1)
+		local outward = angled.Position.X * angled.Normal.X
+			+ angled.Position.Y * angled.Normal.Y
+			+ angled.Position.Z * angled.Normal.Z
+		assert(outward > 0)
+		assertEqual(BossMath.getEllipsoidSurface({ X = 0, Y = 0, Z = 0 }, size), nil)
+		assertEqual(BossMath.getEllipsoidSurface({ X = 1, Y = 0, Z = 0 }, { X = 0, Y = 1, Z = 1 }), nil)
+		assertEqual(BossMath.getEllipsoidSurface({ X = 1e308, Y = 1e308, Z = 1e308 }, size), nil)
 	end
 
 	function tests.petCountScalesHPAndCapsAtConfiguredMaximum()

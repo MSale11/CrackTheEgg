@@ -197,7 +197,7 @@ local function createBossVisual()
     local layerModel = AssetFactory.createEggShell(index, scale, egg)
     layerModel.Parent = model
     local shellHeight = layerModel:GetAttribute("ShellHeight") or 4.1
-    local nativeWeakspotRadius = layerModel:GetAttribute("WeakspotNativeRadius") or 0.55
+    local nativeWeakspotRadius = layerModel:GetAttribute("WeakspotNativeRadius") or 0.275
     layerModel:SetAttribute("WeakspotRadius", BossMath.getWeakspotRadius(nativeWeakspotRadius, scale))
     local layerCenter =
       Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + shellHeight / 2 * scale, center.Z)

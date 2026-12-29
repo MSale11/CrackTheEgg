@@ -35,7 +35,7 @@ local GameConfig = {
     },
     HatchCelebrationDuration = 3,
     AimTolerance = 10,
-    WeakspotRadius = 5,
+    WeakspotRadius = 2.5,
     ArmorAimTolerance = 2,
     MaxAimDistance = 500,
     Position = { X = 0, Y = 99.5, Z = -330 },
