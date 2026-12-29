@@ -381,6 +381,7 @@ local function applyState(state)
   latestState = state
   updateCash(state.coins)
   HudShellClient.setGemBalance(state.gems)
+  HudShellClient.setDps(state.dps)
   updateBoss(state)
   updateOffers(state)
   applyActionVisibility()

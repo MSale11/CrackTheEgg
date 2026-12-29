@@ -15,8 +15,12 @@ function BossMath.scaleHPWithPets(baseHP, playerCount, petCount, config)
   return BossMath.scaleHP(baseHP, playerCount, config) * config.HPMultiplier * petMultiplier
 end
 
+function BossMath.getTotalHP(baseHP, playerCount, config, petCount)
+  return round(BossMath.scaleHPWithPets(baseHP, playerCount, petCount, config))
+end
+
 function BossMath.createLayers(baseHP, layerWeights, playerCount, config, petCount)
-  local totalHP = round(BossMath.scaleHPWithPets(baseHP, playerCount, petCount, config))
+  local totalHP = BossMath.getTotalHP(baseHP, playerCount, config, petCount)
   assert(totalHP >= #layerWeights, "Base HP must provide at least 1 HP per layer")
   local layers = {}
   local assignedHP = 0

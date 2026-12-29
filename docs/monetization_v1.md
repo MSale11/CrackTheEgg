@@ -59,9 +59,9 @@ Gewicht Tier i = Basisgewicht_i × (1 + L), für i = 2…8
 Wahrscheinlichkeit_i = Gewicht_i / Summe aller Gewichte
 ```
 
-Der Roll erfolgt genau einmal in `HatchPoolService.startCycle`. Käufe, Joins oder Leaves während eines laufenden Bosses verändern dessen Tier nicht rückwirkend, sondern erst den nächsten Spawn. Beispiele für Tier 1: **80 % bei L = 0**, **66,6667 % bei L = 1**, **44,4444 % bei L = 4**.
+Der Roll erfolgt genau einmal in `HatchPoolService.startCycle`. Käufe, Joins oder Leaves während eines laufenden Bosses verändern dessen Tier nicht rückwirkend, sondern erst den nächsten Spawn. Beispiele für Tier 1 **vor dem anschließenden DPS-Cap**: **80 % bei L = 0**, **66,6667 % bei L = 1**, **44,4444 % bei L = 4**.
 
-`ServerLuckBoost` beeinflusst ausschließlich diese Boss-Ei-Verteilung, nicht die Pet-Rarity.
+`ServerLuckBoost` beeinflusst ausschließlich diese Boss-Ei-Verteilung, nicht die Pet-Rarity. Nach dem Roll gilt zusätzlich der owner-bestätigte DPS-Cap: Die Summe der nominalen Turret-/Pet-DPS aller Teilnehmer begrenzt den Tier auf die skalierten HP, die in **60 Sekunden** besiegbar sind; mindestens Tier 1 bleibt erlaubt. Dadurch kann Luck keine über der aktuellen Lobby-DPS liegenden Eier erzwingen. Details stehen in [`egg_tiers_v1.md`](egg_tiers_v1.md).
 
 ## Schadensabhängige Reward-Tiers
 

@@ -21,6 +21,8 @@ local optionsButton = nil
 local compactNavigationButton = nil
 local questCurrencyPanel = nil
 local questCurrencyValue = nil
+local dpsPanel = nil
+local dpsValue = nil
 local autoStatusLabel = nil
 
 local function addCorner(instance, radius)
@@ -238,6 +240,23 @@ local function createNavigationInterface()
     badgeLabel.TextStrokeTransparency = 1
   end
 
+  dpsPanel = Instance.new("Frame")
+  dpsPanel.Name = "DpsMeter"
+  dpsPanel.AnchorPoint = Vector2.new(1, 0)
+  dpsPanel.Position = UDim2.new(1, -16, 0, 134)
+  dpsPanel.Size = UDim2.new(0, 170, 0, 34)
+  dpsPanel.BackgroundColor3 = C.Green
+  dpsPanel.BorderSizePixel = 0
+  dpsPanel.Parent = gui
+  addCorner(dpsPanel, 8)
+  addStroke(dpsPanel, Color3.new(1, 1, 1), 3)
+  dpsValue = makeLabel(dpsPanel, "Value", "0/sec", UDim2.new(), UDim2.new(1, 0, 1, 0), 16, C.Outline)
+  dpsValue.TextXAlignment = Enum.TextXAlignment.Center
+  dpsValue.TextWrapped = false
+  dpsValue.TextScaled = true
+  dpsValue.TextStrokeColor3 = Color3.new(1, 1, 1)
+  dpsValue.TextStrokeTransparency = 0.35
+
   local navigation = InterfaceShellMath.Navigation
   navigationPanel = Instance.new("Frame")
   navigationPanel.Name = "MainNavigation"
@@ -349,6 +368,18 @@ function HudShellClient.setGemBalance(value)
     amount = 0
   end
   questCurrencyValue.Text = tostring(math.max(0, math.floor(amount)))
+end
+
+function HudShellClient.setDps(value)
+  if not dpsValue then
+    return
+  end
+  local amount = tonumber(value) or 0
+  if amount ~= amount or amount == math.huge or amount == -math.huge or amount < 0 then
+    amount = 0
+  end
+  local formatted = string.format("%.1f", amount):gsub("%.0$", "")
+  dpsValue.Text = formatted .. "/sec"
 end
 
 function HudShellClient.setQuestCurrencies(currencies)

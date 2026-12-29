@@ -227,6 +227,39 @@ function HatchPoolService.isCycleInProgress()
   return boss ~= nil and (boss.active == true or boss.transitioning == true)
 end
 
+local function getNominalDps(player, data)
+  local damageMultiplier = RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig)
+    * MonetizationService.getDamageMultiplier(player)
+  local cannonDps = CannonConfig.getDps(data.cannon.caliber, data.cannon.fireRate) * damageMultiplier
+  local petDps = PetCombatMath.calculateEquippedDps(data, EggTiers.Pets, GameConfig, TraitConfig) * damageMultiplier
+  return {
+    totalDps = cannonDps + petDps,
+    cannonDps = cannonDps,
+    petDps = petDps,
+  }
+end
+
+local function getLobbyDps(entries)
+  local totalDps = 0
+  for _, entry in ipairs(entries or {}) do
+    local ok, data = pcall(DataManager.getData, entry.player)
+    if ok and type(data) == "table" then
+      local dpsOk, stats = pcall(getNominalDps, entry.player, data)
+      if dpsOk then
+        totalDps += stats.totalDps
+      else
+        warn(
+          "[HatchPool] DPS calculation failed for "
+            .. tostring(entry.player and entry.player.Name)
+            .. ": "
+            .. tostring(stats)
+        )
+      end
+    end
+  end
+  return totalDps
+end
+
 local function getStateForPlayer(player)
   local data = DataManager.getData(player)
   local target = getTargetInfo()
@@ -234,6 +267,7 @@ local function getStateForPlayer(player)
   local egg = boss and boss.eggId and EggTiers.getEgg(boss.eggId) or nil
   local rewardStatus = getRewardStatus(player, boss)
   local groupContext = TeamService.getGroupContext(player)
+  local dpsStats = getNominalDps(player, data)
   return {
     cycleId = boss and boss.cycleId or 0,
     active = boss ~= nil and boss.active == true,
@@ -246,6 +280,10 @@ local function getStateForPlayer(player)
     maxHP = layer and layer.maxHP or 0,
     totalHP = boss and boss.totalHP or 0,
     petCount = boss and boss.petCount or 0,
+    dps = dpsStats.totalDps,
+    lobbyDps = boss and boss.lobbyDps or 0,
+    dpsTierCap = boss and boss.dpsTierCap or 1,
+    dpsTargetSeconds = BossEggConfig.DpsTargetSeconds,
     bossLuck = boss and boss.luckBonus or MonetizationService.getServerLuckBonus(),
     bossLuckCap = BossEggConfig.MaxServerLuck,
     damageShare = rewardStatus.damageShare,
@@ -680,8 +718,16 @@ function HatchPoolService.startCycle()
   end
   local luckBonus = MonetizationService.getServerLuckBonus()
   local rolledTier = BossEggMath.rollTier(random:NextNumber() * 100, luckBonus, BossEggConfig)
-  local tierConfig = EggTiers.getTier(rolledTier)
   local petCount = countCyclePets(entries)
+  local lobbyDps = getLobbyDps(entries)
+  local scaledHpByTier = {}
+  for tier = 1, BossEggConfig.MaxTier do
+    local candidate = EggTiers.getTier(tier)
+    scaledHpByTier[tier] = BossMath.getTotalHP(candidate.BaseHP, #entries, GameConfig.Boss, petCount)
+  end
+  local dpsTierCap = BossEggMath.getDpsTierCap(lobbyDps, scaledHpByTier, BossEggConfig)
+  local cappedTier = math.min(rolledTier, dpsTierCap)
+  local tierConfig = EggTiers.getTier(cappedTier)
   local layers, totalHP =
     BossMath.createLayers(tierConfig.BaseHP, tierConfig.LayerWeights, #entries, GameConfig.Boss, petCount)
   for index, layer in ipairs(layers) do
@@ -694,7 +740,11 @@ function HatchPoolService.startCycle()
     active = true,
     transitioning = false,
     eggId = tierConfig.EggId,
-    tier = rolledTier,
+    tier = cappedTier,
+    rolledTier = rolledTier,
+    lobbyDps = lobbyDps,
+    dpsTierCap = dpsTierCap,
+    dpsTargetSeconds = BossEggConfig.DpsTargetSeconds,
     luckBonus = luckBonus,
     layers = layers,
     layerModels = {},

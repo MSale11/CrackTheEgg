@@ -103,8 +103,18 @@ def main():
     check_weights(errors)
     check_offers(errors)
     require(errors, "src/shared/GameConfig.lua", ["Version = 7"])
+    require(errors, "src/shared/CannonConfig.lua", [
+        "BaseDamage = 5",
+        "BaseCooldown = 0.4",
+        "CooldownReduction = 0.02",
+        "MinCooldown = 0.125",
+        "function CannonConfig.getDps",
+    ])
+    require(errors, "src/shared/BossMath.lua", ["function BossMath.getTotalHP"])
+    require(errors, "src/shared/PetCombatMath.lua", ["function PetCombatMath.calculateEquippedDps"])
     require(errors, "src/shared/BossEggConfig.lua", [
         "MaxServerLuck = 4",
+        "DpsTargetSeconds = 60",
         "{ MinDamageShare = 0.10, TierPenalty = 0 }",
         "{ MinDamageShare = 0.05, TierPenalty = 1 }",
         "{ MinDamageShare = 0.01, TierPenalty = 2 }",
@@ -112,6 +122,13 @@ def main():
     ])
     require(errors, "src/server/HatchPoolService.lua", [
         "BossEggMath.rollTier",
+        "CannonConfig.getDps(data.cannon.caliber, data.cannon.fireRate) * damageMultiplier",
+        "PetCombatMath.calculateEquippedDps(data, EggTiers.Pets, GameConfig, TraitConfig) * damageMultiplier",
+        "local lobbyDps = getLobbyDps(entries)",
+        "BossMath.getTotalHP(candidate.BaseHP, #entries, GameConfig.Boss, petCount)",
+        "BossEggMath.getDpsTierCap(lobbyDps, scaledHpByTier, BossEggConfig)",
+        "local cappedTier = math.min(rolledTier, dpsTierCap)",
+        "dps = dpsStats.totalDps",
         "MonetizationService.getServerLuckBonus()",
         "MonetizationService.getRarityLuckBonus(player, data)",
         "BossEggMath.getRewardTier(finished.tier, entry.damage, totalDamage, BossEggConfig)",
@@ -126,6 +143,13 @@ def main():
         "calculatePool",
         "evaluateDownAverageProtection",
     ])
+    require(errors, "src/server/CannonService.lua", ["TeamService.notifyCurrencyChanged(player)"])
+    require(errors, "src/client/HudShellClient.lua", [
+        'dpsPanel.Name = "DpsMeter"',
+        "function HudShellClient.setDps",
+        'dpsValue.Text = formatted .. "/sec"',
+    ])
+    require(errors, "src/client/GameHudClient.lua", ["HudShellClient.setDps(state.dps)"])
     require(errors, "src/server/DataManager.lua", [
         "MonetizationMath.ensureData(data, MonetizationConfig, os.time())",
         "PlayerDataMath.migrateV7(data)",
@@ -151,6 +175,10 @@ def main():
     ])
     require(errors, "src/shared/RemoteSchemas.lua", [
         "bossLuck = numberField",
+        "dps = numberField",
+        "lobbyDps = numberField",
+        "dpsTierCap = numberField",
+        "dpsTargetSeconds = numberField",
         "damageShare = numberField",
         "rewardTier = optionalNumber",
         "teamSlotsPurchased = numberField",
@@ -179,7 +207,16 @@ def main():
             errors.append(f"missing place: {args.place}")
         else:
             place = args.place.read_text(errors="replace")
-            for snippet in ("BossEggMath", "RarityLuckBoost", "TeamSlotII", "AutoTurretMastery", "expiresAt"):
+            for snippet in (
+                "BossEggMath",
+                "RarityLuckBoost",
+                "TeamSlotII",
+                "AutoTurretMastery",
+                "expiresAt",
+                "DpsTargetSeconds",
+                "getDpsTierCap",
+                "DpsMeter",
+            ):
                 if snippet not in place:
                     errors.append(f"built place missing {snippet!r}")
             for snippet in (
@@ -201,7 +238,7 @@ def main():
         return 1
     print(
         "BOSS_EGG_V7_OK version=7 offers=8 base_tier1=80 higher_tiers=20 "
-        "luck_cap=4 reward_thresholds=4 egg_inventory=false "
+        "luck_cap=4 dps_target=60 reward_thresholds=4 egg_inventory=false "
         f"built={str(built).lower()}"
     )
     return 0

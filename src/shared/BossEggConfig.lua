@@ -1,6 +1,7 @@
 return {
   MaxTier = 8,
   MaxServerLuck = 4,
+  DpsTargetSeconds = 60,
   BaseTierWeights = {
     80,
     5,

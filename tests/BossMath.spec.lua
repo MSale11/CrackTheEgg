@@ -63,6 +63,18 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assertNear(overhead, capped)
 	end
 
+	function tests.totalHPMatchesLayerCreationForDpsCap()
+		local expected = math.floor(BossMath.scaleHPWithPets(600, 2, 3, GameConfig.Boss) + 0.5)
+		local layers, totalHP = BossMath.createLayers(600, { 0.2, 0.3, 0.5 }, 2, GameConfig.Boss, 3)
+		assertEqual(BossMath.getTotalHP(600, 2, GameConfig.Boss, 3), expected)
+		assertEqual(totalHP, expected)
+		local sum = 0
+		for _, layer in ipairs(layers) do
+			sum += layer.hp
+		end
+		assertEqual(sum, totalHP)
+	end
+
 	function tests.aimEllipsoidAcceptsVisibleShellAndTolerance()
 		local center = { X = 0, Y = 0, Z = 0 }
 		local size = { X = 10, Y = 20, Z = 30 }

@@ -437,3 +437,20 @@ Dieser Abschnitt ersetzt die ältere Leaderboard-Darstellung; frühere Sprint-Ab
 Aktuell lokal verifiziert: **241 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.517 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.132.684 Bytes**; `LEADERBOARD_DISPLAY_OK width=60 depth=8 panel=19x18 canvas=2048 wrapped=false explicit_lines=true built=true` bestätigt den Built-Stand.
 
 Offen bleibt die echte Roblox-Studio-Abnahme mit leeren Listen, einzelnen und acht Einträgen sowie langen DisplayNames auf Desktop, Mobile und Gamepad. Die statische Prüfung ersetzt keine visuelle Kontrolle auf Abschneiden, Lesbarkeit und Blickwinkel.
+
+## 23. Sprint-Update – DPS-Cap für Boss-Eier, Turret-Tempo und DPS-Anzeige
+
+### 23.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die ältere unbegrenzte Boss-Tier-Auswahl; frühere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Nominale persönliche DPS:** Der Server berechnet manuelle Turret-DPS aus Kaliber-Schaden und FireRate-Cooldown plus die DPS gültiger, freigeschalteter und eindeutig ausgerüsteter Pets. Tier, Rarity, Variante und Overclock sowie permanente Rebirth-/Damage-Boosts fließen ein. Weakspot-, Element-, Armor-Crack-, Shatter- und andere situative oder Team-Boni sind nicht enthalten.
+2. **Lobby-Summe und 60-Sekunden-Cap:** Die persönlichen Werte aller Teilnehmer werden summiert. Für jeden Tier wird dieselbe gerundete Gesamt-HP wie bei der Layer-Erzeugung einschließlich Spieler- und Pet-Skalierung berechnet. Nach dem Luck-Roll gilt `spawnTier = min(Roll, höchster Tier mit skalierter HP <= Lobby-DPS × 60 s)`, mindestens Tier 1. Cap und HP werden beim Spawn eingefroren; spätere Equip-, Pass-, Rebirth- und Luck-Änderungen gelten erst für die nächste Runde.
+3. **Turret-Tempo:** Basisschaden und gesamte Cooldown-Kurve wurden halbiert. Level 1 lautet jetzt **5 Schaden / 0,4 s = 12,5 DPS**; Cooldown und Schaden bleiben auf jedem Upgrade-Level im gleichen Verhältnis wie zuvor, wodurch die nominale DPS unverändert bleibt. AutoFire und Mastery verwenden dieselbe neue Basis.
+4. **HUD und Verträge:** Direkt unter GEMS zeigt ein grünes Panel mit weißem Rahmen die persönliche nominale DPS als **`/sec`**. `StateChanged` enthält zusätzlich `dps`, `lobbyDps`, `dpsTierCap` und `dpsTargetSeconds`; Remote-Schemas und Contracts sind synchron. Es wurden keine neuen Remotes eingeführt.
+
+### 23.2 Absicherung und offene Abnahme
+
+Aktuell lokal verifiziert: **246 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.140.462 Bytes**; `BOSS_EGG_V7_OK ... dps_target=60 ... built=true` bestätigt den Built-Stand.
+
+Die Standalone-Suite prüft die 60-Sekunden-Grenzen, ungültige DPS-Eingaben, konfigurierbare Zielzeit, übereinstimmende Cap-/Layer-HP, gültig ausgerüstete eindeutige Pets und die DPS-Erhaltung auf mehreren Turret-Leveln. `scripts/validate_boss_egg_v7.py` prüft zusätzlich Spawn-, State-, HUD- und Built-Place-Verdrahtung. Offen bleiben das tatsächliche Schussgefühl, die HUD-Lesbarkeit auf Desktop/Mobile/Gamepad sowie echte 1/2/4/8-Spieler-Läufe mit unterschiedlichen DPS-Werten und Änderungen während einer Runde.

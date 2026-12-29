@@ -39,6 +39,6 @@ Die vergrößerte Station überdeckt keine Spielerformation, andere Service-Stat
 
 Die Session-Schadenstabelle liegt ausschließlich in `LeaderboardService` und erzeugt keine Schema-Erweiterung. `totalHatches` und `highestEggTier` verwenden die vorhandenen Felder des **DataStore-Schemas v7** und den vorhandenen Save-Prozess.
 
-Aktuell lokal verifiziert: **241 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.517 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.132.684 Bytes**; `LEADERBOARD_DISPLAY_OK width=60 depth=8 panel=19x18 canvas=2048 wrapped=false explicit_lines=true built=true` bestätigt den gebauten Stand.
+Aktuell lokal verifiziert: **246 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.140.462 Bytes**; `LEADERBOARD_DISPLAY_OK width=60 depth=8 panel=19x18 canvas=2048 wrapped=false explicit_lines=true built=true` bestätigt den gebauten Stand.
 
 Offen bleiben der echte Roblox-Studio-Test für Lesbarkeit, Blickwinkel, lange DisplayNames, volle Acht-Einträge-Listen und Aktualisierungssichtbarkeit sowie 1/2/4/8-Spieler-Tests für Ranking, Disconnect/Rejoin, Remote-Spam und Gleichstände. Die Linux-Sandbox ersetzt diese visuelle Abnahme nicht.

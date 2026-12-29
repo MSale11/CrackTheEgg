@@ -53,6 +53,26 @@ function BossEggMathSpec.run(BossEggMath, BossEggConfig)
 		assertNear(BossEggMath.getTierProbabilities(-10, BossEggConfig)[1], base[1])
 	end
 
+	function tests.dpsCapUsesSixtySecondScaledHpBudget()
+		local scaledHP = { 2400, 6000, 15000, 36000, 80000, 160000, 320000, 640000 }
+		assertEqual(BossEggMath.getDpsTierCap(100, scaledHP, BossEggConfig), 2)
+		assertEqual(BossEggMath.getDpsTierCap(99.999, scaledHP, BossEggConfig), 1)
+		assertEqual(BossEggMath.getDpsTierCap(250, scaledHP, BossEggConfig), 3)
+		assertEqual(BossEggMath.getDpsTierCap(100000, scaledHP, BossEggConfig), 8)
+	end
+
+	function tests.dpsCapHandlesInvalidInputsAndConfiguredTargetTime()
+		local scaledHP = { 2400, 6000, 15000 }
+		assertEqual(BossEggMath.getDpsTierCap(0, scaledHP, BossEggConfig), 1)
+		assertEqual(BossEggMath.getDpsTierCap(-10, scaledHP, BossEggConfig), 1)
+		assertEqual(BossEggMath.getDpsTierCap(0 / 0, scaledHP, BossEggConfig), 1)
+		assertEqual(BossEggMath.getDpsTierCap(math.huge, scaledHP, BossEggConfig), 1)
+		assertEqual(BossEggMath.getDpsTierCap(100, nil, BossEggConfig), 1)
+		local longer = { DpsTargetSeconds = 120, MaxTier = 3 }
+		assertEqual(BossEggMath.getDpsTierCap(100, scaledHP, longer), 2)
+		assertEqual(BossEggMath.getDpsTierCap(250, scaledHP, longer), 3)
+	end
+
 	function tests.rewardTierUsesDamageShareThresholds()
 		local full = BossEggMath.getRewardTier(8, 100, 1000, BossEggConfig)
 		assertEqual(full.eligible, true)

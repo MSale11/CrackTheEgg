@@ -59,6 +59,24 @@ function BossEggMath.rollTier(roll, luck, config)
   return #weights
 end
 
+function BossEggMath.getDpsTierCap(totalDps, scaledHpByTier, config)
+  local dps = math.max(0, finiteNumber(totalDps) or 0)
+  local targetSeconds = math.max(0, finiteNumber(config.DpsTargetSeconds) or 0)
+  local maximum = math.max(1, math.floor(finiteNumber(config.MaxTier) or 1))
+  local budget = dps * targetSeconds
+  local cap = 1
+  if type(scaledHpByTier) ~= "table" or budget <= 0 then
+    return cap
+  end
+  for tier = 2, maximum do
+    local hp = finiteNumber(scaledHpByTier[tier])
+    if hp and hp > 0 and hp <= budget then
+      cap = tier
+    end
+  end
+  return math.clamp(cap, 1, maximum)
+end
+
 function BossEggMath.getRewardTier(bossTier, damage, totalDamage, config)
   local safeBossTier = normalizeTier(bossTier, config)
   local safeDamage = math.max(0, finiteNumber(damage) or 0)

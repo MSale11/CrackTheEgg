@@ -1,9 +1,9 @@
 local CannonConfig = {
-  BaseDamage = 10,
+  BaseDamage = 5,
   CaliberGrowth = 1.18,
-  BaseCooldown = 0.8,
-  CooldownReduction = 0.04,
-  MinCooldown = 0.25,
+  BaseCooldown = 0.4,
+  CooldownReduction = 0.02,
+  MinCooldown = 0.125,
   WeakspotMultiplier = 2.0,
   ShellBreakerBonusPerLevel = 0.15,
 
@@ -95,6 +95,10 @@ function CannonConfig.getCooldown(level)
     CannonConfig.MinCooldown,
     CannonConfig.BaseCooldown - (safeLevel - 1) * CannonConfig.CooldownReduction
   )
+end
+
+function CannonConfig.getDps(caliberLevel, fireRateLevel)
+  return CannonConfig.getDamage(caliberLevel) / CannonConfig.getCooldown(fireRateLevel)
 end
 
 function CannonConfig.getShellBreakerMultiplier(level, layerIndex)

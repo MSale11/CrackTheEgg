@@ -186,6 +186,7 @@ local function upgrade(player, payload)
   if not result.ok then
     return result
   end
+  TeamService.notifyCurrencyChanged(player)
   if key == "caliber" then
     local visualOk, visualErr = pcall(TeamService.applyCannonEvolution, player, result.level)
     if not visualOk then

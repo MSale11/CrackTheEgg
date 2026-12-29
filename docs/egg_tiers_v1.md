@@ -42,6 +42,20 @@ Tier 8 = 0,714286 %
 
 `ServerLuckBoost` erhöht beim Spawn die Gewichte der Tiers 2–8 mit `1 + L`, während Tier 1 unverändert bleibt. `L` ist die Summe der aktiven Server-Luck-Stacks aller verbundenen Spieler, maximal **+4**. Das laufende Ei ändert sich nicht nachträglich; neue Werte gelten ab der nächsten Runde. Details und Beispiele stehen in [`monetization_v1.md`](monetization_v1.md).
 
+### Verbindlicher DPS-Cap
+
+Nach dem Luck-Roll begrenzt `HatchPoolService.startCycle` das Ei anhand der aktuellen nominalen DPS. Pro Spieler berechnet der Server **manuelle Turret-DPS = Kaliber-Schaden / FireRate-Cooldown** plus die DPS aller gültigen, freigeschalteten und eindeutig ausgerüsteten Pets. Tier, Rarity, Variante und Overclock fließen über `PetCombatMath.calculateStats` ein; permanente Rebirth- und Damage-Boosts multiplizieren beide Anteile. Weakspot-, Element-, Armor-Crack-, Shatter- und sonstige situative oder Team-Boni sind nicht enthalten. Die HUD zeigt diesen persönlichen Wert als grüne **`/sec`**-Anzeige direkt unter GEMS.
+
+Für den Cap werden die persönlichen Werte aller Teilnehmer **summiert**, nicht gemittelt. Für jeden Tier berechnet `BossMath.getTotalHP` dieselbe gerundete Gesamt-HP wie die anschließende Layer-Erzeugung, einschließlich Spielerzahl und ausgerüsteter Pet-Anzahl. Es gilt:
+
+```text
+Budget = Lobby-DPS × BossEggConfig.DpsTargetSeconds (60)
+dpsTierCap = höchster Tier mit skalierter Gesamt-HP <= Budget
+spawnTier = min(Luck-Roll, dpsTierCap), mindestens Tier 1
+```
+
+Tier 1 bleibt auch bei einem zu kleinen Budget erlaubt. Der Cap wird beim Spawn eingefroren; Equip-, Pass-, Rebirth- und Luck-Änderungen während des laufenden Bosses verändern weder sein Tier noch seine HP und gelten erst für die nächste Runde. `StateChanged` repliziert `dps`, `lobbyDps`, `dpsTierCap` und `dpsTargetSeconds` über den vorhandenen State-Vertrag.
+
 ## Persönliche Reward-Tiers
 
 Nur Teilnehmer mit tatsächlichem Schaden erhalten ein Pet. Bei mindestens 10 % Schadensanteil bleibt der Boss-Tier erhalten; bei 5–<10 % gilt −1 Tier, bei 1–<5 % −2 und bei >0–<1 % −3. Der Reward-Tier wird auf mindestens 1 begrenzt. Die Pet-Art kommt aus dem Lootpool dieses persönlichen Reward-Tiers. Die Rarity wird davon getrennt über Pity und höchstens vier persönliche `RarityLuckBoost`-Stacks bestimmt; Server-Luck wirkt nicht auf Rarity.
@@ -62,7 +76,7 @@ Die echte Migration mit vorhandenen Produktivdaten und Rejoin bleibt eine separa
 
 `AssetFactory.createEggShell(layer, scale, egg)` erzeugt für konfigurierte Eier über `AssetService:CreateMeshPartAsync` ein echtes `MeshPart` und setzt die zur Laufzeit änderbare `TextureContent`. Pro aktivem Boss-Layer wird genau ein Ei-Mesh erzeugt. Mesh-Templates werden lazy gecacht und geclont; ein prozeduraler Fallback bleibt für Ladefehler erhalten.
 
-`EggBoss` und die Layer-Modelle replizieren `EggId`, `EggTier`, `EggName`, `EggStyle`, `EggModel` und `AssetStatus`. `ShellLayer_1`–`ShellLayer_5`, `PrimaryPart`, `Boss_WeakspotAnchor`, `Boss_CorePetAnchor` und die serverseitige Layer-Sichtbarkeit bleiben verbindlich. `StateChanged` enthält zusätzlich `bossLuck`, `bossLuckCap`, `damageShare`, `rewardTier` und `rewardTierPenalty`. Es gibt keinen Debug-Button zum Einlegen mehr.
+`EggBoss` und die Layer-Modelle replizieren `EggId`, `EggTier`, `EggName`, `EggStyle`, `EggModel` und `AssetStatus`. `ShellLayer_1`–`ShellLayer_5`, `PrimaryPart`, `Boss_WeakspotAnchor`, `Boss_CorePetAnchor` und die serverseitige Layer-Sichtbarkeit bleiben verbindlich. `StateChanged` enthält zusätzlich `bossLuck`, `bossLuckCap`, `dps`, `lobbyDps`, `dpsTierCap`, `dpsTargetSeconds`, `damageShare`, `rewardTier` und `rewardTierPenalty`. Es gibt keinen Debug-Button zum Einlegen mehr.
 
 ## Animal-Lootpols und Darstellung
 
@@ -72,6 +86,6 @@ Pro sichtbarem Animal-Pet clont `AssetFactory.createPet` das Template der persis
 
 ## Verifikation und offene Abnahme
 
-`tests/EggTiers.spec.lua` prüft die acht Asset-Zuordnungen, Layer-Summen, HP-/Reward-Werte und Legacy-Pets. `tests/BossEggMath.spec.lua` prüft die neue Verteilung, Luck-Cap, Roll-Grenzen und Damage-Reward-Staffeln. `tests/PlayerDataMath.spec.lua` prüft die v7-Löschung und den Erhalt von Pets/Pending-Rewards. `scripts/validate_boss_egg_v7.py` validiert die Gewichte numerisch und nach dem Rojo-Build den Place-Inhalt.
+`tests/EggTiers.spec.lua` prüft die acht Asset-Zuordnungen, Layer-Summen, HP-/Reward-Werte und Legacy-Pets. `tests/BossEggMath.spec.lua` prüft die Verteilung, Luck-Cap, Roll-Grenzen, 60-Sekunden-DPS-Cap und Damage-Reward-Staffeln. `tests/BossMath.spec.lua` sichert identische Cap-/Layer-HP, `tests/PetCombatMath.spec.lua` die gültig ausgerüstete Pet-DPS und `tests/CannonConfig.spec.lua` die DPS-erhaltende Turret-Kurve. `tests/PlayerDataMath.spec.lua` prüft die v7-Löschung und den Erhalt von Pets/Pending-Rewards. `scripts/validate_boss_egg_v7.py` validiert Gewichte, DPS-Cap-, State- und HUD-Verdrahtung numerisch beziehungsweise statisch und nach dem Rojo-Build den Place-Inhalt.
 
 Offen bleiben die Sichtprüfung aller Eier, Tierarten, Varianten und VFX in Roblox Studio, echte DataStore-Migration v6 → v7 und Rejoin, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern.

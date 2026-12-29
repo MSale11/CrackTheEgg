@@ -167,6 +167,25 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 7, GameConfig).ok, true)
 	end
 
+	function tests.equippedDpsUsesValidUnlockedUniquePetsAndCurrentStats()
+		local data = {
+			pets = {
+				{ uid = "a", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Base" },
+				{ uid = "b", petId = "EmberPup", tier = 3, rarity = "Rare", variant = "Gold" },
+			},
+			slots = {
+				unlocked = 3,
+				equipped = { [1] = "a", [2] = "b", [3] = "a", [4] = "missing" },
+			},
+		}
+		assertNear(PetCombatMath.calculateEquippedDps(data, EggTiers.Pets, GameConfig), 9.176)
+		data.slots.unlocked = 1
+		assertNear(PetCombatMath.calculateEquippedDps(data, EggTiers.Pets, GameConfig), 2)
+		data.slots.equipped[1] = "missing"
+		assertNear(PetCombatMath.calculateEquippedDps(data, EggTiers.Pets, GameConfig), 0)
+		assertNear(PetCombatMath.calculateEquippedDps(nil, EggTiers.Pets, GameConfig), 0)
+	end
+
 	function tests.equippedPetCountHonorsUnlocksAndUniqueUid()
 		local data = {
 			pets = { { uid = "a" }, { uid = "b" }, { uid = "c" } },

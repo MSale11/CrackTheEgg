@@ -105,6 +105,7 @@ Es gibt **kein `eggs`-Feld und keinen EGGs-Tab**. BAG enthält nur **PETS** und 
   eggId = string, eggName = string, tier = number,
   layer = number, layerCount = number,
   hp = number, maxHP = number, totalHP = number, petCount = number,
+  dps = number, lobbyDps = number, dpsTierCap = number, dpsTargetSeconds = number,
   bossLuck = number, bossLuckCap = number,
   damageShare = number, rewardTier = number?, rewardTierPenalty = number,
   aimPosition = Vector3?, layerSize = Vector3?, weakspotPosition = Vector3?,
@@ -120,7 +121,7 @@ Es gibt **kein `eggs`-Feld und keinen EGGs-Tab**. BAG enthält nur **PETS** und 
 }
 ```
 
-`bossLuck` ist der beim Spawn eingefrorene Lobby-Bonus. `damageShare`, `rewardTier` und `rewardTierPenalty` beschreiben die persönliche Reward-Prognose; sie ersetzen keinen serverseitigen Reward-Roll.
+`bossLuck` ist der beim Spawn eingefrorene Lobby-Bonus. `dps` ist die persönliche nominale DPS aus manueller Turret und eindeutig ausgerüsteten Pets inklusive permanenter Rebirth-/Damage-Boosts, ohne situative Weakspot-, Element-, Armor-Crack- oder Team-Boni. `lobbyDps` ist die beim Spawn eingefrorene Summe dieser Werte aller Teilnehmer. `dpsTierCap` ist der höchste Tier, dessen tatsächlich skalierte Gesamt-HP höchstens `lobbyDps × dpsTargetSeconds` betragen; mindestens Tier 1 bleibt immer erlaubt. `damageShare`, `rewardTier` und `rewardTierPenalty` beschreiben die persönliche Reward-Prognose; sie ersetzen keinen serverseitigen Reward-Roll.
 
 ### `MonetizationCatalog`
 

@@ -9,11 +9,11 @@ Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhanden
 | Bereich | Umsetzung |
 | --- | --- |
 | Oben mittig | Bestehende Boss-Healthbar mit Ei-Name, Tier, Schicht, Schicht-HP und Gesamt-HP bleibt erhalten. |
-| Oben rechts | Bestehende Coins-Anzeige mit echtem Coins-Icon; direkt darunter **GEMS** mit Gems-Icon und echtem Serverwert. |
+| Oben rechts | Bestehende Coins-Anzeige mit echtem Coins-Icon; direkt darunter **GEMS** mit Gems-Icon und echtem Serverwert. Darunter ein grünes Panel mit weißem Rahmen für die persönliche nominale Turret- + Pet-DPS als **`/sec`** aus `StateChanged.dps`. |
 | Links | Vier rechteckige Buttons: **BAG**, **INDEX**, **QUESTS**, **SHOP** mit den Pack-Icons **Inventory**, **Leaderboard**, **Quests** und **Shop**. Maximalbreite **140 statt 156 Pixel**, Außenabstand 16, Button-Inset 2, Buttonhöhe 48, Abstand 8, Icon 34 und zentrierter Text 9–13 Pixel. |
 | Unten mittig | Nur eine schmale Auto-Status-Textzeile ohne Panel, Werkzeug-Slots oder Input-Handler. |
 | Unten rechts | **Options** mit Settings-Icon öffnet das vorhandene Einstellungsfenster und ist vertikal von Auto-Status und Toasts getrennt. |
-| Kompakt/Sitz | Navigation, Auto-Status und Options werden ausgeblendet. Im kompakten Modus erscheint `CompactNavigation`; Coins, Gems, Boss-HP und Turret-HUD bleiben sichtbar. |
+| Kompakt/Sitz | Navigation, Auto-Status und Options werden ausgeblendet. Im kompakten Modus erscheint `CompactNavigation`; Coins, Gems, DPS, Boss-HP und Turret-HUD bleiben sichtbar. |
 
 `HudShellClient` begrenzt die Breite über `InterfaceShellMath.getNavigationWidth` auf Viewportbreite minus zwei Außenabstände, skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln und reagiert auf `ViewportSize`-Änderungen. Zentrierte Labels mit `TextScaled` und 2 Pixel Button-Inset verhindern abgeschnittene rechte Ränder. Toasts liegen oberhalb von Auto-Status und Options.
 
@@ -33,7 +33,7 @@ Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhanden
 | Shop | Öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES** mit genau acht Offers aus Store v2, Ownership-Refresh und Store-Prompts. Alle Store-IDs sind vorerst 0; der Offers-Tab existiert nicht mehr im Marktplatz. |
 | Options | Verwendet das vorhandene Fenster für Animationen, Tooltips, kompaktes HUD, Kamera-/Steuerungshinweise und Credits. |
 
-Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `RequestState`, `InventoryChanged` und Quest-Snapshots. Quests können Coins, Shards und Gems belohnen; es wurde keine zusätzliche Währung erfunden.
+Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `RequestState`, `InventoryChanged` und Quest-Snapshots. Quests können Coins, Shards und Gems belohnen; es wurde keine zusätzliche Währung erfunden. Die DPS-Anzeige verwendet ausschließlich `StateChanged.dps`: manuelle Turret-DPS plus gültig ausgerüstete Pet-DPS inklusive permanenter Rebirth-/Damage-Boosts, ohne situative Boni. Formations-, Währungs-, Monetarisierungs- und Kanonen-Upgrade-Änderungen aktualisieren sie über die vorhandenen Server-Broadcasts.
 
 ## Stil und Assets
 
@@ -70,6 +70,6 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 
 ## Verifikation
 
-Der aktuelle Stand umfasst **241 bestandene Standalone-Tests**, **122 fehlerfrei kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **450 auflösbare Requires ohne fehlende Referenz**. Das Remote-Wiring bleibt mit **40 Registries / 24 eingehend / 24 Guards / 16 ausgehend / 24 Client-Referenzen** grün. Der temporäre Test-Button bleibt vollständig entfernt. Interface-Tests sichern Navigationsbreite und historische Zustände; die GDD-Completion- und Boss-Egg-Validatoren prüfen v7, Outbox, Archive, Slot-Alternativen, automatische Boss-Eier, Store v2, Marktplatz-Guards und Built-Place. Details und externe Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
+Der aktuelle Stand umfasst **246 bestandene Standalone-Tests**, **122 fehlerfrei kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **450 auflösbare Requires ohne fehlende Referenz**. Das Remote-Wiring bleibt mit **40 Registries / 24 eingehend / 24 Guards / 16 ausgehend / 24 Client-Referenzen** grün. Der temporäre Test-Button bleibt vollständig entfernt. Interface-Tests sichern Navigationsbreite und historische Zustände; die GDD-Completion- und Boss-Egg-Validatoren prüfen v7, Outbox, Archive, Slot-Alternativen, automatische Boss-Eier, Store v2, Marktplatz-Guards und Built-Place. Details und externe Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 Die aktuellen Layout-Prüfungen bestehen: lokale Ellipsen mit **30 × 10 Studs Radius**, fünf Podesten links/rechts, **64,51 Studs** Ringbreite, Turret-Reihen **Z = −130, −90, 5 und 90** mit Spaltenabständen **120/120/180/120** und separate Bossplattform. Marketplace und Turret bleiben 2× skaliert; die HatchConsole verwendet **3×** und steht **16 Studs** auf der lokalen Ei-Achse vor dem Turret. Die orientierte Prüfung von **96 einzelnen Footprints** ergibt **1,832533 Studs** minimalen Eigenabstand, **8,417349 Studs** zwischen Spielern, **2,491070 Studs** Service-/Spielerabstand, **2,60875 Studs** Naturabstand und **167,768994 Studs** maximalen Flächenradius. Statische Welt, IndexWall-Schrift, Nature- und UI-Interaktionsprüfungen bestehen; diese Prüfungen ersetzen keine Studio- oder echte Mehrspieler-Abnahme. Details stehen in `tasks/ui-shell.md`, `tasks/quests.md` und `docs/nature_decor_v1.md`.

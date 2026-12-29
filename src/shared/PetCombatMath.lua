@@ -374,6 +374,39 @@ function PetCombatMath.isPetEquipped(data, slotIndex, petUid, maxSlots)
   return false
 end
 
+function PetCombatMath.calculateEquippedDps(data, definitions, config, traitConfig)
+  if
+    type(data) ~= "table"
+    or type(definitions) ~= "table"
+    or type(config) ~= "table"
+    or type(data.slots) ~= "table"
+    or type(data.slots.equipped) ~= "table"
+  then
+    return 0
+  end
+  local counted = {}
+  local totalDps = 0
+  for slotIndex, petUid in pairs(data.slots.equipped) do
+    local index = PetCombatMath.normalizeSlotIndex(slotIndex, config.Slots.MaxSlots)
+    local pet = PetCombatMath.findPet(data, petUid)
+    local definition = pet and definitions[pet.petId] or nil
+    if
+      index
+      and type(petUid) == "string"
+      and not counted[petUid]
+      and PetCombatMath.isSlotUnlocked(data, index, config.Slots.MaxSlots, config.Slots.PassSlots)
+      and definition
+    then
+      local stats = PetCombatMath.calculateStats(pet, definition, config, traitConfig)
+      if stats then
+        counted[petUid] = true
+        totalDps += stats.DPS
+      end
+    end
+  end
+  return totalDps
+end
+
 function PetCombatMath.countEquippedPets(data, maxSlots, passSlots)
   if type(data) ~= "table" or type(data.slots) ~= "table" or type(data.slots.equipped) ~= "table" then
     return 0
