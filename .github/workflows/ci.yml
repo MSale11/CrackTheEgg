@@ -78,9 +78,6 @@ jobs:
       - name: Check remote wiring
         run: python3 scripts/validate_remote_wiring.py
 
-      - name: Check temporary creator coin grant
-        run: python3 scripts/validate_temp_coin_grant.py
-
       - name: Check animal template scaling
         run: python3 scripts/validate_animal_scaling.py
 

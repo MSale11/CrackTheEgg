@@ -69,11 +69,3 @@ end, warn)
 if recycleOk then
   print("[ColossusHatch] Recycling initialized")
 end
-
-local tempCoinOk = InitGuard.runOptional("TempCoinService", function()
-  local TempCoinService = require(script.TempCoinService)
-  TempCoinService.init()
-end, warn)
-if tempCoinOk then
-  print("[ColossusHatch] Temporary creator coin grant initialized")
-end

@@ -198,11 +198,6 @@ local GameConfig = {
     },
   },
 
-  TempCoinGrant = {
-    Enabled = true,
-    CoinsPerClick = 1000,
-  },
-
   DataStore = {
     Name = "ColossusHatch.PlayerData",
     KeyPrefix = "Player_",

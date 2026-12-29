@@ -36,7 +36,6 @@ local EffectPoolMath = require("../src/shared/EffectPoolMath")
 local TelemetryMath = require("../src/shared/TelemetryMath")
 local MonetizationConfig = require("../src/shared/MonetizationConfig")
 local MonetizationMath = require("../src/shared/MonetizationMath")
-local TempCoinMath = require("../src/shared/TempCoinMath")
 local RemoteSchemas = require("../src/shared/RemoteSchemas")
 local SchemaValidate = require("../src/shared/SchemaValidate")
 local EggTiersSpec = require("../tests/EggTiers.spec")
@@ -68,7 +67,6 @@ local CrossPlatformMathSpec = require("../tests/CrossPlatformMath.spec")
 local EffectPoolMathSpec = require("../tests/EffectPoolMath.spec")
 local TelemetryMathSpec = require("../tests/TelemetryMath.spec")
 local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
-local TempCoinMathSpec = require("../tests/TempCoinMath.spec")
 local RemoteSchemasSpec = require("../tests/RemoteSchemas.spec")
 local RemoteWiringManifest = require("../tests/RemoteWiringManifest")
 
@@ -102,7 +100,6 @@ local suites = {
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
 	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
-	{ name = "TempCoinMath", tests = TempCoinMathSpec.run(TempCoinMath, GameConfig) },
 	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
 }
 

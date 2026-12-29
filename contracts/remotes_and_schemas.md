@@ -1,8 +1,8 @@
 # Remotes und DataStore-Schema v5
 
-Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. `src/shared/RemoteSchemas.lua` ist die autoritative, Roblox-unabhängige Datenquelle für Name, Kind, Direction, Arguments und Returns aller 42 Remotes; `src/shared/Remotes.lua` erzeugt daraus die Remote-Instanzen. `src/shared/SchemaValidate.lua` validiert number, string, boolean, table, nil und Vector3 sowie feste Wertelisten, optionale Felder, verschachtelte Fields, Arrays und Maps. Zahlen müssen endlich sein; Integer-, Min-/Max- und Items-Grenzen werden ebenfalls geprüft. `Default` ist deklarative Metainformation für den jeweiligen Handler und wird vom reinen Validator nicht in die Payload geschrieben. Unbekannte Felder und falsch typisierte Payloads werden abgelehnt.
+Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. `src/shared/RemoteSchemas.lua` ist die autoritative, Roblox-unabhängige Datenquelle für Name, Kind, Direction, Arguments und Returns aller 41 Remotes; `src/shared/Remotes.lua` erzeugt daraus die Remote-Instanzen. `src/shared/SchemaValidate.lua` validiert number, string, boolean, table, nil und Vector3 sowie feste Wertelisten, optionale Felder, verschachtelte Fields, Arrays und Maps. Zahlen müssen endlich sein; Integer-, Min-/Max- und Items-Grenzen werden ebenfalls geprüft. `Default` ist deklarative Metainformation für den jeweiligen Handler und wird vom reinen Validator nicht in die Payload geschrieben. Unbekannte Felder und falsch typisierte Payloads werden abgelehnt.
 
-Jeder der 26 Client→Server-Handler ruft vor seiner Spiellogik `RemoteValidation.validate` auf. Bei ungültigen Payloads protokolliert `src/server/RemoteValidation.lua` Spieler, Remote-Namen und die vollständige Fehlerliste und verwirft den Call ohne Kick oder Exception. RemoteFunctions liefern dabei ihre kontrollierte `InvalidPayload`-Antwort. Vector3 wird produktiv strikt als endlicher Roblox-Vector3 geprüft; nur die Standalone-Tests injizieren einen reinen Adapter für vektorähnliche Testdaten. `scripts/validate_remote_wiring.py` und `tests/RemoteSchemas.spec.lua` prüfen Schemas, Client-Referenzen, eingehende Handler, ausgehende Events und Guard-Abdeckung bidirektional gegen das generierte `tests/RemoteWiringManifest.lua`.
+Jeder der 25 Client→Server-Handler ruft vor seiner Spiellogik `RemoteValidation.validate` auf. Bei ungültigen Payloads protokolliert `src/server/RemoteValidation.lua` Spieler, Remote-Namen und die vollständige Fehlerliste und verwirft den Call ohne Kick oder Exception. RemoteFunctions liefern dabei ihre kontrollierte `InvalidPayload`-Antwort. Vector3 wird produktiv strikt als endlicher Roblox-Vector3 geprüft; nur die Standalone-Tests injizieren einen reinen Adapter für vektorähnliche Testdaten. `scripts/validate_remote_wiring.py` und `tests/RemoteSchemas.spec.lua` prüfen Schemas, Client-Referenzen, eingehende Handler, ausgehende Events und Guard-Abdeckung bidirektional gegen das generierte `tests/RemoteWiringManifest.lua`.
 
 ## Modale Client-Eingaben
 
@@ -41,22 +41,6 @@ Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, endli
 ```
 
 Das Ei muss zum Inventar gehören oder der konfigurierte freie Common-Egg-Fallback sein. Während eines aktiven Zyklus ist ein Wechsel für den nächsten Zyklus vorgesehen; der Slice akzeptiert den Wechsel nur zwischen Zyklen.
-
-### `TempGrantCoins` — RemoteFunction (temporärer Testzugang)
-
-```lua
--- Request: {} -- bewusst kein amount-, coins- oder granted-Feld
--- Erfolg
-{ ok = true, granted = 1000, coins = number }
--- Ablehnung
-{ ok = false, reason = string }
-```
-
-Dieser Remote ist ausschließlich für die vom Owner gewünschte temporäre Testgutschrift vorgesehen. Außerhalb von Roblox Studio akzeptiert `TempCoinService` nur `player.UserId == game.CreatorId`. In Studio werden zusätzlich negative ganzzahlige Test-UserIds akzeptiert, damit Play Solo trotz abweichender beziehungsweise clientseitiger `CreatorId = 0` testbar bleibt; positive fremde IDs bleiben auch dort abgelehnt. `GameConfig.TempCoinGrant.Enabled = false` sperrt Client und Server sofort.
-
-Der Client sendet bei jedem Klick ein leeres Payload. Betrag und Gutschrift kommen ausschließlich aus `GameConfig.TempCoinGrant.CoinsPerClick = 1000` und werden innerhalb von `DataManager.updatePlayer` über `TempCoinMath.grant` geschrieben. Eine In-Flight-Sperre verhindert parallele Doppelausführung; aufeinanderfolgende akzeptierte Klicks addieren jeweils genau 1000 Coins. Erfolg aktualisiert State und Inventory über `TeamService.notifyCurrencyChanged`, zeigt eine `TempCoinGrant`-Notice und startet den normalen Save-Prozess. Gründe sind `InvalidPayload`, `Disabled`, `Unauthorized`, `GrantInFlight`, `InvalidData` und `Unavailable`.
-
-**Entfernung nach den Tests:** zuerst `Enabled = false` setzen. Danach `TempCoinClient.lua`, `TempCoinService.lua`, `TempCoinMath.lua` und `tests/TempCoinMath.spec.lua` sowie ihre Init-/Testregistry-Einträge, diesen Vertragsabschnitt, die `TempGrantCoins`-Schema-Definition, Manifest-Einträge und `scripts/validate_temp_coin_grant.py` einschließlich CI-Step entfernen. Das DataStore-Schema v5 bleibt unverändert.
 
 ### `UpgradeCannon` — RemoteFunction
 
