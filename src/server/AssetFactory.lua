@@ -135,7 +135,7 @@ local function ring(parent, radius, y, count, size, color)
 	end
 end
 
-function AssetFactory.createCannon()
+function AssetFactory.createCannon(scale)
 	local model = Instance.new("Model")
 	model.Name = "Cannon"
 	cylinder(model, "Base", Vector3.new(0.7, 2.9, 2.9), CFrame.new(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), C.Navy, Enum.Material.Metal, 0, false)
@@ -154,6 +154,7 @@ function AssetFactory.createCannon()
 	end
 	anchor(model, "Cannon_Muzzle", Vector3.new(0, 1.75, -3.05))
 	model.PrimaryPart = pivot
+	model:ScaleTo(scale or 1)
 	return model
 end
 
@@ -569,7 +570,7 @@ function AssetFactory.createPetSlot(scale)
 	return model
 end
 
-function AssetFactory.createHatchConsole()
+function AssetFactory.createHatchConsole(scale)
 	local model = Instance.new("Model")
 	model.Name = "HatchConsole"
 	local base = block(model, "ConsoleBase", Vector3.new(1.8, 1.1, 1.4), Vector3.new(0, 0.55, 0), C.Navy, Enum.Material.Metal)
@@ -578,10 +579,11 @@ function AssetFactory.createHatchConsole()
 	ring(model, 0.55, 1.25, 12, 0.08, C.Purple)
 	anchor(model, "SubmittedEggAnchor", Vector3.new(0, 1.45, 0.05))
 	model.PrimaryPart = base
+	model:ScaleTo(scale or 1)
 	return model
 end
 
-function AssetFactory.createMarketplace()
+function AssetFactory.createMarketplace(scale)
 	local model = Instance.new("Model")
 	model.Name = "Marketplace"
 	local base = block(model, "MarketplaceBase", Vector3.new(10, 0.5, 7), Vector3.new(0, 0.25, 0), C.Navy, Enum.Material.Metal, 0, true)
@@ -610,6 +612,7 @@ function AssetFactory.createMarketplace()
 	end
 	anchor(model, "MarketplaceAnchor", Vector3.new(0, 2.5, -3.2))
 	model.PrimaryPart = base
+	model:ScaleTo(scale or 1)
 	return model
 end
 

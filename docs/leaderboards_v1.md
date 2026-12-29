@@ -27,7 +27,7 @@ Für die Session-Tafel zählen Kanonen-, Pet- und Receipt-Schaden einschließlic
 - Eine passive `Leaderboard`-Station bei `GameConfig.Leaderboards.Position = { X = 42.43, Y = 0, Z = -17.43 }` am rechten vorderen Ende des 3/4-Service-Kreises. Es gibt bewusst keinen Interaktions-Prompt.
 - Drei große Panels: `DamageBoard`, `HatchBoard` und `TierBoard` mit eigenen SurfaceGuis und `DamageBoardList`, `HatchBoardList` sowie `TierBoardList`.
 - `LeaderboardService` erstellt den gemeinsamen, öffentlichen Ranking-Snapshot. `LeaderboardClient` aktualisiert daraus ausschließlich die lokalen Textlabels und rundet nur die Anzeige; das Ranking verwendet die vollen Serverwerte. Es gibt keine Client-seitige Schadens- oder Hatch-Berechnung.
-- Die gemeinsame orientierte Layout-Prüfung ergibt **6,20 Studs** minimalen Service-/Spieler-Abstand, **23,97 Studs** minimalen Abstand zwischen Service-Stationen und einen maximalen Flächenradius von **170,45 Studs** bei 180 Studs Plattformradius.
+- Die gemeinsame orientierte Layout-Prüfung ergibt **7,745 Studs** minimalen Service-/Formationsabstand, **23,97 Studs** minimalen Abstand zwischen Service-Stationen und einen maximalen Flächenradius von **123,762353 Studs** bei 180 Studs Plattformradius. Die Podestreihen sind für die Solo-Ansicht auf `FormationCenterX = 0` zentriert; ihr Mehrspieler-Layout folgt separat.
 
 ## Persistenz und offene Tests
 

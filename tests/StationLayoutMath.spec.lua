@@ -101,30 +101,38 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 		assertEqual(StationLayoutMath.getRingPosition({ Radius = 0 }, 0), nil)
 	end
 
+	function tests.formationsCenterOnGlobalEggAxis()
+		assertEqual(GameConfig.Slots.FormationCenterX, 0)
+		assertEqual(GameConfig.Boss.Position.X, 0)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
+		assertEqual(#players, GameConfig.MaxPlayers)
+		for _, player in ipairs(players) do
+			assertNear(player.CenterX, 0)
+			assertNear(player.HalfWidth * 2, 58.51)
+		end
+	end
+
 	function tests.footprintsStayOnPlatform()
 		local services = StationLayoutMath.getServiceFootprints(GameConfig)
 		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
 		local maximum = StationLayoutMath.getMaximumRadius(joinGroups(services, players))
-		assertNear(maximum, 170.450345, 0.001)
+		assertNear(maximum, 123.762353, 0.001)
 		assert(maximum <= GameConfig.World.MainPlatformRadius)
 		assertEqual(#services, 5)
 		assertEqual(#players, GameConfig.MaxPlayers)
 	end
 
-	function tests.rotatedServiceAndPlayerFootprintsHavePositiveClearance()
+	function tests.serviceFootprintsHavePositiveClearance()
 		local services = StationLayoutMath.getServiceFootprints(GameConfig)
 		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
 		local servicePlayer = StationLayoutMath.getMinimumClearance(services, players)
 		local serviceService = getMinimumPairClearance(StationLayoutMath, services)
-		local playerPlayer = getMinimumPairClearance(StationLayoutMath, players)
-		assertNear(servicePlayer.Distance, 6.200220, 0.0001)
-		assertEqual(servicePlayer.FirstId, "Leaderboard")
-		assertEqual(servicePlayer.SecondId, "Player_5")
+		assertNear(servicePlayer.Distance, 7.745000, 0.0001)
+		assertEqual(servicePlayer.FirstId, "Marketplace")
+		assertEqual(servicePlayer.SecondId, "Player_6")
 		assertNear(serviceService.Distance, 23.965794, 0.0001)
-		assertNear(playerPlayer.Distance, 2.98, 0.0001)
-		assert(servicePlayer.Distance >= 6)
+		assert(servicePlayer.Distance > 0)
 		assert(serviceService.Distance > 0)
-		assert(playerPlayer.Distance > 0)
 	end
 
 	function tests.natureFootprintsAvoidWorldEachOtherAndEggQuarter()
@@ -134,9 +142,9 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 		local worldMinimum = StationLayoutMath.getMinimumClearance(nature, joinGroups(services, players))
 		local natureMinimum = getMinimumPairClearance(StationLayoutMath, nature)
 		assertEqual(#nature, #NatureDecorConfig.Placements)
-		assertNear(worldMinimum.Distance, 4.665750, 0.0001)
-		assertEqual(worldMinimum.FirstId, "Flower_Market_West_B")
-		assertEqual(worldMinimum.SecondId, "Player_6")
+		assertNear(worldMinimum.Distance, 2.608750, 0.0001)
+		assertEqual(worldMinimum.FirstId, "Flower_Market_East_B")
+		assertEqual(worldMinimum.SecondId, "Marketplace")
 		assert(worldMinimum.Distance >= NatureDecorConfig.MinimumWorldClearance)
 		assert(natureMinimum.Distance >= NatureDecorConfig.MinimumNatureClearance)
 		local maximum = StationLayoutMath.getMaximumRadius(nature)

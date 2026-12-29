@@ -57,7 +57,9 @@ local GameConfig = {
 	},
 
 	Turret = {
-		SeatDistance = 8,
+		VisualScale = 2,
+		ConsoleVisualScale = 2,
+		SeatDistance = 16,
 		RequireSeatToFire = true,
 		AimRayDistance = 1000,
 		ClientFireInterval = 0.1,
@@ -70,7 +72,8 @@ local GameConfig = {
 
 	Marketplace = {
 		Position = { X = 0, Y = 0, Z = 85 },
-		PromptDistance = 8,
+		VisualScale = 2,
+		PromptDistance = 16,
 	},
 
 	FusionStation = {
@@ -145,11 +148,12 @@ local GameConfig = {
 	Slots = {
 		MaxSlots = 10,
 		PassSlots = { 9, 10 },
-		VisualScale = 5.5,
-		PetVisualScale = 0.85 * 5.5,
+		VisualScale = 2.75,
+		PetVisualScale = 0.85 * 2.75,
 		PetLift = 0.60,
-		ColumnSpacing = 12,
+		ColumnSpacing = 6,
 		FormationZOffset = 12,
+		FormationCenterX = 0,
 		TooltipDistance = 120,
 		InteractionDistance = 8,
 		UnlockCosts = {

@@ -61,8 +61,18 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Generatoren für zehn Dateien doppelt byte-identisch; Asset-Validierung bestätigt Main-/Bossplattform, fünf Stationen, 53 Index-Sockets/Anker, Marketplace in Originalgröße mit Prompt 8 sowie null Spielerplattformen, Brücken oder Richtungsmarker.
 - [x] Finalverifikation: **96 Luau-Dateien** fehlerfrei kompiliert, **173 Standalone-Tests** bestanden, gezielter Analyzer Exit `0`, **335 Requires** ohne fehlende Referenz und Rojo-Build mit **2.271.952 Bytes**.
 
+### Solo-Ei-Achse und Skalierungs-Follow-up
+
+- [x] `Slots.FormationCenterX = 0` zentriert die zehn Podeste für die aktuelle Solo-Ansicht exakt auf der globalen Main→Ei-Achse, mit fünf Slots links und fünf rechts; Turret-Positionen und Haupt-/Eggplattform bleiben unverändert.
+- [x] Podeste und Pets verwenden 0,5× Skalierung (`VisualScale = 2.75`, `PetVisualScale = 0.85 × 2.75`), der Slot-Abstand halbiert sich auf 6 Studs und die Reihe ist 58,51 Studs breit.
+- [x] Turret, HatchConsole und Marketplace verwenden Faktor 2; Marketplace besitzt eine 20 × 1 × 14 Studs Basis mit Prompt 16, der Turret-Sitz ebenfalls Distance 16.
+- [x] Acht `StationLayoutMath`-Tests und die Asset-Validierung bestätigen 7,745 Studs minimalen Service-/Formationsabstand, 2,60875 Studs Naturabstand, 123,762353 Studs maximalen Flächenradius sowie weiterhin null Einzelplattformen oder Brücken.
+- [x] Finalverifikation: **96 Luau-Dateien**, **174 Standalone-Tests**, Analyzer Exit `0`, **335 Requires** ohne fehlende Referenz, deterministische Generatoren für zehn Dateien und Rojo-Build mit **2.273.226 Bytes**.
+
 ## Offene Abnahme
 
+- [ ] Roblox Studio: Solo-Zentrierung auf X = 0, 0,5× Podeste sowie 2× Turret, HatchConsole und Marketplace visuell prüfen; Sitz, Absteigen, Kamera, Prompts und Schussbahn kontrollieren.
+- [ ] Co-op-Follow-up: Das Layout der auf X = 0 zentrierten Formationen für mehrere gleichzeitige Spieler inklusive gegenseitiger Abstände und Z-Versatz neu festlegen und testen.
 - [ ] Roblox Studio: neu erzeugte Place öffnen und bestätigen, dass `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
 - [ ] Roblox Studio: alle acht Ei-Zeilen, Pets, Collection-Tabs, Quests, Shop, Options, Icons, Kontraste und Toasts visuell prüfen.
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.

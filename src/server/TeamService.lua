@@ -85,9 +85,10 @@ local function ensureWorld()
 	end
 	local marketplace = world:FindFirstChild("Marketplace")
 	if not marketplace then
-		marketplace = AssetFactory.createMarketplace()
+		local scale = GameConfig.Marketplace.VisualScale or 1
+		marketplace = AssetFactory.createMarketplace(scale)
 		local position = GameConfig.Marketplace.Position
-		movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25, position.Z))
+		movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25 * scale, position.Z))
 		marketplace.Parent = world
 	end
 	ensurePrimaryPart(marketplace, "MarketplaceBase")
@@ -555,22 +556,25 @@ function TeamService.createStation(player)
 	pad.Parent = model
 	movePrimaryPartTo(pad, origin + Vector3.new(0, 0.25, 0))
 
-	local cannon = AssetFactory.createCannon()
+	local cannonScale = GameConfig.Turret.VisualScale or 1
+	local cannon = AssetFactory.createCannon(cannonScale)
 	cannon.Parent = model
-	local pivotPosition = origin + Vector3.new(0, 1.5, -0.5)
+	local pivotPosition = origin + Vector3.new(0, 1.5 * cannonScale, -0.5 * cannonScale)
 	cannon:PivotTo(CFrame.lookAt(pivotPosition, bossPosition()))
 	local pivot = cannon.PrimaryPart
 	local muzzle = cannon:FindFirstChild("Cannon_Muzzle", true)
 
-	local console = AssetFactory.createHatchConsole()
+	local consoleScale = GameConfig.Turret.ConsoleVisualScale or 1
+	local console = AssetFactory.createHatchConsole(consoleScale)
 	console.Parent = model
-	movePrimaryPartTo(console, origin + Vector3.new(5, 0.55, 0))
+	movePrimaryPartTo(console, origin + Vector3.new(5 * consoleScale, 0.55 * consoleScale, 0))
 
 	local formation = Instance.new("Folder")
 	formation.Name = "PetFormation"
 	formation.Parent = model
 	local slots = {}
 	local slotModels = {}
+	local formationOrigin = Vector3.new(GameConfig.Slots.FormationCenterX or origin.X, origin.Y, origin.Z)
 	for slotIndex = 1, GameConfig.Slots.MaxSlots do
 		local slotModel = AssetFactory.createPetSlot(GameConfig.Slots.VisualScale)
 		slotModel.Name = string.format("Slot_%02d", slotIndex)
@@ -581,7 +585,7 @@ function TeamService.createStation(player)
 		slotModel.Parent = formation
 		slotModels[slotIndex] = slotModel
 		local slotOffset = FormationMath.getSlotOffset(slotIndex, GameConfig.Slots)
-		local slotPosition = origin + Vector3.new(slotOffset.X, slotOffset.Y, slotOffset.Z)
+		local slotPosition = formationOrigin + Vector3.new(slotOffset.X, slotOffset.Y, slotOffset.Z)
 		movePrimaryPartTo(slotModel, slotPosition)
 		slots[slotIndex] = slotModel:FindFirstChild("PetAnchor", true)
 		local slotPrompt = Instance.new("ProximityPrompt")
@@ -601,8 +605,8 @@ function TeamService.createStation(player)
 
 	local seat = Instance.new("Seat")
 	seat.Name = "TurretSeat"
-	seat.Size = Vector3.new(1.8, 0.45, 1.8)
-	seat.Position = origin + Vector3.new(0, 1.0, 2.0)
+	seat.Size = Vector3.new(1.8 * cannonScale, 0.45 * cannonScale, 1.8 * cannonScale)
+	seat.Position = origin + Vector3.new(0, 1.0 * cannonScale, 2.0 * cannonScale)
 	seat.Color = Color3.fromRGB(23, 35, 60)
 	seat.Material = Enum.Material.Metal
 	seat.Anchored = true
@@ -610,7 +614,7 @@ function TeamService.createStation(player)
 	seat.Disabled = false
 	seat.Parent = model
 	seat.CFrame = CFrame.lookAt(seat.Position, bossPosition())
-	stationPart(model, "SeatBackrest", Vector3.new(1.8, 1.2, 0.25), seat.Position + Vector3.new(0, 0.75, 0.75), Color3.fromRGB(51, 74, 120))
+	stationPart(model, "SeatBackrest", Vector3.new(1.8 * cannonScale, 1.2 * cannonScale, 0.25 * cannonScale), seat.Position + Vector3.new(0, 0.75 * cannonScale, 0.75 * cannonScale), Color3.fromRGB(51, 74, 120))
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Auf Turret setzen"

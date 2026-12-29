@@ -72,22 +72,24 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 | Marketplace | X = 0 / Z = 85 |
 | RebirthStation | X = −55,43 / Z = 47,96 |
 | IndexWall | X = −42,43 / Z = −17,43 |
-| Spielerreihen | Z = −130, −90, 5, 90 |
+| Turret-Reihen | Z = −130, −90, 5, 90 |
+| Pet-Formationen | X = 0 auf der globalen Main→Ei-Achse; Z = Turret-Reihe + 12 |
 
 `StationLayoutMath` prüft orientierte Rechtecke einschließlich Index-Konsole, Spielerformationen und Natur. Aktuelle Messwerte:
 
-- Minimaler Service-/Spieler-Abstand: **6,2002 Studs** zwischen Leaderboard und Player_5.
+- Minimaler Service-/Formationsabstand: **7,7450 Studs** zwischen Marketplace und Player_6.
 - Minimaler Service-/Service-Abstand: **23,9658 Studs** zwischen Leaderboard und Fusion.
-- Minimaler Natur-/World-Abstand: **4,6658 Studs** zwischen Flower_Market_West_B und Player_6.
+- Minimaler Natur-/World-Abstand: **2,6088 Studs** zwischen Flower_Market_East_B und Marketplace.
 - Maximaler Naturradius: **157,3251 Studs**, innerhalb `RailClearanceRadius = 157.5`.
-- Maximaler bestehender Service-/Spieler-Flächenradius: **170,4503 Studs** bei 180 Studs Plattformradius.
+- Maximaler Service-/Formations-Flächenradius: **123,7624 Studs** bei 180 Studs Plattformradius.
+- Die Formationen sind **58,51 Studs** breit und für die Solo-Ansicht auf X = 0 zentriert; ihr Mehrspieler-Layout bleibt ein separater Folgepunkt.
 - Der Viertelkreis **225°–315°** zum Ei bleibt frei von Service-Stationen und Natur.
 
 ## Verifikation
 
-- **173 Standalone-Tests**, davon sieben `StationLayoutMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
+- **174 Standalone-Tests**, davon acht `StationLayoutMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`; ein erneuter Export aus dem Original-RBXM ist nach dem Entfernen derselben 26 leeren Legacy-Referenzen bytegleich mit `NatureTemplates.rbxmx`.
-- Rojo 7.8.1: Build erfolgreich mit **2.271.952 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
+- Rojo 7.8.1: Build erfolgreich mit **2.273.226 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
 - Studio-Kompatibilitätsprüfung der erzeugten XML: **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und alle **62 Union-`Content`-URIs** aus Templates und Platzierungen weiterhin vorhanden. Das tatsächliche Öffnen in Roblox Studio bleibt ein separater Abnahmenpunkt.
 - Require-Auflösung: **335 Referenzen**, davon 187 relativ und 148 Shared, **0 fehlend**.
 
@@ -99,3 +101,4 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 4. Desktop-/Mobile-/Gamepad-Lauf mit 1/2/4/8 Spielern sowie Speicher-, Instance-Count- und FPS-Messung.
 5. Fallback testen, indem `NatureDecor` in einer lokalen Studio-Kopie entfernt wird; dabei dürfen keine Core-Fehler entstehen.
 6. Die Pack-Rechte bei einer etwaigen öffentlichen Verteilung der Originaldateien gesondert prüfen; dieser Task integriert nur die owner-bereitgestellten Modelle in das Spiel.
+7. Das Mehrspieler-Layout der auf X = 0 zentrierten Pet-Formationen inklusive gegenseitiger Abstände und Z-Versatz separat festlegen und testen.

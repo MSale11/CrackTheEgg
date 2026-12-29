@@ -3,7 +3,7 @@ local StationLayoutMath = {}
 local serviceDefinitions = {
 	{ Id = "Leaderboard", Config = "Leaderboards", Width = 48, Depth = 8, OffsetZ = 0, Rotated = true },
 	{ Id = "Fusion", Config = "FusionStation", Width = 30, Depth = 24, OffsetZ = 0, Rotated = true },
-	{ Id = "Marketplace", Config = "Marketplace", Width = 10, Depth = 7, OffsetZ = 0, Rotated = false },
+	{ Id = "Marketplace", Config = "Marketplace", Width = 10, Depth = 7, OffsetZ = 0, Rotated = false, ScaleProperty = "VisualScale" },
 	{ Id = "Rebirth", Config = "RebirthStation", Width = 18, Depth = 16, OffsetZ = 0, Rotated = true },
 	{ Id = "PetIndex", Config = "PetIndexStation", Width = 36, Depth = 11, OffsetZ = -1.5, Rotated = true },
 }
@@ -97,6 +97,13 @@ function StationLayoutMath.getServiceFootprints(config)
 			end
 			local centerX = x + uzX * definition.OffsetZ
 			local centerZ = z + uzZ * definition.OffsetZ
+			local scale = 1
+			if definition.ScaleProperty then
+				scale = finiteNumber(section[definition.ScaleProperty]) or 1
+				if scale <= 0 then
+					scale = 1
+				end
+			end
 			table.insert(footprints, makeFootprint(
 				definition.Id,
 				"Service",
@@ -106,8 +113,8 @@ function StationLayoutMath.getServiceFootprints(config)
 				uxZ,
 				uzX,
 				uzZ,
-				definition.Width / 2,
-				definition.Depth / 2
+				definition.Width * scale / 2,
+				definition.Depth * scale / 2
 			))
 		end
 	end
@@ -129,10 +136,11 @@ function StationLayoutMath.getPlayerFootprints(config)
 	for index = 0, maxPlayers - 1 do
 		local origin = StationLayoutMath.getPlayerOrigin(index, config.Station)
 		if origin then
+			local centerX = finiteNumber(slots.FormationCenterX) or origin.X
 			table.insert(footprints, makeFootprint(
 				"Player_" .. tostring(index),
 				"Player",
-				origin.X,
+				centerX,
 				origin.Z + formationZOffset,
 				1,
 				0,

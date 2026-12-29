@@ -28,7 +28,7 @@ python3 assets/blender/create_runtime_platform.py
 python3 assets/blender/create_static_stations.py
 ```
 
-`create_runtime_platform.py` erzeugt `StarterPlatform.model.json` und `BossPlatform.model.json` für die gemeinsame Hauptplattform und die separate Egg-Plattform. `create_static_stations.py` erzeugt die fünf Service-Stationen mit ihren Ankern, SurfaceGuis, Prompts und PrimaryPart-Referenzen. Bei Modellen mit Rojo-PrimaryPart-Referenz stehen Instanz-Attribute und `Rojo_Target_PrimaryPart`/`Rojo_Id` gemeinsam im oberen `attributes`-Block, damit Rojo im Build sowohl die PrimaryPart-Verknüpfung als auch Attribute wie `StaticWorld` und `StationType` erhält. Beide Generatoren verwenden ausschließlich die Python-Standardbibliothek und sind reproduzierbar.
+`create_runtime_platform.py` erzeugt `StarterPlatform.model.json` und `BossPlatform.model.json` für die gemeinsame Hauptplattform und die separate Egg-Plattform. `create_static_stations.py` erzeugt die fünf Service-Stationen mit ihren Ankern, SurfaceGuis, Prompts und PrimaryPart-Referenzen; der Marketplace verwendet das konfigurierbare `VisualScale` und `PromptDistance`. Nur numerische `Size`-Listen und Positionen werden skaliert, GUI-`UDim2`-Werte bleiben unverändert. Bei Modellen mit Rojo-PrimaryPart-Referenz stehen Instanz-Attribute und `Rojo_Target_PrimaryPart`/`Rojo_Id` gemeinsam im oberen `attributes`-Block, damit Rojo im Build sowohl die PrimaryPart-Verknüpfung als auch Attribute wie `StaticWorld`, `StationType` und `VisualScale` erhält. Beide Generatoren verwenden ausschließlich die Python-Standardbibliothek und sind reproduzierbar.
 
 ## Nature-Deko neu erzeugen
 
@@ -43,7 +43,7 @@ Das Skript benötigt nur die Python-Standardbibliothek und liest `src/shared/Nat
 - `generate_starter_pack.py`: erstellt Materialien, Modelle, Anker, FBX-Exporte, die Blend-Datei und Renderings.
 - `create_contact_sheet.py`: erzeugt das beschriftete Kontaktblatt aus `manifest.json` und den Einzelbildern.
 - `create_runtime_platform.py`: erzeugt die gemeinsame Hauptplattform und die separate Boss-/Egg-Plattform.
-- `create_static_stations.py`: erzeugt fünf statische Service-Stationen und erhält PrimaryParts sowie Instanz-Attribute im Rojo-Build.
+- `create_static_stations.py`: erzeugt fünf statische Service-Stationen, skaliert den Marketplace konfigurierbar und erhält PrimaryParts sowie Instanz-Attribute im Rojo-Build.
 - `create_nature_decor.py`: skaliert und platziert die 19 Nature-Templates zu 25 statischen Deko-Modellen und prüft Footprints, SharedString-Referenzen und Studio-kompatible NetAssetRef-Daten.
 - `validate_starter_pack.py`: importiert jede FBX sowie die Gesamtdatei erneut und prüft Meshes, Dreiecke, Bounding Boxes und Anker.
 - `package_starter_pack.py`: erstellt und prüft `assets/ColossusHatch_P0_Starterpack.zip` mit Standardbibliothek.

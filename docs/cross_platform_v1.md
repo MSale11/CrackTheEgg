@@ -82,4 +82,9 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 ## Studio-Kompatibilitätsfix – Nature-RBXMX
 
 - Der Generator entfernt die leeren Legacy-`SolidMeshHolder`-`NetAssetRef` aus 26 Templates und 36 Platzierungen und kopiert alle fünf noch referenzierten SharedString-Definitionen in die Deko-Ausgabe. Die 62 tatsächlichen Union-`Content`-Asset-URIs bleiben unverändert.
-- Aktueller Stand: Rojo-Build mit **2.271.952 Bytes**, **323 SharedString-Referenzen**, **0 fehlende Definitionen** und **0 `NetAssetRef`**. Das Öffnen der neu erzeugten Place und die visuelle Union-Prüfung in Roblox Studio bleiben als echte Abnahme offen.
+- Stand nach dem Studio-Kompatibilitätsfix: Rojo-Build mit **2.271.952 Bytes**, **323 SharedString-Referenzen**, **0 fehlende Definitionen** und **0 `NetAssetRef`**.
+
+## Owner-Follow-up – Solo-Ei-Achse und Skalierung
+
+- `Slots.FormationCenterX = 0` zentriert die Podestreihen für die aktuelle Solo-Ansicht exakt zwischen Main- und Eggplattform. Die Slots verwenden 0,5× Skalierung und 6 Studs Abstand; Turret, HatchConsole und Marketplace verwenden 2×.
+- Aktueller Stand: **174 Standalone-Tests**, **96 kompilierte Luau-Dateien**, **335 Requires ohne fehlende Referenz** und Rojo-Build mit **2.273.226 Bytes**. Minimaler Service-/Formationsabstand **7,745 Studs**, Naturabstand **2,60875 Studs**. Das Mehrspieler-Formation-Layout und die visuelle Geräteabnahme bleiben offen.

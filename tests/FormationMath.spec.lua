@@ -16,9 +16,10 @@ function FormationMathSpec.run(FormationMath)
 	local tests = {}
 	local config = {
 		MaxSlots = 10,
-		ColumnSpacing = 12,
-		VisualScale = 5.5,
+		ColumnSpacing = 6,
+		VisualScale = 2.75,
 		FormationZOffset = 12,
+		FormationCenterX = 0,
 	}
 
 	function tests.singleRowCentersAllTenSlots()
@@ -26,23 +27,24 @@ function FormationMathSpec.run(FormationMath)
 		for slotIndex = 1, config.MaxSlots do
 			local offset = FormationMath.getSlotOffset(slotIndex, config)
 			assertEqual(offset.Z, 12)
-			assertNear(offset.Y, 0.825)
+			assertNear(offset.Y, 0.4125)
 			assertEqual(seen[offset.X], nil)
 			seen[offset.X] = true
 		end
 		local first = FormationMath.getSlotOffset(1, config)
 		local last = FormationMath.getSlotOffset(10, config)
-		assertNear(first.X, -54)
-		assertNear(last.X, 54)
+		assertNear(first.X, -27)
+		assertNear(last.X, 27)
 		assertNear(first.X + last.X, 0)
+		assertEqual(config.FormationCenterX, 0)
 	end
 
 	function tests.rowWidthLeavesPositiveStationGap()
 		local width = FormationMath.getRowWidth(config)
-		assertNear(width, 117.02)
-		assertNear(FormationMath.getStationGap({ ColumnSpacing = 120 }, config), 2.98)
-		assertNear(FormationMath.getStationGap({ ColumnSpacing = 110 }, config), -7.02)
-		assertNear(FormationMath.getRowWidth({ MaxSlots = 1, ColumnSpacing = 12, VisualScale = 5.5 }), 9.02)
+		assertNear(width, 58.51)
+		assertNear(FormationMath.getStationGap({ ColumnSpacing = 120 }, config), 61.49)
+		assertNear(FormationMath.getStationGap({ ColumnSpacing = 50 }, config), -8.51)
+		assertNear(FormationMath.getRowWidth({ MaxSlots = 1, ColumnSpacing = 6, VisualScale = 2.75 }), 4.51)
 	end
 
 	function tests.invalidSlotIndicesAreRejected()
