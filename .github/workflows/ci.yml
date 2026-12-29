@@ -75,6 +75,9 @@ jobs:
       - name: Check formatting with StyLua
         run: stylua --check src
 
+      - name: Check remote wiring
+        run: python3 scripts/validate_remote_wiring.py
+
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
 

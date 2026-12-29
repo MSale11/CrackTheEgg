@@ -44,6 +44,8 @@ local EffectPoolMath = require(Shared.EffectPoolMath)
 local TelemetryMath = require(Shared.TelemetryMath)
 local MonetizationConfig = require(Shared.MonetizationConfig)
 local MonetizationMath = require(Shared.MonetizationMath)
+local RemoteSchemas = require(Shared.RemoteSchemas)
+local SchemaValidate = require(Shared.SchemaValidate)
 local EggTiersSpec = require(script:WaitForChild("EggTiers.spec"))
 local AnimalCatalogSpec = require(script:WaitForChild("AnimalCatalog.spec"))
 local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
@@ -72,6 +74,8 @@ local CrossPlatformMathSpec = require(script:WaitForChild("CrossPlatformMath.spe
 local EffectPoolMathSpec = require(script:WaitForChild("EffectPoolMath.spec"))
 local TelemetryMathSpec = require(script:WaitForChild("TelemetryMath.spec"))
 local MonetizationMathSpec = require(script:WaitForChild("MonetizationMath.spec"))
+local RemoteSchemasSpec = require(script:WaitForChild("RemoteSchemas.spec"))
+local RemoteWiringManifest = require(script:WaitForChild("RemoteWiringManifest"))
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
@@ -102,6 +106,7 @@ local suites = {
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
 	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
+	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
 }
 
 local total = 0
