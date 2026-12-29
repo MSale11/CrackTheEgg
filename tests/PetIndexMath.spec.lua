@@ -11,12 +11,9 @@ local function makeData()
 		coins = 0,
 		shards = 0,
 		gems = 0,
-		eggs = { BasicEgg = 3 },
 		pets = {},
 		slots = { unlocked = 3, equipped = {} },
 		cannon = { caliber = 1, fireRate = 1, shellBreaker = 1, autoFire = 0 },
-		submittedEggId = "BasicEgg",
-		autoRefill = true,
 		pendingRewards = {},
 		totalHatches = 10,
 		highestEggTier = 1,
@@ -59,12 +56,13 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		for index, milestone in ipairs(PetIndexConfig.Milestones) do
 			assertEqual(milestone.RequiredUnique, expected[index])
 			assertEqual(type(PetIndexMath.getRewardText(milestone)), "string")
-			for _, reward in ipairs(milestone.EggRewards) do
-				assertEqual(EggTiers.Eggs[reward.Id] ~= nil, true)
-				assertEqual(reward.Count > 0, true)
-			end
+			assertEqual(milestone.EggRewards, nil)
 		end
 		assertEqual(PetIndexConfig.Milestones[5].RequiredUnique, #activePetIds)
+		local expectedCoins = { 100, 90, 250, 180, 860 }
+		for index, milestone in ipairs(PetIndexConfig.Milestones) do
+			assertEqual(milestone.Coins, expectedCoins[index])
+		end
 	end
 
 	function tests.firstHatchAddsCollectionAndProgressWithoutTouchingInventory()
@@ -143,14 +141,13 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		data.coins = 10
 		data.shards = 5
 		data.gems = 1
-		data.eggs.FireEgg = 2
 		local result = PetIndexMath.claimReward(data, "Discover11", EggTiers, PetIndexConfig)
 		assertEqual(result.ok, true)
-		assertEqual(result.rewardText, "500 Coins + 250 Shards + 5 Gems + 1 FireEgg")
-		assertEqual(data.coins, 510)
+		assertEqual(result.rewardText, "860 Coins + 250 Shards + 5 Gems")
+		assertEqual(data.coins, 870)
 		assertEqual(data.shards, 255)
 		assertEqual(data.gems, 6)
-		assertEqual(data.eggs.FireEgg, 3)
+		assertEqual(data.eggs, nil)
 		assertEqual(data.petIndex.claimed.Discover11, true)
 		local snapshot = PetIndexMath.getSnapshot(data, EggTiers, PetIndexConfig)
 		assertEqual(getMilestone(snapshot, "Discover11").claimed, true)
@@ -165,7 +162,7 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		assertEqual(second.ok, false)
 		assertEqual(second.reason, "AlreadyClaimed")
 		assertEqual(data.coins, 100)
-		assertEqual(data.eggs.BasicEgg, 3)
+		assertEqual(data.eggs, nil)
 	end
 
 	function tests.lockedAndUnknownClaimsDoNotMutateRewards()
@@ -178,7 +175,7 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		assertEqual(data.coins, 0)
 		assertEqual(data.shards, 0)
 		assertEqual(data.gems, 0)
-		assertEqual(data.eggs.BasicEgg, 3)
+		assertEqual(data.eggs, nil)
 		assertEqual(data.petIndex.claimed.Discover3, nil)
 	end
 

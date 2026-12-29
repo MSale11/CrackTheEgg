@@ -19,124 +19,164 @@ local function assertSlots(actual, expected)
 	end
 end
 
-local function passData()
+local function passData(purchased)
 	return {
 		pets = {
-			{ uid = "a", petId = "A", tier = 1, rarity = "Common", variant = "Normal" },
-			{ uid = "b", petId = "B", tier = 1, rarity = "Common", variant = "Normal" },
-			{ uid = "c", petId = "C", tier = 1, rarity = "Common", variant = "Normal" },
-			{ uid = "d", petId = "D", tier = 1, rarity = "Common", variant = "Normal" },
+			{ uid = "a", petId = "A", tier = 1, rarity = "Common", variant = "Base" },
+			{ uid = "b", petId = "B", tier = 1, rarity = "Common", variant = "Base" },
+			{ uid = "c", petId = "C", tier = 1, rarity = "Common", variant = "Base" },
+			{ uid = "d", petId = "D", tier = 1, rarity = "Common", variant = "Base" },
 		},
 		slots = {
 			unlocked = 1,
 			equipped = { [1] = "a", [2] = "d", [9] = "b", [10] = "c" },
 		},
 		monetization = {
-			passes = { TeamSlots = true },
-			passStoreIds = { TeamSlots = 123 },
+			passes = {},
+			passStoreIds = {},
+			teamSlotsPurchased = purchased,
 		},
+	}
+end
+
+local function configuredOffer(offer)
+	return {
+		Id = offer.Id,
+		Kind = offer.Kind,
+		StoreId = 123,
+		TeamSlotIndex = offer.TeamSlotIndex,
+		BundleCategory = offer.BundleCategory,
 	}
 end
 
 function MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath)
 	local tests = {}
 
-	function tests.allStoreIdsAreDisabledAndNotResolvable()
-		for offerId, offer in pairs(MonetizationConfig.Offers) do
+	function tests.offerListIsExactAndEveryStoreIdIsDisabled()
+		local expected = {
+			"CombatBundle",
+			"CoinBoost",
+			"DamageBoost",
+			"TeamSlotI",
+			"TeamSlotII",
+			"AutoTurretMastery",
+			"ServerLuckBoost",
+			"RarityLuckBoost",
+		}
+		assertEqual(#MonetizationConfig.OfferOrder, #expected)
+		for index, offerId in ipairs(expected) do
+			assertEqual(MonetizationConfig.OfferOrder[index], offerId)
+			local offer = MonetizationConfig.Offers[offerId]
 			assertEqual(offer.StoreId, 0, offerId .. " StoreId")
+			assertEqual(offer.PriceRobux, nil, offerId .. " price")
 			assertEqual(MonetizationMath.isConfigured(offer), false, offerId .. " configured")
 			assertEqual(MonetizationMath.getOfferStatus(offer, {}, false).reason, "NotConfigured")
 		end
+		assertEqual(MonetizationConfig.Offers.StarterPack, nil)
+		assertEqual(MonetizationConfig.Offers.TeamSlots, nil)
+		assertEqual(MonetizationConfig.Offers.AutoHatch, nil)
+		assertEqual(MonetizationConfig.Offers.SuperCannon, nil)
+		assertEqual(MonetizationConfig.Offers.DoubleCoins, nil)
+		assertEqual(MonetizationConfig.Offers.DoubleDamage, nil)
+		assertEqual(MonetizationConfig.Offers.TierShield, nil)
+		assertEqual(MonetizationConfig.Offers.PityCharm, nil)
+		assertEqual(MonetizationConfig.Offers.InstantCoreCrack, nil)
+		assert(MonetizationConfig.Offers.TeamSlotII.PriceOrder > MonetizationConfig.Offers.TeamSlotI.PriceOrder)
 		assertEqual(MonetizationConfig.getProductByStoreId(0), nil)
 		assertEqual(MonetizationConfig.getPassByStoreId(0), nil)
 	end
 
-	function tests.multipliersAndAutoRefillAreExplicit()
-		assertEqual(MonetizationMath.getDamageMultiplier(false, MonetizationConfig), 1)
-		assertEqual(MonetizationMath.getDamageMultiplier(true, MonetizationConfig), 2)
-		assertEqual(MonetizationMath.getCoinMultiplier(true, MonetizationConfig), 2)
-		assertNear(MonetizationMath.getShellBreakerMultiplier(true, MonetizationConfig), 1.2)
-		assertNear(MonetizationMath.getWeakspotRadius(5, true, MonetizationConfig), 7.5)
-		assertEqual(MonetizationMath.shouldAutoRefill({ autoRefill = false }, false), false)
-		assertEqual(MonetizationMath.shouldAutoRefill({ autoRefill = false }, true), true)
-		assertEqual(MonetizationMath.shouldAutoRefill({ autoRefill = true }, false), true)
+	function tests.multipliersAreFiftyPercentAndNeverStack()
+		assertEqual(MonetizationMath.getDamageMultiplier(false, false, MonetizationConfig), 1)
+		assertEqual(MonetizationMath.getDamageMultiplier(true, false, MonetizationConfig), 1.5)
+		assertEqual(MonetizationMath.getDamageMultiplier(false, true, MonetizationConfig), 1.5)
+		assertEqual(MonetizationMath.getDamageMultiplier(true, true, MonetizationConfig), 1.5)
+		assertEqual(MonetizationMath.getCoinMultiplier(true, true, MonetizationConfig), 1.5)
+		assertNear(MonetizationMath.getAutoFireStatMultiplier(false, 0.8, MonetizationConfig), 0.8)
+		assertNear(MonetizationMath.getAutoFireStatMultiplier(true, 0.8, MonetizationConfig), 1)
 	end
 
-	function tests.luckSourcesDoNotStack()
-		local data = { starterLuckUntil = 2000, serverLuckUntil = 2000 }
-		assertEqual(MonetizationMath.getLuckBonus(data, 2000, 1000, MonetizationConfig), 1)
-		assertEqual(MonetizationMath.getLuckBonus({ starterLuckUntil = 2000 }, 0, 1000, MonetizationConfig), 1)
-		assertEqual(MonetizationMath.getLuckBonus({ serverLuckUntil = 2000 }, 0, 1000, MonetizationConfig), 1)
-		assertEqual(MonetizationMath.getLuckBonus(data, 2000, 2000, MonetizationConfig), 0)
+	function tests.luckPurchasesStackDurationAndRespectCaps()
+		local first = MonetizationMath.addLuckPurchase(nil, 1000, 900, 4)
+		assertEqual(first.expiresAt, 1900)
+		assertEqual(first.stacks, 1)
+		local second = MonetizationMath.addLuckPurchase(first, 1100, 900, 4)
+		assertEqual(second.expiresAt, 2800)
+		assertEqual(second.stacks, 2)
+		assertEqual(MonetizationMath.getLuckRemaining(second, 1100), 1700)
+		local combined = MonetizationMath.combineLuck({
+			second,
+			{ expiresAt = 2000, stacks = 3 },
+		}, 1100, 4)
+		assertEqual(combined, 4)
+		assertEqual(MonetizationMath.getLuckStacks(second, 2800, 4), 0)
+		local capped = second
+		for _ = 1, 5 do
+			capped = MonetizationMath.addLuckPurchase(capped, 1200, 900, 4)
+		end
+		assertEqual(capped.stacks, 4)
 	end
 
-	function tests.downAverageShieldHasPriorityAndConsumesOnce()
-		local data = { tierShield = 1, pityCharm = 1 }
-		local shield = MonetizationMath.evaluateDownAverageProtection(data, 5, 2, MonetizationConfig)
-		assertEqual(shield.rewardTier, 5)
-		assertEqual(shield.consumeTierShield, true)
-		assertEqual(shield.consumePityCharm, false)
-		assertEqual(MonetizationMath.applyDownAverageProtection(data, shield).ok, true)
-		assertEqual(data.tierShield, 0)
-		assertEqual(data.pityCharm, 1)
-		local charm = MonetizationMath.evaluateDownAverageProtection(data, 5, 2, MonetizationConfig)
-		assertEqual(charm.rewardTier, 2)
-		assertEqual(charm.pityBonus, 25)
-		assertEqual(charm.consumePityCharm, true)
-		assertEqual(MonetizationMath.applyDownAverageProtection(data, charm).ok, true)
-		assertEqual(data.pityCharm, 0)
-		local unprotected = MonetizationMath.evaluateDownAverageProtection(data, 5, 2, MonetizationConfig)
-		assertEqual(unprotected.rewardTier, 2)
-		assertEqual(unprotected.consumeTierShield, false)
-		assertEqual(unprotected.consumePityCharm, false)
-		assertEqual(MonetizationMath.applyDownAverageProtection(data, charm).reason, "ConsumableUnavailable")
+	function tests.ensureDataMigratesLegacyOwnershipAndNormalizesLuck()
+		local data = {
+			monetization = {
+				passes = { TeamSlots = true, DoubleDamage = true, CoinBoost = true },
+				passStoreIds = { TeamSlots = 1, DoubleDamage = 2, CoinBoost = 3 },
+				serverLuck = { expiresAt = 2000, stacks = 99 },
+				rarityLuck = { expiresAt = 500, stacks = 3 },
+			},
+		}
+		MonetizationMath.ensureData(data, MonetizationConfig, 1000)
+		assertEqual(data.monetization.teamSlotsPurchased, 2)
+		assertEqual(data.monetization.passes.TeamSlots, nil)
+		assertEqual(data.monetization.passes.DoubleDamage, nil)
+		assertEqual(data.monetization.passes.CoinBoost, true)
+		assertEqual(data.monetization.passStoreIds.DoubleDamage, nil)
+		assertEqual(data.monetization.serverLuck.stacks, 4)
+		assertEqual(data.monetization.rarityLuck.stacks, 0)
 	end
 
-	function tests.noDownAverageDoesNotConsume()
-		local data = { tierShield = 2, pityCharm = 2 }
-		local result = MonetizationMath.evaluateDownAverageProtection(data, 3, 3, MonetizationConfig)
-		assertEqual(result.rewardTier, 3)
-		assertEqual(result.consumeTierShield, false)
-		assertEqual(result.consumePityCharm, false)
-		assertEqual(data.tierShield, 2)
-		assertEqual(data.pityCharm, 2)
+	function tests.offerStatusPreventsRedundantBundlePurchases()
+		local coin = configuredOffer(MonetizationConfig.Offers.CoinBoost)
+		local bundle = configuredOffer(MonetizationConfig.Offers.CombatBundle)
+		assertEqual(MonetizationMath.getOfferStatus(coin, { bundleOwned = true }, false).reason, "IncludedInBundle")
+		assertEqual(
+			MonetizationMath.getOfferStatus(bundle, { coinBoostOwned = true, damageBoostOwned = true }, false).reason,
+			"BundleRedundant"
+		)
+		assertEqual(MonetizationMath.getOfferStatus(bundle, { coinBoostOwned = true }, false).ok, true)
+		assertEqual(MonetizationMath.getOfferStatus(bundle, {}, true).reason, "AlreadyOwned")
 	end
 
-	function tests.starterPackGrantsOnceAndRejectsDuplicateUid()
-		local data = { pets = {}, slots = { unlocked = 0, equipped = {} } }
-		local pet = MonetizationMath.createStarterPet(MonetizationConfig, "starter-uid", 1000)
-		assertEqual(pet.variant, "Base")
-		local result = MonetizationMath.applyStarterPack(data, pet, 1000, GameConfig, MonetizationConfig, { 1 })
-		assertEqual(result.ok, true)
-		assertEqual(result.slotIndex, 1)
-		assertEqual(data.starterPackClaimed, true)
-		assertEqual(data.starterLuckUntil, 1900)
-		assertEqual(data.slots.unlocked, 1)
-		assertEqual(data.slots.equipped[1], "starter-uid")
-		assertEqual(#data.pets, 1)
-		local duplicateClaim = MonetizationMath.applyStarterPack(data, MonetizationMath.createStarterPet(MonetizationConfig, "other-uid", 1000), 1000, GameConfig, MonetizationConfig, { 1 })
-		assertEqual(duplicateClaim.reason, "AlreadyClaimed")
-		local fresh = { pets = { { uid = "starter-uid" } }, slots = { unlocked = 1, equipped = {} } }
-		local duplicatePet = MonetizationMath.applyStarterPack(fresh, pet, 1000, GameConfig, MonetizationConfig, { 1 })
-		assertEqual(duplicatePet.reason, "DuplicatePet")
-		assertEqual(fresh.starterPackClaimed, nil)
+	function tests.teamSlotPurchasesAreSequential()
+		local data = passData(0)
+		assertEqual(PetCombatMath.getTeamSlotPurchaseStatus(data, 1, 10, { 9, 10 }).ok, true)
+		assertEqual(PetCombatMath.getTeamSlotPurchaseStatus(data, 2, 10, { 9, 10 }).reason, "TeamSlotSequence")
+		assertEqual(PetCombatMath.purchaseTeamSlot(data, 1, 10, { 9, 10 }).ok, true)
+		assertSlots(PetCombatMath.getAvailableSlots(data, 10, { 9, 10 }), { 1, 9 })
+		assertEqual(PetCombatMath.purchaseTeamSlot(data, 2, 10, { 9, 10 }).ok, true)
+		assertSlots(PetCombatMath.getAvailableSlots(data, 10, { 9, 10 }), { 1, 9, 10 })
+		assertEqual(PetCombatMath.purchaseTeamSlot(data, 2, 10, { 9, 10 }).reason, "AlreadyOwned")
 	end
 
-	function tests.contextOffersRequireTheMatchingState()
-		local offer = MonetizationConfig.Offers.TeamSlots
-		assertEqual(MonetizationMath.isOfferVisible(offer, { lockedSlot = false, inventoryFull = false }), false)
-		assertEqual(MonetizationMath.isOfferVisible(offer, { lockedSlot = true }), true)
-		assertEqual(MonetizationMath.isOfferVisible(offer, { inventoryFull = true }), true)
-		local configured = { Id = offer.Id, Kind = offer.Kind, StoreId = 123, Context = offer.Context }
-		assertEqual(MonetizationMath.getOfferStatus(configured, {}, false).reason, "ContextRequired")
-		assertEqual(MonetizationMath.getOfferStatus(configured, { lockedSlot = true }, false).ok, true)
-		assertEqual(MonetizationMath.getOfferStatus(configured, { lockedSlot = true }, true).reason, "AlreadyOwned")
+	function tests.teamSlotPurchaseSkipsAlreadyFreeSlots()
+		local data = passData(0)
+		data.slots.unlocked = 9
+		data.slots.equipped = {}
+		assertEqual(PetCombatMath.purchaseTeamSlot(data, 1, 10, { 9, 10 }).ok, true)
+		assertEqual(data.monetization.teamSlotsPurchased, 1)
+		assertEqual(PetCombatMath.isSlotUnlocked(data, 10, 10, { 9, 10 }), true)
+		assertEqual(PetCombatMath.getTeamSlotPurchaseStatus(data, 2, 10, { 9, 10 }).reason, "NoLockedTeamSlot")
+		local allFree = passData(0)
+		allFree.slots.unlocked = 10
+		assertEqual(PetCombatMath.getTeamSlotPurchaseStatus(allFree, 1, 10, { 9, 10 }).reason, "NoLockedTeamSlot")
+		local noProgress = passData(0)
+		noProgress.slots.unlocked = 0
+		assertEqual(PetCombatMath.getTeamSlotPurchaseStatus(noProgress, 1, 10, { 9, 10 }).reason, "SlotProgressRequired")
 	end
 
-	function tests.passSlotsAreAvailableWithoutChangingFreeProgress()
-		assertEqual(GameConfig.Slots.PassSlots[1], 9)
-		assertEqual(GameConfig.Slots.PassSlots[2], 10)
-		local data = passData()
+	function tests.purchasedSlotsAreAvailableWithoutChangingFreeProgress()
+		local data = passData(2)
 		assertSlots(PetCombatMath.getAvailableSlots(data, 10, { 9, 10 }), { 1, 9, 10 })
 		assertEqual(PetCombatMath.countEquippedPets(data, 10, { 9, 10 }), 3)
 		assertEqual(data.slots.unlocked, 1)
@@ -145,12 +185,12 @@ function MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConf
 		assertEqual(data.slots.equipped[2], nil)
 		assertEqual(data.slots.equipped[9], "b")
 		assertEqual(data.slots.equipped[10], "c")
-		data.monetization.passes.TeamSlots = false
+		data.monetization.teamSlotsPurchased = 0
 		assertSlots(PetCombatMath.getAvailableSlots(data, 10, { 9, 10 }), { 1 })
 	end
 
 	function tests.autoEquipUsesNonContiguousAvailableSlots()
-		local data = passData()
+		local data = passData(2)
 		data.slots.equipped = {}
 		local definitions = {
 			A = { Element = "Neutral", BaseDPS = 2, AttackInterval = 1 },
@@ -176,7 +216,7 @@ function MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConf
 			totalHatches = 0,
 			rebirths = 0,
 			slots = { unlocked = 8, equipped = {} },
-			monetization = { passes = { TeamSlots = true }, passStoreIds = { TeamSlots = 123 } },
+			monetization = { teamSlotsPurchased = 2 },
 		}
 		local locked = PetCombatMath.evaluateSlotUnlock(data, 9, GameConfig)
 		assertEqual(locked.ok, false)
@@ -186,20 +226,6 @@ function MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConf
 		assertEqual(unlocked.ok, true)
 		assertEqual(unlocked.passUnlocked, true)
 		assertEqual(unlocked.cost, 0)
-	end
-
-	function tests.teamSlotPassStoresOwnershipAndStoreId()
-		local data = { slots = { unlocked = 1, equipped = {} } }
-		local first = MonetizationMath.applyTeamSlotPass(data, true, 123)
-		assertEqual(first.ok, true)
-		assertEqual(first.changed, true)
-		assertEqual(data.monetization.passes.TeamSlots, true)
-		assertEqual(data.monetization.passStoreIds.TeamSlots, 123)
-		local second = MonetizationMath.applyTeamSlotPass(data, true, 123)
-		assertEqual(second.changed, false)
-		local disabled = MonetizationMath.applyTeamSlotPass(data, false, 0)
-		assertEqual(disabled.changed, true)
-		assertEqual(data.monetization.passes.TeamSlots, false)
 	end
 
 	return tests

@@ -157,14 +157,6 @@ local EggTiers = {
     },
   },
 
-  LegacyEggIds = {
-    CommonEgg = "BasicEgg",
-    RareEgg = "WaterEgg",
-    EpicEgg = "IceEgg",
-    LegendaryEgg = "FireEgg",
-    MythicEgg = "MagmaEgg",
-  },
-
   Pets = {
     Hamster = {
       DisplayName = "Hamster",
@@ -1046,36 +1038,6 @@ function EggTiers.migratePetVariants(data)
     for _, reward in ipairs(data.pendingRewards) do
       migratePetVariant(reward)
     end
-  end
-  return data
-end
-
-function EggTiers.migrateEggId(eggId)
-  return EggTiers.LegacyEggIds[eggId] or eggId
-end
-
-function EggTiers.migrateSaveData(data, fallbackEggId)
-  if type(data) ~= "table" then
-    return data
-  end
-  if type(data.eggs) == "table" then
-    for legacyId, currentId in pairs(EggTiers.LegacyEggIds) do
-      local legacyValue = data.eggs[legacyId]
-      if legacyValue ~= nil then
-        local legacyCount = math.max(0, tonumber(legacyValue) or 0)
-        data.eggs[currentId] = math.max(0, tonumber(data.eggs[currentId]) or 0) + legacyCount
-        data.eggs[legacyId] = nil
-      end
-    end
-    for eggId, count in pairs(data.eggs) do
-      if EggTiers.Eggs[eggId] then
-        data.eggs[eggId] = math.max(0, tonumber(count) or 0)
-      end
-    end
-  end
-  data.submittedEggId = EggTiers.migrateEggId(data.submittedEggId)
-  if not EggTiers.getEgg(data.submittedEggId) then
-    data.submittedEggId = fallbackEggId
   end
   return data
 end

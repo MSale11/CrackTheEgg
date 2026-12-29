@@ -305,117 +305,11 @@ local function updateUnlockButton()
   local passAvailable = isSlotAvailable(inventory, slotIndex) and slotIndex > inventory.unlockedSlots
   local evaluation = PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)
   if passAvailable then
-    unlockButton.Text = string.format("Slot %d: Pass aktiv · Gratis-Fortschritt bleibt optional", slotIndex)
+    unlockButton.Text = string.format("Slot %d: Zusatz-Slot aktiv · Gratis-Fortschritt bleibt optional", slotIndex)
   elseif evaluation.ok then
     unlockButton.Text = string.format("Slot %d: Jetzt freischalten · %d Coins", slotIndex, evaluation.cost or 0)
   else
     unlockButton.Text = string.format("Slot %d: %s", slotIndex, PetCombatMath.getSlotProgressText(evaluation))
-  end
-end
-
-local function createEggLabel(parent, name, text, position, size, textSize, color)
-  local label = Instance.new("TextLabel")
-  label.Name = name
-  label.BackgroundTransparency = 1
-  label.BorderSizePixel = 0
-  label.Position = position
-  label.Size = size
-  label.Font = Enum.Font.GothamBold
-  label.TextSize = textSize
-  label.TextColor3 = color
-  label.TextStrokeColor3 = UIStyleClient.Colors.Outline
-  label.TextStrokeTransparency = 0.15
-  label.TextXAlignment = Enum.TextXAlignment.Left
-  label.TextYAlignment = Enum.TextYAlignment.Center
-  label.TextWrapped = true
-  label.Text = text
-  label.Parent = parent
-  return label
-end
-
-local function createEggRow(parent, egg, index)
-  local accent = Color3.fromHSV((egg.tier - 1) / 8, 0.62, 1)
-  local row = Instance.new("Frame")
-  row.Name = "Egg_" .. egg.eggId
-  row.Size = UDim2.new(1, -8, 0, 64)
-  row.BackgroundColor3 = UIStyleClient.Colors.Panel
-  row.BackgroundTransparency = 0.08
-  row.BorderSizePixel = 0
-  row.LayoutOrder = index
-  row.Parent = parent
-  local corner = Instance.new("UICorner")
-  corner.CornerRadius = UDim.new(0, 10)
-  corner.Parent = row
-  local stroke = Instance.new("UIStroke")
-  stroke.Color = UIStyleClient.Colors.Outline
-  stroke.Thickness = 3
-  stroke.Parent = row
-  createEggLabel(
-    row,
-    "Name",
-    string.format("TIER %d · %s%s", egg.tier, egg.displayName, if egg.submitted then " · EINGELEGT" else ""),
-    UDim2.new(0, 12, 0, 6),
-    UDim2.new(1, -110, 0, 25),
-    16,
-    accent
-  )
-  createEggLabel(
-    row,
-    "Details",
-    string.format("Ei-ID: %s · Bestand serverseitig synchronisiert", egg.eggId),
-    UDim2.new(0, 12, 0, 33),
-    UDim2.new(1, -110, 0, 20),
-    11,
-    UIStyleClient.Colors.Muted
-  )
-  local count = createEggLabel(
-    row,
-    "Count",
-    string.format("×%d", egg.count),
-    UDim2.new(1, -92, 0, 0),
-    UDim2.new(0, 80, 1, 0),
-    20,
-    UIStyleClient.Colors.Text
-  )
-  count.TextXAlignment = Enum.TextXAlignment.Center
-  return row
-end
-
-local function renderEggContent()
-  autoEquipButton.Visible = false
-  unlockButton.Visible = false
-  local inventory = latestInventory
-  if not inventory then
-    summaryLabel.Text = "Eier werden geladen ..."
-    return
-  end
-  if type(inventory.eggs) ~= "table" then
-    summaryLabel.Text = "Eierbestände sind derzeit nicht verfügbar."
-    return
-  end
-  local total = 0
-  local submittedName = "Keins"
-  for _, egg in ipairs(inventory.eggs) do
-    total += tonumber(egg.count) or 0
-    if egg.submitted then
-      submittedName = egg.displayName
-    end
-    createEggRow(list, egg, egg.tier)
-  end
-  summaryLabel.Text = string.format("%d Eier in %d Tiers · Einglegt: %s", total, #inventory.eggs, submittedName)
-  if #inventory.eggs == 0 then
-    local empty = Instance.new("TextLabel")
-    empty.Size = UDim2.new(1, -8, 0, 60)
-    empty.BackgroundTransparency = 1
-    empty.Font = Enum.Font.Gotham
-    empty.TextSize = 15
-    empty.TextColor3 = UIStyleClient.Colors.Muted
-    empty.Text = "Keine Ei-Daten erhalten."
-    empty.TextWrapped = true
-    empty.Parent = list
-  end
-  if panel.Visible and UserInputService.GamepadEnabled then
-    GuiService.SelectedObject = closeButton
   end
 end
 
@@ -424,10 +318,6 @@ local function renderInventoryContent()
     return
   end
   clearList()
-  if activeTab == "Eggs" then
-    renderEggContent()
-    return
-  end
   if activeTab == "Items" then
     autoEquipButton.Visible = false
     unlockButton.Visible = false
@@ -569,9 +459,7 @@ local function setActiveTab(tabId)
   end
   activeTab = tabId
   list.CanvasPosition = Vector2.zero
-  if tabId == "Eggs" then
-    setStatus("Echte Ei-Bestände aus RequestInventory · dieser Tab verändert den eingereichten Egg nicht.")
-  elseif tabId == "Items" then
+  if tabId == "Items" then
     setStatus("Trait-Items aus dem Fusionslab · Rarity-Shards aus Recycling und Gems.")
   else
     setStatus("Wähle ein Pet zum Ausrüsten oder ein ausgerüstetes Pet zum Ablegen.")
@@ -581,10 +469,11 @@ local function setActiveTab(tabId)
 end
 
 local function createTabButton(parent, tab, index)
+  local tabCount = #InterfaceShellMath.BackpackTabs
   local button = Instance.new("TextButton")
   button.Name = "Tab_Backpack_" .. tab.Id
-  button.Position = UDim2.new((index - 1) / 3, 4, 0, 110)
-  button.Size = UDim2.new(1 / 3, -8, 0, 34)
+  button.Position = UDim2.new((index - 1) / tabCount, 4, 0, 110)
+  button.Size = UDim2.new(1 / tabCount, -8, 0, 34)
   button.BackgroundColor3 = UIStyleClient.Colors.PanelLight
   button.BorderSizePixel = 0
   button.Font = Enum.Font.GothamBold
@@ -658,8 +547,6 @@ local function setOpen(open)
           PetCombatMath.getSlotUnlockText(selectedSlotIndex, GameConfig)
         )
       )
-    elseif activeTab == "Eggs" then
-      setStatus("Echte Ei-Bestände aus RequestInventory · dieser Tab verändert den eingereichten Egg nicht.")
     else
       setStatus("Wähle ein Pet zum Ausrüsten oder ein ausgerüstetes Pet zum Ablegen.")
     end
@@ -870,7 +757,7 @@ local function createInterface()
   footer.TextSize = 12
   footer.TextColor3 = Color3.fromRGB(148, 163, 184)
   footer.TextXAlignment = Enum.TextXAlignment.Left
-  footer.Text = "I/Esc: schließen · Pets + Eier + Trait-Items: echte Bestände · Auto-Equip: DPS + Element-Bonus."
+  footer.Text = "I/Esc: schließen · Pets + Trait-Items: echte Bestände · Auto-Equip: DPS + Element-Bonus."
   footer.Parent = panel
   UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end

@@ -20,20 +20,28 @@ function PetCombatMath.normalizeSlotIndex(value, maxSlots)
   return index
 end
 
-local function hasTeamSlotPass(data)
-  return type(data) == "table"
-    and type(data.monetization) == "table"
-    and type(data.monetization.passes) == "table"
-    and data.monetization.passes.TeamSlots == true
+function PetCombatMath.getTeamSlotsPurchased(data)
+  if type(data) ~= "table" or type(data.monetization) ~= "table" then
+    return 0
+  end
+  local raw = tonumber(data.monetization.teamSlotsPurchased)
+  if raw == nil and type(data.monetization.passes) == "table" and data.monetization.passes.TeamSlots == true then
+    return 2
+  end
+  if not raw or raw ~= raw or raw == math.huge or raw == -math.huge then
+    return 0
+  end
+  return math.max(0, math.floor(raw))
 end
 
-local function isPassSlot(slotIndex, passSlots)
+local function getFreeTeamSlotCount(unlocked, passSlots)
+  local count = 0
   for _, candidate in ipairs(passSlots or {}) do
-    if slotIndex == candidate then
-      return true
+    if candidate <= unlocked then
+      count += 1
     end
   end
-  return false
+  return count
 end
 
 function PetCombatMath.isSlotUnlocked(data, slotIndex, maxSlots, passSlots)
@@ -45,7 +53,67 @@ function PetCombatMath.isSlotUnlocked(data, slotIndex, maxSlots, passSlots)
   if index <= unlocked then
     return true
   end
-  return unlocked >= 1 and hasTeamSlotPass(data) and isPassSlot(index, passSlots)
+  if unlocked < 1 then
+    return false
+  end
+  local position = nil
+  for candidatePosition, candidate in ipairs(passSlots or {}) do
+    if candidate == index then
+      position = candidatePosition
+      break
+    end
+  end
+  if not position then
+    return false
+  end
+  local freeCount = getFreeTeamSlotCount(unlocked, passSlots)
+  local purchased = PetCombatMath.getTeamSlotsPurchased(data)
+  return position > freeCount and position <= freeCount + purchased
+end
+
+function PetCombatMath.getTeamSlotPurchaseStatus(data, purchaseIndex, maxSlots, passSlots)
+  local index = PetCombatMath.normalizeSlotIndex(purchaseIndex, #(passSlots or {}))
+  if not index or type(data) ~= "table" or type(data.slots) ~= "table" then
+    return { ok = false, reason = "InvalidSlot" }
+  end
+  local purchased = PetCombatMath.getTeamSlotsPurchased(data)
+  if purchased >= index then
+    return { ok = false, reason = "AlreadyOwned", owned = true, purchased = purchased }
+  end
+  if purchased + 1 ~= index then
+    return { ok = false, reason = "TeamSlotSequence", owned = false, purchased = purchased }
+  end
+  local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, maxSlots)
+  if unlocked < 1 then
+    return { ok = false, reason = "SlotProgressRequired", owned = false, purchased = purchased }
+  end
+  local freeCount = getFreeTeamSlotCount(unlocked, passSlots)
+  if freeCount + purchased >= #(passSlots or {}) then
+    return { ok = false, reason = "NoLockedTeamSlot", owned = false, purchased = purchased }
+  end
+  return {
+    ok = true,
+    owned = false,
+    purchased = purchased,
+    freeTeamSlots = freeCount,
+    reason = nil,
+  }
+end
+
+function PetCombatMath.purchaseTeamSlot(data, purchaseIndex, maxSlots, passSlots)
+  local status = PetCombatMath.getTeamSlotPurchaseStatus(data, purchaseIndex, maxSlots, passSlots)
+  if not status.ok then
+    return status
+  end
+  if type(data.monetization) ~= "table" then
+    data.monetization = {}
+  end
+  data.monetization.teamSlotsPurchased = purchaseIndex
+  return {
+    ok = true,
+    purchased = purchaseIndex,
+    availableSlots = PetCombatMath.getAvailableSlots(data, maxSlots, passSlots),
+  }
 end
 
 function PetCombatMath.getAvailableSlots(data, maxSlots, passSlots)
@@ -249,16 +317,6 @@ function PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, config)
   if type(inventory) ~= "table" then
     return { ok = false, reason = "InvalidSlot", requirements = {} }
   end
-  local unlocked = normalizeProgressCount(inventory.unlockedSlots)
-  local index = tonumber(slotIndex)
-  local availableSlots = if type(inventory.availableSlots) == "table" then inventory.availableSlots else {}
-  local passAvailable = false
-  for _, availableSlot in ipairs(availableSlots) do
-    if index and tonumber(availableSlot) == index and index > unlocked then
-      passAvailable = true
-      break
-    end
-  end
   return PetCombatMath.evaluateSlotUnlock({
     coins = inventory.coins,
     totalHatches = inventory.totalHatches,
@@ -268,7 +326,7 @@ function PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, config)
     groupConfigured = inventory.groupConfigured,
     groupMember = inventory.groupMember,
     slots = { unlocked = inventory.unlockedSlots },
-    monetization = { passes = { TeamSlots = passAvailable } },
+    monetization = { teamSlotsPurchased = inventory.teamSlotsPurchased or 0 },
   }, slotIndex, config)
 end
 

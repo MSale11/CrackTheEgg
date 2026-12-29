@@ -59,6 +59,9 @@ function CannonConfigSpec.run(CannonConfig)
 		local upgraded = CannonConfig.getAutoFireStats(2, 2, 0.8)
 		assertNear(upgraded.Damage, 9.44)
 		assertNear(upgraded.Cooldown, 0.95)
+		local mastery = CannonConfig.getAutoFireStats(1, 1, 1)
+		assertNear(mastery.Damage, 10)
+		assertNear(mastery.Cooldown, 0.8)
 	end
 
 	function tests.autoFirePausesWhileSeatedAndResumesAfterDismount()

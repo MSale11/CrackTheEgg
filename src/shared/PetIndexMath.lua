@@ -206,11 +206,6 @@ function PetIndexMath.getRewardText(milestone)
   if (tonumber(milestone.Gems) or 0) > 0 then
     table.insert(parts, string.format("%d Gems", milestone.Gems))
   end
-  for _, reward in ipairs(milestone.EggRewards or {}) do
-    if (tonumber(reward.Count) or 0) > 0 then
-      table.insert(parts, string.format("%d %s", reward.Count, reward.Id))
-    end
-  end
   if #parts == 0 then
     return "Keine Belohnung"
   end
@@ -376,7 +371,7 @@ end
 
 function PetIndexMath.claimReward(data, milestoneId, eggTiers, config)
   local index = PetIndexMath.ensureData(data, eggTiers, config)
-  if not index or type(data.eggs) ~= "table" or type(eggTiers) ~= "table" or type(eggTiers.Eggs) ~= "table" then
+  if not index or type(eggTiers) ~= "table" or type(eggTiers.Eggs) ~= "table" then
     return { ok = false, reason = "InvalidData" }
   end
   local milestone = PetIndexMath.getMilestone(config, milestoneId)
@@ -405,21 +400,10 @@ function PetIndexMath.claimReward(data, milestoneId, eggTiers, config)
   if not coins or not shards or not gems then
     return { ok = false, reason = "InvalidReward" }
   end
-  local eggRewards = {}
-  for _, reward in ipairs(milestone.EggRewards or {}) do
-    local count = getRewardCount(reward.Count)
-    if type(reward.Id) ~= "string" or not eggTiers.Eggs[reward.Id] or not count or count < 1 then
-      return { ok = false, reason = "InvalidReward" }
-    end
-    table.insert(eggRewards, { Id = reward.Id, Count = count })
-  end
   index.claimed[milestoneId] = true
   data.coins = normalizeCount(data.coins, 0) + coins
   data.shards = normalizeCount(data.shards, 0) + shards
   data.gems = normalizeCount(data.gems, 0) + gems
-  for _, reward in ipairs(eggRewards) do
-    data.eggs[reward.Id] = normalizeCount(data.eggs[reward.Id], 0) + reward.Count
-  end
   return {
     ok = true,
     milestoneId = milestoneId,
@@ -427,7 +411,6 @@ function PetIndexMath.claimReward(data, milestoneId, eggTiers, config)
     coins = coins,
     shards = shards,
     gems = gems,
-    eggRewards = eggRewards,
     progressCount = progressCount,
   }
 end

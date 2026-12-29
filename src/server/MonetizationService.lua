@@ -20,23 +20,13 @@ local initialized = false
 local lastRefreshAt = {}
 local lastPromptAt = {}
 local promptInFlight = {}
-local serverLuckUntil = 0
-local contextProvider = nil
 
 local function getData(player)
   local ok, data = pcall(DataManager.getData, player)
   if not ok or type(data) ~= "table" then
     return nil
   end
-  if type(data.monetization) ~= "table" then
-    data.monetization = { passes = {}, passStoreIds = {} }
-  end
-  if type(data.monetization.passes) ~= "table" then
-    data.monetization.passes = {}
-  end
-  if type(data.monetization.passStoreIds) ~= "table" then
-    data.monetization.passStoreIds = {}
-  end
+  MonetizationMath.ensureData(data, MonetizationConfig, os.time())
   return data
 end
 
@@ -44,48 +34,70 @@ local function getOffer(offerId)
   return MonetizationConfig.getOffer(offerId)
 end
 
-local function getContext(player, data)
-  local available = PetCombatMath.getAvailableSlots(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
-  local equippedCount = PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
-  local progressionUnlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
-  local nextSlot = progressionUnlocked + 1
-  local lockedSlot = nextSlot <= GameConfig.Slots.MaxSlots
-    and not PetCombatMath.isSlotUnlocked(data, nextSlot, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
-  local inventoryFull = #available > 0 and equippedCount >= #available and #data.pets > equippedCount
-  local tierWarning = false
-  if contextProvider then
-    local ok, context = pcall(contextProvider, player)
-    if ok and type(context) == "table" then
-      tierWarning = context.tierWarning == true
-    end
+local function isPassOwnedInData(data, offer)
+  if not offer or offer.Kind ~= "Pass" or not MonetizationMath.isConfigured(offer) or not data then
+    return false
   end
-  return {
-    lockedSlot = lockedSlot,
-    inventoryFull = inventoryFull,
-    tierWarning = tierWarning,
-    availableSlotCount = #available,
-    equippedCount = equippedCount,
-  }
+  local monetization = data.monetization
+  return type(monetization) == "table"
+    and monetization.passes[offer.Id] == true
+    and monetization.passStoreIds[offer.Id] == offer.StoreId
 end
 
 local function isPassOwned(player, offerId)
-  local offer = getOffer(offerId)
-  if not offer or offer.Kind ~= "Pass" or not MonetizationMath.isConfigured(offer) then
-    return false
-  end
-  local data = getData(player)
-  if not data or type(data.monetization) ~= "table" then
-    return false
-  end
-  return data.monetization.passes[offerId] == true and data.monetization.passStoreIds[offerId] == offer.StoreId
+  return isPassOwnedInData(getData(player), getOffer(offerId))
 end
 
-local function getOwned(player, data, offer)
-  if offer.Kind == "Pass" then
-    return isPassOwned(player, offer.Id)
+local function computeServerLuckBonus()
+  local entries = {}
+  for _, player in ipairs(Players:GetPlayers()) do
+    local data = getData(player)
+    if data then
+      table.insert(entries, data.monetization.serverLuck)
+    end
   end
-  if offer.Id == "StarterPack" then
-    return data.starterPackClaimed == true
+  return MonetizationMath.combineLuck(entries, os.time(), MonetizationConfig.Effects.ServerLuckCap)
+end
+
+local function computeRarityLuckBonus(player, data)
+  local resolved = data or getData(player)
+  if not resolved then
+    return 0
+  end
+  return MonetizationMath.getLuckStacks(
+    resolved.monetization.rarityLuck,
+    os.time(),
+    MonetizationConfig.Effects.RarityLuckCap
+  )
+end
+
+local function getContext(data)
+  local teamSlotStatus = {}
+  for purchaseIndex = 1, MonetizationConfig.Effects.TeamSlotCount do
+    teamSlotStatus[purchaseIndex] = PetCombatMath.getTeamSlotPurchaseStatus(
+      data,
+      purchaseIndex,
+      GameConfig.Slots.MaxSlots,
+      GameConfig.Slots.PassSlots
+    )
+  end
+  local available = PetCombatMath.getAvailableSlots(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+  return {
+    bundleOwned = isPassOwnedInData(data, getOffer("CombatBundle")),
+    coinBoostOwned = isPassOwnedInData(data, getOffer("CoinBoost")),
+    damageBoostOwned = isPassOwnedInData(data, getOffer("DamageBoost")),
+    teamSlotStatus = teamSlotStatus,
+    availableSlotCount = #available,
+    equippedCount = PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots),
+  }
+end
+
+local function getOwned(data, offer)
+  if offer.Kind == "Pass" then
+    return isPassOwnedInData(data, offer)
+  end
+  if type(offer.TeamSlotIndex) == "number" then
+    return PetCombatMath.getTeamSlotsPurchased(data) >= offer.TeamSlotIndex
   end
   return false
 end
@@ -95,13 +107,23 @@ local function getCatalog(player)
   if not data then
     return { ok = false, reason = "DataUnavailable", offers = {} }
   end
-  local context = getContext(player, data)
+  local now = os.time()
+  local context = getContext(data)
   local offers = {}
   for _, offerId in ipairs(MonetizationConfig.OfferOrder) do
     local offer = getOffer(offerId)
     if offer then
-      local owned = getOwned(player, data, offer)
+      local owned = getOwned(data, offer)
       local status = MonetizationMath.getOfferStatus(offer, context, owned)
+      local count = nil
+      if type(offer.TeamSlotIndex) == "number" then
+        count = PetCombatMath.getTeamSlotsPurchased(data)
+      elseif offer.Id == "ServerLuckBoost" then
+        count =
+          MonetizationMath.getLuckStacks(data.monetization.serverLuck, now, MonetizationConfig.Effects.ServerLuckCap)
+      elseif offer.Id == "RarityLuckBoost" then
+        count = computeRarityLuckBonus(player, data)
+      end
       table.insert(offers, {
         id = offer.Id,
         kind = offer.Kind,
@@ -114,10 +136,7 @@ local function getCatalog(player)
         available = status.ok,
         reason = status.reason,
         context = offer.Context,
-        count = if offer.Id == "TierShield"
-          then data.tierShield
-          elseif offer.Id == "PityCharm" then data.pityCharm
-          else nil,
+        count = count,
       })
     end
   end
@@ -125,8 +144,12 @@ local function getCatalog(player)
     ok = true,
     offers = offers,
     context = context,
-    serverLuckRemaining = math.max(0, serverLuckUntil - os.time()),
-    starterLuckRemaining = math.max(0, (tonumber(data.starterLuckUntil) or 0) - os.time()),
+    serverLuckRemaining = MonetizationMath.getLuckRemaining(data.monetization.serverLuck, now),
+    serverLuckStacks = computeServerLuckBonus(),
+    serverLuckCap = MonetizationConfig.Effects.ServerLuckCap,
+    rarityLuckRemaining = MonetizationMath.getLuckRemaining(data.monetization.rarityLuck, now),
+    rarityLuckStacks = computeRarityLuckBonus(player, data),
+    rarityLuckCap = MonetizationConfig.Effects.RarityLuckCap,
   }
 end
 
@@ -188,6 +211,7 @@ local function refreshPlayer(player, force, bypassThrottle)
   end
   if changed then
     DataManager.updatePlayer(player, function(current)
+      MonetizationMath.ensureData(current, MonetizationConfig, os.time())
       for offerId, entry in pairs(ownership) do
         current.monetization.passes[offerId] = entry.owned
         current.monetization.passStoreIds[offerId] = entry.storeId
@@ -221,8 +245,8 @@ local function promptPurchase(player, payload)
   if not data then
     return { ok = false, reason = "DataUnavailable" }
   end
-  local context = getContext(player, data)
-  local status = MonetizationMath.getOfferStatus(offer, context, getOwned(player, data, offer))
+  local context = getContext(data)
+  local status = MonetizationMath.getOfferStatus(offer, context, getOwned(data, offer))
   if not status.ok then
     return { ok = false, reason = status.reason }
   end
@@ -258,62 +282,83 @@ local function refreshCatalog(player, payload)
   return getCatalog(player)
 end
 
-function MonetizationService.setContextProvider(provider)
-  contextProvider = provider
-end
-
 function MonetizationService.isPassOwned(player, offerId)
   return isPassOwned(player, offerId)
 end
 
 function MonetizationService.getDamageMultiplier(player)
-  return MonetizationMath.getDamageMultiplier(isPassOwned(player, "DoubleDamage"), MonetizationConfig)
-end
-
-function MonetizationService.getCoinMultiplier(player)
-  return MonetizationMath.getCoinMultiplier(isPassOwned(player, "DoubleCoins"), MonetizationConfig)
-end
-
-function MonetizationService.getShellBreakerMultiplier(player)
-  return MonetizationMath.getShellBreakerMultiplier(isPassOwned(player, "SuperCannon"), MonetizationConfig)
-end
-
-function MonetizationService.getWeakspotRadius(player)
-  return MonetizationMath.getWeakspotRadius(
-    GameConfig.Boss.WeakspotRadius,
-    isPassOwned(player, "SuperCannon"),
+  local data = getData(player)
+  return MonetizationMath.getDamageMultiplier(
+    isPassOwnedInData(data, getOffer("DamageBoost")),
+    isPassOwnedInData(data, getOffer("CombatBundle")),
     MonetizationConfig
   )
 end
 
-function MonetizationService.getLuckBonus(_player, data)
-  return MonetizationMath.getLuckBonus(data, serverLuckUntil, os.time(), MonetizationConfig)
-end
-
-function MonetizationService.getCannonSkin(player)
-  if isPassOwned(player, "SuperCannon") then
-    return MonetizationConfig.Skins.SuperCannon
-  end
+function MonetizationService.getCoinMultiplier(player)
   local data = getData(player)
-  if data and data.starterPackClaimed == true then
-    return MonetizationConfig.Skins.Starter
-  end
-  return nil
+  return MonetizationMath.getCoinMultiplier(
+    isPassOwnedInData(data, getOffer("CoinBoost")),
+    isPassOwnedInData(data, getOffer("CombatBundle")),
+    MonetizationConfig
+  )
 end
 
-function MonetizationService.activateServerLuck(_player)
-  serverLuckUntil = math.max(serverLuckUntil, os.time() + MonetizationConfig.Effects.ServerLuckDuration)
-  if remotes.Notice then
-    remotes.Notice:FireAllClients({
-      code = "ServerLuckBoost",
-      message = "Danke! 15 Minuten 2× Server-Luck sind jetzt aktiv.",
-    })
-  end
-  notifyChanged(nil)
-  return serverLuckUntil
+function MonetizationService.getAutoFireStatMultiplier(player)
+  return MonetizationMath.getAutoFireStatMultiplier(
+    isPassOwned(player, "AutoTurretMastery"),
+    GameConfig.Turret.AutoFireStatMultiplier,
+    MonetizationConfig
+  )
+end
+
+function MonetizationService.getServerLuckBonus()
+  return computeServerLuckBonus()
+end
+
+function MonetizationService.getRarityLuckBonus(player, data)
+  return computeRarityLuckBonus(player, data)
 end
 
 function MonetizationService.notifyChanged(player)
+  notifyChanged(player)
+end
+
+function MonetizationService.notifyPurchase(player, offerId)
+  local data = getData(player)
+  local offer = getOffer(offerId)
+  if not data or not offer then
+    return
+  end
+  if offerId == "ServerLuckBoost" then
+    if remotes.Notice then
+      remotes.Notice:FireAllClients({
+        code = "ServerLuckBoost",
+        message = string.format(
+          "Boss-Ei-Luck für den nächsten Spawn: +%d/+%d. Dein Kauf bringt 15 zusätzliche Minuten.",
+          computeServerLuckBonus(),
+          MonetizationConfig.Effects.ServerLuckCap
+        ),
+      })
+    end
+    notifyChanged(nil)
+    return
+  end
+  if offerId == "RarityLuckBoost" and remotes.Notice then
+    remotes.Notice:FireClient(player, {
+      code = "RarityLuckBoost",
+      message = string.format(
+        "Persönliches Rarity-Luck: +%d/+%d. Dein Kauf bringt 15 zusätzliche Minuten.",
+        computeRarityLuckBonus(player, data),
+        MonetizationConfig.Effects.RarityLuckCap
+      ),
+    })
+  elseif type(offer.TeamSlotIndex) == "number" and remotes.Notice then
+    remotes.Notice:FireClient(player, {
+      code = "TeamSlotPurchased",
+      message = "Der nächste noch gesperrte Team-Sockel wurde freigeschaltet.",
+    })
+  end
   notifyChanged(player)
 end
 
@@ -382,6 +427,20 @@ function MonetizationService.init()
     lastRefreshAt[player.UserId] = nil
     lastPromptAt[player.UserId] = nil
     promptInFlight[player.UserId] = nil
+    task.defer(function()
+      notifyChanged(nil)
+    end)
+  end)
+  local lastLobbyLuck = nil
+  task.spawn(function()
+    while true do
+      task.wait(1)
+      local currentLuck = computeServerLuckBonus()
+      if lastLobbyLuck ~= nil and currentLuck ~= lastLobbyLuck then
+        notifyChanged(nil)
+      end
+      lastLobbyLuck = currentLuck
+    end
   end)
 end
 

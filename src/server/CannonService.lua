@@ -102,7 +102,7 @@ local function fire(player, payload, automatic)
     then CannonConfig.getAutoFireStats(
       data.cannon.caliber,
       data.cannon.fireRate,
-      GameConfig.Turret.AutoFireStatMultiplier
+      MonetizationService.getAutoFireStatMultiplier(player)
     )
     else nil
   local cooldown = if automaticStats then automaticStats.Cooldown else CannonConfig.getCooldown(data.cannon.fireRate)
@@ -140,11 +140,10 @@ local function fire(player, payload, automatic)
   end
 
   shotHistory[player.UserId] = now
-  local weakspotRadius = MonetizationService.getWeakspotRadius(player)
+  local weakspotRadius = GameConfig.Boss.WeakspotRadius
   local isWeakspot = not automatic and weakspotDistance <= weakspotRadius
   local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
   local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
-    * MonetizationService.getShellBreakerMultiplier(player)
   local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)
   local tracerOk, tracerErr = pcall(spawnTracer, muzzle, payload.aimPosition, isWeakspot, evolutionStage)
   if not tracerOk then

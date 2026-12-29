@@ -37,9 +37,10 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		assertEqual(countKeys(EggTiers.Eggs), 8)
 		assertEqual(countKeys(EggTiers.Tiers), 8)
 		assertEqual(GameConfig.Coop.MaxTier, 8)
-		assertEqual(GameConfig.Version, 6)
+		assertEqual(GameConfig.Version, 7)
 		assertEqual(GameConfig.StarterEggId, "BasicEgg")
-		assertEqual(GameConfig.FreeFallbackEggId, "BasicEgg")
+		assertEqual(GameConfig.StartingEggs, nil)
+		assertEqual(GameConfig.FreeFallbackEggId, nil)
 		local firstLayerScale = GameConfig.Boss.BaseLayerScale * GameConfig.Boss.VisualMultiplier
 		local expectedCenterY = GameConfig.Boss.PlatformPosition.Y + 0.5 + EggTiers.Eggs[GameConfig.StarterEggId].ShellSize[2] / 2 * firstLayerScale
 		assertNear(GameConfig.Boss.Position.Y, expectedCenterY, 0.0001)
@@ -96,56 +97,6 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		end
 	end
 
-	function tests.legacyMigrationPreservesCounts()
-		local data = {
-			eggs = {
-				CommonEgg = 3,
-				RareEgg = 2,
-				EpicEgg = 1,
-				LegendaryEgg = 4,
-				MythicEgg = 5,
-				BasicEgg = 1,
-				GalaxyEgg = 2,
-			},
-			submittedEggId = "MythicEgg",
-		}
-		EggTiers.migrateSaveData(data, "BasicEgg")
-		assertEqual(data.eggs.BasicEgg, 4)
-		assertEqual(data.eggs.WaterEgg, 2)
-		assertEqual(data.eggs.IceEgg, 1)
-		assertEqual(data.eggs.FireEgg, 4)
-		assertEqual(data.eggs.MagmaEgg, 5)
-		assertEqual(data.eggs.GalaxyEgg, 2)
-		assertEqual(data.eggs.CommonEgg, nil)
-		assertEqual(data.eggs.RareEgg, nil)
-		assertEqual(data.eggs.EpicEgg, nil)
-		assertEqual(data.eggs.LegendaryEgg, nil)
-		assertEqual(data.eggs.MythicEgg, nil)
-		assertEqual(data.submittedEggId, "MagmaEgg")
-	end
-
-	function tests.migrationIsIdempotent()
-		local data = { eggs = { CommonEgg = 3, RareEgg = 2 }, submittedEggId = "CommonEgg" }
-		EggTiers.migrateSaveData(data, "BasicEgg")
-		EggTiers.migrateSaveData(data, "BasicEgg")
-		assertEqual(data.eggs.BasicEgg, 3)
-		assertEqual(data.eggs.WaterEgg, 2)
-		assertEqual(data.submittedEggId, "BasicEgg")
-		assertEqual(countKeys(data.eggs), 2)
-	end
-
-	function tests.unknownSubmittedEggFallsBack()
-		local data = { eggs = { CommonEgg = "invalid", BasicEgg = -4 }, submittedEggId = "MissingEgg" }
-		EggTiers.migrateSaveData(data, "BasicEgg")
-		assertEqual(data.eggs.BasicEgg, 0)
-		assertEqual(data.eggs.CommonEgg, nil)
-		assertEqual(data.submittedEggId, "BasicEgg")
-		local missing = { eggs = { RareEgg = 2 } }
-		EggTiers.migrateSaveData(missing, "BasicEgg")
-		assertEqual(missing.eggs.WaterEgg, 2)
-		assertEqual(missing.submittedEggId, "BasicEgg")
-	end
-
 	function tests.legacyPetCatalogRemainsAvailable()
 		local legacyCount = 0
 		local animalCount = 0
@@ -163,9 +114,8 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		assertEqual(EggTiers.Pets.StarterPup.AttackInterval, 1)
 		assertEqual(EggTiers.Pets.ColossusWhelp.BaseDPS, 50)
 		assertEqual(EggTiers.Pets.ColossusWhelp.MinTier, 5)
-		for legacyId in pairs(EggTiers.LegacyEggIds) do
-			assertEqual(EggTiers.getEgg(legacyId), nil)
-		end
+		assertEqual(EggTiers.LegacyEggIds, nil)
+		assertEqual(EggTiers.migrateSaveData, nil)
 	end
 
 	return tests

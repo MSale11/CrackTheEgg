@@ -346,7 +346,17 @@ local function updateBoss(state)
   bossTitle.Text = string.format("%s  ·  TIER %d", eggName, state.tier or 1)
   bossHpLabel.Text = string.format("%.0f / %.0f HP", hp, maxHP)
   bossLayerLabel.Text = string.format("SCHICHT %d/%d", state.layer or 0, state.layerCount or 0)
-  bossTotalLabel.Text = string.format("Gesamt-HP: %.0f  ·  Pets: %d", state.totalHP or 0, state.petCount or 0)
+  local rewardText = if state.rewardTier
+    then string.format("Reward T%d", state.rewardTier)
+    else "Reward: Schaden nötig"
+  bossTotalLabel.Text = string.format(
+    "Gesamt-HP: %.0f · Pets: %d · Boss-Luck +%d/%d · %s",
+    state.totalHP or 0,
+    state.petCount or 0,
+    state.bossLuck or 0,
+    state.bossLuckCap or 0,
+    rewardText
+  )
   tween(bossFill, FAST_TWEEN, {
     Size = UDim2.new(ratio, 0, 1, 0),
     BackgroundColor3 = color,
@@ -356,9 +366,10 @@ end
 local function updateOffers(state)
   local active = (tonumber(state.autoFire) or 0) > 0
   local paused = active and state.seated == true
+  local percentage = math.floor((tonumber(state.autoFireMultiplier) or 0.8) * 100 + 0.5)
   local text = if paused
     then "AUTO pausiert · Manuell 100 %"
-    elseif active then "AUTO-TURRET · 80 % Schaden/Tempo"
+    elseif active then string.format("AUTO-TURRET · %d %% Schaden/Tempo", percentage)
     else "AUTO-TURRET INAKTIV · Im Marktplatz aktivieren"
   HudShellClient.setAutoStatus(text, if active and not paused then C.Green else C.Gold)
 end

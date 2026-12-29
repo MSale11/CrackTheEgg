@@ -24,22 +24,17 @@ local function makeData()
 		rarityShards = { Common = 40 },
 		slots = { unlocked = 6, equipped = { ["1"] = "pet-1" } },
 		cannon = { caliber = 4, fireRate = 3, shellBreaker = 2, autoFire = 1 },
-		eggs = { BasicEgg = 9, WaterEgg = 2 },
-		submittedEggId = "WaterEgg",
-		autoRefill = false,
 		shards = 120,
 		gems = 7,
 		highestEggTier = 4,
 		pity = { BasicEgg = 12 },
 		consumables = { LuckBoost = 2 },
-		serverLuckUntil = 12345,
-		starterPackClaimed = true,
-		starterLuckUntil = 12345,
-		tierShield = 2,
-		pityCharm = 1,
 		monetization = {
-			passes = { TeamSlots = true },
-			passStoreIds = { TeamSlots = 123 },
+			passes = { CombatBundle = true },
+			passStoreIds = { CombatBundle = 123 },
+			teamSlotsPurchased = 2,
+			serverLuck = { expiresAt = 12345, stacks = 2 },
+			rarityLuck = { expiresAt = 12345, stacks = 1 },
 		},
 		processedReceipts = { ["receipt-1"] = true },
 		pendingRewards = {},
@@ -120,10 +115,9 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.cannon.fireRate, 1)
 		assertEqual(data.cannon.shellBreaker, 1)
 		assertEqual(data.cannon.autoFire, 0)
-		assertEqual(data.eggs[GameConfig.StarterEggId], GameConfig.StartingEggs)
-		assertEqual(data.eggs.WaterEgg, nil)
-		assertEqual(data.submittedEggId, GameConfig.StarterEggId)
-		assertEqual(data.autoRefill, true)
+		assertEqual(data.eggs, nil)
+		assertEqual(data.submittedEggId, nil)
+		assertEqual(data.autoRefill, nil)
 		assertEqual(data.shards, 120)
 		assertEqual(data.gems, 7)
 		assertEqual(data.totalHatches, 10)
@@ -132,13 +126,13 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.highestEggTier, 4)
 		assertEqual(data.pity.BasicEgg, 12)
 		assertEqual(data.consumables.LuckBoost, 2)
-		assertEqual(data.serverLuckUntil, 12345)
-		assertEqual(data.starterPackClaimed, true)
-		assertEqual(data.starterLuckUntil, 12345)
-		assertEqual(data.tierShield, 2)
-		assertEqual(data.pityCharm, 1)
-		assertEqual(data.monetization.passes.TeamSlots, true)
-		assertEqual(data.monetization.passStoreIds.TeamSlots, 123)
+		assertEqual(data.monetization.passes.CombatBundle, true)
+		assertEqual(data.monetization.passStoreIds.CombatBundle, 123)
+		assertEqual(data.monetization.teamSlotsPurchased, 2)
+		assertEqual(data.monetization.serverLuck.expiresAt, 12345)
+		assertEqual(data.monetization.serverLuck.stacks, 2)
+		assertEqual(data.monetization.rarityLuck.expiresAt, 12345)
+		assertEqual(data.monetization.rarityLuck.stacks, 1)
 		assertEqual(data.processedReceipts["receipt-1"], true)
 		assertEqual(data.petIndex.discovered.StarterPup.hatchCount, 2)
 		assertEqual(data.petIndex.progress.StarterPup, nil)

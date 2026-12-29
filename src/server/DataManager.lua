@@ -15,6 +15,9 @@ local QuestMath = require(Shared.QuestMath)
 local PetItemConfig = require(Shared.PetItemConfig)
 local PetItemMath = require(Shared.PetItemMath)
 local TraitConfig = require(Shared.TraitConfig)
+local MonetizationConfig = require(Shared.MonetizationConfig)
+local MonetizationMath = require(Shared.MonetizationMath)
+local PlayerDataMath = require(Shared.PlayerDataMath)
 
 local DataManager = {}
 local sessions = {}
@@ -45,30 +48,23 @@ local function defaultData()
       shellBreaker = 1,
       autoFire = 0,
     },
-    eggs = {
-      [GameConfig.StarterEggId] = GameConfig.StartingEggs,
-    },
     pets = {},
     slots = {
       unlocked = 0,
       equipped = {},
     },
-    submittedEggId = GameConfig.StarterEggId,
-    autoRefill = true,
     pity = 0,
     totalHatches = 0,
     totalLayerBreaks = 0,
     totalQuestClaims = 0,
     highestEggTier = 1,
     rebirths = 0,
-    tierShield = 0,
-    pityCharm = 0,
-    serverLuckUntil = 0,
-    starterPackClaimed = false,
-    starterLuckUntil = 0,
     monetization = {
       passes = {},
       passStoreIds = {},
+      teamSlotsPurchased = 0,
+      serverLuck = { expiresAt = 0, stacks = 0 },
+      rarityLuck = { expiresAt = 0, stacks = 0 },
     },
     processedReceipts = {},
     petIndex = {
@@ -102,30 +98,14 @@ local function fillMissing(data, defaults)
 end
 
 local function migrateData(oldData)
-  local isNew = type(oldData) ~= "table"
-  local data = if isNew then defaultData() else deepCopy(oldData)
-  EggTiers.migrateSaveData(data, GameConfig.StarterEggId)
+  local data = if type(oldData) ~= "table" then defaultData() else deepCopy(oldData)
   PetCombatMath.migrateSlotProgress(data, QuestConfig)
-  local defaults = defaultData()
-  if not isNew then
-    defaults.eggs = {}
-  end
-  fillMissing(data, defaults)
-  if type(data.eggs) ~= "table" then
-    data.eggs = deepCopy(defaults.eggs)
-  end
-  if type(data.monetization) ~= "table" then
-    data.monetization = deepCopy(defaults.monetization)
-  end
-  if type(data.monetization.passes) ~= "table" then
-    data.monetization.passes = {}
-  end
-  if type(data.monetization.passStoreIds) ~= "table" then
-    data.monetization.passStoreIds = {}
-  end
+  fillMissing(data, defaultData())
   if type(data.processedReceipts) ~= "table" then
     data.processedReceipts = {}
   end
+  MonetizationMath.ensureData(data, MonetizationConfig, os.time())
+  PlayerDataMath.migrateV7(data)
   PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
   EggTiers.migratePetVariants(data)
   PetItemMath.ensureData(data, PetItemConfig, TraitConfig)

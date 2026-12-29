@@ -4,6 +4,8 @@ local AnimalVariants = require("../src/shared/AnimalVariants")
 local HatchMath = require("../src/shared/HatchMath")
 local HatchRewardMath = require("../src/shared/HatchRewardMath")
 local BossMath = require("../src/shared/BossMath")
+local BossEggConfig = require("../src/shared/BossEggConfig")
+local BossEggMath = require("../src/shared/BossEggMath")
 local CannonConfig = require("../src/shared/CannonConfig")
 local TurretMath = require("../src/shared/TurretMath")
 local PetCombatMath = require("../src/shared/PetCombatMath")
@@ -19,7 +21,6 @@ local InterfaceShellMath = require("../src/shared/InterfaceShellMath")
 local QuestConfig = require("../src/shared/QuestConfig")
 local QuestMath = require("../src/shared/QuestMath")
 local UIAssetConfig = require("../src/shared/UIAssetConfig")
-local InventoryMath = require("../src/shared/InventoryMath")
 local FormationMath = require("../src/shared/FormationMath")
 local StationLayoutMath = require("../src/shared/StationLayoutMath")
 local NatureDecorConfig = require("../src/shared/NatureDecorConfig")
@@ -37,6 +38,7 @@ local EffectPoolMath = require("../src/shared/EffectPoolMath")
 local TelemetryMath = require("../src/shared/TelemetryMath")
 local MonetizationConfig = require("../src/shared/MonetizationConfig")
 local MonetizationMath = require("../src/shared/MonetizationMath")
+local PlayerDataMath = require("../src/shared/PlayerDataMath")
 local RemoteSchemas = require("../src/shared/RemoteSchemas")
 local SchemaValidate = require("../src/shared/SchemaValidate")
 local EggTiersSpec = require("../tests/EggTiers.spec")
@@ -44,6 +46,7 @@ local AnimalCatalogSpec = require("../tests/AnimalCatalog.spec")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local HatchRewardMathSpec = require("../tests/HatchRewardMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
+local BossEggMathSpec = require("../tests/BossEggMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
 local TurretMathSpec = require("../tests/TurretMath.spec")
 local PetCombatMathSpec = require("../tests/PetCombatMath.spec")
@@ -56,7 +59,6 @@ local MenuInputMathSpec = require("../tests/MenuInputMath.spec")
 local InterfaceShellMathSpec = require("../tests/InterfaceShellMath.spec")
 local QuestMathSpec = require("../tests/QuestMath.spec")
 local UIAssetConfigSpec = require("../tests/UIAssetConfig.spec")
-local InventoryMathSpec = require("../tests/InventoryMath.spec")
 local FormationMathSpec = require("../tests/FormationMath.spec")
 local SocketScaleCatalogSpec = require("../tests/SocketScaleCatalog.spec")
 local StationLayoutMathSpec = require("../tests/StationLayoutMath.spec")
@@ -69,6 +71,7 @@ local CrossPlatformMathSpec = require("../tests/CrossPlatformMath.spec")
 local EffectPoolMathSpec = require("../tests/EffectPoolMath.spec")
 local TelemetryMathSpec = require("../tests/TelemetryMath.spec")
 local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
+local PlayerDataMathSpec = require("../tests/PlayerDataMath.spec")
 local RemoteSchemasSpec = require("../tests/RemoteSchemas.spec")
 local RemoteWiringManifest = require("../tests/RemoteWiringManifest")
 
@@ -78,6 +81,7 @@ local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
 	{ name = "HatchRewardMath", tests = HatchRewardMathSpec.run(HatchRewardMath) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
+	{ name = "BossEggMath", tests = BossEggMathSpec.run(BossEggMath, BossEggConfig) },
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },
 	{ name = "PetCombatMath", tests = PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath) },
@@ -90,7 +94,6 @@ local suites = {
 	{ name = "InterfaceShellMath", tests = InterfaceShellMathSpec.run(InterfaceShellMath) },
 	{ name = "QuestMath", tests = QuestMathSpec.run(QuestMath, QuestConfig) },
 	{ name = "UIAssetConfig", tests = UIAssetConfigSpec.run(UIAssetConfig) },
-	{ name = "InventoryMath", tests = InventoryMathSpec.run(InventoryMath, EggTiers, GameConfig) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath, GameConfig) },
 	{ name = "SocketScaleCatalog", tests = SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, GameConfig) },
 	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath) },
@@ -103,6 +106,7 @@ local suites = {
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
 	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
+	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath) },
 	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
 }
 

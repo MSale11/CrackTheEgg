@@ -9,10 +9,10 @@ end
 function InterfaceShellMathSpec.run(InterfaceShellMath)
 	local tests = {}
 
-	function tests.backpackContainsThreeRealTabs()
-		assertEqual(#InterfaceShellMath.BackpackTabs, 3)
+	function tests.backpackContainsOnlyPetAndItemTabs()
+		assertEqual(#InterfaceShellMath.BackpackTabs, 2)
 		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Pets"), true)
-		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Eggs"), true)
+		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Eggs"), false)
 		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Items"), true)
 		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Unknown"), false)
 	end

@@ -92,5 +92,8 @@ jobs:
       - name: Build place with Rojo
         run: rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
 
+      - name: Check automatic boss egg and store contracts
+        run: python3 scripts/validate_boss_egg_v7.py --place /tmp/ColossusHatch.rbxlx
+
       - name: Check GDD completion contracts
         run: python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx

@@ -23,8 +23,9 @@ local function renderState(state)
     return
   end
   seatButton.Text = if state.seated then "Vom Turret aufstehen" else "Auf Turret setzen"
+  local rewardText = if state.rewardTier then string.format("T%d", state.rewardTier) else "—"
   stateLabel.Text = string.format(
-    "Cycle %d | Tier %d | Layer %d/%d\nHP %.0f/%.0f | Gesamt %.0f | HP-Pets %d\nAvg %.2f | Eff %d | Coins %d | Shards %d\nPity %d | Hatches %d | Caliber %d | FireRate %d\nTurret: %s | E sitzen/absteigen | LMB/R2/F feuern",
+    "Cycle %d | Tier %d | Layer %d/%d\nHP %.0f/%.0f | Gesamt %.0f | HP-Pets %d\nBoss-Luck +%d/%d | Dmg %.1f%% | Reward %s | Coins %d | Shards %d\nPity %d | Hatches %d | Caliber %d | FireRate %d\nTurret: %s | E sitzen/absteigen | LMB/R2/F feuern",
     state.cycleId,
     state.tier,
     state.layer,
@@ -33,8 +34,10 @@ local function renderState(state)
     state.maxHP,
     state.totalHP or 0,
     state.petCount or 0,
-    state.averageTier,
-    state.effectiveTier,
+    state.bossLuck or 0,
+    state.bossLuckCap or 0,
+    (state.damageShare or 0) * 100,
+    rewardText,
     state.coins,
     state.shards,
     state.pity,
@@ -75,17 +78,6 @@ local function toggleSeat()
     NoCharacter = "Dein Charakter ist noch nicht bereit",
   }
   setMessage(messages[result.reason] or result.reason or "Sitzen fehlgeschlagen")
-end
-
-local function submitStarterEgg()
-  local ok, result = pcall(function()
-    return Remotes.waitFor("SubmitEgg"):InvokeServer({ eggId = "BasicEgg" })
-  end)
-  if ok and result.ok then
-    refresh()
-  elseif ok then
-    setMessage("SubmitEgg: " .. tostring(result.reason))
-  end
 end
 
 local function upgradeCaliber()
@@ -184,9 +176,8 @@ local function createDebugGui()
   stateLabel.Parent = frame
 
   seatButton = button(frame, "Seat", "Auf Turret setzen", UDim2.new(0, 20, 0, 110), toggleSeat)
-  button(frame, "Submit", "Submit Commun Egg", UDim2.new(0, 20, 0, 150), submitStarterEgg)
-  button(frame, "Upgrade", "Upgrade Caliber", UDim2.new(0, 20, 0, 190), upgradeCaliber)
-  button(frame, "Refresh", "Refresh", UDim2.new(0, 20, 0, 230), refresh)
+  button(frame, "Upgrade", "Upgrade Caliber", UDim2.new(0, 20, 0, 150), upgradeCaliber)
+  button(frame, "Refresh", "Refresh", UDim2.new(0, 20, 0, 190), refresh)
 
   Remotes.waitFor("StateChanged").OnClientEvent:Connect(renderState)
   Remotes.waitFor("Notice").OnClientEvent:Connect(function(notice)

@@ -53,7 +53,7 @@ local upgradeDefinitions = {
     id = "AutoFire",
     stateKey = "autoFire",
     displayName = "Auto-Turret",
-    description = "80 % Schaden/Tempo · pausiert im Sitz.",
+    description = "80 % Schaden/Tempo · Mastery: 100 % · pausiert im Sitz.",
   },
 }
 
@@ -69,7 +69,11 @@ local reasonMessages = {
   NotConfigured = "Roblox Store ID fehlt noch; der Server hat keine Kaufanfrage angenommen",
   ContextRequired = "Dieses Angebot ist nur im passenden Spielkontext verfügbar",
   AlreadyOwned = "Dieses Angebot ist bereits aktiv",
-  AlreadyClaimed = "Das Starter Pack wurde bereits eingelöst",
+  IncludedInBundle = "Dieser Effekt ist im Combat Bundle bereits enthalten",
+  BundleRedundant = "Beide Einzel-Effekte sind bereits aktiv",
+  TeamSlotSequence = "Zuerst muss Team Slot I gekauft werden",
+  SlotProgressRequired = "Zuerst muss der erste Pet-Sockel freigeschaltet werden",
+  NoLockedTeamSlot = "Alle Team-Sockel sind bereits freigeschaltet",
   TooFar = "Gehe näher an den Marktplatz",
   Cooldown = "Bitte warte einen Moment vor der nächsten Anfrage",
   PromptInFlight = "Ein Roblox-Kaufdialog ist bereits geöffnet",
@@ -591,7 +595,7 @@ local function createPetSlotRow(parent, slotIndex, index)
     groupConfigured = latestState.groupConfigured,
     groupMember = latestState.groupMember,
     slots = { unlocked = unlockedSlots },
-    monetization = { passes = { TeamSlots = unlocked and slotIndex > unlockedSlots } },
+    monetization = { teamSlotsPurchased = latestState.teamSlotsPurchased or 0 },
   }, slotIndex, GameConfig)
   local passProgress = unlocked and evaluation.ok and evaluation.passUnlocked == true
   local canBuy = evaluation.ok and not purchaseInFlight
@@ -601,7 +605,7 @@ local function createPetSlotRow(parent, slotIndex, index)
     else Color3.fromRGB(139, 92, 246)
   local statusText = nil
   if passProgress then
-    statusText = "Status: Pass aktiv · Gratis-Fortschritt ohne weitere Coins bestätigen"
+    statusText = "Status: Zusatz-Slot aktiv · Gratis-Fortschritt bleibt optional"
   elseif unlocked then
     statusText = "Status: Freigeschaltet und bereit für ein Pet"
   elseif evaluation.ok then
@@ -762,12 +766,16 @@ local function renderMarketplaceContent()
         list,
         "LuckStatus",
         string.format(
-          "Luck: Starter %ds · Server %ds · Quellen stapeln nicht",
-          latestCatalog.starterLuckRemaining or 0,
-          latestCatalog.serverLuckRemaining or 0
+          "Boss-Luck Lobby +%d/%d · dein Boost %ds · Rarity +%d/%d · %ds",
+          latestCatalog.serverLuckStacks or 0,
+          latestCatalog.serverLuckCap or 0,
+          latestCatalog.serverLuckRemaining or 0,
+          latestCatalog.rarityLuckStacks or 0,
+          latestCatalog.rarityLuckCap or 0,
+          latestCatalog.rarityLuckRemaining or 0
         ),
         UDim2.new(),
-        UDim2.new(1, -8, 0, 30),
+        UDim2.new(1, -8, 0, 42),
         12,
         Enum.Font.Gotham,
         Color3.fromRGB(165, 180, 252)
@@ -1082,6 +1090,7 @@ function MarketplaceClient.init()
     latestState.groupMember = inventory.groupMember
     latestState.unlockedSlots = inventory.unlockedSlots
     latestState.availableSlots = inventory.availableSlots
+    latestState.teamSlotsPurchased = inventory.teamSlotsPurchased
     if panel.Visible then
       renderMarketplace()
     end

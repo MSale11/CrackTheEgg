@@ -94,11 +94,9 @@ function RebirthMath.applyRebirth(data, config, gameConfig, cycleInProgress, bef
     shellBreaker = 1,
     autoFire = 0,
   }
-  data.eggs = {
-    [gameConfig.StarterEggId] = gameConfig.StartingEggs,
-  }
-  data.submittedEggId = gameConfig.StarterEggId
-  data.autoRefill = true
+  data.eggs = nil
+  data.submittedEggId = nil
+  data.autoRefill = nil
   local petIndex = if type(data.petIndex) == "table" then data.petIndex else { discovered = {} }
   petIndex.progress = {}
   petIndex.claimed = {}

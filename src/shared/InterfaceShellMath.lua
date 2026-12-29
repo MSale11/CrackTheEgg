@@ -1,7 +1,6 @@
 local InterfaceShellMath = {
   BackpackTabs = {
     { Id = "Pets", Label = "PETS", Enabled = true },
-    { Id = "Eggs", Label = "EGGS", Enabled = true },
     { Id = "Items", Label = "ITEMS", Enabled = true },
   },
   QuestTabs = {

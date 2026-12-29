@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED = {
     "src/shared/GameConfig.lua": [
-        "Version = 6",
+        "Version = 7",
         "RotationSpeed = 0.08",
         "GroupId = 153704805",
         "Recycle = 135",
@@ -126,7 +126,7 @@ REQUIRED = {
         "HatchRewardMathSpec.run(HatchRewardMath)",
     ],
     "contracts/remotes_and_schemas.md": [
-        "# Remotes und DataStore-Schema v6",
+        "# Remotes und DataStore-Schema v7",
         "totalLayerBreaks = number",
         "totalQuestClaims = number",
         "history = {",
@@ -239,7 +239,7 @@ def main() -> int:
             print(f"GDD_COMPLETION_ERROR {error}")
         return 1
     print(
-        "GDD_COMPLETION_OK version=6 slot_alternatives=true reward_outbox=true "
+        "GDD_COMPLETION_OK version=7 slot_alternatives=true reward_outbox=true "
         "history=true rotation=true marketplace_guards=true group_configured=true recycle_ring=true marketplace_tabs=2 "
         f"built={str(built).lower()}"
     )

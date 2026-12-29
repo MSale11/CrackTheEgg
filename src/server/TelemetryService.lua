@@ -149,7 +149,7 @@ function TelemetryService.recordPlayerLeave(player)
   ftueCompleted[userId] = nil
 end
 
-function TelemetryService.recordCycleStarted(cycleId, tier, participants)
+function TelemetryService.recordCycleStarted(cycleId, tier, participants, eggId)
   local playerCount = 0
   for _, entry in ipairs(participants) do
     if entry.connected and entry.player then
@@ -167,14 +167,10 @@ function TelemetryService.recordCycleStarted(cycleId, tier, participants)
       emitFirst(player, Prefixes.HatchPool, "egg_ready", {
         cycleId = cycleId,
         tier = tier,
-        eggId = entry.eggId,
+        eggId = eggId,
       })
     end
   end
-end
-
-function TelemetryService.recordEggSubmitted(player, eggId)
-  emitForPlayer(player, Prefixes.HatchPool, "egg_submitted", { eggId = eggId })
 end
 
 function TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)

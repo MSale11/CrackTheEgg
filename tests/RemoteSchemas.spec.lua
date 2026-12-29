@@ -159,7 +159,7 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
 
   function tests.definitionsAreCompletePureData()
     assertNoFunctions(RemoteSchemas, {})
-    assertEqual(#RemoteSchemas.Definitions, 41)
+    assertEqual(#RemoteSchemas.Definitions, 40)
     local incoming = 0
     local outgoing = 0
     for name, definition in pairs(definitions) do
@@ -181,7 +181,7 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
       assertSchema(definition.Arguments)
       assertSchema(definition.Returns)
     end
-    assertEqual(incoming, 25)
+    assertEqual(incoming, 24)
     assertEqual(outgoing, 16)
   end
 

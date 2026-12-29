@@ -1,4 +1,3 @@
-local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,8 +8,6 @@ local MonetizationConfig = require(Shared.MonetizationConfig)
 local MonetizationMath = require(Shared.MonetizationMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local DataManager = require(script.Parent.DataManager)
-local HatchPoolService = require(script.Parent.HatchPoolService)
-local TeamService = require(script.Parent.TeamService)
 local TelemetryService = require(script.Parent.TelemetryService)
 local MonetizationService = require(script.Parent.MonetizationService)
 
@@ -21,58 +18,34 @@ local function getProduct(productId)
   return MonetizationConfig.getProductByStoreId(productId)
 end
 
-local function getProductName(productId)
-  local offer = getProduct(productId)
-  return offer and offer.Id or nil
-end
-
 local function receiptDecision(userId, productId, productName, decision, reason)
   TelemetryService.recordReceipt(userId, productId, productName, decision, reason)
   return decision
 end
 
-local function snapshotData(data)
+local function copyLuck(value)
   return {
-    starterPackClaimed = data.starterPackClaimed == true,
-    starterLuckUntil = tonumber(data.starterLuckUntil) or 0,
-    unlockedSlots = tonumber(data.slots and data.slots.unlocked) or 0,
+    expiresAt = tonumber(value and value.expiresAt) or 0,
+    stacks = tonumber(value and value.stacks) or 0,
   }
 end
 
-local function rollback(player, receipt, previous, productName, mutation)
+local function snapshotData(data)
+  return {
+    teamSlotsPurchased = tonumber(data.monetization and data.monetization.teamSlotsPurchased) or 0,
+    serverLuck = copyLuck(data.monetization and data.monetization.serverLuck),
+    rarityLuck = copyLuck(data.monetization and data.monetization.rarityLuck),
+  }
+end
+
+local function rollback(player, receipt, previous)
   local ok, saved = pcall(function()
     DataManager.updatePlayer(player, function(current)
-      if type(current.processedReceipts) ~= "table" then
-        current.processedReceipts = {}
-      end
+      MonetizationMath.ensureData(current, MonetizationConfig, os.time())
       current.processedReceipts[receipt.ReceiptId] = nil
-      if not mutation or not mutation.granted then
-        return
-      end
-      if productName == "StarterPack" then
-        if mutation.petUid then
-          for index = #current.pets, 1, -1 do
-            local pet = current.pets[index]
-            if type(pet) == "table" and pet.uid == mutation.petUid then
-              table.remove(current.pets, index)
-            end
-          end
-          for slotIndex, equippedUid in pairs(current.slots.equipped) do
-            if equippedUid == mutation.petUid then
-              current.slots.equipped[slotIndex] = nil
-            end
-          end
-        end
-        current.starterPackClaimed = previous.starterPackClaimed
-        current.starterLuckUntil = previous.starterLuckUntil
-        if (tonumber(current.slots.unlocked) or 0) == mutation.unlockedSlots then
-          current.slots.unlocked = previous.unlockedSlots
-        end
-      elseif productName == "TierShield" then
-        current.tierShield = math.max(0, (tonumber(current.tierShield) or 0) - 1)
-      elseif productName == "PityCharm" then
-        current.pityCharm = math.max(0, (tonumber(current.pityCharm) or 0) - 1)
-      end
+      current.monetization.teamSlotsPurchased = previous.teamSlotsPurchased
+      current.monetization.serverLuck = copyLuck(previous.serverLuck)
+      current.monetization.rarityLuck = copyLuck(previous.rarityLuck)
     end)
     return DataManager.savePlayer(player)
   end)
@@ -93,7 +66,7 @@ local function processReceiptInternal(receipt)
     return receiptDecision(playerId, productId, nil, Enum.ProductPurchaseDecision.NotProcessedYet, "PlayerNotFound")
   end
   local offer = getProduct(productId)
-  local productName = getProductName(productId)
+  local productName = offer and offer.Id or nil
   if not offer then
     return receiptDecision(
       receipt.PlayerId,
@@ -104,7 +77,7 @@ local function processReceiptInternal(receipt)
     )
   end
   local dataOk, data = pcall(DataManager.getData, player)
-  if not dataOk then
+  if not dataOk or type(data) ~= "table" then
     return receiptDecision(
       receipt.PlayerId,
       receipt.ProductId,
@@ -113,6 +86,7 @@ local function processReceiptInternal(receipt)
       "PlayerNotFound"
     )
   end
+  MonetizationMath.ensureData(data, MonetizationConfig, os.time())
   if type(data.processedReceipts) ~= "table" then
     data.processedReceipts = {}
   end
@@ -125,62 +99,52 @@ local function processReceiptInternal(receipt)
       "AlreadyProcessed"
     )
   end
-  if productName == "InstantCoreCrack" then
-    local contextOk, contextReason = HatchPoolService.validateReceiptDamage(player)
-    if not contextOk then
-      return receiptDecision(
-        receipt.PlayerId,
-        receipt.ProductId,
-        productName,
-        Enum.ProductPurchaseDecision.NotProcessedYet,
-        contextReason
-      )
-    end
-  end
 
   local previous = snapshotData(data)
-  local mutation = { ok = true, reason = nil, alreadyClaimed = false }
+  local mutation = { ok = true, reason = nil, granted = false }
   local mutationOk, mutationErr = pcall(function()
     DataManager.updatePlayer(player, function(current)
+      MonetizationMath.ensureData(current, MonetizationConfig, os.time())
       if type(current.processedReceipts) ~= "table" then
         current.processedReceipts = {}
       end
-      current.processedReceipts[receipt.ReceiptId] = true
-      if productName == "StarterPack" then
-        if current.starterPackClaimed == true then
-          mutation.alreadyClaimed = true
-          return
-        end
-        local pet = MonetizationMath.createStarterPet(MonetizationConfig, HttpService:GenerateGUID(false), os.time())
-        local previousUnlocked = tonumber(current.slots.unlocked) or 0
-        if previousUnlocked < 1 then
-          current.slots.unlocked = 1
-        end
-        local available =
-          PetCombatMath.getAvailableSlots(current, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
-        local result =
-          MonetizationMath.applyStarterPack(current, pet, os.time(), GameConfig, MonetizationConfig, available)
+      if type(offer.TeamSlotIndex) == "number" then
+        local result = PetCombatMath.purchaseTeamSlot(
+          current,
+          offer.TeamSlotIndex,
+          GameConfig.Slots.MaxSlots,
+          GameConfig.Slots.PassSlots
+        )
         if not result.ok then
           mutation.ok = false
           mutation.reason = result.reason
-          current.slots.unlocked = previousUnlocked
-          current.processedReceipts[receipt.ReceiptId] = nil
           return
         end
-        mutation.petUid = result.petUid
-        mutation.unlockedSlots = tonumber(current.slots.unlocked) or 0
-        mutation.granted = true
-      elseif productName == "TierShield" then
-        current.tierShield += 1
-        mutation.granted = true
-      elseif productName == "PityCharm" then
-        current.pityCharm += 1
-        mutation.granted = true
+      elseif offer.Id == "ServerLuckBoost" then
+        current.monetization.serverLuck = MonetizationMath.addLuckPurchase(
+          current.monetization.serverLuck,
+          os.time(),
+          MonetizationConfig.Effects.ServerLuckDuration,
+          MonetizationConfig.Effects.ServerLuckCap
+        )
+      elseif offer.Id == "RarityLuckBoost" then
+        current.monetization.rarityLuck = MonetizationMath.addLuckPurchase(
+          current.monetization.rarityLuck,
+          os.time(),
+          MonetizationConfig.Effects.RarityLuckDuration,
+          MonetizationConfig.Effects.RarityLuckCap
+        )
+      else
+        mutation.ok = false
+        mutation.reason = "UnknownProduct"
+        return
       end
+      current.processedReceipts[receipt.ReceiptId] = true
+      mutation.granted = true
     end)
   end)
   if not mutationOk then
-    local rolledBack = rollback(player, receipt, previous, productName, mutation)
+    local rolledBack = rollback(player, receipt, previous)
     if not rolledBack then
       warn("[Receipt] Rollback failed for " .. productName)
     end
@@ -205,7 +169,7 @@ local function processReceiptInternal(receipt)
 
   local saveOk, saved = pcall(DataManager.savePlayer, player)
   if not saveOk or saved ~= true then
-    local rolledBack = rollback(player, receipt, previous, productName, mutation)
+    local rolledBack = rollback(player, receipt, previous)
     if not rolledBack then
       warn("[Receipt] Rollback failed for " .. productName)
     end
@@ -218,48 +182,7 @@ local function processReceiptInternal(receipt)
     )
   end
 
-  if productName == "InstantCoreCrack" then
-    local applyOk, applied =
-      pcall(HatchPoolService.applyReceiptDamage, player, MonetizationConfig.Effects.InstantCoreCrackDamage)
-    if not applyOk or not applied then
-      if not applyOk then
-        warn("[Receipt] Instant Core-Crack failed: " .. tostring(applied))
-      end
-      local rolledBack = rollback(player, receipt, previous, productName, mutation)
-      return receiptDecision(
-        receipt.PlayerId,
-        receipt.ProductId,
-        productName,
-        Enum.ProductPurchaseDecision.NotProcessedYet,
-        if rolledBack then (if applyOk then "ContextRequired" else "Unavailable") else "SaveFailed"
-      )
-    end
-  elseif productName == "ServerLuckBoost" then
-    local activatedOk, activatedErr = pcall(MonetizationService.activateServerLuck, player)
-    if not activatedOk then
-      warn("[Receipt] Server luck activation failed: " .. tostring(activatedErr))
-    end
-  elseif productName == "StarterPack" and not mutation.alreadyClaimed then
-    local refreshedOk, refreshedErr = pcall(function()
-      TeamService.refreshPlayerFormation(player)
-      TeamService.applyCannonEvolution(player, DataManager.getData(player).cannon.caliber)
-    end)
-    if not refreshedOk then
-      warn("[Receipt] Starter Pack presentation failed: " .. tostring(refreshedErr))
-    end
-  end
-  if productName ~= "InstantCoreCrack" then
-    MonetizationService.notifyChanged(player)
-  end
-  if mutation.alreadyClaimed then
-    return receiptDecision(
-      receipt.PlayerId,
-      receipt.ProductId,
-      productName,
-      Enum.ProductPurchaseDecision.PurchaseGranted,
-      "AlreadyClaimed"
-    )
-  end
+  MonetizationService.notifyPurchase(player, productName)
   return receiptDecision(
     receipt.PlayerId,
     receipt.ProductId,
