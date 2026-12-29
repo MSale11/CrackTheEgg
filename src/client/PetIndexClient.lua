@@ -21,6 +21,7 @@ local list = nil
 local closeButton = nil
 local latestSnapshot = nil
 local latestPetLookup = {}
+local latestHistoryLookup = {}
 local claimInFlight = false
 local initialized = false
 local render = nil
@@ -215,10 +216,12 @@ local function createMilestoneRow(parent, milestone, index)
 end
 
 local function getCollectionTabState(tabIndex)
+  local rebirth = tabIndex - 1
   return InterfaceShellMath.getCollectionTabState(
     tabIndex,
     latestSnapshot and latestSnapshot.rebirths or 0,
-    RebirthConfig.MaxRebirths
+    RebirthConfig.MaxRebirths,
+    latestHistoryLookup[rebirth] ~= nil
   )
 end
 
@@ -232,13 +235,15 @@ local function updateTabButtons()
         button.Text = "PETS"
       elseif state.State == "Locked" then
         button.Text = string.format("R%d · OFF", state.Rebirth)
+      elseif state.HasData then
+        button.Text = string.format("R%d", state.Rebirth)
       else
-        button.Text = string.format("R%d · BALD", state.Rebirth)
+        button.Text = string.format("R%d · ?", state.Rebirth)
       end
       button.BackgroundColor3 = if not state.Unlocked
         then Color3.fromRGB(71, 85, 105)
         elseif selected then Color3.fromRGB(59, 130, 246)
-        elseif state.State == "Placeholder" then Color3.fromRGB(124, 58, 237)
+        elseif state.HasData then Color3.fromRGB(124, 58, 237)
         else UIStyleClient.Colors.PanelLight
       button.TextColor3 = if state.Unlocked and selected then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted
       button.Active = state.Unlocked
@@ -265,12 +270,11 @@ local function setActiveTab(tabIndex)
   end
   if tabIndex == 1 then
     setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
+  elseif state.HasData then
+    setStatus(string.format("Rebirth %d · archivierter Sammlungs-Snapshot.", state.Rebirth))
   else
     setStatus(
-      string.format(
-        "Rebirth %d ist freigeschaltet · historische Sammlungs-Daten werden noch nicht gespeichert.",
-        state.Rebirth
-      )
+      string.format("Rebirth %d liegt vor der Snapshot-Aufzeichnung · es werden keine Daten erfunden.", state.Rebirth)
     )
   end
   if UserInputService.GamepadEnabled then
@@ -305,35 +309,126 @@ local function createTabButton(parent, tabIndex)
   return button
 end
 
-local function renderRebirthPlaceholder()
+local function renderHistoryPetRows(pets)
+  for index, pet in ipairs(pets) do
+    local accent = if pet.discovered then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(71, 85, 105)
+    local row = createRow(list, "HistoryPet_" .. pet.petId, 62, index, accent)
+    createTextLabel(
+      row,
+      "Icon",
+      if pet.discovered then "PET" else "?",
+      UDim2.new(0, 10, 0, 10),
+      UDim2.new(0, 42, 1, -20),
+      13,
+      Enum.Font.GothamBold,
+      accent
+    )
+    createTextLabel(
+      row,
+      "Name",
+      if pet.discovered then pet.displayName else "??? · Nicht entdeckt",
+      UDim2.new(0, 60, 0, 7),
+      UDim2.new(1, -72, 0, 23),
+      15,
+      Enum.Font.GothamBold,
+      UIStyleClient.Colors.Text
+    )
+    createTextLabel(
+      row,
+      "Details",
+      if pet.discovered
+        then string.format(
+          "%s · %d Hatches bis Rundenende · Rundenfund: %s%s",
+          pet.element,
+          pet.hatchCount,
+          if pet.progressDiscovered then "ja" else "nein",
+          if pet.legacy then " · Legacy" else ""
+        )
+        else "In dieser archivierten Runde noch nicht entdeckt",
+      UDim2.new(0, 60, 0, 33),
+      UDim2.new(1, -72, 0, 20),
+      12,
+      Enum.Font.Gotham,
+      Color3.fromRGB(203, 213, 225)
+    )
+  end
+end
+
+local function renderRebirthHistory()
   local state = getCollectionTabState(activeTab)
-  summaryLabel.Text =
-    string.format("REBIRTH %d · TAB FREIGESCHALTET · KEIN HISTORISCHER SNAPSHOT", state.Rebirth or activeTab - 1)
-  createSection(list, "REBIRTH-SAMMLUNG · DEAKTIVER DATEN-PLATZHALTER", 0)
-  local row = createRow(list, "RebirthPlaceholder", 116, 1, UIStyleClient.Colors.Purple)
-  createTextLabel(
-    row,
-    "Name",
-    "Noch keine historischen Sammlungs-Daten",
-    UDim2.new(0, 12, 0, 10),
-    UDim2.new(1, -24, 0, 28),
-    17,
-    Enum.Font.GothamBold,
-    UIStyleClient.Colors.Text
+  local history = latestHistoryLookup[state.Rebirth]
+  if not history then
+    summaryLabel.Text = string.format("REBIRTH %d · NICHT AUFGEZEICHNET", state.Rebirth)
+    createSection(list, "HISTORIE VOR DER SNAPSHOT-AUFZEICHNUNG", 0)
+    local row = createRow(list, "RebirthMissingHistory", 116, 1, UIStyleClient.Colors.Muted)
+    createTextLabel(
+      row,
+      "Name",
+      "Für diese Runde existiert kein archivierter Snapshot",
+      UDim2.new(0, 12, 0, 10),
+      UDim2.new(1, -24, 0, 28),
+      17,
+      Enum.Font.GothamBold,
+      UIStyleClient.Colors.Text
+    )
+    createTextLabel(
+      row,
+      "Details",
+      "Die Runde liegt vor DataStore v6 oder ihre Daten sind nicht rekonstruierbar. Es werden keine Funde erfunden. Jeder neue Rebirth archiviert die abgeschlossene Runde vor dem Reset.",
+      UDim2.new(0, 12, 0, 42),
+      UDim2.new(1, -24, 0, 60),
+      12,
+      Enum.Font.Gotham,
+      UIStyleClient.Colors.Muted
+    )
+    return
+  end
+  local completedAt = if history.completedAt > 0
+    then os.date("!%Y-%m-%d %H:%M UTC", history.completedAt)
+    else "Zeit nicht aufgezeichnet"
+  summaryLabel.Text = string.format(
+    "R%d · Sammlung %d/%d · Rundenfunde %d/%d · %d Hatches · %s",
+    history.rebirth,
+    history.collectionCount,
+    history.collectionTotal,
+    history.progressCount,
+    history.progressTotal,
+    history.roundHatches,
+    completedAt
   )
-  createTextLabel(
-    row,
-    "Details",
-    string.format(
-      "Rebirth %d schaltet diesen Tab frei. Das aktuelle Save enthält aber keine Snapshots früherer Runden; es werden keine Funde erfunden. Die echte persistente Sammlung bleibt im Pets-Tab verfügbar.",
-      state.Rebirth or activeTab - 1
-    ),
-    UDim2.new(0, 12, 0, 42),
-    UDim2.new(1, -24, 0, 60),
-    12,
-    Enum.Font.Gotham,
-    UIStyleClient.Colors.Muted
-  )
+  createSection(list, "ARCHIVIERTE PET-SAMMLUNG ZUM RUNDENENDE", 0)
+  renderHistoryPetRows(history.pets)
+  createSection(list, "MEILENSTEINE DIESER RUNDE · NUR LESEND", 1000)
+  for index, milestone in ipairs(history.milestones) do
+    local row = createRow(list, "HistoryMilestone_" .. milestone.id, 62, 1000 + index, UIStyleClient.Colors.Purple)
+    createTextLabel(
+      row,
+      "Name",
+      string.format("%s · %d aktive Animals", milestone.name, milestone.requiredUnique),
+      UDim2.new(0, 12, 0, 6),
+      UDim2.new(1, -24, 0, 23),
+      14,
+      Enum.Font.GothamBold,
+      UIStyleClient.Colors.Text
+    )
+    createTextLabel(
+      row,
+      "Details",
+      string.format(
+        "%s · %s",
+        milestone.rewardText,
+        if milestone.claimed
+          then "abgeholt"
+          elseif milestone.unlocked then "freigeschaltet, nicht abgeholt"
+          else "gesperrt"
+      ),
+      UDim2.new(0, 12, 0, 32),
+      UDim2.new(1, -24, 0, 22),
+      12,
+      Enum.Font.Gotham,
+      UIStyleClient.Colors.Muted
+    )
+  end
 end
 
 local function renderContent()
@@ -348,7 +443,7 @@ local function renderContent()
   layout.SortOrder = Enum.SortOrder.LayoutOrder
   layout.Parent = list
   if activeTab ~= 1 then
-    renderRebirthPlaceholder()
+    renderRebirthHistory()
     return
   end
   summaryLabel.Text = string.format(
@@ -448,8 +543,14 @@ function applySnapshot(snapshot)
   end
   latestSnapshot = snapshot
   latestPetLookup = {}
+  latestHistoryLookup = {}
   for _, pet in ipairs(snapshot.pets) do
     latestPetLookup[pet.petId] = pet
+  end
+  for _, history in ipairs(snapshot.history or {}) do
+    if type(history.rebirth) == "number" then
+      latestHistoryLookup[history.rebirth] = history
+    end
   end
   if not getCollectionTabState(activeTab).Unlocked then
     activeTab = 1
@@ -493,12 +594,11 @@ local function setOpen(open)
       setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
     else
       local state = getCollectionTabState(activeTab)
-      setStatus(
-        string.format(
-          "Rebirth %d ist freigeschaltet · historische Sammlungs-Daten werden noch nicht gespeichert.",
-          state.Rebirth
-        )
-      )
+      if state.HasData then
+        setStatus(string.format("Rebirth %d · archivierter Sammlungs-Snapshot.", state.Rebirth))
+      else
+        setStatus(string.format("Rebirth %d · keine historische Aufzeichnung vorhanden.", state.Rebirth))
+      end
     end
     task.spawn(refreshSnapshot)
     return
@@ -592,7 +692,7 @@ local function createInterface()
   createTextLabel(
     panel,
     "Rules",
-    "5/E/Esc/B: schließen · Pets: echte persistente Sammlung · R1–R10: nach Rebirth freigeschaltet, Verlauf derzeit Platzhalter",
+    "5/E/Esc/B: schließen · Pets: aktuelle Sammlung · R1–R10: archivierte Runden oder ausdrücklich nicht aufgezeichnet",
     UDim2.new(0, 18, 0, 80),
     UDim2.new(1, -36, 0, 22),
     11,

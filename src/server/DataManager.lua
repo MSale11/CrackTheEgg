@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
+local HatchRewardMath = require(Shared.HatchRewardMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
@@ -56,6 +57,8 @@ local function defaultData()
     autoRefill = true,
     pity = 0,
     totalHatches = 0,
+    totalLayerBreaks = 0,
+    totalQuestClaims = 0,
     highestEggTier = 1,
     rebirths = 0,
     tierShield = 0,
@@ -102,6 +105,7 @@ local function migrateData(oldData)
   local isNew = type(oldData) ~= "table"
   local data = if isNew then defaultData() else deepCopy(oldData)
   EggTiers.migrateSaveData(data, GameConfig.StarterEggId)
+  PetCombatMath.migrateSlotProgress(data, QuestConfig)
   local defaults = defaultData()
   if not isNew then
     defaults.eggs = {}
@@ -286,7 +290,7 @@ function DataManager.loadPlayer(player)
   local pending = offlineRewards[userId]
   if pending then
     for _, reward in ipairs(pending) do
-      table.insert(data.pendingRewards, reward)
+      HatchRewardMath.enqueue(data.pendingRewards, reward)
     end
     offlineRewards[userId] = nil
   end
@@ -356,7 +360,7 @@ function DataManager.queueReward(userId, reward)
   local session = sessions[userId]
   if session then
     DataManager.updatePlayer(userId, function(data)
-      table.insert(data.pendingRewards, deepCopy(reward))
+      HatchRewardMath.enqueue(data.pendingRewards, reward)
     end)
     return DataManager.savePlayer(userId)
   end
@@ -365,7 +369,7 @@ function DataManager.queueReward(userId, reward)
     local ok, err = retry(function()
       return store:UpdateAsync(getKey(userId), function(oldData)
         local data = migrateData(oldData)
-        table.insert(data.pendingRewards, deepCopy(reward))
+        HatchRewardMath.enqueue(data.pendingRewards, reward)
         return data
       end)
     end)
@@ -376,7 +380,7 @@ function DataManager.queueReward(userId, reward)
   end
 
   offlineRewards[userId] = offlineRewards[userId] or {}
-  table.insert(offlineRewards[userId], deepCopy(reward))
+  HatchRewardMath.enqueue(offlineRewards[userId], reward)
   return true
 end
 

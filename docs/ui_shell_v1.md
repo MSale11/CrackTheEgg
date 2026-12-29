@@ -2,7 +2,7 @@
 
 ## Owner-freigegebener Umfang
 
-Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhandene Spieldaten. Nach dem Owner-Feedback heißen die sichtbaren Buttons **BAG**, **INDEX**, **QUESTS** und **SHOP**, die Navigation ist schmaler und die ehemaligen Quest-Platzhalter sind durch ein echtes System ersetzt. **Items** zeigt jetzt echte Trait-Items, Gems und Rarity-Shards; historische Rebirth-Sammlungs-Snapshots bleiben ausdrücklich deaktivierte Platzhalter. Die ToolToolbar und die Inventar-Bindung auf Taste 1 bleiben entfernt.
+Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhandene Spieldaten. Nach dem Owner-Feedback heißen die sichtbaren Buttons **BAG**, **INDEX**, **QUESTS** und **SHOP**, die Navigation ist schmaler und die ehemaligen Quest-Platzhalter sind durch ein echtes System ersetzt. **Items** zeigt echte Trait-Items, Gems und Rarity-Shards; R1–R10 zeigen jetzt echte Rebirth-Archive, während nicht rekonstruierbare Runden vor v6 ausdrücklich als nicht aufgezeichnet gekennzeichnet sind. Die ToolToolbar und die Inventar-Bindung auf Taste 1 bleiben entfernt.
 
 ## Layout
 
@@ -25,10 +25,10 @@ Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhanden
 | Bag → Eggs | Zeigt acht serverseitig aus `DataManager` abgeleitete Ei-Zeilen in Tier-Reihenfolge: `eggId`, `displayName`, `tier`, `count`, `submitted`. Der Tab verändert den eingereichten Egg nicht. |
 | Bag → Items | Aktiv; echte Trait-Item-Stapel, Gems und sechs Rarity-Shard-Bestände aus `RequestInventory`. |
 | Index → Pets | Zeigt die vorhandene persistente Pet-Sammlung, den aktuellen Rebirth-Fortschritt und die vorhandenen Meilensteine über `RequestPetIndex`. Claims bleiben serverseitig an die IndexWall-Nähe gebunden. |
-| Index → R1–R10 | Tabs schalten nach der jeweiligen Rebirth-Zahl frei. Freigeschaltete historische Tabs bleiben gekennzeichnete Platzhalter, weil keine früheren Sammlungs-Snapshots vorhanden sind. |
+| Index → R1–R10 | Tabs schalten nach der jeweiligen Rebirth-Zahl frei. Neue Rebirths archivieren Sammlung, Rundenfunde, Claims, Hatch-Zahl und Zeitpunkt in `petIndex.history`; die Ansicht ist lesend. Ältere Runden ohne Daten heißen ausdrücklich „nicht aufgezeichnet“. |
 | Quests → Daily/Weekly/Normal | Je drei echte Quests mit serverseitigem Fortschritt, Fortschrittsbalken, Belohnungstexten und Claim-Buttons. Daily resetet täglich um 00:00 UTC, Weekly montags um 00:00 UTC; Normal bleibt persistent. Details stehen in `docs/quests_v1.md`. |
 | Taste 1 | **Frei** und ohne Inventar-Bindung. Bag öffnet über **I**, Gamepad **Y**, den linken Button oder einen Pet-Sockel. Die Hotkeys **2 Markt, 3 Fusion, 4 Rebirth, 5 Index** bleiben unverändert. |
-| Marktplatz | **E** oder **2** öffnet in Stationsnähe ausschließlich **TURRET** und **PET-SOCKEL** über `MarketplaceClient.toggleNearby`. |
+| Marktplatz | **E** oder **2** öffnet in Stationsnähe **TURRET**, **PET-SOCKEL** und **RECYCLE** über `MarketplaceClient.toggleNearby`. Kanonen- und Sockelkäufe prüfen Distanz, Kosten und Fortschritt serverseitig erneut. |
 | Shop | Öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES** mit Server-Katalog, Ownership-Refresh und Store-Prompts. Der Offers-Tab existiert nicht mehr im Marktplatz. |
 | Options | Verwendet das vorhandene Fenster für Animationen, Tooltips, kompaktes HUD, Kamera-/Steuerungshinweise und Credits. |
 
@@ -56,19 +56,19 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 - `QuestClient` registriert `Quests` genau einmal über `MenuInputClient`; `HudShellClient` öffnet nur noch über diese Modulgrenze das Fenster.
 - `GameHudClient` requirt das optionale `PetIndexClient` nicht direkt. `init.client.lua` registriert den Index-Callback erst nach erfolgreicher `InitGuard`-Initialisierung.
 - Taste 1 ist frei; Hotkeys 2–5, D-pad-Weltaktionen, Kamera-/Maus-Snapshots, Turret-Sperren und Gamepad-Fokuslogik bleiben bestehen.
-- Echte Trait-Items und Rarity-Shards verwenden die validierten Pet-Item-/Recycling-Remotes und das DataStore-Schema v5. Historische Index-Tabs besitzen weiterhin keine Serveraufrufe. Echte Quests verwenden ihre eigenen validierten Remotes.
+- Echte Trait-Items und Rarity-Shards verwenden die validierten Pet-Item-/Recycling-Remotes und das DataStore-Schema v6. Historische Index-Tabs verwenden denselben typisierten `RequestPetIndex`-/`PetIndexChanged`-Snapshot wie die aktuelle Sammlung; es gibt keinen separaten Historie-Remote. Echte Quests verwenden ihre eigenen validierten Remotes.
 
 ## Bewusst offen
 
 1. Visuelle Abnahme aller Fenster, Tabs, Icons, Kontraste und Viewport-Größen in Roblox Studio auf Desktop, Mobile und Gamepad, insbesondere der rechten Navigationsränder und des ortsunabhängigen SHOP-Fensters.
-2. Owner-Entscheidung und Save-Migration für echte historische Rebirth-Sammlungs-Snapshots.
-3. Eigene System-Sprints für historische Rebirth-Sammlungs-Snapshots und weitere Item-Arten; Trait-Items und Rarity-Shards sind bereits in [`pet_items_v1.md`](pet_items_v1.md) umgesetzt.
-4. Separate QA der bestehenden Diskrepanz zwischen Dokumentation und `CannonService.upgrade`.
+2. Echte DataStore-Migration und Rejoin für v5 → v6 sowie die bewusst nicht rekonstruierbaren Index-Runden vor v6.
+3. Weitere Item-Arten; Trait-Items, Rarity-Shards und historische Rebirth-Snapshots sind bereits umgesetzt.
+4. Studio-QA der neuen Marktplatz-Distanz-, Doppelklick- und Alternativfreischaltungen für `UpgradeCannon` und `UnlockSlot`.
 5. Echte DataStore-, Mehrspieler-, Performance- und Store-Tests sind durch die Linux-Sandbox nicht abgedeckt. Für Quests sind insbesondere v2 → v3, Rejoin, UTC-Reset und Doppelclaims zu prüfen.
 6. Die visuelle Abnahme der Turret-Ringe und 3× HatchConsoles sowie echte 1/2/4/8-Spieler-Läufe für Sitz, Absteigen, Kamera, Prompts, Sichtlinien, Schussbahnen und Performance bleiben offen.
 
 ## Verifikation
 
-Der aktuelle Stand umfasst **223 bestandene Standalone-Tests**, **117 fehlerfrei kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **435 auflösbare Requires ohne fehlende Referenz** (236 relativ, 199 Shared, 18 Client-Init). Das Remote-Wiring ist mit **41 Registries / 25 eingehend / 25 Guards / 16 ausgehend / 25 Client-Referenzen** grün. Der temporäre Test-Button und sein Remote wurden vollständig entfernt; der Rojo-Build mit **11.099.071 Bytes** enthält keine Coin-Grant-Button- oder Remote-Reste und behält den unveränderten 1,5×-Sockel-Scale. Die Interface-Tests sichern weiterhin die viewport-abhängige Navigationsbreite und genau zwei Marktplatz-Tabs; die statische Follow-up-Prüfung bestätigt den ortsunabhängigen SHOP und die validierten Monetarisierungspfade.
+Der aktuelle Stand umfasst **239 bestandene Standalone-Tests**, **119 fehlerfrei kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **444 auflösbare Requires ohne fehlende Referenz**. Das Remote-Wiring bleibt mit **41 Registries / 25 eingehend / 25 Guards / 16 ausgehend / 25 Client-Referenzen** grün. Der temporäre Test-Button bleibt vollständig entfernt. Interface-Tests sichern Navigationsbreite und historische Zustände; der GDD-Completion-Validator prüft v6, Outbox, Archive, Slot-Alternativen, Marktplatz-Guards und Built-Place. Details und externe Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 Die vorherigen Layout-Prüfungen bleiben bestanden: lokale Ellipsen mit **30 × 10 Studs Radius**, fünf Podesten links/rechts, **64,51 Studs** Ringbreite, Turret-Reihen **Z = −130, −90, 5 und 90** mit Spaltenabständen **120/120/180/120** und separate Bossplattform. Marketplace und Turret bleiben 2× skaliert; die HatchConsole verwendet **3×** und steht **16 Studs** auf der lokalen Ei-Achse vor dem Turret. Die orientierte Prüfung von **96 einzelnen Footprints** ergibt **1,832533 Studs** minimalen Eigenabstand, **8,417349 Studs** zwischen Spielern, **5,266229 Studs** Service-/Spielerabstand, **2,60875 Studs** Naturabstand und **167,768994 Studs** maximalen Flächenradius. Statische Welt, IndexWall-Schrift, Nature- und UI-Interaktionsprüfungen bestehen; diese Prüfungen ersetzen keine Studio- oder echte Mehrspieler-Abnahme. Details stehen in `tasks/ui-shell.md`, `tasks/quests.md` und `docs/nature_decor_v1.md`.

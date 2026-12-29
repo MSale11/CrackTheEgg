@@ -78,17 +78,23 @@ function PetIndexMath.getMilestone(config, milestoneId)
   return nil
 end
 
-local function normalizeIndex(index, eggTiers, config)
-  local normalized = {
-    discovered = {},
-    progress = {},
-    claimed = {},
-  }
-  if type(index) ~= "table" or type(eggTiers) ~= "table" or type(eggTiers.Pets) ~= "table" then
-    return normalized
+local function copyValue(value)
+  if type(value) ~= "table" then
+    return value
   end
-  local discovered = if type(index.discovered) == "table" then index.discovered else {}
-  for petId, entry in pairs(discovered) do
+  local copy = {}
+  for key, child in pairs(value) do
+    copy[key] = copyValue(child)
+  end
+  return copy
+end
+
+local function normalizeDiscovered(value, eggTiers)
+  local discovered = {}
+  if type(value) ~= "table" then
+    return discovered
+  end
+  for petId, entry in pairs(value) do
     if eggTiers.Pets[petId] then
       local firstAcquiredAt = 0
       local hatchCount = 1
@@ -96,22 +102,86 @@ local function normalizeIndex(index, eggTiers, config)
         firstAcquiredAt = normalizeCount(entry.firstAcquiredAt, 0)
         hatchCount = math.max(1, normalizeCount(entry.hatchCount, 1))
       end
-      normalized.discovered[petId] = {
+      discovered[petId] = {
         firstAcquiredAt = firstAcquiredAt,
         hatchCount = hatchCount,
       }
     end
   end
-  local progress = if type(index.progress) == "table" then index.progress else {}
-  for petId, value in pairs(progress) do
-    if value == true and normalized.discovered[petId] then
-      normalized.progress[petId] = true
+  return discovered
+end
+
+local function normalizeProgress(value, discovered)
+  local progress = {}
+  if type(value) ~= "table" then
+    return progress
+  end
+  for petId, entry in pairs(value) do
+    if entry == true and discovered[petId] then
+      progress[petId] = true
     end
   end
-  local claimed = if type(index.claimed) == "table" then index.claimed else {}
-  for milestoneId, value in pairs(claimed) do
-    if value == true and PetIndexMath.getMilestone(config, milestoneId) then
-      normalized.claimed[milestoneId] = true
+  return progress
+end
+
+local function normalizeClaimed(value, config)
+  local claimed = {}
+  if type(value) ~= "table" then
+    return claimed
+  end
+  for milestoneId, entry in pairs(value) do
+    if entry == true and PetIndexMath.getMilestone(config, milestoneId) then
+      claimed[milestoneId] = true
+    end
+  end
+  return claimed
+end
+
+local function normalizeHistory(value, eggTiers, config)
+  local history = {}
+  if type(value) ~= "table" then
+    return history
+  end
+  local maximum = if type(config) == "table" then normalizeCount(config.MaxHistory, 10) else 10
+  for key, entry in pairs(value) do
+    local rebirth = normalizeCount(tonumber(key), 0)
+    if rebirth >= 1 and rebirth <= maximum and type(entry) == "table" then
+      local discovered = normalizeDiscovered(entry.discovered, eggTiers)
+      history[tostring(rebirth)] = {
+        rebirth = rebirth,
+        completedAt = normalizeCount(entry.completedAt, 0),
+        roundHatches = normalizeCount(entry.roundHatches, 0),
+        discovered = discovered,
+        progress = normalizeProgress(entry.progress, discovered),
+        claimed = normalizeClaimed(entry.claimed, config),
+      }
+    end
+  end
+  return history
+end
+
+local function normalizeIndex(index, eggTiers, config)
+  local normalized = {
+    discovered = {},
+    progress = {},
+    claimed = {},
+    history = {},
+    processedRewards = {},
+    roundHatches = 0,
+  }
+  if type(index) ~= "table" or type(eggTiers) ~= "table" or type(eggTiers.Pets) ~= "table" then
+    return normalized
+  end
+  normalized.discovered = normalizeDiscovered(index.discovered, eggTiers)
+  normalized.progress = normalizeProgress(index.progress, normalized.discovered)
+  normalized.claimed = normalizeClaimed(index.claimed, config)
+  normalized.history = normalizeHistory(index.history, eggTiers, config)
+  normalized.roundHatches = normalizeCount(index.roundHatches, 0)
+  if type(index.processedRewards) == "table" then
+    for rewardUid, value in pairs(index.processedRewards) do
+      if type(rewardUid) == "string" and rewardUid ~= "" and value == true then
+        normalized.processedRewards[rewardUid] = true
+      end
     end
   end
   return normalized
@@ -147,11 +217,7 @@ function PetIndexMath.getRewardText(milestone)
   return table.concat(parts, " + ")
 end
 
-function PetIndexMath.getSnapshot(data, eggTiers, config)
-  local index = PetIndexMath.ensureData(data, eggTiers, config)
-  if not index or type(eggTiers) ~= "table" or type(eggTiers.Pets) ~= "table" or type(config) ~= "table" then
-    return { ok = false, reason = "InvalidData" }
-  end
+local function buildIndexView(index, eggTiers, config, allowClaim)
   local petIds = PetIndexMath.getPetIds(eggTiers)
   local pets = {}
   for _, petId in ipairs(petIds) do
@@ -183,12 +249,10 @@ function PetIndexMath.getSnapshot(data, eggTiers, config)
       rewardText = PetIndexMath.getRewardText(milestone),
       unlocked = unlocked,
       claimed = claimed,
-      canClaim = unlocked and not claimed,
+      canClaim = allowClaim and unlocked and not claimed,
     })
   end
   return {
-    ok = true,
-    rebirths = normalizeCount(data.rebirths, 0),
     collectionCount = collectionCount,
     collectionTotal = total,
     collectionPercent = if total > 0 then math.floor(100 * collectionCount / total + 0.5) else 0,
@@ -200,13 +264,60 @@ function PetIndexMath.getSnapshot(data, eggTiers, config)
   }
 end
 
-function PetIndexMath.recordHatch(data, petId, acquiredAt, eggTiers, config)
+function PetIndexMath.getSnapshot(data, eggTiers, config)
+  local index = PetIndexMath.ensureData(data, eggTiers, config)
+  if not index or type(eggTiers) ~= "table" or type(eggTiers.Pets) ~= "table" or type(config) ~= "table" then
+    return { ok = false, reason = "InvalidData" }
+  end
+  local snapshot = buildIndexView(index, eggTiers, config, true)
+  snapshot.ok = true
+  snapshot.rebirths = normalizeCount(data.rebirths, 0)
+  snapshot.roundHatches = normalizeCount(index.roundHatches, 0)
+  snapshot.history = {}
+  local rebirthNumbers = {}
+  for key in pairs(index.history) do
+    table.insert(rebirthNumbers, tonumber(key))
+  end
+  table.sort(rebirthNumbers)
+  for _, rebirth in ipairs(rebirthNumbers) do
+    local history = index.history[tostring(rebirth)]
+    local view = buildIndexView(history, eggTiers, config, false)
+    view.rebirth = history.rebirth
+    view.completedAt = history.completedAt
+    view.roundHatches = history.roundHatches
+    table.insert(snapshot.history, view)
+  end
+  return snapshot
+end
+
+local function buildHatchResult(index, petId, eggTiers)
+  local discovered = index.discovered[petId]
+  return {
+    ok = true,
+    petId = petId,
+    newCollectionEntry = false,
+    newProgressEntry = false,
+    hatchCount = discovered and discovered.hatchCount or 0,
+    collectionCount = countKeys(index.discovered),
+    progressCount = countActiveProgress(index, eggTiers),
+    collectionTotal = #PetIndexMath.getPetIds(eggTiers),
+    progressTotal = #PetIndexMath.getActivePetIds(eggTiers),
+  }
+end
+
+function PetIndexMath.recordHatch(data, petId, acquiredAt, eggTiers, config, rewardUid)
   local index = PetIndexMath.ensureData(data, eggTiers, config)
   if not index or type(eggTiers) ~= "table" or type(eggTiers.Pets) ~= "table" then
     return { ok = false, reason = "InvalidData" }
   end
   if type(petId) ~= "string" or not eggTiers.Pets[petId] then
     return { ok = false, reason = "UnknownPet" }
+  end
+  local hasRewardUid = type(rewardUid) == "string" and rewardUid ~= ""
+  if hasRewardUid and index.processedRewards[rewardUid] == true then
+    local duplicate = buildHatchResult(index, petId, eggTiers)
+    duplicate.duplicate = true
+    return duplicate
   end
   local timestamp = normalizeCount(acquiredAt, 0)
   local existing = index.discovered[petId]
@@ -227,17 +338,40 @@ function PetIndexMath.recordHatch(data, petId, acquiredAt, eggTiers, config)
   if active then
     index.progress[petId] = true
   end
-  return {
-    ok = true,
-    petId = petId,
-    newCollectionEntry = newCollectionEntry,
-    newProgressEntry = newProgressEntry,
-    hatchCount = index.discovered[petId].hatchCount,
-    collectionCount = countKeys(index.discovered),
-    progressCount = countActiveProgress(index, eggTiers),
-    collectionTotal = #PetIndexMath.getPetIds(eggTiers),
-    progressTotal = #PetIndexMath.getActivePetIds(eggTiers),
+  index.roundHatches += 1
+  if hasRewardUid then
+    index.processedRewards[rewardUid] = true
+  end
+  local result = buildHatchResult(index, petId, eggTiers)
+  result.newCollectionEntry = newCollectionEntry
+  result.newProgressEntry = newProgressEntry
+  result.duplicate = false
+  return result
+end
+
+function PetIndexMath.archiveRebirth(data, completedAt, eggTiers, config)
+  local index = PetIndexMath.ensureData(data, eggTiers, config)
+  if not index or type(eggTiers) ~= "table" or type(eggTiers.Pets) ~= "table" or type(config) ~= "table" then
+    return { ok = false, reason = "InvalidData" }
+  end
+  local rebirth = normalizeCount(data.rebirths, 0) + 1
+  local maximum = normalizeCount(config.MaxHistory, 10)
+  if rebirth < 1 or rebirth > maximum then
+    return { ok = false, reason = "MaxHistory" }
+  end
+  local key = tostring(rebirth)
+  if index.history[key] then
+    return { ok = true, rebirth = rebirth, duplicate = true }
+  end
+  index.history[key] = {
+    rebirth = rebirth,
+    completedAt = normalizeCount(completedAt, 0),
+    roundHatches = normalizeCount(index.roundHatches, 0),
+    discovered = copyValue(index.discovered),
+    progress = copyValue(index.progress),
+    claimed = copyValue(index.claimed),
   }
+  return { ok = true, rebirth = rebirth, duplicate = false }
 end
 
 function PetIndexMath.claimReward(data, milestoneId, eggTiers, config)

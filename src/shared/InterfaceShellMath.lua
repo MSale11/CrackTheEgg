@@ -63,7 +63,7 @@ function InterfaceShellMath.isBackpackTabEnabled(tabId)
   return tab ~= nil and tab.Enabled == true
 end
 
-function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirths)
+function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirths, hasData)
   local index = normalizeInteger(tabIndex)
   local maximum = normalizeInteger(maxRebirths)
   if not index or index < 1 or not maximum or maximum < 0 then
@@ -87,9 +87,9 @@ function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirth
     }
   end
   return {
-    State = "Placeholder",
+    State = if hasData == true then "History" else "MissingHistory",
     Unlocked = true,
-    HasData = false,
+    HasData = hasData == true,
     Rebirth = rebirth,
     RequiredRebirths = rebirth,
   }

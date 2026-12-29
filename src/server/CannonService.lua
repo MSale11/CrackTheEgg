@@ -117,7 +117,13 @@ local function fire(player, payload, automatic)
   end
   local weakspotDistance = (payload.aimPosition - target.weakspotPosition).Magnitude
   if
-    not BossMath.isAimOnLayer(payload.aimPosition, target.layerPosition, target.layerSize, GameConfig.Boss.AimTolerance)
+    not BossMath.isAimOnLayer(
+      payload.aimPosition,
+      target.layerPosition,
+      target.layerSize,
+      GameConfig.Boss.AimTolerance,
+      target.layerCFrame
+    )
   then
     reject("InvalidAim", "Das Fadenkreuz trifft das aktive Ei nicht")
     return
@@ -159,28 +165,37 @@ local function upgrade(player, payload)
   if not key then
     return { ok = false, reason = "UnknownUpgrade" }
   end
-  local data = DataManager.getData(player)
-  local currentLevel = data.cannon[key]
-  local cost = CannonConfig.getUpgradeCost(payload.upgrade, currentLevel)
-  if not cost then
-    return { ok = false, reason = "MaxLevel" }
+  if not TeamService.isNearMarketplace(player) then
+    return { ok = false, reason = "TooFar" }
   end
-  if data.coins < cost then
-    return { ok = false, reason = "NotEnoughCoins", cost = cost }
-  end
+  local result = nil
   DataManager.updatePlayer(player, function(current)
+    local currentLevel = tonumber(current.cannon[key]) or 0
+    local cost = CannonConfig.getUpgradeCost(payload.upgrade, currentLevel)
+    if not cost then
+      result = { ok = false, reason = "MaxLevel" }
+      return
+    end
+    if (tonumber(current.coins) or 0) < cost then
+      result = { ok = false, reason = "NotEnoughCoins", cost = cost }
+      return
+    end
     current.coins -= cost
-    current.cannon[key] += 1
+    current.cannon[key] = currentLevel + 1
+    result = { ok = true, level = current.cannon[key], cost = cost }
   end)
+  if not result.ok then
+    return result
+  end
   if key == "caliber" then
-    local visualOk, visualErr = pcall(TeamService.applyCannonEvolution, player, data.cannon.caliber)
+    local visualOk, visualErr = pcall(TeamService.applyCannonEvolution, player, result.level)
     if not visualOk then
       warn("[Cannon] Evolution presentation failed: " .. tostring(visualErr))
     end
   end
   task.spawn(DataManager.savePlayer, player)
-  TelemetryService.recordUpgrade(player, key, data.cannon[key], cost)
-  return { ok = true, level = data.cannon[key], cost = cost }
+  TelemetryService.recordUpgrade(player, key, result.level, result.cost)
+  return result
 end
 
 local function fireAutomaticPlayers()

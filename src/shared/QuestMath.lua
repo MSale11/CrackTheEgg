@@ -257,6 +257,7 @@ function QuestMath.claim(data, questId, config, now)
     end
   end
   group.claimed[questId] = true
+  data.totalQuestClaims = normalizeCount(data.totalQuestClaims) + 1
   for currency, amount in pairs(quest.Rewards) do
     data[currency] = normalizeCount(data[currency]) + normalizeCount(amount)
   end

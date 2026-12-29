@@ -72,6 +72,27 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assertEqual(BossMath.isAimOnLayer({ X = 50, Y = 0, Z = 0 }, center, size, 0), false)
 	end
 
+	function tests.aimEllipsoidUsesOptionalLayerCFrame()
+		local center = { X = 10, Y = 0, Z = 20 }
+		local size = { X = 10, Y = 20, Z = 4 }
+		local frame = {
+			PointToObjectSpace = function(_, value)
+				return { X = value.Z - 20, Y = value.Y, Z = value.X - 10 }
+			end,
+		}
+		local rotatedHit = { X = 10, Y = 0, Z = 25 }
+		local rotatedMiss = { X = 15, Y = 0, Z = 20 }
+		assertEqual(BossMath.isAimOnLayer(rotatedHit, center, size, 0, frame), true)
+		assertEqual(BossMath.isAimOnLayer(rotatedHit, center, size, 0), false)
+		assertEqual(BossMath.isAimOnLayer(rotatedMiss, center, size, 0, frame), false)
+		assertEqual(BossMath.isAimOnLayer(rotatedMiss, center, size, 0), true)
+		assertEqual(BossMath.isAimOnLayer(rotatedHit, center, size, 0, {
+			PointToObjectSpace = function()
+				error("invalid frame")
+			end,
+		}), false)
+	end
+
 	function tests.nonFiniteAimIsRejected()
 		local nan = 0 / 0
 		assertEqual(BossMath.isFiniteVector({ X = nan, Y = 0, Z = 0 }), false)

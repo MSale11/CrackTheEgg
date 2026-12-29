@@ -26,6 +26,7 @@ local TeamService = {
   CurrencyChanged = Instance.new("BindableEvent"),
 }
 local stations = {}
+local groupMembership = {}
 local remotes = {}
 local world = nil
 local stationCount = 0
@@ -127,6 +128,40 @@ end
 function TeamService.getMarketplacePrompt()
   local marketplace = ensureWorld():FindFirstChild("Marketplace")
   return marketplace and marketplace:FindFirstChild("MarketplacePrompt", true) or nil
+end
+
+function TeamService.getGroupContext(player)
+  return {
+    groupConfigured = (tonumber(GameConfig.Slots.GroupId) or 0) > 0,
+    groupMember = groupMembership[player.UserId] == true,
+  }
+end
+
+function TeamService.refreshGroupMembership(player)
+  local groupId = tonumber(GameConfig.Slots.GroupId) or 0
+  if groupId <= 0 then
+    groupMembership[player.UserId] = false
+    return TeamService.getGroupContext(player)
+  end
+  local ok, result = pcall(function()
+    return player:IsInGroup(groupId)
+  end)
+  groupMembership[player.UserId] = ok and result == true
+  if not ok then
+    warn("[Team] Group membership unavailable for " .. tostring(player.UserId) .. ": " .. tostring(result))
+  end
+  return TeamService.getGroupContext(player)
+end
+
+function TeamService.isNearMarketplace(player)
+  local character = player.Character
+  local root = character and character:FindFirstChild("HumanoidRootPart")
+  local marketplace = ensureWorld():FindFirstChild("Marketplace")
+  local counter = marketplace and (marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart)
+  if not root or not counter or not counter:IsA("BasePart") then
+    return false
+  end
+  return (root.Position - counter.Position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2
 end
 
 local function ensureFusionStation()
@@ -359,6 +394,7 @@ local function getInventorySnapshot(player)
     return left.acquiredAt < right.acquiredAt
   end)
   local unlockedSlots = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
+  local groupContext = TeamService.getGroupContext(player)
   return {
     pets = pets,
     unlockedSlots = unlockedSlots,
@@ -373,7 +409,11 @@ local function getInventorySnapshot(player)
     rarityShards = data.rarityShards,
     eggs = InventoryMath.getEggSnapshot(data, EggTiers, GameConfig.Coop.MaxTier),
     totalHatches = data.totalHatches,
+    totalLayerBreaks = data.totalLayerBreaks,
+    totalQuestClaims = data.totalQuestClaims,
     rebirths = data.rebirths,
+    groupConfigured = groupContext.groupConfigured,
+    groupMember = groupContext.groupMember,
   }
 end
 
@@ -580,6 +620,7 @@ function TeamService.applyCannonEvolution(player, caliberLevel)
 end
 
 function TeamService.attachPlayer(player)
+  TeamService.refreshGroupMembership(player)
   local station = TeamService.createStation(player)
   TeamService.applyCannonEvolution(player, DataManager.getData(player).cannon.caliber)
   connectSeatedEvent(player, station)
@@ -739,6 +780,7 @@ function TeamService.removePlayer(player)
   end
   station.model:Destroy()
   stations[player.UserId] = nil
+  groupMembership[player.UserId] = nil
 end
 
 function TeamService.getStationModel(player)
@@ -1051,9 +1093,13 @@ function TeamService.autoEquipBest(player, targetInfo)
 end
 
 function TeamService.unlockSlot(player, payload)
+  if not TeamService.isNearMarketplace(player) then
+    return { ok = false, reason = "TooFar" }
+  end
+  local groupContext = TeamService.refreshGroupMembership(player)
   local result = nil
   DataManager.updatePlayer(player, function(current)
-    result = PetCombatMath.evaluateSlotUnlock(current, payload.slotIndex, GameConfig)
+    result = PetCombatMath.evaluateSlotUnlock(current, payload.slotIndex, GameConfig, groupContext)
     if not result.ok then
       return
     end
@@ -1118,6 +1164,7 @@ function TeamService.init()
       return { ok = false, reason = "InvalidPayload" }
     end
     return invoke(player, payload, "RequestInventory", function(requestingPlayer)
+      TeamService.refreshGroupMembership(requestingPlayer)
       return { ok = true, inventory = getInventorySnapshot(requestingPlayer) }
     end)
   end

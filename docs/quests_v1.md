@@ -37,17 +37,17 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 - Der Periodenschlüssel für Daily ist das UTC-Datum `YYYY-MM-DD`.
 - Der Weekly-Schlüssel ist das UTC-Datum des Montags der aktuellen Woche.
 - Ein Periodenwechsel ersetzt nur die betroffene Daily- oder Weekly-Gruppe mit `progress = {}` und `claimed = {}`.
-- `GameConfig.Version` ist jetzt **3**. `DataManager` ergänzt `quests` additiv und migriert auch den In-Memory-Fallback über `migrateData(nil)`.
+- `quests` wurde in **v3** eingeführt; `GameConfig.Version` ist aktuell **6**. `DataManager` ergänzt alle Felder additiv und migriert auch den In-Memory-Fallback über `migrateData(nil)`.
 - Beim ersten Anlegen der Normal-Gruppe werden vorhandene `totalHatches`, die Anzahl `petIndex.discovered` und `rebirths` als Startfortschritt übernommen.
-- Historische Layer- und Fusionszahlen sind nicht rekonstruierbar und starten bei `0`; ab der Einführung zählt jeder autoritative Vorgang.
+- Nicht rekonstruierbare historische Layer- und Fusionszahlen starten bei `0`. `totalLayerBreaks` übernimmt vorhandene Normal-Layerwerte soweit möglich; `totalQuestClaims` übernimmt vorhandene gültige Claims und wird bei jedem späteren erfolgreichen Claim genau einmal erhöht.
 - Daily und Weekly starten ohne rückwirkende Periode bei `0`.
-- Ein Rebirth löscht `quests` nicht. Normale Fortschritte und Claims sowie noch nicht abgelaufene Daily-/Weekly-Perioden bleiben erhalten.
+- Ein Rebirth löscht `quests` und `totalQuestClaims` nicht. Normale Fortschritte und Claims, der lebenslange Claim-Zähler sowie noch nicht abgelaufene Daily-/Weekly-Perioden bleiben erhalten.
 
 ## Remotes und Claims
 
 - `RequestQuests {}` liefert Gruppen, Questtexte, Roh- und Anzeigefortschritt, Ziel, Claim-Status, Belohnungstext, Perioden, Reset-Zeitstempel und aktuelle Währungsstände.
 - `ClaimQuestReward { questId = string }` prüft Payload, Quest-ID, aktuelle Periode, Ziel und bisherigen Claim erneut **innerhalb von `DataManager.updatePlayer`**. Eine pro Spieler gesetzte In-Flight-Sperre verhindert parallele Claims.
-- Erst nach erfolgreicher Prüfung werden `claimed[questId] = true` und die Coins-/Shards-/Gems-Gutschrift in derselben Mutation geschrieben. `AlreadyClaimed`, `Incomplete`, `UnknownQuest` und `InvalidRewards` zahlen nichts aus.
+- Erst nach erfolgreicher Prüfung werden `claimed[questId] = true`, `totalQuestClaims += 1` und die Coins-/Shards-/Gems-Gutschrift in derselben Mutation geschrieben. `AlreadyClaimed`, `Incomplete`, `UnknownQuest` und `InvalidRewards` zahlen nichts aus und erhöhen den Zähler nicht.
 - Erfolg sendet `QuestChanged` mit frischem Snapshot, aktualisiert Währungen über den vorhandenen State-/Inventory-Pfad und protokolliert eine Notice. `DataManager.savePlayer` wird anschließend gestartet.
 
 ## UI
@@ -60,16 +60,13 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 
 ## Verifikation
 
-- **188 Standalone-Tests**, davon 10 `QuestMath`-Tests für Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben und Doppelclaims.
-- **101 Luau-Dateien** kompilieren fehlerfrei; gezielter Analyzer Exit `0` für die gemeinsamen Layout-, UI- und Quest-Module/Specs.
-- **362 Requires**: 196 script-relativ, 166 Shared, 14 Client-Init, **0 fehlend**.
-- Statische Quest-Prüfung: neun Quests, Schema v3, fünf Fortschritts-Hooks, drei Remotes, eine Navigation von maximal 140 Pixeln und echte Gems-Anzeige.
-- Rojo 7.8.1: Build erfolgreich mit **2.320.211 Bytes**. QuestClient, QuestService, QuestConfig und QuestMath sind im Built-Place enthalten; alte Quest-Platzhaltertexte fehlen.
-- Bestehende Ring-, Nature-, Static-World- und UI-Validierung bleibt bestanden.
+- **239 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims und lebenslangem `totalQuestClaims`.
+- Luau-LSP, Selene, StyLua, Remote-Wiring, Require-Auflösung und Rojo-Build sind grün; der neue GDD-Completion-Validator prüft die v6-Verträge und den Built-Place.
+- Aktuelle Gesamtwerte und externe Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 ## Offene Abnahme
 
 1. Visuelle Prüfung der schmaleren Navigation, Quest-Tabs, Fortschrittsbalken, Claim-Zustände und Gems-Anzeige auf Desktop, Mobile und Gamepad.
-2. Echter DataStore-Test für v2 → v3, Rejoin, UTC-Tages-/Wochenwechsel und erhaltene Normal-Claims.
+2. Echter DataStore-Test für die Migrationskette bis v5 → v6, Rejoin, UTC-Tages-/Wochenwechsel, erhaltene Normal-Claims und lebenslangen Claim-Zähler.
 3. Doppelklick-/Remote-Spam-Test sowie gleichzeitige Claims und Belohnungsereignisse.
 4. Echte 1/2/4/8-Spieler-Läufe für Co-op-Hatches, Layer-Fortschritt, Fusion, Rebirth, Performance und Speicherverbrauch.

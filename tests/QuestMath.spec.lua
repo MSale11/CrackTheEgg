@@ -114,10 +114,12 @@ function QuestMathSpec.run(QuestMath, QuestConfig)
 		assertEqual(response.ok, true)
 		assertEqual(response.rewardText, "500 Coins")
 		assertEqual(data.coins, 510)
+		assertEqual(data.totalQuestClaims, 1)
 		local second = QuestMath.claim(data, "NormalHatch25", QuestConfig, NOW)
 		assertEqual(second.ok, false)
 		assertEqual(second.reason, "AlreadyClaimed")
 		assertEqual(data.coins, 510)
+		assertEqual(data.totalQuestClaims, 1)
 	end
 
 	function tests.incompleteAndUnknownClaimsDoNotPay()
@@ -146,6 +148,7 @@ function QuestMathSpec.run(QuestMath, QuestConfig)
 		assertEqual(getQuest(snapshot, "Daily", "DailyHatch3").claimed, false)
 		assertEqual(getQuest(snapshot, "Normal", "NormalHatch25").rawProgress, 28)
 		assertEqual(getQuest(snapshot, "Normal", "NormalHatch25").claimed, true)
+		assertEqual(data.totalQuestClaims, 2)
 	end
 
 	function tests.weeklyResetStartsOnMonday()

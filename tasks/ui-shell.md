@@ -90,6 +90,13 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Die Marktplatz-Distanz für Store-Prompts ist entfernt; Offer-, Kontext-, Ownership-, Cooldown-, Store-ID- und Receipt-Prüfungen bleiben erhalten. Reale Store-IDs bleiben 0.
 - [x] Finalstand: **188 Tests**, **101 Luau-Dateien**, Analyzer Exit `0`, **362 Requires**, Rojo-Build **2.320.211 Bytes**.
 
+### GDD-Abschluss und DataStore v6
+
+- [x] R1–R10 verwenden echte, idempotente Rebirth-Archive aus `petIndex.history`; nicht rekonstruierbare Runden vor v6 bleiben ausdrücklich als nicht aufgezeichnet gekennzeichnet.
+- [x] `CannonService.upgrade` und `TeamService.unlockSlot` prüfen Marktplatznähe sowie Level, Kosten und Fortschritt erneut in der Servermutation.
+- [x] Layer-, Quest-, Rebirth- und serverseitig geprüfte Gruppenalternativen verwenden `UnlockRequirements`; `totalLayerBreaks` und `totalQuestClaims` sind in v6 migriert.
+- [x] Online-/Offline-/Rejoin-Rewards verwenden eine idempotente Pending-Outbox statt vorzeitigen Löschens.
+
 ## Offene Abnahme
 
 - [ ] Roblox Studio und echte 1/2/4/8-Spieler-Läufe: Ringoptik, 3× HatchConsole, Sitz, Absteigen, Kamera, Prompts, Kollisionen, Sichtlinien, Schussbahnen und Performance an jedem lokalen Turret-Frame prüfen.
@@ -98,7 +105,6 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
 - [ ] Roblox Studio: alle 25 Nature-Platzierungen, Unions, Texturen, Skalierungen, PrimaryParts und Baum-Collider visuell prüfen; Fallback durch Entfernen von `NatureDecor` in einer lokalen Kopie testen.
 - [ ] Desktop/Mobile/Gamepad: Deko blockiert keine Prompts, Spawn, Camera oder Ei-Sichtachse; Instance Count, Speicher und FPS mit 1/2/4/8 Spielern messen.
-- [ ] Owner-Entscheidung für echte historische Rebirth-Snapshots inklusive Save-Migration.
-- [ ] Separate System-Sprints für Items inklusive Server-Autorität; echte Quests sind in `tasks/quests.md` umgesetzt.
-- [ ] Separate QA der bestehenden fehlenden Marktplatz-Distanzprüfung in `CannonService.upgrade`; durch diese UI-Shell nicht verändert.
+- [ ] Echte DataStore-Migration v5 → v6 und Rejoin einschließlich nicht rekonstruierbarer alter Index-Runden in Roblox Studio prüfen.
+- [ ] Marktplatz-Distanz, Doppelklicks und alle Slot-Alternativen mit echten Eingaben und mehreren Spielern testen.
 - [ ] Echte DataStore-, 1/2/4/8-Spieler-, Performance- und Store-Tests einschließlich realer IDs und ortsunabhängiger Product-/Pass-Prompts.

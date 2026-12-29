@@ -53,7 +53,7 @@ function BossMath.isFiniteVector(value)
   return ok and result == true
 end
 
-function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance)
+function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance, layerCFrame)
   if
     not BossMath.isFiniteVector(aimPosition)
     or not BossMath.isFiniteVector(layerPosition)
@@ -61,13 +61,33 @@ function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance)
   then
     return false
   end
+  local localAim = aimPosition
+  local localCenter = layerPosition
+  if layerCFrame ~= nil then
+    local aimOk, transformedAim = pcall(function()
+      return layerCFrame:PointToObjectSpace(aimPosition)
+    end)
+    local centerOk, transformedCenter = pcall(function()
+      return layerCFrame:PointToObjectSpace(layerPosition)
+    end)
+    if
+      not aimOk
+      or not centerOk
+      or not BossMath.isFiniteVector(transformedAim)
+      or not BossMath.isFiniteVector(transformedCenter)
+    then
+      return false
+    end
+    localAim = transformedAim
+    localCenter = transformedCenter
+  end
   local extra = math.max(0, tonumber(tolerance) or 0)
   local radiusX = math.max(0.01, math.abs(layerSize.X) / 2 + extra)
   local radiusY = math.max(0.01, math.abs(layerSize.Y) / 2 + extra)
   local radiusZ = math.max(0.01, math.abs(layerSize.Z) / 2 + extra)
-  local x = (aimPosition.X - layerPosition.X) / radiusX
-  local y = (aimPosition.Y - layerPosition.Y) / radiusY
-  local z = (aimPosition.Z - layerPosition.Z) / radiusZ
+  local x = (localAim.X - localCenter.X) / radiusX
+  local y = (localAim.Y - localCenter.Y) / radiusY
+  local z = (localAim.Z - localCenter.Z) / radiusZ
   return x * x + y * y + z * z <= 1
 end
 

@@ -224,26 +224,107 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		assertEqual(data.petIndex.claimed.MissingMilestone, nil)
 	end
 
-	function tests.rebirthPreservesCollectionButClearsProgressAndClaims()
+	function tests.rebirthArchivesRoundBeforeClearingProgressAndClaims()
 		local data = makeData()
 		data.coins = 500
 		data.pets = { { uid = "reset-me", petId = "StarterPup" } }
-		PetIndexMath.recordHatch(data, "Hamster", 100, EggTiers, PetIndexConfig)
-		PetIndexMath.recordHatch(data, "Frog", 200, EggTiers, PetIndexConfig)
+		PetIndexMath.recordHatch(data, "Hamster", 100, EggTiers, PetIndexConfig, "reward-1")
+		PetIndexMath.recordHatch(data, "Frog", 200, EggTiers, PetIndexConfig, "reward-2")
 		data.petIndex.claimed.Discover1 = true
-		local result = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, false)
+		local result = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, false, function(current)
+			return PetIndexMath.archiveRebirth(current, 1234, EggTiers, PetIndexConfig)
+		end)
 		assertEqual(result.ok, true)
 		assertEqual(data.petIndex.discovered.Hamster.hatchCount, 1)
 		assertEqual(data.petIndex.discovered.Frog.firstAcquiredAt, 200)
 		assertEqual(data.petIndex.progress.Hamster, nil)
 		assertEqual(data.petIndex.progress.Frog, nil)
 		assertEqual(data.petIndex.claimed.Discover1, nil)
+		assertEqual(data.petIndex.roundHatches, 0)
 		assertEqual(#data.pets, 0)
+		local archive = data.petIndex.history["1"]
+		assertEqual(archive.rebirth, 1)
+		assertEqual(archive.completedAt, 1234)
+		assertEqual(archive.roundHatches, 2)
+		assertEqual(archive.progress.Hamster, true)
+		assertEqual(archive.progress.Frog, true)
+		assertEqual(archive.claimed.Discover1, true)
 		local snapshot = PetIndexMath.getSnapshot(data, EggTiers, PetIndexConfig)
 		assertEqual(snapshot.collectionCount, 2)
 		assertEqual(snapshot.progressCount, 0)
 		assertEqual(getMilestone(snapshot, "Discover1").claimed, false)
 		assertEqual(getMilestone(snapshot, "Discover1").canClaim, false)
+		assertEqual(#snapshot.history, 1)
+		assertEqual(snapshot.history[1].progressCount, 2)
+		assertEqual(snapshot.history[1].roundHatches, 2)
+		assertEqual(getMilestone(snapshot.history[1], "Discover1").claimed, true)
+		assertEqual(getMilestone(snapshot.history[1], "Discover1").canClaim, false)
+		PetIndexMath.recordHatch(data, "Hamster", 300, EggTiers, PetIndexConfig, "reward-3")
+		assertEqual(data.petIndex.discovered.Hamster.hatchCount, 2)
+		assertEqual(data.petIndex.history["1"].discovered.Hamster.hatchCount, 1)
+	end
+
+	function tests.rewardUidPreventsDuplicateHatchAndRoundProgress()
+		local data = makeData()
+		local first = PetIndexMath.recordHatch(data, "Hamster", 100, EggTiers, PetIndexConfig, "reward-1")
+		assertEqual(first.ok, true)
+		assertEqual(first.duplicate, false)
+		assertEqual(first.hatchCount, 1)
+		assertEqual(data.petIndex.roundHatches, 1)
+		assertEqual(data.petIndex.processedRewards["reward-1"], true)
+		local duplicate = PetIndexMath.recordHatch(data, "Hamster", 200, EggTiers, PetIndexConfig, "reward-1")
+		assertEqual(duplicate.ok, true)
+		assertEqual(duplicate.duplicate, true)
+		assertEqual(duplicate.hatchCount, 1)
+		assertEqual(duplicate.newCollectionEntry, false)
+		assertEqual(duplicate.newProgressEntry, false)
+		assertEqual(data.petIndex.roundHatches, 1)
+		local nextReward = PetIndexMath.recordHatch(data, "Hamster", 300, EggTiers, PetIndexConfig, "reward-2")
+		assertEqual(nextReward.duplicate, false)
+		assertEqual(nextReward.hatchCount, 2)
+		assertEqual(data.petIndex.roundHatches, 2)
+	end
+
+	function tests.archiveRebirthIsIdempotentAndNeverOverwritesHistory()
+		local data = makeData()
+		PetIndexMath.recordHatch(data, "Hamster", 100, EggTiers, PetIndexConfig)
+		local first = PetIndexMath.archiveRebirth(data, 1000, EggTiers, PetIndexConfig)
+		assertEqual(first.ok, true)
+		assertEqual(first.duplicate, false)
+		PetIndexMath.recordHatch(data, "Frog", 200, EggTiers, PetIndexConfig)
+		local second = PetIndexMath.archiveRebirth(data, 2000, EggTiers, PetIndexConfig)
+		assertEqual(second.ok, true)
+		assertEqual(second.duplicate, true)
+		assertEqual(data.petIndex.history["1"].completedAt, 1000)
+		assertEqual(data.petIndex.history["1"].roundHatches, 1)
+		assertEqual(data.petIndex.history["1"].progress.Frog, nil)
+	end
+
+	function tests.legacySavesHaveNoFabricatedHistoryAndNormalizationKeepsValidArchives()
+		local data = makeData()
+		data.rebirths = 3
+		local empty = PetIndexMath.getSnapshot(data, EggTiers, PetIndexConfig)
+		assertEqual(#empty.history, 0)
+		data.petIndex.history = {
+			["1"] = {
+				completedAt = 1000,
+				roundHatches = 4,
+				discovered = { Hamster = { firstAcquiredAt = 10, hatchCount = 2 } },
+				progress = { Hamster = true },
+				claimed = { Discover1 = true },
+			},
+			invalid = { discovered = {} },
+			["99"] = { discovered = {} },
+		}
+		data.petIndex.processedRewards = { valid = true, invalid = false }
+		local snapshot = PetIndexMath.getSnapshot(data, EggTiers, PetIndexConfig)
+		assertEqual(#snapshot.history, 1)
+		assertEqual(snapshot.history[1].rebirth, 1)
+		assertEqual(snapshot.history[1].roundHatches, 4)
+		assertEqual(snapshot.history[1].progressCount, 1)
+		assertEqual(data.petIndex.history["99"], nil)
+		assertEqual(data.petIndex.processedRewards.valid, true)
+		assertEqual(data.petIndex.processedRewards.invalid, nil)
 	end
 
 	return tests

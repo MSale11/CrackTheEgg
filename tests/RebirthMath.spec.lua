@@ -16,6 +16,8 @@ local function makeData()
 	return {
 		coins = 500,
 		totalHatches = 10,
+		totalLayerBreaks = 12,
+		totalQuestClaims = 4,
 		rebirths = 0,
 		pets = { { uid = "pet-1", petId = "StarterPup", variant = "Void", trait = "Volt" } },
 		traitItems = { Volt = 2 },
@@ -45,6 +47,9 @@ local function makeData()
 			discovered = { StarterPup = { firstAcquiredAt = 1, hatchCount = 2 } },
 			progress = { StarterPup = true },
 			claimed = { Discover1 = true },
+			roundHatches = 10,
+			history = {},
+			processedRewards = {},
 		},
 		quests = {
 			Normal = { progress = { hatch = 25 }, claimed = { NormalHatch25 = true } },
@@ -122,6 +127,8 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.shards, 120)
 		assertEqual(data.gems, 7)
 		assertEqual(data.totalHatches, 10)
+		assertEqual(data.totalLayerBreaks, 12)
+		assertEqual(data.totalQuestClaims, 4)
 		assertEqual(data.highestEggTier, 4)
 		assertEqual(data.pity.BasicEgg, 12)
 		assertEqual(data.consumables.LuckBoost, 2)
@@ -136,6 +143,7 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.petIndex.discovered.StarterPup.hatchCount, 2)
 		assertEqual(data.petIndex.progress.StarterPup, nil)
 		assertEqual(data.petIndex.claimed.Discover1, nil)
+		assertEqual(data.petIndex.roundHatches, 0)
 		assertEqual(data.quests.Normal.progress.hatch, 25)
 		assertEqual(data.quests.Normal.claimed.NormalHatch25, true)
 		assertNear(result.damageMultiplier, 1.10)
@@ -174,6 +182,20 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(result.reason, "InvalidData")
 		assertEqual(data.rebirths, 0)
 		assertEqual(data.coins, 500)
+	end
+
+	function tests.archiveFailurePreventsEveryResetMutation()
+		local data = makeData()
+		local result = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, false, function()
+			return { ok = false, reason = "InvalidData" }
+		end)
+		assertEqual(result.ok, false)
+		assertEqual(result.reason, "ArchiveFailed")
+		assertEqual(data.rebirths, 0)
+		assertEqual(data.coins, 500)
+		assertEqual(#data.pets, 1)
+		assertEqual(data.petIndex.roundHatches, 10)
+		assertEqual(data.petIndex.progress.StarterPup, true)
 	end
 
 	return tests

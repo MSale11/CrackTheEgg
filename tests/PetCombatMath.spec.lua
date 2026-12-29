@@ -99,13 +99,19 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 
 	function tests.slotUnlockTextMatchesImplementedRequirements()
 		assertEqual(PetCombatMath.getSlotUnlockText(1, GameConfig), "Erster Hatch")
-		assertEqual(PetCombatMath.getSlotUnlockText(2, GameConfig), "250 Coins")
-		assertEqual(PetCombatMath.getSlotUnlockText(3, GameConfig), "750 Coins")
+		assertEqual(PetCombatMath.getSlotUnlockText(2, GameConfig), "250 Coins oder 1 Layer-Break")
+		assertEqual(PetCombatMath.getSlotUnlockText(3, GameConfig), "750 Coins oder 3 Layer-Breaks")
 		assertEqual(PetCombatMath.getSlotUnlockText(4, GameConfig), "10 Hatches oder Rebirth 1")
 		assertEqual(PetCombatMath.getSlotUnlockText(5, GameConfig), "35 Hatches oder Rebirth 1")
 		assertEqual(PetCombatMath.getSlotUnlockText(6, GameConfig), "75 Hatches oder Rebirth 1")
-		assertEqual(PetCombatMath.getSlotUnlockText(7, GameConfig), "Rebirth 2")
-		assertEqual(PetCombatMath.getSlotUnlockText(8, GameConfig), "Rebirth 2")
+		assertEqual(
+			PetCombatMath.getSlotUnlockText(7, GameConfig),
+			"Rebirth 2 oder 1 Quest-Claim oder Gruppe (ID fehlt)"
+		)
+		assertEqual(
+			PetCombatMath.getSlotUnlockText(8, GameConfig),
+			"Rebirth 2 oder 3 Quest-Claims oder Gruppe (ID fehlt)"
+		)
 		assertEqual(PetCombatMath.getSlotUnlockText(9, GameConfig), "Rebirth 4")
 		assertEqual(PetCombatMath.getSlotUnlockText(10, GameConfig), "Rebirth 6")
 		assertEqual(PetCombatMath.getSlotUnlockText(11, GameConfig), "Ungültiger Slot")
@@ -124,14 +130,17 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertEqual(unlock.cost, 250)
 		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).reason, "InvalidSlot")
 		data.coins = 249
-		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig).reason, "NotEnoughCoins")
+		local insufficient = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
+		assertEqual(insufficient.reason, "ProgressionRequired")
+		assertEqual(insufficient.requirements[1].current, 249)
+		assertEqual(insufficient.requirements[2].current, 0)
 		data.slots.unlocked = 2
 		data.coins = 750
 		local unlockThree = PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig)
 		assertEqual(unlockThree.ok, true)
 		assertEqual(unlockThree.cost, 750)
 		data.coins = 749
-		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).reason, "NotEnoughCoins")
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).reason, "ProgressionRequired")
 		data.slots.unlocked = 0
 		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig).reason, "InvalidSlot")
 	end
@@ -151,8 +160,8 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		data.slots.unlocked = 6
 		data.rebirths = 1
 		local rebirth = PetCombatMath.evaluateSlotUnlock(data, 7, GameConfig)
-		assertEqual(rebirth.reason, "RebirthRequired")
-		assertEqual(rebirth.required, 2)
+		assertEqual(rebirth.reason, "ProgressionRequired")
+		assertEqual(rebirth.rebirthRequired, 2)
 		data.rebirths = 2
 		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 7, GameConfig).ok, true)
 	end
@@ -274,6 +283,123 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertEqual(locked.rebirthRequired, 1)
 		data.totalHatches = 10
 		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 4, GameConfig).ok, true)
+	end
+
+	function tests.layerBreakAlternativesReplaceCoinCostsAndFreeProgressWins()
+		local data = {
+			coins = 0,
+			totalLayerBreaks = 1,
+			slots = { unlocked = 1 },
+		}
+		local layerUnlock = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
+		assertEqual(layerUnlock.ok, true)
+		assertEqual(layerUnlock.cost, 0)
+		assertEqual(layerUnlock.requirementType, "LayerBreaks")
+		data.coins = 250
+		local freePreferred = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
+		assertEqual(freePreferred.cost, 0)
+		assertEqual(freePreferred.requirementType, "LayerBreaks")
+		data.totalLayerBreaks = 0
+		local coinUnlock = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
+		assertEqual(coinUnlock.ok, true)
+		assertEqual(coinUnlock.cost, 250)
+		assertEqual(coinUnlock.requirementType, "Coins")
+		data.slots.unlocked = 2
+		data.coins = 0
+		data.totalLayerBreaks = 3
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).cost, 0)
+	end
+
+	function tests.questClaimsAndServerGroupContextAreRealAlternatives()
+		local data = {
+			rebirths = 0,
+			totalQuestClaims = 1,
+			slots = { unlocked = 6 },
+		}
+		local questUnlock = PetCombatMath.evaluateSlotUnlock(data, 7, GameConfig)
+		assertEqual(questUnlock.ok, true)
+		assertEqual(questUnlock.requirementType, "QuestClaims")
+		data.slots.unlocked = 7
+		data.totalQuestClaims = 3
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 8, GameConfig).requirementType, "QuestClaims")
+		data.slots.unlocked = 6
+		data.totalQuestClaims = 0
+		data.groupMember = true
+		data.groupConfigured = true
+		local rejected = PetCombatMath.evaluateSlotUnlock(data, 7, GameConfig, {
+			groupConfigured = true,
+			groupMember = false,
+		})
+		assertEqual(rejected.ok, false)
+		local groupUnlock = PetCombatMath.evaluateSlotUnlock(data, 7, GameConfig, {
+			groupConfigured = true,
+			groupMember = true,
+		})
+		assertEqual(groupUnlock.ok, true)
+		assertEqual(groupUnlock.requirementType, "Group")
+	end
+
+	function tests.slotProgressMigrationUsesOnlyReconstructableValues()
+		local questConfig = {
+			Quests = {
+				{ Id = "DailyHatch3", Group = "Daily" },
+				{ Id = "NormalHatch25", Group = "Normal" },
+			},
+		}
+		local data = {
+			quests = {
+				Daily = { claimed = { DailyHatch3 = true } },
+				Normal = {
+					progress = { layer = 4 },
+					claimed = { NormalHatch25 = true },
+				},
+			},
+		}
+		PetCombatMath.migrateSlotProgress(data, questConfig)
+		assertEqual(data.totalLayerBreaks, 4)
+		assertEqual(data.totalQuestClaims, 2)
+		data.totalLayerBreaks = 9
+		data.totalQuestClaims = 7
+		PetCombatMath.migrateSlotProgress(data, questConfig)
+		assertEqual(data.totalLayerBreaks, 9)
+		assertEqual(data.totalQuestClaims, 7)
+	end
+
+	function tests.slotProgressTextExposesEveryAlternative()
+		local evaluation = PetCombatMath.evaluateSlotUnlock({
+			coins = 10,
+			totalLayerBreaks = 0,
+			slots = { unlocked = 1 },
+		}, 2, GameConfig)
+		local text = PetCombatMath.getSlotProgressText(evaluation)
+		assert(string.find(text, "250 Coins: 10/250", 1, true) ~= nil)
+		assert(string.find(text, "1 Layer-Break: 0/1", 1, true) ~= nil)
+	end
+
+	function tests.inventorySnapshotEvaluationAdaptsFlatSnapshotFields()
+		local inventory = {
+			coins = 0,
+			totalHatches = 0,
+			totalLayerBreaks = 1,
+			totalQuestClaims = 0,
+			rebirths = 0,
+			unlockedSlots = 1,
+			availableSlots = { 1, 2 },
+			groupConfigured = false,
+			groupMember = false,
+		}
+		local free = PetCombatMath.evaluateInventorySlotUnlock(inventory, 2, GameConfig)
+		assertEqual(free.ok, true)
+		assertEqual(free.cost, 0)
+		assertEqual(free.requirementType, "LayerBreaks")
+		inventory.coins = 250
+		inventory.totalLayerBreaks = 0
+		local paid = PetCombatMath.evaluateInventorySlotUnlock(inventory, 2, GameConfig)
+		assertEqual(paid.ok, true)
+		assertEqual(paid.cost, 250)
+		assertEqual(paid.requirementType, "Coins")
+		assertEqual(PetCombatMath.evaluateInventorySlotUnlock(nil, 2, GameConfig).reason, "InvalidSlot")
+		assertEqual(PetCombatMath.evaluateInventorySlotUnlock(inventory, "invalid", GameConfig).reason, "InvalidSlot")
 	end
 
 	return tests

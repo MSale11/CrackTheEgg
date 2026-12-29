@@ -31,6 +31,6 @@ Für die Session-Tafel zählen Kanonen-, Pet- und Receipt-Schaden einschließlic
 
 ## Persistenz und offene Tests
 
-Die Session-Schadenstabelle liegt ausschließlich in `LeaderboardService` und erzeugt keine Schema-Erweiterung. `totalHatches` und `highestEggTier` verwenden die vorhandenen Felder des DataStore-Schemas v5 und den vorhandenen Save-Prozess.
+Die Session-Schadenstabelle liegt ausschließlich in `LeaderboardService` und erzeugt keine Schema-Erweiterung. `totalHatches` und `highestEggTier` verwenden die vorhandenen Felder des DataStore-Schemas v6 und den vorhandenen Save-Prozess.
 
 Offen bleiben der echte Roblox-Studio-Test für Lesbarkeit, Blickwinkel und Aktualisierungssichtbarkeit sowie 1/2/4/8-Spieler-Tests für Ranking, Disconnect/Rejoin, Remote-Spam und Gleichstände.

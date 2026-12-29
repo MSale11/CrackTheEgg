@@ -31,12 +31,15 @@ local function spawnProjectile(player, slotIndex, pet, definition, stats, target
     return
   end
   local angle = slotIndex * 2.399963
-  local targetPosition = target.layerPosition
-    + Vector3.new(
-      math.cos(angle) * target.layerSize.X * 0.12,
-      math.sin(angle) * target.layerSize.Y * 0.12,
-      target.layerSize.Z * 0.20
-    )
+  local targetOffset = Vector3.new(
+    math.cos(angle) * target.layerSize.X * 0.12,
+    math.sin(angle) * target.layerSize.Y * 0.12,
+    target.layerSize.Z * 0.20
+  )
+  local targetPosition = target.layerPosition + targetOffset
+  if target.layerCFrame then
+    targetPosition = (target.layerCFrame * CFrame.new(targetOffset)).Position
+  end
   local distance = (targetPosition - startPosition).Magnitude
   if distance <= 0 then
     return

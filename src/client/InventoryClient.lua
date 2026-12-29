@@ -50,6 +50,17 @@ local function isSlotAvailable(inventory, slotIndex)
   return false
 end
 
+local function isNearMarketplace()
+  local character = player.Character
+  local root = character and character:FindFirstChild("HumanoidRootPart")
+  local world = workspace:FindFirstChild("ColossusHatch-World")
+  local marketplace = world and world:FindFirstChild("Marketplace")
+  local counter = marketplace and (marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart)
+  return root ~= nil
+    and counter ~= nil
+    and (root.Position - counter.Position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2
+end
+
 local reasonMessages = {
   UnknownPet = "Pet nicht gefunden",
   NoFreeSlot = "Kein freier freigeschalteter Slot",
@@ -62,6 +73,7 @@ local reasonMessages = {
   MilestoneRequired = "Noch nicht genug Hatches",
   RebirthRequired = "Die nötige Rebirth-Stufe fehlt",
   ProgressionRequired = "Diese Freischaltung ist derzeit nicht verfügbar",
+  TooFar = "Geh für diese Freischaltung zum Marktplatz",
   NoUnlockedSlots = "Schalte zuerst einen Pet-Sockel frei",
   NoPets = "Du hast noch keine gültigen Pets",
   Unavailable = "Aktion vorübergehend nicht verfügbar",
@@ -111,6 +123,15 @@ local function sendUnlockSlot()
   end
   local slotIndex = latestInventory.unlockedSlots + 1
   if slotIndex > latestInventory.maxSlots then
+    return
+  end
+  if not isNearMarketplace() then
+    setStatus(reasonMessages.TooFar)
+    return
+  end
+  local evaluation = PetCombatMath.evaluateInventorySlotUnlock(latestInventory, slotIndex, GameConfig)
+  if not evaluation.ok then
+    setStatus(PetCombatMath.getSlotProgressText(evaluation))
     return
   end
   setStatus("Slot wird freigeschaltet ...")
@@ -281,21 +302,14 @@ local function updateUnlockButton()
     return
   end
   unlockButton.Visible = true
-  local cost = GameConfig.Slots.UnlockCosts[slotIndex]
-  local milestone = GameConfig.Slots.HatchMilestones[slotIndex]
-  local rebirth = GameConfig.Slots.RebirthRequirements[slotIndex]
   local passAvailable = isSlotAvailable(inventory, slotIndex) and slotIndex > inventory.unlockedSlots
+  local evaluation = PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)
   if passAvailable then
     unlockButton.Text = string.format("Slot %d: Pass aktiv · Gratis-Fortschritt bleibt optional", slotIndex)
-  elseif cost then
-    unlockButton.Text =
-      string.format("Slot %d: %d Coins freischalten (vorhanden: %d)", slotIndex, cost, inventory.coins)
-  elseif milestone then
-    unlockButton.Text = string.format("Slot %d: %d/%d Hatches", slotIndex, inventory.totalHatches, milestone)
-  elseif rebirth then
-    unlockButton.Text = string.format("Slot %d: %d/%d Rebirths", slotIndex, inventory.rebirths, rebirth)
+  elseif evaluation.ok then
+    unlockButton.Text = string.format("Slot %d: Jetzt freischalten · %d Coins", slotIndex, evaluation.cost or 0)
   else
-    unlockButton.Text = string.format("Slot %d: Fortschritt erforderlich", slotIndex)
+    unlockButton.Text = string.format("Slot %d: %s", slotIndex, PetCombatMath.getSlotProgressText(evaluation))
   end
 end
 

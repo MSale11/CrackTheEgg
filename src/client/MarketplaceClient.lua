@@ -597,11 +597,14 @@ local function createPetSlotRow(parent, slotIndex, index)
   local evaluation = PetCombatMath.evaluateSlotUnlock({
     coins = latestState.coins,
     totalHatches = latestState.totalHatches,
+    totalLayerBreaks = latestState.totalLayerBreaks,
+    totalQuestClaims = latestState.totalQuestClaims,
     rebirths = latestState.rebirths,
+    groupConfigured = latestState.groupConfigured,
+    groupMember = latestState.groupMember,
     slots = { unlocked = unlockedSlots },
     monetization = { passes = { TeamSlots = unlocked and slotIndex > unlockedSlots } },
   }, slotIndex, GameConfig)
-  local cost = GameConfig.Slots.UnlockCosts[slotIndex]
   local passProgress = unlocked and evaluation.ok and evaluation.passUnlocked == true
   local canBuy = evaluation.ok and not purchaseInFlight
   local accent = if unlocked
@@ -615,13 +618,11 @@ local function createPetSlotRow(parent, slotIndex, index)
     statusText = "Status: Freigeschaltet und bereit für ein Pet"
   elseif evaluation.ok then
     statusText = "Status: Nächster Sockel · jetzt freischaltbar"
-  elseif evaluation.reason == "NotEnoughCoins" then
-    statusText = string.format("Es fehlen %d Coins", math.max(0, (cost or 0) - (tonumber(latestState.coins) or 0)))
   elseif evaluation.reason == "InvalidSlot" then
     statusText =
       string.format("Zuerst Sockel %02d freischalten", math.min(unlockedSlots + 1, GameConfig.Slots.MaxSlots))
-  elseif evaluation.rebirthRequired then
-    statusText = string.format("%d Hatches oder Rebirth %d", evaluation.required, evaluation.rebirthRequired)
+  elseif type(evaluation.requirements) == "table" then
+    statusText = PetCombatMath.getSlotProgressText(evaluation)
   else
     statusText = reasonMessages[evaluation.reason] or "Freischaltung derzeit nicht verfügbar"
   end
@@ -695,7 +696,8 @@ local function createPetSlotRow(parent, slotIndex, index)
     if passProgress
       then "Gratis-Fortschritt bestätigen · 0 Coins"
       elseif unlocked then "Pet im Inventar auf diesen Sockel setzen"
-      elseif cost then string.format("Kosten: %d Coins", cost)
+      elseif evaluation.ok and evaluation.cost > 0 then string.format("Kosten: %d Coins", evaluation.cost)
+      elseif evaluation.ok then "Kosten: 0 Coins · Alternative erfüllt"
       else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig),
     UDim2.new(0, 12, 0, 85),
     UDim2.new(1, -160, 0, 20),
@@ -1085,7 +1087,11 @@ function MarketplaceClient.init()
     end
     latestState.coins = inventory.coins
     latestState.totalHatches = inventory.totalHatches
+    latestState.totalLayerBreaks = inventory.totalLayerBreaks
+    latestState.totalQuestClaims = inventory.totalQuestClaims
     latestState.rebirths = inventory.rebirths
+    latestState.groupConfigured = inventory.groupConfigured
+    latestState.groupMember = inventory.groupMember
     latestState.unlockedSlots = inventory.unlockedSlots
     latestState.availableSlots = inventory.availableSlots
     if panel.Visible then

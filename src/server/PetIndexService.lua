@@ -29,12 +29,12 @@ end
 function PetIndexService.recordHatch(player, reward)
   local result = nil
   DataManager.updatePlayer(player, function(data)
-    data.shards += reward.compensationShards
-    data.pity = reward.pityAfter
-    data.totalHatches += 1
-    data.highestEggTier = math.max(data.highestEggTier, reward.tier)
-    result = PetIndexMath.recordHatch(data, reward.petId, reward.acquiredAt, EggTiers, PetIndexConfig)
-    if result.ok then
+    result = PetIndexMath.recordHatch(data, reward.petId, reward.acquiredAt, EggTiers, PetIndexConfig, reward.petUid)
+    if result.ok and not result.duplicate then
+      data.shards += tonumber(reward.compensationShards) or 0
+      data.pity = tonumber(reward.pityAfter) or data.pity
+      data.totalHatches += 1
+      data.highestEggTier = math.max(data.highestEggTier, tonumber(reward.tier) or 1)
       QuestMath.addProgress(data, "hatch", 1, QuestConfig, os.time())
       if result.newCollectionEntry then
         QuestMath.addProgress(data, "discovery", 1, QuestConfig, os.time())

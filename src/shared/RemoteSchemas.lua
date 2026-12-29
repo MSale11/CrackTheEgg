@@ -38,6 +38,17 @@ local basicResponse = {
   },
 }
 
+local slotRequirementStatus = {
+  Type = "table",
+  Fields = {
+    type = stringField,
+    current = numberField,
+    required = numberField,
+    met = booleanField,
+    text = stringField,
+  },
+}
+
 local leaderboardEntry = {
   Type = "table",
   Fields = {
@@ -83,12 +94,30 @@ local petIndexMilestone = {
     canClaim = booleanField,
   },
 }
+local petIndexHistoryEntry = {
+  Type = "table",
+  Fields = {
+    rebirth = numberField,
+    completedAt = numberField,
+    roundHatches = numberField,
+    collectionCount = numberField,
+    collectionTotal = numberField,
+    collectionPercent = numberField,
+    progressCount = numberField,
+    progressTotal = numberField,
+    progressPercent = numberField,
+    pets = { Type = "table", Items = petIndexEntry },
+    milestones = { Type = "table", Items = petIndexMilestone },
+  },
+}
 local petIndexSnapshot = {
   Type = "table",
   Fields = {
     ok = booleanField,
     reason = optionalString,
     rebirths = numberField,
+    roundHatches = numberField,
+    history = { Type = "table", Items = petIndexHistoryEntry },
     collectionCount = numberField,
     collectionTotal = numberField,
     collectionPercent = numberField,
@@ -204,7 +233,11 @@ local inventorySnapshot = {
     rarityShards = { Type = "table", Fields = rarityShardFields },
     eggs = { Type = "table", Items = inventoryEgg },
     totalHatches = numberField,
+    totalLayerBreaks = numberField,
+    totalQuestClaims = numberField,
     rebirths = numberField,
+    groupConfigured = booleanField,
+    groupMember = booleanField,
   },
 }
 
@@ -232,7 +265,11 @@ local stateSnapshot = {
     gems = numberField,
     pity = numberField,
     totalHatches = numberField,
+    totalLayerBreaks = numberField,
+    totalQuestClaims = numberField,
     rebirths = numberField,
+    groupConfigured = booleanField,
+    groupMember = booleanField,
     rebirthDamageMultiplier = numberField,
     rebirthCoinMultiplier = numberField,
     unlockedSlots = numberField,
@@ -283,6 +320,7 @@ local hatchIndex = {
   Fields = {
     ok = booleanField,
     petId = stringField,
+    duplicate = optionalBoolean,
     newCollectionEntry = booleanField,
     newProgressEntry = booleanField,
     hatchCount = numberField,
@@ -444,6 +482,8 @@ local RemoteSchemas = {
           slotIndex = optionalNumber,
           cost = optionalNumber,
           passUnlocked = optionalBoolean,
+          requirementType = optionalString,
+          requirements = { Type = "table", Items = slotRequirementStatus, Optional = true },
           reason = optionalString,
           required = optionalNumber,
           rebirthRequired = optionalNumber,

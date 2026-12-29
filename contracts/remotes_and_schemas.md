@@ -1,4 +1,4 @@
-# Remotes und DataStore-Schema v5
+# Remotes und DataStore-Schema v6
 
 Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. `src/shared/RemoteSchemas.lua` ist die autoritative, Roblox-unabhängige Datenquelle für Name, Kind, Direction, Arguments und Returns aller 41 Remotes; `src/shared/Remotes.lua` erzeugt daraus die Remote-Instanzen. `src/shared/SchemaValidate.lua` validiert number, string, boolean, table, nil und Vector3 sowie feste Wertelisten, optionale Felder, verschachtelte Fields, Arrays und Maps. Zahlen müssen endlich sein; Integer-, Min-/Max- und Items-Grenzen werden ebenfalls geprüft. `Default` ist deklarative Metainformation für den jeweiligen Handler und wird vom reinen Validator nicht in die Payload geschrieben. Unbekannte Felder und falsch typisierte Payloads werden abgelehnt.
 
@@ -29,7 +29,7 @@ Zusätzlich erzeugt der Manager die eigene Layer `ColossusHatchModalInput` mit `
 }
 ```
 
-Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, endliche Vektorwerte, aktiver Turret-Sitz, aktiver Zyklus, Cooldown, maximale Distanz und eine Raycast-Sichtlinie. `aimPosition` muss innerhalb der aktiven Schicht-Ellipsoid einschließlich `AimTolerance` liegen; dadurch zählen sichtbare Treffer auf der gesamten großen Schale und nicht nur in der Mitte. Vor dem Schuss richtet der Server die Kanone auf diesen Punkt aus. Normale Tracer verwenden die Glow-Farbe der ausschließlich aus `cannon.caliber` abgeleiteten Evolutionsstufe; Weakspot-Tracer bleiben rot. Ein Weakspot-Treffer wird ausschließlich aus der Distanz zum server-eigenen `Boss_WeakspotAnchor` bestimmt. Der Client verwendet für Maus, Gamepad, Tastatur und Touch denselben Remote. Auf Touch-Geräten darf `TurretClient` bei sichtbarem `weakspotPosition` innerhalb von `TouchWeakspotAssistRadius = 0.35` um die Bildmitte genau diese replizierte Position senden; die Normalisierung erfolgt durch die kleinere Viewport-Dimension. Außerhalb des Radius und auf anderen Geräten bleiben die bisherigen Aim-Pfade unverändert. Der Server bestimmt Weakspot-Treffer weiterhin ausschließlich selbst. Schlägt der direkte Client-Raycast fehl, projiziert `TurretMath.getProjectionDistance` den Schichtmittelpunkt auf den Kamerastrahl; das Ergebnis wird clientseitig gegen `layerSize` und erneut serverseitig gegen die Ellipsoid geprüft. Ablehnungen werden als `InvalidPayload`, `NoActiveBoss`, `InvalidAim`, `OutOfRange`, `Blocked` oder `ShotError` über `Notice` gemeldet; der normale Cooldown wird nicht als Fehler angezeigt.
+Der Server ignoriert Client-Schaden vollständig. Geprüft werden Payload, endliche Vektorwerte, aktiver Turret-Sitz, aktiver Zyklus, Cooldown, maximale Distanz und eine Raycast-Sichtlinie. `aimPosition` muss innerhalb der aktiven Schicht-Ellipsoid einschließlich `AimTolerance` liegen; bei rotierendem Boss transformiert `BossMath.isAimOnLayer` Ziel und Layer-Zentrum mit `target.layerCFrame` in das lokale Koordinatensystem, dadurch zählen sichtbare Treffer auf der gesamten großen Schale und nicht nur in der Mitte. Vor dem Schuss richtet der Server die Kanone auf diesen Punkt aus. Normale Tracer verwenden die Glow-Farbe der ausschließlich aus `cannon.caliber` abgeleiteten Evolutionsstufe; Weakspot-Tracer bleiben rot. Ein Weakspot-Treffer wird ausschließlich aus der Distanz zum server-eigenen `Boss_WeakspotAnchor` bestimmt. Der Client verwendet für Maus, Gamepad, Tastatur und Touch denselben Remote. Auf Touch-Geräten darf `TurretClient` bei sichtbarem `weakspotPosition` innerhalb von `TouchWeakspotAssistRadius = 0.35` um die Bildmitte genau diese replizierte Position senden; die Normalisierung erfolgt durch die kleinere Viewport-Dimension. Außerhalb des Radius und auf anderen Geräten bleiben die bisherigen Aim-Pfade unverändert. Der Server bestimmt Weakspot-Treffer weiterhin ausschließlich selbst. Schlägt der direkte Client-Raycast fehl, projiziert `TurretMath.getProjectionDistance` den Schichtmittelpunkt auf den Kamerastrahl; das Ergebnis wird clientseitig gegen `layerSize` und erneut serverseitig gegen die Ellipsoid geprüft. Ablehnungen werden als `InvalidPayload`, `NoActiveBoss`, `InvalidAim`, `OutOfRange`, `Blocked` oder `ShotError` über `Notice` gemeldet; der normale Cooldown wird nicht als Fehler angezeigt.
 
 ### `SubmitEgg` — RemoteFunction
 
@@ -51,7 +51,7 @@ Das Ei muss zum Inventar gehören oder der konfigurierte freie Common-Egg-Fallba
 { ok = boolean, reason = string?, level = number?, cost = number? }
 ```
 
-Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet. `AutoFire` wechselt `cannon.autoFire` einmalig von `0` auf `1` und kostet für Testzwecke `0` Coins. Danach feuert ein serverseitiger Heartbeat mit 80 % Schaden und Feuerrate auf die aktive Ei-Schicht, aber nur solange `TeamService.isPlayerSeated(player)` `false` ist. `CannonConfig.shouldAutoFire` wird im Heartbeat und im eigentlichen Schussweg geprüft; während der Sitzbelegung pausiert die Automatik und nach dem Absteigen setzt sie wieder ein. Manuelle Schüsse behalten im Sitz volle Stats, eigenen Cooldown und Weakspot-Treffer ohne gleichzeitige Automatikschüsse. Nach einem erfolgreichen **Caliber**-Kauf leitet der Server die Optik-Stufe ausschließlich aus dem neuen `cannon.caliber`-Wert ab und aktualisiert Körper, Material, Glow, Muzzle-Light und nachfolgende Tracer über `TeamService.applyCannonEvolution`; FireRate, ShellBreaker und AutoFire lösen keinen Stufenwechsel aus. Die owner-freigegebenen Slice-Schwellen Bronze 1–4, Stahl 5–9, Plasma 10–14 und Void 15 sowie die Fail-Safe-Protokollierung stehen in `docs/cannon_evolution_v1.md`. Response-Schema und DataStore bleiben unverändert.
+Kosten und Level werden serverseitig aus `CannonConfig` und den gespeicherten Daten berechnet. `UpgradeCannon` verlangt höchstens `Marketplace.PromptDistance + 2` Studs Abstand und liest Level, Maximalstufe, Coins und Kosten erneut innerhalb von `DataManager.updatePlayer`, bevor eine Mutation erfolgt. `AutoFire` wechselt `cannon.autoFire` einmalig von `0` auf `1` und kostet für Testzwecke `0` Coins. Danach feuert ein serverseitiger Heartbeat mit 80 % Schaden und Feuerrate auf die aktive Ei-Schicht, aber nur solange `TeamService.isPlayerSeated(player)` `false` ist. `CannonConfig.shouldAutoFire` wird im Heartbeat und im eigentlichen Schussweg geprüft; während der Sitzbelegung pausiert die Automatik und nach dem Absteigen setzt sie wieder ein. Manuelle Schüsse behalten im Sitz volle Stats, eigenen Cooldown und Weakspot-Treffer ohne gleichzeitige Automatikschüsse. Nach einem erfolgreichen **Caliber**-Kauf leitet der Server die Optik-Stufe ausschließlich aus dem neuen `cannon.caliber`-Wert ab und aktualisiert Körper, Material, Glow, Muzzle-Light und nachfolgende Tracer über `TeamService.applyCannonEvolution`; FireRate, ShellBreaker und AutoFire lösen keinen Stufenwechsel aus. Die owner-freigegebenen Slice-Schwellen Bronze 1–4, Stahl 5–9, Plasma 10–14 und Void 15 sowie die Fail-Safe-Protokollierung stehen in `docs/cannon_evolution_v1.md`. Response-Schema und DataStore bleiben unverändert.
 
 ### `ToggleTurretSeat` — RemoteFunction
 
@@ -101,10 +101,10 @@ Der Client liefert keine Pets, Stats oder Ziel-Elemente. `HatchPoolService` übe
 -- Request
 { slotIndex = number }
 -- Response
-{ ok = boolean, slotIndex = number?, cost = number?, passUnlocked = boolean?, reason = string?, required = number?, rebirthRequired = number? }
+{ ok = boolean, slotIndex = number?, cost = number?, passUnlocked = boolean?, requirementType = string?, requirements = { { type = string, current = number, required = number, met = boolean, text = string } }?, reason = string?, required = number?, rebirthRequired = number? }
 ```
 
-Für den gratis Fortschrittsweg darf nur `unlocked + 1` freigeschaltet werden. Slots 2/3 verwenden `UnlockCosts`. Slots 4–6 akzeptieren ihre `HatchMilestones` **oder Rebirth 1** als echte Alternative; Slots 7–10 verwenden ihre `RebirthRequirements`. `PetCombatMath.evaluateSlotUnlock` liefert dieselbe Prüfung für die Client-Anzeige und den Server. Bei unerfüllter Hatch-/Rebirth-Alternative enthält die Antwort zusätzlich `rebirthRequired`. Ein verifizierter TeamSlots-Pass macht 9/10 zusätzlich über `availableSlots` nutzbar, ohne `unlocked` zu verändern; ist der nächste Fortschritts-Slot bereits passverfügbar, meldet die Antwort `passUnlocked = true` und `cost = 0`, nachdem die normalen Fortschrittsanforderungen erfüllt sind. `TeamService.unlockSlot` wertet innerhalb der Datenmutation erneut aus, bevor Coins abgezogen oder der Sockel gesetzt wird; gleichzeitige Anfragen können daher nicht doppelt abbuchen. Der Marktplatz-Tab **PET-SOCKEL** bietet alle Sockel 2–10 an. Alternative Layer-Break-, Gruppen- und Quest-Wege bleiben offen; der Game-Pass-Weg ist in `docs/monetization_v1.md` definiert.
+Für den Gratisweg darf nur `unlocked + 1` freigeschaltet werden; zusätzlich gelten höchstens `Marketplace.PromptDistance + 2` Studs Abstand. Die autoritative `UnlockRequirements`-Liste definiert echte Alternativen: Sockel 2 = 250 Coins **oder 1 Layer-Break**, Sockel 3 = 750 Coins **oder 3 Layer-Breaks**, Sockel 4–6 = 10/35/75 Hatches **oder Rebirth 1**, Sockel 7 = Rebirth 2 **oder 1 Quest-Claim oder Gruppe**, Sockel 8 = Rebirth 2 **oder 3 Quest-Claims oder Gruppe**, Sockel 9/10 = Rebirth 4/6. Eine erfüllte kostenlose Alternative hat Vorrang vor Coins. `totalLayerBreaks` und `totalQuestClaims` sind lebenslang und bleiben bei Rebirth erhalten. `PetCombatMath.evaluateSlotUnlock` liefert dieselbe Prüfung und alle Fortschritte für Client und Server. Die Gruppenmitgliedschaft kommt ausschließlich aus serverseitigem `Player:IsInGroup`; `GroupId = 0` deaktiviert nur diese Alternative. Ein verifizierter TeamSlots-Pass macht 9/10 zusätzlich über `availableSlots` nutzbar, ohne `unlocked` zu verändern. `TeamService.unlockSlot` wertet Distanz, Gruppenkontext, Reihenfolge, Kosten und Fortschritt innerhalb der Datenmutation erneut aus, bevor Coins abgezogen oder der Sockel gesetzt wird.
 
 ### `FusePets` — RemoteFunction
 
@@ -188,7 +188,7 @@ Alle vier neuen Aktionen verwenden `PetItemMath.ensureData`, evaluieren und anwe
 { ok = boolean, inventory = InventorySnapshot?, reason = string? }
 ```
 
-Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich abgeleiteter Kampfwerte, des read-only `eggs`-Arrays für den Bag-Tab, des `traitItems`-Arrays (`traitId`, `displayName`, `description`, `count`) und der sechs numerischen `rarityShards`-Bestände. Die Ei- und Item-Zeilen werden serverseitig aus `DataManager`, `EggTiers`, `TraitConfig` und `PetItemMath` abgeleitet; der Request verändert keine Bestände, Auswahl oder Questdaten.
+Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich abgeleiteter Kampfwerte, des read-only `eggs`-Arrays für den Bag-Tab, des `traitItems`-Arrays (`traitId`, `displayName`, `description`, `count`) und der sechs numerischen `rarityShards`-Bestände. `totalHatches`, `totalLayerBreaks`, `totalQuestClaims` und `rebirths` liefern den Fortschritt für die Sockel-Alternativen; `groupConfigured` und `groupMember` bilden ausschließlich den serverseitig geprüften Gruppenkontext ab. Die Ei- und Item-Zeilen werden serverseitig aus `DataManager`, `EggTiers`, `TraitConfig` und `PetItemMath` abgeleitet; der Request verändert keine Bestände, Auswahl oder Questdaten.
 
 ### `RequestState` — RemoteFunction
 
@@ -239,7 +239,7 @@ Die Antwort wird serverseitig aus `DataManager.getData`, `RebirthConfig`, `Rebir
 { ok = false, reason = string, requiredHatches = number?, coinCost = number? }
 ```
 
-Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Requests pro UserId und validiert Zyklus, `pendingRewards`, Maximum, lebenslange Hatches und Coins erneut innerhalb von `DataManager.updatePlayer`. Erst danach setzt `RebirthMath.applyRebirth` genau die in `docs/rebirth_v1.md` freigegebenen Felder zurück. Erfolg aktualisiert Pool, eigene Pet-Visuals, `InventoryChanged`, `StateChanged` und `PetIndexChanged`, sendet eine `RebirthComplete`-Notice und startet den normalen Save-Prozess. Dabei bleibt `petIndex.discovered` erhalten, während `petIndex.progress` und `petIndex.claimed` gemäß `docs/pet_index_v1.md` geleert werden. Gründe sind `InvalidPayload`, `InvalidData`, `Unavailable`, `TooFar`, `RebirthInFlight`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired` und `NotEnoughCoins`.
+Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Requests pro UserId und validiert Zyklus, `pendingRewards`, Maximum, lebenslange Hatches und Coins erneut innerhalb von `DataManager.updatePlayer`. Vor dem Reset archiviert `PetIndexMath.archiveRebirth` die abgeschlossene Runde idempotent in `petIndex.history`; ein Archive-Fehler liefert `ArchiveFailed` ohne Reset. Erst danach setzt `RebirthMath.applyRebirth` genau die in `docs/rebirth_v1.md` freigegebenen Felder zurück. Erfolg aktualisiert Pool, eigene Pet-Visuals, `InventoryChanged`, `StateChanged` und `PetIndexChanged`, sendet eine `RebirthComplete`-Notice und startet den normalen Save-Prozess. Dabei bleiben `petIndex.discovered`, `history`, `totalLayerBreaks` und `totalQuestClaims` erhalten, während `petIndex.progress`, `petIndex.claimed` und `roundHatches` geleert werden. Gründe sind `InvalidPayload`, `InvalidData`, `ArchiveFailed`, `Unavailable`, `TooFar`, `RebirthInFlight`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired` und `NotEnoughCoins`.
 
 ### `RequestPetIndex` — RemoteFunction
 
@@ -249,6 +249,22 @@ Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Reques
 {
     ok = boolean,
     rebirths = number,
+    roundHatches = number,
+    history = {
+        {
+            rebirth = number,
+            completedAt = number,
+            roundHatches = number,
+            collectionCount = number,
+            collectionTotal = number,
+            collectionPercent = number,
+            progressCount = number,
+            progressTotal = number,
+            progressPercent = number,
+            pets = PetIndexEntry[],
+            milestones = PetIndexMilestone[],
+        },
+    },
     collectionCount = number,
     collectionTotal = number,
     collectionPercent = number,
@@ -281,7 +297,7 @@ Der Server prüft Payload und Nähe zum `RebirthPrompt`, sperrt parallele Reques
 }
 ```
 
-Liefert ausschließlich den eigenen Index. `collectionCount` beschreibt die persistente Sammlung aller 53 aktiven und Legacy-Pet-IDs, `progressCount` die verschiedenen aktiven Animal-IDs seit dem letzten Rebirth; `progressTotal` ist 42. Legacy-Funde bleiben in der Sammlung sichtbar, zählen aber nicht für neue Active-Pool-Meilensteine. Unentdeckte Pets werden vom Client als „???“ dargestellt. Die Beispiel-Meilensteine und Belohnungen stehen in `docs/pet_index_v1.md`.
+Liefert ausschließlich den eigenen Index. `collectionCount` beschreibt die persistente Sammlung aller 53 aktiven und Legacy-Pet-IDs, `progressCount` die verschiedenen aktiven Animal-IDs seit dem letzten Rebirth; `progressTotal` ist 42. `roundHatches` zählt die Hatch-Rewards der aktuellen Runde. `history` enthält bis zu zehn abgeschlossene Runden mit denselben Pet-/Meilenstein-Eintragstypen, aber `canClaim = false`; alte Runden ohne Archive fehlen in der Liste und werden im Client ausdrücklich als nicht aufgezeichnet angezeigt. Legacy-Funde bleiben in der Sammlung sichtbar, zählen aber nicht für neue Active-Pool-Meilensteine. Unentdeckte Pets werden vom Client als „???“ dargestellt. Die Beispiel-Meilensteine und Belohnungen stehen in `docs/pet_index_v1.md`.
 
 ### `ClaimPetIndexReward` — RemoteFunction
 
@@ -423,7 +439,11 @@ Liefert höchstens acht öffentlich sichtbare Rankings pro Kategorie. `sessionDa
     gems = number,
     pity = number,
     totalHatches = number,
+    totalLayerBreaks = number,
+    totalQuestClaims = number,
     rebirths = number,
+    groupConfigured = boolean,
+    groupMember = boolean,
     rebirthDamageMultiplier = number,
     rebirthCoinMultiplier = number,
     unlockedSlots = number,
@@ -448,7 +468,7 @@ State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsre
 -- Keine Payload
 ```
 
-Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Marktplatz-Menü mit den Tabs **TURRET**, **PET-SOCKEL** und **RECYCLE** und lädt Coins, Kanonen-Level, Fortschritt, `unlockedSlots` und `availableSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; alle Sockel 2–10 verwenden `UnlockSlot` einschließlich der Hatch-/Rebirth-Alternative für Sockel 4–6. Der separate **SHOP**-Button lädt den Katalog über `RequestMonetizationCatalog`; Store-Prompts und Ownership bleiben in den unten definierten Monetarisierungs-Remotes gekapselt. Level, Kosten, Reihenfolge, Fortschritt, Kontext und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` und `MonetizationChanged` aktualisieren die offenen Anzeigen. Das Öffnen verwendet den zentralen `MenuInputClient`-Snapshot mit Classic/Custom, freiem Cursor und suspendierter Turret-Korrektur. **E**, **Esc**, Gamepad **B** oder der X-Button schließen das Menü und stellen den Snapshot wieder her.
+Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Marktplatz-Menü mit den Tabs **TURRET**, **PET-SOCKEL** und **RECYCLE** und lädt Coins, Kanonen-Level, Fortschritt, `unlockedSlots` und `availableSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; alle Sockel 2–10 verwenden `UnlockSlot` mit den konfigurierten Coins-, Layer-, Hatch-, Quest-, Gruppen- und Rebirth-Alternativen. Beide Kaufpfade prüfen die Marktplatznähe serverseitig erneut. Der separate **SHOP**-Button lädt den Katalog über `RequestMonetizationCatalog`; Store-Prompts und Ownership bleiben in den unten definierten Monetarisierungs-Remotes gekapselt. Level, Kosten, Reihenfolge, Fortschritt, Kontext und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` und `MonetizationChanged` aktualisieren die offenen Anzeigen. Das Öffnen verwendet den zentralen `MenuInputClient`-Snapshot mit Classic/Custom, freiem Cursor und suspendierter Turret-Korrektur. **E**, **Esc**, Gamepad **B** oder der X-Button schließen das Menü und stellen den Snapshot wieder her.
 
 ### `FusionStationOpened` — RemoteEvent
 
@@ -553,7 +573,11 @@ Jeder eigene `Slot_01` bis `Slot_10` besitzt einen `PetSlotPrompt` an seiner sic
         },
     },
     totalHatches = number,
+    totalLayerBreaks = number,
+    totalQuestClaims = number,
     rebirths = number,
+    groupConfigured = boolean,
+    groupMember = boolean,
 }
 ```
 
@@ -591,6 +615,7 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
     index = {
         ok = true,
         petId = string,
+        duplicate = boolean?,
         newCollectionEntry = boolean,
         newProgressEntry = boolean,
         hatchCount = number,
@@ -699,13 +724,13 @@ Details zu Effekten, Cache-/Cooldown-Werten, Kontextangeboten und offenen Trial-
 
 `ReceiptHandler` nutzt ausschließlich `MarketplaceService.ProcessReceipt`. `receiptId` wird zusammen mit der Mutation in `processedReceipts` persisted. Bei unbekannter `productId`, fehlendem Spieler oder bereits verarbeitetem Receipt wird keine doppelte Belohnung vergeben. Die Product-ID wird ausschließlich über `MonetizationConfig.getProductByStoreId` aufgelöst; IDs 0 sind nicht auflösbar. Vor der Mutation werden Receipt, Spieler, Product und bei Instant Core-Crack der aktive Tier-Warning-Kontext geprüft. Save-Fehler rollen Receipt-Markierung und erfasste Produktfelder zurück und liefern `NotProcessedYet`/`SaveFailed`; bereits persistierte Receipts liefern `PurchaseGranted`/`AlreadyProcessed` ohne erneuten Grant. Receipt-IDs werden nicht protokolliert.
 
-## DataStore v5
+## DataStore v6
 
 Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConfig.DataStore`.
 
 ```lua
 {
-    version = 5,
+    version = 6,
     coins = number,
     shards = number,
     gems = number,
@@ -744,6 +769,8 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
     autoRefill = boolean,
     pity = number,
     totalHatches = number,
+    totalLayerBreaks = number,
+    totalQuestClaims = number,
     highestEggTier = number,
     rebirths = number,
     tierShield = number,
@@ -762,6 +789,18 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
         },
         progress = { [petId] = true },
         claimed = { [milestoneId] = true },
+        roundHatches = number,
+        processedRewards = { [rewardUid] = true },
+        history = {
+            [rebirthNumber] = {
+                rebirth = number,
+                completedAt = number,
+                roundHatches = number,
+                discovered = { [petId] = { firstAcquiredAt = number, hatchCount = number } },
+                progress = { [petId] = true },
+                claimed = { [milestoneId] = true },
+            },
+        },
     },
     quests = {
         version = 1,
@@ -788,17 +827,21 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar, `petIndex`, die Monetarisierungsfelder, `quests`, `traitItems` und `rarityShards` verwenden das aktuelle Schema v5. Fehlende Felder werden beim Laden additiv ergänzt; der In-Memory-Fallback durchläuft mit `migrateData(nil)` dieselbe Migration. Beim ersten Anlegen der Normal-Questgruppe werden vorhandene `totalHatches`, `petIndex.discovered` und `rebirths` als Startfortschritt übernommen. Historische Layer- und Fusionswerte sind nicht rekonstruierbar und starten bei null. Daily und Weekly starten ohne rückwirkende Periode bei null und resetten ihre `progress`-/`claimed`-Tabellen beim UTC-Periodenwechsel. DPS, Projektilschaden, Angriffsintervall, Pass-Effekte, Rebirth-Multiplikatoren und Questfortschritte werden aus Shared-Config-/Math-Modulen und autoritativen Mutationen abgeleitet, niemals vom Client persistent vorgegeben. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Trait-Item-, Rarity-Upgrade-, Recycling-, Rebirth-, Hatch-Index-, Quest-/Index-Claim- und Receipt-Änderungen verwenden denselben Save-Prozess. Ein Rebirth verändert nur die freigegebenen Felder; `quests` bleibt einschließlich normaler Claims und noch gültiger Daily-/Weekly-Perioden erhalten. Pets und `traitItems` werden geleert, während Gems, allgemeine Shards und `rarityShards` erhalten bleiben. `starterPackClaimed`, `starterLuckUntil`, `monetization`, `tierShield`, `pityCharm`, `serverLuckUntil` und `processedReceipts` bleiben ebenfalls erhalten. Beim Laden normalisieren `EggTiers.migratePetVariants`, `PetCombatMath.normalizeEquipment`, `PetItemMath.ensureData`, `PetIndexMath.ensureData` und `QuestMath.ensureData` ihre jeweiligen Subtabellen, ohne Inventar-Pets zu löschen. `ensureData` ergänzt die sechs Rarity-Shards mit null, normalisiert Item-/Shard-Anzahlen auf nichtnegative ganze Zahlen und verwirft unbekannte Trait-Item-IDs. Die Variantenmigration läuft nach dem Einfügen Offline-Rewards erneut und erfasst deshalb auch alte Pending-Rewards.
+Das Inventar, `petIndex`, die Monetarisierungsfelder, `quests`, `traitItems` und `rarityShards` verwenden das aktuelle Schema v6. Fehlende Felder werden beim Laden additiv ergänzt; der In-Memory-Fallback durchläuft mit `migrateData(nil)` dieselbe Migration. `PetCombatMath.migrateSlotProgress` übernimmt beim Upgrade von v5 rekonstruierbare Normal-Layerwerte und vorhandene gültige Quest-Claims in `totalLayerBreaks` und `totalQuestClaims`; nicht rekonstruierbare ältere Werte starten bei null. Daily und Weekly resetten weiterhin nur ihre eigenen `progress`-/`claimed`-Tabellen beim UTC-Periodenwechsel, nicht den lebenslangen Quest-Claim-Zähler. DPS, Projektilschaden, Angriffsintervall, Pass-Effekte, Rebirth-Multiplikatoren und Questfortschritte werden aus Shared-Config-/Math-Modulen und autoritativen Mutationen abgeleitet, niemals vom Client persistent vorgegeben.
+
+Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Trait-Item-, Rarity-Upgrade-, Recycling-, Rebirth-, Hatch-Index-, Quest-/Index-Claim- und Receipt-Änderungen verwenden denselben Save-Prozess. Ein Rebirth archiviert zuerst die aktuelle Index-Runde und verändert danach nur die freigegebenen Felder; `quests`, `totalLayerBreaks`, `totalQuestClaims`, `petIndex.discovered` und `petIndex.history` bleiben erhalten. Pets, `traitItems`, `petIndex.progress`, `petIndex.claimed` und `roundHatches` werden geleert, während Gems, allgemeine Shards und `rarityShards` erhalten bleiben. `starterPackClaimed`, `starterLuckUntil`, `monetization`, `tierShield`, `pityCharm`, `serverLuckUntil` und `processedReceipts` bleiben ebenfalls erhalten. Beim Laden normalisieren `EggTiers.migratePetVariants`, `PetCombatMath.normalizeEquipment`, `PetItemMath.ensureData`, `PetIndexMath.ensureData` und `QuestMath.ensureData` ihre jeweiligen Subtabellen, ohne Inventar-Pets oder gültige Archive zu löschen. Die Variantenmigration läuft nach dem Einfügen Offline-Rewards erneut und erfasst deshalb auch alte Pending-Rewards.
+
+`HatchRewardMath.enqueue` dedupliziert Pending-Rewards anhand der Server-UID beziehungsweise stabiler Legacy-Identität. Die Verarbeitung entfernt einen Reward erst nach Erfolg; `petIndex.processedRewards` verhindert bei einem Abbruch doppelte Index-, Hatch- und Quest-Zählungen. `HatchRewardMath.acknowledge` entfernt Pending-Eintrag und Verarbeitungsmarker gemeinsam. Offline verarbeitete Rewards erhalten `skipReveal = true`. Ein Fehler wird protokolliert und lässt den Reward für einen späteren Rejoin in der Warteschlange.
 
 Beim Laden migriert `EggTiers.migrateSaveData` idempotent `CommonEgg → BasicEgg`, `RareEgg → WaterEgg`, `EpicEgg → IceEgg`, `LegendaryEgg → FireEgg` und `MythicEgg → MagmaEgg`. Alte und neue Bestände werden addiert, `submittedEggId` folgt demselben Mapping und unbekannte Werte fallen auf `BasicEgg` zurück. Die stabilen IDs zeigen Commun/Rare/Glace/Epique/Lave/Legendaire/Mythique/Galaxie an; die Egg-Migration selbst benötigt keine weitere ID-Änderung.
 
 Neue Hatches verwenden 42 Animal-`petId`-Werte aus disjunkten, größenbasierten Egg-Pools und starten mit `variant = "Base"`. Die elf alten Pup-IDs bleiben als `Legacy = true` gültig, droppen aber nicht mehr. `rarity`, `tier` und `variant` bleiben die persistenten Pet-Klassifikationen: Rarity steuert weiterhin Drop/Stats, die Optik folgt ausschließlich `variant`. DataStore v4 migriert Normal/Shiny/Void zu Base/Gold/Diamond in Inventar und Pending-Rewards; Rainbow ist neu. Snail cappt bei Diamond, fehlende Hamster-/Crab-Stufen sind prozedural ergänzt. Details stehen in `docs/egg_tiers_v1.md`, `docs/animal_catalog_v1.md` und `docs/animal_variants_v1.md`.
 
-`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v5. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
+`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v6. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 
 ## Fail-Safe und Rejoin
 
 - Studio nutzt defaultmäßig In-Memory-Daten; ein DataStore-Fehler darf den Slice nicht stoppen.
-- Offene Hatch-Rewards werden in `pendingRewards` gepuffert und beim nächsten Join über denselben `grantReward`-Pfad einschließlich Pet-Index genau einmal angewendet; solange sie offen sind, wird ein Rebirth mit `RewardsPending` abgelehnt.
+- Offene Hatch-Rewards werden in `pendingRewards` gepuffert und beim nächsten Join über denselben `grantReward`-Pfad einschließlich Pet-Index angewendet. Erst die erfolgreiche Verarbeitung entfernt sie; UID-Marker verhindern doppelte Zählungen nach einem Abbruch. Solange sie offen sind, wird ein Rebirth mit `RewardsPending` abgelehnt.
 - Autosave, `PlayerRemoving` und `BindToClose` verwenden denselben Speichervorgang.
 - Vor produktivem Launch sind DataStore-Retry, Lock-Timeout und Receipt-Idempotenz mit echten Services zu testen.

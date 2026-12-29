@@ -1,6 +1,6 @@
 # Rebirth v1 — owner-freigegebener Slice-Stand
 
-Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v5**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere Daten werden additiv migriert.
+Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v6**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere Daten werden additiv migriert.
 
 ## Voraussetzung und Kosten
 
@@ -30,18 +30,18 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Eier: genau `3 Commun Eggs` (`BasicEgg`) aus `GameConfig.StartingEggs`; andere Ei-Bestände werden entfernt.
 - `submittedEggId = GameConfig.StarterEggId`.
 - `autoRefill = true`.
-- Pet-Index: `petIndex.progress` und `petIndex.claimed` werden geleert, damit Meilensteine und Beispiel-Belohnungen erneut erspielt werden können.
+- Pet-Index: Vor dem Reset archiviert `PetIndexMath.archiveRebirth` die abgeschlossene Runde in `petIndex.history`. Danach werden `petIndex.progress`, `petIndex.claimed` und `roundHatches` geleert, damit Meilensteine und Beispiel-Belohnungen erneut erspielt werden können. Ein Archive-Fehler verhindert mit `ArchiveFailed` den gesamten Reset.
 
 ## Bewusst erhalten
 
 - Bereits freigeschaltete Pet-Sockel über `slots.unlocked`.
 - Shards und Gems einschließlich aller sechs `rarityShards`-Bestände.
-- `totalHatches` und `highestEggTier`.
+- `totalHatches`, `totalLayerBreaks`, `totalQuestClaims` und `highestEggTier`.
 - Pity und Consumables.
 - `serverLuckUntil`, `starterPackClaimed` und `starterLuckUntil`.
 - `monetization.passes` und `monetization.passStoreIds` sowie `tierShield` und `pityCharm`.
 - `processedReceipts`.
-- Die persistente Pet-Index-Sammlung `petIndex.discovered` einschließlich `firstAcquiredAt` und `hatchCount`.
+- Die persistente Pet-Index-Sammlung `petIndex.discovered` einschließlich `firstAcquiredAt` und `hatchCount` sowie alle archivierten `petIndex.history`-Runden.
 - `quests` einschließlich normaler Fortschritte/Claims und noch gültiger Daily-/Weekly-Perioden; der erfolgreiche Rebirth wird anschließend als Questfortschritt gezählt.
 
 Details zur wiederholbaren Index-Progression stehen in `docs/pet_index_v1.md`.
@@ -66,15 +66,15 @@ Der Bonus wird multiplikativ mit den vorhandenen Trait- und verifizierten Moneta
 - `RebirthService` prüft Payload und Stationsnähe, sperrt doppelte Requests pro UserId mit einer In-Flight-Sperre und wertet sämtliche Voraussetzungen **erneut innerhalb von `DataManager.updatePlayer`** aus, bevor `RebirthMath.applyRebirth` mutiert.
 - Nach Erfolg werden Pool-Eintrag, eigene Pet-Visuals, Inventar und State aktualisiert und der vorhandene DataManager-Save-Prozess gestartet.
 
-Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired`, `NotEnoughCoins`, `TooFar` und `RebirthInFlight`.
+Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `ArchiveFailed`, `Unavailable`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired`, `NotEnoughCoins`, `TooFar` und `RebirthInFlight`.
 
 ## Slot-Freischaltungen
 
-- Slots **4–6** akzeptieren jetzt eine echte Alternative: ihr bisheriger Hatch-Meilenstein **10 / 35 / 75** **oder Rebirth 1**.
-- Slots **7/8** bleiben bei Rebirth 2, Slots **9/10** bei Rebirth 4/6.
-- Für den Gratisweg darf weiterhin nur `unlocked + 1` freigeschaltet werden. Der Marktplatz zeigt alle Sockel 2–10 und dieselbe serverseitig verwendete Bedingung.
-- Ein verifizierter TeamSlots-Pass ergänzt 9/10 in `availableSlots`, ohne `slots.unlocked` oder die Rebirth-Anforderungen des Gratiswegs zu verändern.
-- Alternative Layer-Break-, Gruppen- und Quest-Wege bleiben offen; der Pass-Weg ist in `docs/monetization_v1.md` dokumentiert.
+- Slots **2/3** akzeptieren 250/750 Coins **oder 1/3 Layer-Breaks**; Slots **4–6** ihre Hatch-Meilensteine **10/35/75 oder Rebirth 1**.
+- Slot **7** akzeptiert Rebirth 2, **1 Quest-Claim oder eine serverseitig verifizierte Gruppe**; Slot **8** Rebirth 2, **3 Quest-Claims oder Gruppe**. Slots **9/10** bleiben bei Rebirth 4/6.
+- `totalLayerBreaks` und `totalQuestClaims` sind lebenslang und bleiben bei Rebirth erhalten. Eine erfüllte Gratisalternative ersetzt die Coin-Zahlung.
+- Für den Gratisweg darf nur `unlocked + 1` freigeschaltet werden. `UnlockSlot` prüft Marktplatznähe, Reihenfolge und alle Alternativen erneut in der Servermutation. `GroupId = 0` deaktiviert bis zur Owner-Konfiguration nur die Gruppenalternative.
+- Ein verifizierter TeamSlots-Pass ergänzt 9/10 in `availableSlots`, ohne `slots.unlocked` zu verändern; der Pass-Weg ist in `docs/monetization_v1.md` dokumentiert.
 
 ## Station und Bestätigungsfenster
 
@@ -86,6 +86,6 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebir
 
 ## Verifikation und offener Playtest
 
-`tests/RebirthMath.spec.lua` deckt Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen und ungültige Daten ab. Ein zusätzlicher Slot-Test sichert beide Freischaltwege für Slots 4–6; der Reset-Test bestätigt außerdem erhaltene Questdaten. Statische Prüfungen kontrollieren Server-Verdrahtung, Bonus-Ausnahmen, Zyklus-Schutz, Station, UI und Layout.
+`tests/RebirthMath.spec.lua` enthält acht Tests für Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen, ungültige Daten und Archive-Fehler. `tests/PetIndexMath.spec.lua` prüft idempotente, unveränderliche Archive; `tests/PetCombatMath.spec.lua` alle Slot-Alternativen. Der aktuelle Gesamtstand mit 239 Tests und die externen Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 Offen bleiben der echte Roblox-Studio-Test für Prompt, Zwei-Klick-Bestätigung, Maus/Kamera/WASD, Gamepad/Touch, den kurzen Zwischenzyklus, Sichtbarkeit der Reset-Folgen und Persistenz nach Rejoin sowie ein echter DataStore-/Co-op-Test.

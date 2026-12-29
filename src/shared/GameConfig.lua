@@ -1,5 +1,5 @@
 local GameConfig = {
-  Version = 5,
+  Version = 6,
   MaxPlayers = 8,
   World = {
     MainPlatformRadius = 180,
@@ -19,6 +19,7 @@ local GameConfig = {
     ArmorCrackDuration = 4,
     WeakspotMarkDuration = 3,
     WeakspotTeamCritBonus = 0.15,
+    RotationSpeed = 0.08,
     HatchCelebrationDuration = 3,
     AimTolerance = 10,
     WeakspotRadius = 5,
@@ -169,6 +170,45 @@ local GameConfig = {
   Slots = {
     MaxSlots = 10,
     PassSlots = { 9, 10 },
+    GroupId = 0,
+    UnlockRequirements = {
+      [2] = {
+        { Type = "Coins", Value = 250 },
+        { Type = "LayerBreaks", Value = 1 },
+      },
+      [3] = {
+        { Type = "Coins", Value = 750 },
+        { Type = "LayerBreaks", Value = 3 },
+      },
+      [4] = {
+        { Type = "Hatches", Value = 10 },
+        { Type = "Rebirths", Value = 1 },
+      },
+      [5] = {
+        { Type = "Hatches", Value = 35 },
+        { Type = "Rebirths", Value = 1 },
+      },
+      [6] = {
+        { Type = "Hatches", Value = 75 },
+        { Type = "Rebirths", Value = 1 },
+      },
+      [7] = {
+        { Type = "Rebirths", Value = 2 },
+        { Type = "QuestClaims", Value = 1 },
+        { Type = "Group" },
+      },
+      [8] = {
+        { Type = "Rebirths", Value = 2 },
+        { Type = "QuestClaims", Value = 3 },
+        { Type = "Group" },
+      },
+      [9] = {
+        { Type = "Rebirths", Value = 4 },
+      },
+      [10] = {
+        { Type = "Rebirths", Value = 6 },
+      },
+    },
     VisualScale = 2.75,
     PetVisualScale = 0.85 * 2.75,
     SocketPetVisualScale = 0.18 * 2.75,

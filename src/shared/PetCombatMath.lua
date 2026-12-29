@@ -58,6 +58,96 @@ function PetCombatMath.getAvailableSlots(data, maxSlots, passSlots)
   return available
 end
 
+local function normalizeProgressCount(value)
+  local number = tonumber(value)
+  if not number or number ~= number or number == math.huge or number == -math.huge then
+    return 0
+  end
+  return math.max(0, math.floor(number))
+end
+
+local function getUnlockRequirements(slotIndex, config)
+  if type(config) ~= "table" or type(config.Slots) ~= "table" then
+    return nil
+  end
+  local requirements = config.Slots.UnlockRequirements and config.Slots.UnlockRequirements[slotIndex]
+  if type(requirements) == "table" then
+    return requirements
+  end
+  local fallback = {}
+  local cost = config.Slots.UnlockCosts and config.Slots.UnlockCosts[slotIndex]
+  local hatches = config.Slots.HatchMilestones and config.Slots.HatchMilestones[slotIndex]
+  local rebirths = config.Slots.RebirthRequirements and config.Slots.RebirthRequirements[slotIndex]
+  if cost then
+    table.insert(fallback, { Type = "Coins", Value = cost })
+  end
+  if hatches then
+    table.insert(fallback, { Type = "Hatches", Value = hatches })
+  end
+  if rebirths then
+    table.insert(fallback, { Type = "Rebirths", Value = rebirths })
+  end
+  return fallback
+end
+
+local function getRequirementText(requirement, config)
+  local value = normalizeProgressCount(requirement.Value)
+  if requirement.Type == "Coins" then
+    return string.format("%d Coins", value)
+  elseif requirement.Type == "LayerBreaks" then
+    return if value == 1 then "1 Layer-Break" else string.format("%d Layer-Breaks", value)
+  elseif requirement.Type == "Hatches" then
+    return string.format("%d Hatches", value)
+  elseif requirement.Type == "Rebirths" then
+    return string.format("Rebirth %d", value)
+  elseif requirement.Type == "QuestClaims" then
+    return if value == 1 then "1 Quest-Claim" else string.format("%d Quest-Claims", value)
+  elseif requirement.Type == "Group" then
+    local groupId = tonumber(config.Slots.GroupId) or 0
+    return if groupId > 0 then "Gruppe beitreten" else "Gruppe (ID fehlt)"
+  end
+  return "Unbekannter Fortschritt"
+end
+
+local function getRequirementCurrent(requirement, data, context, config)
+  if requirement.Type == "Coins" then
+    return normalizeProgressCount(data.coins)
+  elseif requirement.Type == "LayerBreaks" then
+    return normalizeProgressCount(data.totalLayerBreaks)
+  elseif requirement.Type == "Hatches" then
+    return normalizeProgressCount(data.totalHatches)
+  elseif requirement.Type == "Rebirths" then
+    return normalizeProgressCount(data.rebirths)
+  elseif requirement.Type == "QuestClaims" then
+    return normalizeProgressCount(data.totalQuestClaims)
+  elseif requirement.Type == "Group" then
+    local configured = context.groupConfigured
+    if configured == nil then
+      configured = (tonumber(config.Slots.GroupId) or 0) > 0
+    end
+    return if configured and context.groupMember == true then 1 else 0
+  end
+  return 0
+end
+
+local function evaluateRequirement(requirement, data, context, config)
+  local required = if requirement.Type == "Group" then 1 else normalizeProgressCount(requirement.Value)
+  local current = getRequirementCurrent(requirement, data, context, config)
+  local known = requirement.Type == "Coins"
+    or requirement.Type == "LayerBreaks"
+    or requirement.Type == "Hatches"
+    or requirement.Type == "Rebirths"
+    or requirement.Type == "QuestClaims"
+    or requirement.Type == "Group"
+  return {
+    type = requirement.Type,
+    current = current,
+    required = required,
+    met = known and required > 0 and current >= required,
+    text = getRequirementText(requirement, config),
+  }
+end
+
 function PetCombatMath.getSlotUnlockText(slotIndex, config)
   local index = PetCombatMath.normalizeSlotIndex(slotIndex, config.Slots.MaxSlots)
   if not index then
@@ -66,64 +156,151 @@ function PetCombatMath.getSlotUnlockText(slotIndex, config)
   if index == 1 then
     return "Erster Hatch"
   end
-  local cost = config.Slots.UnlockCosts[index]
-  if cost then
-    return string.format("%d Coins", cost)
+  local requirements = getUnlockRequirements(index, config)
+  if not requirements or #requirements == 0 then
+    return "Fortschritt erforderlich"
   end
-  local milestone = config.Slots.HatchMilestones[index]
-  local rebirth = config.Slots.RebirthRequirements[index]
-  if milestone and rebirth then
-    return string.format("%d Hatches oder Rebirth %d", milestone, rebirth)
-  elseif milestone then
-    return string.format("%d Hatches insgesamt", milestone)
-  elseif rebirth then
-    return string.format("Rebirth %d", rebirth)
+  local labels = {}
+  for _, requirement in ipairs(requirements) do
+    table.insert(labels, getRequirementText(requirement, config))
   end
-  return "Fortschritt erforderlich"
+  return table.concat(labels, " oder ")
 end
 
-function PetCombatMath.evaluateSlotUnlock(data, slotIndex, config)
+function PetCombatMath.getSlotProgressText(evaluation)
+  if type(evaluation) ~= "table" or type(evaluation.requirements) ~= "table" then
+    return "Fortschritt erforderlich"
+  end
+  local parts = {}
+  for _, requirement in ipairs(evaluation.requirements) do
+    if requirement.met then
+      table.insert(parts, "ERFÜLLT · " .. requirement.text)
+    else
+      table.insert(parts, string.format("%s: %d/%d", requirement.text, requirement.current, requirement.required))
+    end
+  end
+  return if #parts > 0 then table.concat(parts, " · ") else "Fortschritt erforderlich"
+end
+
+function PetCombatMath.evaluateSlotUnlock(data, slotIndex, config, context)
   local index = PetCombatMath.normalizeSlotIndex(slotIndex, config.Slots.MaxSlots)
   if not index or type(data) ~= "table" or type(data.slots) ~= "table" then
     return { ok = false, reason = "InvalidSlot" }
   end
-  local unlocked = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, config.Slots.MaxSlots)
+  context = if type(context) == "table" then context else data
+  local unlocked = math.clamp(normalizeProgressCount(data.slots.unlocked), 0, config.Slots.MaxSlots)
   if index ~= unlocked + 1 then
     return { ok = false, reason = "InvalidSlot" }
   end
-  local cost = config.Slots.UnlockCosts[index]
-  local milestone = config.Slots.HatchMilestones[index]
-  local rebirthRequirement = config.Slots.RebirthRequirements[index]
+  local requirements = getUnlockRequirements(index, config)
+  if not requirements or #requirements == 0 then
+    return { ok = false, reason = "ProgressionRequired", requirements = {} }
+  end
+  local statuses = {}
+  local selected = nil
+  local coinCost = nil
+  local rebirthRequired = nil
+  local hasHatches = false
+  for _, requirement in ipairs(requirements) do
+    local status = evaluateRequirement(requirement, data, context, config)
+    table.insert(statuses, status)
+    if status.type == "Coins" then
+      coinCost = status.required
+    elseif status.type == "Rebirths" then
+      rebirthRequired = status.required
+    elseif status.type == "Hatches" then
+      hasHatches = true
+    end
+    if status.met and (not selected or (selected.type == "Coins" and status.type ~= "Coins")) then
+      selected = status
+    end
+  end
   local passUnlocked = PetCombatMath.isSlotUnlocked(data, index, config.Slots.MaxSlots, config.Slots.PassSlots)
     and index > unlocked
-  if cost and not passUnlocked and (tonumber(data.coins) or 0) < cost then
-    return { ok = false, reason = "NotEnoughCoins", cost = cost }
-  end
-  local milestoneMet = not milestone or (tonumber(data.totalHatches) or 0) >= milestone
-  local rebirthMet = not rebirthRequirement or (tonumber(data.rebirths) or 0) >= rebirthRequirement
-  if milestone and rebirthRequirement then
-    if not milestoneMet and not rebirthMet then
-      return {
-        ok = false,
-        reason = "MilestoneRequired",
-        required = milestone,
-        rebirthRequired = rebirthRequirement,
-      }
+  if not selected then
+    local reason = "ProgressionRequired"
+    if #statuses == 1 and statuses[1].type == "Coins" then
+      reason = "NotEnoughCoins"
+    elseif hasHatches then
+      reason = "MilestoneRequired"
+    elseif #statuses == 1 and statuses[1].type == "Rebirths" then
+      reason = "RebirthRequired"
     end
-  elseif not milestoneMet then
-    return { ok = false, reason = "MilestoneRequired", required = milestone }
-  elseif not rebirthMet then
-    return { ok = false, reason = "RebirthRequired", required = rebirthRequirement }
-  end
-  if not cost and not milestone and not rebirthRequirement then
-    return { ok = false, reason = "ProgressionRequired" }
+    return {
+      ok = false,
+      reason = reason,
+      cost = coinCost,
+      required = statuses[1].required,
+      rebirthRequired = rebirthRequired,
+      requirements = statuses,
+    }
   end
   return {
     ok = true,
     slotIndex = index,
-    cost = if passUnlocked then 0 else cost or 0,
+    cost = if selected.type == "Coins" and not passUnlocked then selected.required else 0,
     passUnlocked = passUnlocked,
+    requirementType = selected.type,
+    requirements = statuses,
   }
+end
+
+function PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, config)
+  if type(inventory) ~= "table" then
+    return { ok = false, reason = "InvalidSlot", requirements = {} }
+  end
+  local unlocked = normalizeProgressCount(inventory.unlockedSlots)
+  local index = tonumber(slotIndex)
+  local availableSlots = if type(inventory.availableSlots) == "table" then inventory.availableSlots else {}
+  local passAvailable = false
+  for _, availableSlot in ipairs(availableSlots) do
+    if index and tonumber(availableSlot) == index and index > unlocked then
+      passAvailable = true
+      break
+    end
+  end
+  return PetCombatMath.evaluateSlotUnlock({
+    coins = inventory.coins,
+    totalHatches = inventory.totalHatches,
+    totalLayerBreaks = inventory.totalLayerBreaks,
+    totalQuestClaims = inventory.totalQuestClaims,
+    rebirths = inventory.rebirths,
+    groupConfigured = inventory.groupConfigured,
+    groupMember = inventory.groupMember,
+    slots = { unlocked = inventory.unlockedSlots },
+    monetization = { passes = { TeamSlots = passAvailable } },
+  }, slotIndex, config)
+end
+
+function PetCombatMath.migrateSlotProgress(data, questConfig)
+  if type(data) ~= "table" then
+    return data
+  end
+  local layerValue = tonumber(data.totalLayerBreaks)
+  if not layerValue or layerValue < 0 or layerValue ~= layerValue or layerValue == math.huge then
+    layerValue = 0
+    if type(data.quests) == "table" and type(data.quests.Normal) == "table" then
+      local progress = data.quests.Normal.progress
+      if type(progress) == "table" then
+        layerValue = tonumber(progress.layer) or 0
+      end
+    end
+  end
+  data.totalLayerBreaks = normalizeProgressCount(layerValue)
+  local questValue = tonumber(data.totalQuestClaims)
+  if not questValue or questValue < 0 or questValue ~= questValue or questValue == math.huge then
+    questValue = 0
+    if type(data.quests) == "table" and type(questConfig) == "table" then
+      for _, quest in ipairs(questConfig.Quests or {}) do
+        local group = data.quests[quest.Group]
+        if type(group) == "table" and type(group.claimed) == "table" and group.claimed[quest.Id] == true then
+          questValue += 1
+        end
+      end
+    end
+  end
+  data.totalQuestClaims = normalizeProgressCount(questValue)
+  return data
 end
 
 function PetCombatMath.isPetEquipped(data, slotIndex, petUid, maxSlots)

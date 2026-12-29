@@ -30,6 +30,7 @@ local reasonMessages = {
   InvalidData = "Spielerdaten sind derzeit nicht verfügbar.",
   InvalidPayload = "Ungültige Anfrage.",
   Unavailable = "Rebirth ist derzeit nicht verfügbar.",
+  ArchiveFailed = "Der Index-Verlauf konnte nicht archiviert werden; es wurde nichts zurückgesetzt.",
   MaxRebirth = "Das maximale Rebirth-Level ist erreicht.",
   CycleActive = "Rebirth ist nur zwischen zwei Ei-Zyklen möglich.",
   RewardsPending = "Zuerst müssen alle offenen Hatch-Belohnungen abgeholt werden.",

@@ -310,6 +310,14 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
     assertFalse(invalidOk)
   end
 
+  function tests.snapshotSchemasAcceptTheirDeclaredPayloadShape()
+    for name, schema in pairs(RemoteSchemas.Snapshots) do
+      local payload = makeValid(schema)
+      local ok, errs = SchemaValidate.validate(schema, payload, vectorAdapters)
+      assertTrue(ok, name .. ": " .. table.concat(errs, "; "))
+    end
+  end
+
   function tests.wiringManifestMatchesBothDirections()
     assertSet(
       WiringManifest.Incoming,

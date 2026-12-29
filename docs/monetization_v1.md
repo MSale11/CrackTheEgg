@@ -74,7 +74,7 @@ Die Mutation und `processedReceipts` werden gemeinsam gespeichert. Bei einem Sav
 
 - `slots.unlocked` bleibt der gratis erspielbare Fortschrittswert und wird nicht künstlich auf 10 gesetzt.
 - Inventar, 3D-Visuals, Equip/Unequip, Auto-Equip, Pet-Feuer, Trait-Zählung, Greed, Shatter und Boss-Pet-Skalierung verwenden dieselbe `availableSlots`-Logik.
-- Die normalen Hatch-/Rebirth-Anforderungen für den Fortschrittsweg bleiben bestehen. Ein bereits durch den Pass verfügbarer nächster Slot wird nicht noch einmal mit Coins belastet.
+- Die normalen Coins-, Layer-, Hatch-, Quest-, Gruppen- und Rebirth-Alternativen für den Fortschrittsweg bleiben bestehen. Ein bereits durch den Pass verfügbarer nächster Slot wird nicht noch einmal mit Coins belastet; `UnlockSlot` und `UpgradeCannon` prüfen zusätzlich Marktplatznähe und alle Werte in der Servermutation.
 - State- und Inventory-Snapshots enthalten `availableSlots`; der Client darf keine eigene Ownership-Entscheidung treffen.
 
 ### Auto-Hatch
