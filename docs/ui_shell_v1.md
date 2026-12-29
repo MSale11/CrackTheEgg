@@ -56,7 +56,7 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 - `QuestClient` registriert `Quests` genau einmal über `MenuInputClient`; `HudShellClient` öffnet nur noch über diese Modulgrenze das Fenster.
 - `GameHudClient` requirt das optionale `PetIndexClient` nicht direkt. `init.client.lua` registriert den Index-Callback erst nach erfolgreicher `InitGuard`-Initialisierung.
 - Taste 1 ist frei; Hotkeys 2–5, D-pad-Weltaktionen, Kamera-/Maus-Snapshots, Turret-Sperren und Gamepad-Fokuslogik bleiben bestehen.
-- Deaktivierte Items und historische Index-Tabs besitzen keine Serveraufrufe. Echte Quests verwenden dagegen eigene validierte Remotes und das DataStore-Schema v3.
+- Deaktivierte Items und historische Index-Tabs besitzen keine Serveraufrufe. Echte Quests verwenden dagegen eigene validierte Remotes und das DataStore-Schema v4.
 
 ## Bewusst offen
 

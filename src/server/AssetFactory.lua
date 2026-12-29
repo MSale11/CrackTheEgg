@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EggTiers = require(Shared.EggTiers)
+local AnimalVariants = require(Shared.AnimalVariants)
 
 local AssetFactory = {}
 local meshPartCache = {}
@@ -435,16 +436,99 @@ local petStyles = {
 	VoidPup = { Body = C.Navy, Accent = C.Purple, Kind = "Void" },
 }
 
-local function createImportedPet(model, definition, rarity, scale)
-	local variant = EggTiers.getModelVariant(definition, rarity)
-	local prefix = if variant == "Base" and definition.BaseColorMap then "Base" else "Special"
-	local color = EggTiers.ModelVariantColors[variant] or { 1, 1, 1 }
-	local mesh = meshPartFromAsset(definition.MeshId)
+local function colorFromArray(value)
+	value = value or { 1, 1, 1 }
+	return Color3.new(value[1], value[2], value[3])
+end
+
+local function scaleImportedPet(model, mesh, definition, scale)
+	model.PrimaryPart = mesh
+	model:SetAttribute("NativeSize", mesh.Size)
+	local nativeMaximum = math.max(mesh.Size.X, mesh.Size.Y, mesh.Size.Z)
+	local targetMaximum = 1.6 + (definition.MinTier - 1) * 0.18
+	model:ScaleTo(scale * targetMaximum / nativeMaximum)
+	return model
+end
+
+local function applyProceduralAppearance(petId, model, variantDefinition, variant)
+	local tint = colorFromArray(variantDefinition.Tint)
+	local mesh = model:FindFirstChild("AnimalMesh", true)
+	local appearance = surfaceAppearanceFromAsset(petId .. ":" .. variant .. ":Procedural", {
+		ColorMap = Content.fromUri(variantDefinition.ColorMap),
+		RoughnessMap = Content.fromUri(variantDefinition.RoughnessMap),
+		TexturePack = Content.fromUri(variantDefinition.TexturePack),
+	})
+	if mesh and appearance then
+		local previous = mesh:FindFirstChildOfClass("SurfaceAppearance")
+		if previous then
+			previous:Destroy()
+		end
+		appearance.Color = tint
+		appearance.Parent = mesh
+	elseif mesh then
+		local existing = mesh:FindFirstChildOfClass("SurfaceAppearance")
+		if existing then
+			existing.Color = tint
+		end
+	end
+	local particleColor = ColorSequence.new(tint)
+	if variant == "Rainbow" then
+		particleColor = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)),
+			ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 210, 70)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)),
+			ColorSequenceKeypoint.new(0.75, Color3.fromRGB(70, 190, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(210, 100, 255)),
+		})
+	end
+	for _, descendant in ipairs(model:GetDescendants()) do
+		if descendant:IsA("ParticleEmitter") then
+			descendant.Color = particleColor
+		elseif descendant:IsA("PointLight") then
+			descendant.Color = tint
+		end
+	end
+end
+
+local function createTemplatePet(petId, definition, variant, variantDefinition, scale)
+	local templateVariant = AnimalVariants.getTemplateVariant(petId, variant)
+	local packs = ReplicatedStorage:FindFirstChild("AssetPacks")
+	local templates = packs and packs:FindFirstChild("AnimalTemplates")
+	local folder = templates and templateVariant and templates:FindFirstChild(templateVariant .. "Animals")
+	local template = folder and folder:FindFirstChild(petId)
+	if not template then
+		return nil
+	end
+	local model = template:Clone()
+	model.Name = petId
+	local mesh = model:FindFirstChild("AnimalMesh", true)
+	if not mesh then
+		model:Destroy()
+		return nil
+	end
+	model.PrimaryPart = mesh
+	model:PivotTo(CFrame.new())
+	mesh.Size = Vector3.new(variantDefinition.Size[1], variantDefinition.Size[2], variantDefinition.Size[3])
+	if variantDefinition.Procedural then
+		applyProceduralAppearance(petId, model, variantDefinition, variant)
+	end
+	model:SetAttribute("AssetStatus", if variantDefinition.Procedural then "ProceduralVariant" else "ImportedTemplate")
+	model:SetAttribute("ModelVariant", variant)
+	model:SetAttribute("TemplateVariant", templateVariant)
+	model:SetAttribute("ProceduralVariant", variantDefinition.Procedural == true)
+	model:SetAttribute("ParticleCount", variantDefinition.ParticleCount or 0)
+	model:SetAttribute("PointLightCount", variantDefinition.PointLightCount or 0)
+	model:SetAttribute("VFXStatus", if variantDefinition.Procedural then "ProceduralRecolor" else "Imported")
+	return scaleImportedPet(model, mesh, definition, scale)
+end
+
+local function createImportedPet(petId, model, definition, variant, variantDefinition, scale)
+	local mesh = meshPartFromAsset(variantDefinition.MeshId)
 	if not mesh then
 		return nil
 	end
 	mesh.Name = "AnimalMesh"
-	mesh.Size = Vector3.new(definition.Size[1], definition.Size[2], definition.Size[3])
+	mesh.Size = Vector3.new(variantDefinition.Size[1], variantDefinition.Size[2], variantDefinition.Size[3])
 	mesh.CFrame = CFrame.new(Vector3.zero)
 	mesh.Color = C.White
 	mesh.Material = Enum.Material.SmoothPlastic
@@ -453,35 +537,36 @@ local function createImportedPet(model, definition, rarity, scale)
 	mesh.CanQuery = true
 	mesh.CanTouch = false
 	mesh.Parent = model
-	local colorMap = definition[prefix .. "ColorMap"]
-	local appearance = surfaceAppearanceFromAsset(definition.MeshId .. ":" .. variant .. ":" .. prefix, {
-		ColorMap = Content.fromUri(colorMap),
-		RoughnessMap = Content.fromUri(definition[prefix .. "RoughnessMap"]),
-		TexturePack = Content.fromUri(definition[prefix .. "TexturePack"]),
+	local appearance = surfaceAppearanceFromAsset(petId .. ":" .. variant, {
+		ColorMap = Content.fromUri(variantDefinition.ColorMap),
+		RoughnessMap = Content.fromUri(variantDefinition.RoughnessMap),
+		TexturePack = Content.fromUri(variantDefinition.TexturePack),
 	})
+	local tint = if variantDefinition.Procedural then colorFromArray(variantDefinition.Tint) else C.White
 	if appearance then
-		appearance.Color = Color3.new(color[1], color[2], color[3])
+		appearance.Color = tint
 		appearance.Parent = mesh
 	else
-		mesh.TextureContent = Content.fromUri(colorMap)
-		mesh.Color = Color3.new(color[1], color[2], color[3])
+		mesh.TextureContent = Content.fromUri(variantDefinition.ColorMap)
+		mesh.Color = tint
 	end
-	model.PrimaryPart = mesh
-	model:SetAttribute("AssetStatus", "ImportedMesh")
+	model:SetAttribute("AssetStatus", "ImportedMeshFallback")
 	model:SetAttribute("ModelVariant", variant)
-	model:SetAttribute("NativeSize", mesh.Size)
-	local nativeMaximum = math.max(definition.Size[1], definition.Size[2], definition.Size[3])
-	local targetMaximum = 1.6 + (definition.MinTier - 1) * 0.18
-	model:ScaleTo(scale * targetMaximum / nativeMaximum)
-	return model
+	model:SetAttribute("ProceduralVariant", variantDefinition.Procedural == true)
+	model:SetAttribute("VFXStatus", "Unavailable")
+	return scaleImportedPet(model, mesh, definition, scale)
 end
 
-function AssetFactory.createPet(petId, scale, rarity)
+function AssetFactory.createPet(petId, scale, requestedVariant)
 	local definition = EggTiers.Pets[petId]
+	local variant = EggTiers.normalizeVariant(petId, requestedVariant) or "Base"
 	local model = Instance.new("Model")
 	model.Name = petId
-	if definition and definition.MeshId then
-		local imported = createImportedPet(model, definition, rarity, scale)
+	model:SetAttribute("ModelVariant", variant)
+	local variantDefinition = AnimalVariants.get(petId, variant)
+	if definition and definition.MeshId and variantDefinition then
+		local imported = createTemplatePet(petId, definition, variant, variantDefinition, scale)
+			or createImportedPet(petId, model, definition, variant, variantDefinition, scale)
 		if imported then
 			return imported
 		end
@@ -539,6 +624,9 @@ function AssetFactory.createPet(petId, scale, rarity)
 		end
 	end
 	model.PrimaryPart = body
+	model:SetAttribute("AssetStatus", "ProceduralPlaceholder")
+	model:SetAttribute("ProceduralVariant", false)
+	model:SetAttribute("VFXStatus", "Procedural")
 	model:ScaleTo(scale or 1)
 	return model
 end

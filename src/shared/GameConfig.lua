@@ -1,5 +1,5 @@
 local GameConfig = {
-	Version = 3,
+	Version = 4,
 	MaxPlayers = 8,
 	World = {
 		MainPlatformRadius = 180,
@@ -134,10 +134,13 @@ local GameConfig = {
 		HardPity = 150,
 		HardPityRarity = "Legendary",
 		Fusion = {
-			NormalToShinyCount = 3,
-			ShinyToVoidCount = 3,
-			ShinyMultiplier = 1.6,
-			VoidMultiplier = 2.8,
+			BaseToGoldCount = 3,
+			GoldToDiamondCount = 3,
+			DiamondToRainbowCount = 3,
+			BaseMultiplier = 1,
+			GoldMultiplier = 1.6,
+			DiamondMultiplier = 2.8,
+			RainbowMultiplier = 5,
 		},
 		Elements = {
 			AdvantageMultiplier = 1.35,
@@ -147,6 +150,14 @@ local GameConfig = {
 				Volt = "Pyro",
 			},
 		},
+	},
+
+	PetAnimation = {
+		Enabled = true,
+		BobHeight = 0.08,
+		Speed = 1.6,
+		SwayRadians = 0.08,
+		SwaySpeed = 0.8,
 	},
 
 	Slots = {

@@ -423,7 +423,7 @@ local function finishHatch()
 					effectiveTier = poolResult.effectiveTier,
 					downAverageProtected = protection ~= nil and (protection.consumeTierShield or protection.consumePityCharm),
 					protectionPity = protection and protection.pityBonus or 0,
-					variant = "Normal",
+					variant = "Base",
 					trait = trait,
 					acquiredAt = os.time(),
 					compensationShards = compensation.shards,

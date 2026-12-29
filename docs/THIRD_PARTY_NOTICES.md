@@ -68,3 +68,16 @@ Die acht verwendeten Image-IDs wurden direkt aus `Basic_UI_Pack/Templates/ImageL
 Nicht integriert sind das Showcase-Layout, `Trees/Alternatives`, `Editable_PartVersions`, Props/Fantasy und sämtliche Pack-Skripte einschließlich `SylinktenWind`. Meshes, Unions, Texturen und vorhandene individuelle Asset-Referenzen bleiben erhalten. `create_nature_decor.py` dokumentiert die Transformation und schreibt Source-/Conservative-Bounds sowie SHA-256-Hashes in `NatureDecor.manifest.json`.
 
 **Credit:** Stud Nature Starter Pack by **SYLINKTEN Studios**. Die Nutzung erfolgt in diesem Spiel entsprechend der Embedded-README; ein erneutes Hochladen oder Verkaufen des Packs selbst ist nicht Bestandteil dieses Tasks.
+
+## Animals Pack 100+ – Owner-Export und abgeleitete Laufzeit-Templates
+
+- **Asset:** [Animals Pack 100+](https://create.roblox.com/store/asset/115938450122568/Animals-Pack-100)
+- **Asset-ID:** `115938450122568`
+- **Owner-Quelldatei:** `assets/studio-import/ANimals.rbxm`
+- **Rechtehinweis:** In der bisher ausgewerteten Export-/Store-Information wurde keine eindeutige Lizenz für kommerzielle Nutzung oder Weitergaberechte bestätigt. Diese Rechte sind **nicht als geklärt angenommen**.
+
+### Verifizierte Verwendung und Abgrenzung
+
+`assets/blender/create_animal_templates.py` liest ausschließlich den Owner-Export und erzeugt `assets/runtime/AnimalTemplates.rbxmx`, ein Manifest und `src/shared/AnimalVariants.lua`. Die abgeleiteten Templates enthalten die 161 Original-MeshParts, SurfaceAppearances und vorhandenen VFX-Instanzen; Bones, alte Texture-Instanzen, leere Animationscontroller/Animators und Editor-/Physics-Metadaten werden entfernt. Die individuellen Mesh-/Textur-Referenzen stammen aus dem Export und werden nicht erfunden. Hamster-/Crab-Fehlvarianten und die Idle-Bewegung sind als prozedurale Ergänzungen dokumentiert.
+
+Die Nutzung erfolgt für den Owner in diesem Projekt. Vor einer öffentlichen Verteilung, einem Release oder einer eigenständigen Weitergabe des Packs beziehungsweise abgeleiteter Templates müssen Lizenz, kommerzielle Nutzung und Weitergaberechte mit dem Rechteinhaber geklärt werden. Die Store-Paket-ID wird nicht als einzelne Runtime-Mesh-ID verwendet und es gibt keinen `InsertService:LoadAsset`-Pfad.

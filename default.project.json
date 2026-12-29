@@ -41,6 +41,9 @@
         "$className": "Folder",
         "NatureTemplates": {
           "$path": "assets/runtime/NatureTemplates.rbxmx"
+        },
+        "AnimalTemplates": {
+          "$path": "assets/runtime/AnimalTemplates.rbxmx"
         }
       }
     },

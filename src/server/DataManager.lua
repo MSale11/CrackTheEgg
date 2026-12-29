@@ -111,6 +111,7 @@ local function migrateData(oldData)
 		data.processedReceipts = {}
 	end
 	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+	EggTiers.migratePetVariants(data)
 	PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
 	QuestMath.ensureData(data, QuestConfig, os.time())
 	data.version = GameConfig.Version
@@ -276,6 +277,7 @@ function DataManager.loadPlayer(player)
 		end
 		offlineRewards[userId] = nil
 	end
+	EggTiers.migratePetVariants(data)
 
 	sessions[userId] = {
 		data = data,

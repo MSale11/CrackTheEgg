@@ -105,6 +105,7 @@ function MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConf
 	function tests.starterPackGrantsOnceAndRejectsDuplicateUid()
 		local data = { pets = {}, slots = { unlocked = 0, equipped = {} } }
 		local pet = MonetizationMath.createStarterPet(MonetizationConfig, "starter-uid", 1000)
+		assertEqual(pet.variant, "Base")
 		local result = MonetizationMath.applyStarterPack(data, pet, 1000, GameConfig, MonetizationConfig, { 1 })
 		assertEqual(result.ok, true)
 		assertEqual(result.slotIndex, 1)

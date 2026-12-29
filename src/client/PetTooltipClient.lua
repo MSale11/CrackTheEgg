@@ -73,7 +73,7 @@ local function renderTooltip(target, slot)
 	if definition then
 		local rarity = target:GetAttribute("PetRarity") or "Common"
 		local tier = tonumber(target:GetAttribute("PetTier")) or 1
-		local variant = target:GetAttribute("PetVariant") or "Normal"
+		local variant = target:GetAttribute("PetVariant") or "Base"
 		local modelVariant = target:GetAttribute("PetModelVariant") or "Procedural"
 		local dps = tonumber(target:GetAttribute("PetDPS")) or definition.BaseDPS
 		table.insert(lines, definition.DisplayName)

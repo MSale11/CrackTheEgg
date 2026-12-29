@@ -13,6 +13,18 @@ local function rarityRank(definitions, rarity)
 	return 0
 end
 
+function FusionMath.getRequiredCount(config, variant)
+	local fusionConfig = config.Hatch.Fusion
+	local count = if variant == "Base" or variant == "Normal" then fusionConfig.BaseToGoldCount
+		elseif variant == "Gold" or variant == "Shiny" then fusionConfig.GoldToDiamondCount
+		elseif variant == "Diamond" or variant == "Void" then fusionConfig.DiamondToRainbowCount
+		else nil
+	if type(count) ~= "number" or count < 1 or count % 1 ~= 0 then
+		return nil
+	end
+	return count
+end
+
 function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newUid, traitDefinitions)
 	if
 		type(data) ~= "table"
@@ -61,21 +73,18 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 		table.insert(selected, pet)
 	end
 	local first = selected[1]
+	local petId = first.petId
+	if not definitions.Pets[petId] then
+		return failure("UnknownPet")
+	end
 	local trait = first.trait
 	if trait ~= nil and not traitDefinitions.Traits[trait] then
 		return failure("InvalidTrait")
 	end
-	local variant = first.variant or "Normal"
-	local fusionConfig = config.Hatch.Fusion
-	local expectedCount = nil
-	local nextVariant = nil
-	if variant == "Normal" then
-		expectedCount = fusionConfig.NormalToShinyCount
-		nextVariant = "Shiny"
-	elseif variant == "Shiny" then
-		expectedCount = fusionConfig.ShinyToVoidCount
-		nextVariant = "Void"
-	else
+	local variant = definitions.normalizeVariant(petId, first.variant)
+	local nextVariant = definitions.getNextVariant(petId, variant)
+	local expectedCount = FusionMath.getRequiredCount(config, variant)
+	if not nextVariant or not expectedCount then
 		return failure("MaxVariant")
 	end
 	if #selected ~= expectedCount then
@@ -87,10 +96,6 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 			equipped[uid] = true
 		end
 	end
-	local petId = first.petId
-	if not definitions.Pets[petId] then
-		return failure("UnknownPet")
-	end
 	local highestTier = 0
 	local highestRarityRank = 0
 	local resultRarity = first.rarity or "Common"
@@ -101,7 +106,7 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 		if pet.trait ~= trait then
 			return failure("MixedTraits")
 		end
-		if pet.petId ~= petId or (pet.variant or "Normal") ~= variant then
+		if pet.petId ~= petId or definitions.normalizeVariant(pet.petId, pet.variant) ~= variant then
 			return failure("MixedPets")
 		end
 		if equipped[pet.uid] then
@@ -134,15 +139,6 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 	}
 end
 
-local function getAutoFillCount(config, variant)
-	local fusionConfig = config.Hatch.Fusion
-	local count = if variant == "Normal" then fusionConfig.NormalToShinyCount elseif variant == "Shiny" then fusionConfig.ShinyToVoidCount else nil
-	if type(count) ~= "number" or count < 1 or count % 1 ~= 0 then
-		return nil
-	end
-	return count
-end
-
 local function isValidAutoFillTrait(traitDefinitions, trait)
 	return trait == nil or (type(trait) == "string" and traitDefinitions.Traits[trait] ~= nil)
 end
@@ -170,10 +166,10 @@ function FusionMath.findAutoFillUids(pets, definitions, config, traitDefinitions
 	local groups = {}
 	for _, pet in ipairs(pets) do
 		if pet.slotIndex == nil and type(pet.petId) == "string" and definitions.Pets[pet.petId] then
-			local variant = pet.variant or "Normal"
-			local required = getAutoFillCount(config, variant)
+			local variant = definitions.normalizeVariant(pet.petId, pet.variant)
+			local required = FusionMath.getRequiredCount(config, variant)
 			local rarity = pet.rarity or "Common"
-			if required and rarityRank(definitions, rarity) > 0 and isValidAutoFillTrait(traitDefinitions, pet.trait) then
+			if required and definitions.getNextVariant(pet.petId, variant) and rarityRank(definitions, rarity) > 0 and isValidAutoFillTrait(traitDefinitions, pet.trait) then
 				local traitKey = pet.trait or ""
 				local petGroups = groups[pet.petId]
 				if not petGroups then

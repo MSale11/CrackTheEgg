@@ -306,7 +306,7 @@ local function getInventorySnapshot(player)
 				element = definition.Element,
 				rarity = pet.rarity or "Common",
 				tier = pet.tier or 1,
-				variant = pet.variant or "Normal",
+				variant = pet.variant or "Base",
 				trait = pet.trait,
 				acquiredAt = pet.acquiredAt or 0,
 				slotIndex = slotIndex,
@@ -430,13 +430,13 @@ local function spawnPetVisual(station, slotIndex, pet)
 	if existing then
 		return existing
 	end
-	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.PetVisualScale, pet.rarity or "Common")
+	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.PetVisualScale, pet.variant or "Base")
 	visual.Name = visualName
 	visual:SetAttribute("PetUid", pet.uid)
 	visual:SetAttribute("PetId", pet.petId)
 	visual:SetAttribute("PetRarity", pet.rarity or "Common")
 	visual:SetAttribute("PetTier", pet.tier or 1)
-	visual:SetAttribute("PetVariant", pet.variant or "Normal")
+	visual:SetAttribute("PetVariant", pet.variant or "Base")
 	visual:SetAttribute("PetModelVariant", visual:GetAttribute("ModelVariant") or "Procedural")
 	if pet.trait then
 		visual:SetAttribute("PetTrait", pet.trait)
@@ -450,11 +450,12 @@ local function spawnPetVisual(station, slotIndex, pet)
 	visual.Parent = anchor
 	local petLift = GameConfig.Slots.PetLift * GameConfig.Slots.VisualScale
 	local yOffset = 1.15 * GameConfig.Slots.VisualScale + petLift
-	if visual:GetAttribute("AssetStatus") == "ImportedMesh" then
+	if visual:GetAttribute("NativeSize") ~= nil then
 		local _, boundingSize = visual:GetBoundingBox()
 		yOffset = boundingSize.Y / 2 + 0.25 * GameConfig.Slots.VisualScale + petLift
 	end
 	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, yOffset, 0))
+	visual:SetAttribute("PetAnimationBase", visual:GetPivot())
 	return visual
 end
 

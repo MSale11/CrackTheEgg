@@ -311,7 +311,7 @@ end
 
 function JuiceService.playPetReveal(player, reward)
 	local position = TeamService.getHatchRevealPosition(player)
-	local model = AssetFactory.createPet(reward.petId, GameConfig.Slots.PetVisualScale * JuiceConfig.RevealPetScale, reward.rarity or "Common")
+	local model = AssetFactory.createPet(reward.petId, GameConfig.Slots.PetVisualScale * JuiceConfig.RevealPetScale, reward.variant or "Base")
 	model.Name = "HatchPetReveal_" .. tostring(player.UserId)
 	model:SetAttribute("RevealPetUid", reward.petUid)
 	model:SetAttribute("RevealOwnerUserId", player.UserId)

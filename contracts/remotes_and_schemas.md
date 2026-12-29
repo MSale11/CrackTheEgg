@@ -1,4 +1,4 @@
-# Remotes und DataStore-Schema v3
+# Remotes und DataStore-Schema v4
 
 Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload-Schlüssel werden zentral in `src/shared/Remotes.lua` definiert. Unbekannte oder falsch typisierte Payloads werden serverseitig verworfen.
 
@@ -117,7 +117,7 @@ Für den gratis Fortschrittsweg darf nur `unlocked + 1` freigeschaltet werden. S
         petId = string,
         rarity = string,
         tier = number,
-        variant = "Shiny" | "Void",
+        variant = "Gold" | "Diamond" | "Rainbow",
         trait = string?,
         acquiredAt = number,
     },
@@ -126,7 +126,7 @@ Für den gratis Fortschrittsweg darf nur `unlocked + 1` freigeschaltet werden. S
 { ok = false, reason = string }
 ```
 
-Die Fusion ist ein Slice-Default für die beiden verbindlichen GDD-Rezepte `3× Normal → Shiny` und `3× Shiny → Void`. Alle drei Eingangspets müssen dieselbe `petId`, `variant` und denselben `trait` besitzen (drei Pets ohne Trait sind kompatibel), dem anfragenden Spieler gehören und dürfen nicht in `slots.equipped` zugeordnet sein. Es gibt keinen Coin-Preis. `Void` ist die Endstufe. Der Server prüft zusätzlich die Nähe zum `FusionPrompt` und wertet Besitz, Anzahl, Eindeutigkeit, Variante, Trait, Ausrüstung, Tier und Rarity **erneut innerhalb von `DataManager.updatePlayer`** aus. Erst danach ersetzt `FusionMath.applyFusion` die drei Pets durch ein Ergebnis mit serverseitig erzeugter GUID und `os.time()`; gleichzeitige Requests können dieselben Pets daher nicht doppelt verbrauchen.
+Die Fusion verwendet die Owner-freigegebenen Rezepte `3× Base → Gold`, `3× Gold → Diamond` und `3× Diamond → Rainbow` mit Varianten-Stats ×1.6/×2.8/×5. Alle drei Eingangspets müssen dieselbe `petId`, `variant` und denselben `trait` besitzen (drei Pets ohne Trait sind kompatibel), dem anfragenden Spieler gehören und dürfen nicht in `slots.equipped` zugeordnet sein. Es gibt keinen Coin-Preis. `Rainbow` ist die allgemeine Endstufe; Snail stoppt bereits bei Diamond. Der Server prüft zusätzlich die Nähe zum `FusionPrompt` und wertet Besitz, Anzahl, Eindeutigkeit, Variante, Trait, Ausrüstung, Tier und Rarity **erneut innerhalb von `DataManager.updatePlayer`** aus. Erst danach ersetzt `FusionMath.applyFusion` die drei Pets durch ein Ergebnis mit serverseitig erzeugter GUID und `os.time()`; gleichzeitige Requests können dieselben Pets daher nicht doppelt verbrauchen.
 
 `FusionMath.findAutoFillUids` unterstützt den clientseitigen Button `AutoFillFusion`: Er wählt die erste vollständige Gruppe in Inventar-Reihenfolge und berücksichtigt Pet-ID, Variante, Trait, Ausrüstungsstatus, bekannte Katalogeinträge, Rarity und eindeutige UIDs. Die konfigurierte Anzahl wird aus `GameConfig.Hatch.Fusion` gelesen. Ohne Gruppe sowie beim Laden und während einer laufenden Fusion ist der Button grau und über `Active = false`, `Selectable = false` und `AutoButtonColor = false` deaktiviert. Die Auto-Auswahl ersetzt nur `selectedUids`/`selectedLookup`, ruft keinen Remote und startet keine Fusion; erst der separate `FusePets`-Klick sendet die UIDs und der Server prüft sie endgültig.
 
@@ -461,7 +461,7 @@ Jeder eigene `Slot_01` bis `Slot_10` besitzt einen `PetSlotPrompt` an seiner sic
             element = string,
             rarity = string,
             tier = number,
-            variant = "Normal" | "Shiny" | "Void",
+            variant = "Base" | "Gold" | "Diamond" | "Rainbow",
             trait = string?,
             acquiredAt = number,
             slotIndex = number?,
@@ -515,7 +515,7 @@ Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischa
     protectionPity = number?,
     skipReveal = boolean?,
     slot = number?,
-    variant = "Normal" | "Shiny" | "Void",
+    variant = "Base" | "Gold" | "Diamond" | "Rainbow",
     trait = string?,
     acquiredAt = number,
     compensationShards = number,
@@ -605,13 +605,13 @@ Details zu Effekten, Cache-/Cooldown-Werten, Kontextangeboten und offenen Trial-
 
 `ReceiptHandler` nutzt ausschließlich `MarketplaceService.ProcessReceipt`. `receiptId` wird zusammen mit der Mutation in `processedReceipts` persisted. Bei unbekannter `productId`, fehlendem Spieler oder bereits verarbeitetem Receipt wird keine doppelte Belohnung vergeben. Die Product-ID wird ausschließlich über `MonetizationConfig.getProductByStoreId` aufgelöst; IDs 0 sind nicht auflösbar. Vor der Mutation werden Receipt, Spieler, Product und bei Instant Core-Crack der aktive Tier-Warning-Kontext geprüft. Save-Fehler rollen Receipt-Markierung und erfasste Produktfelder zurück und liefern `NotProcessedYet`/`SaveFailed`; bereits persistierte Receipts liefern `PurchaseGranted`/`AlreadyProcessed` ohne erneuten Grant. Receipt-IDs werden nicht protokolliert.
 
-## DataStore v3
+## DataStore v4
 
 Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConfig.DataStore`.
 
 ```lua
 {
-    version = 3,
+    version = 4,
     coins = number,
     shards = number,
     gems = number,
@@ -628,7 +628,7 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
             petId = string,
             rarity = string,
             tier = number,
-            variant = "Normal" | "Shiny" | "Void",
+            variant = "Base" | "Gold" | "Diamond" | "Rainbow",
             trait = string?,
             acquiredAt = number,
         },
@@ -685,13 +685,13 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar, `petIndex`, die Monetarisierungsfelder und `quests` verwenden das aktuelle Schema v3. Fehlende Felder werden beim Laden additiv ergänzt; der In-Memory-Fallback durchläuft mit `migrateData(nil)` dieselbe Migration. Beim ersten Anlegen der Normal-Questgruppe werden vorhandene `totalHatches`, `petIndex.discovered` und `rebirths` als Startfortschritt übernommen. Historische Layer- und Fusionswerte sind nicht rekonstruierbar und starten bei null. Daily und Weekly starten ohne rückwirkende Periode bei null und resetten ihre `progress`-/`claimed`-Tabellen beim UTC-Periodenwechsel. DPS, Projektilschaden, Angriffsintervall, Pass-Effekte, Rebirth-Multiplikatoren und Questfortschritte werden aus Shared-Config-/Math-Modulen und autoritativen Mutationen abgeleitet, niemals vom Client persistent vorgegeben. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Rebirth-, Hatch-Index-, Quest-/Index-Claim- und Receipt-Änderungen verwenden denselben Save-Prozess. Ein Rebirth verändert nur die freigegebenen Felder; `quests` bleibt einschließlich normaler Claims und noch gültiger Daily-/Weekly-Perioden erhalten. `starterPackClaimed`, `starterLuckUntil`, `monetization`, `tierShield`, `pityCharm`, `serverLuckUntil` und `processedReceipts` bleiben ebenfalls erhalten. Beim Laden normalisieren `PetCombatMath.normalizeEquipment`, `PetIndexMath.ensureData` und `QuestMath.ensureData` ihre jeweiligen Subtabellen, ohne Inventar-Pets zu löschen.
+Das Inventar, `petIndex`, die Monetarisierungsfelder und `quests` verwenden das aktuelle Schema v4. Fehlende Felder werden beim Laden additiv ergänzt; der In-Memory-Fallback durchläuft mit `migrateData(nil)` dieselbe Migration. Beim ersten Anlegen der Normal-Questgruppe werden vorhandene `totalHatches`, `petIndex.discovered` und `rebirths` als Startfortschritt übernommen. Historische Layer- und Fusionswerte sind nicht rekonstruierbar und starten bei null. Daily und Weekly starten ohne rückwirkende Periode bei null und resetten ihre `progress`-/`claimed`-Tabellen beim UTC-Periodenwechsel. DPS, Projektilschaden, Angriffsintervall, Pass-Effekte, Rebirth-Multiplikatoren und Questfortschritte werden aus Shared-Config-/Math-Modulen und autoritativen Mutationen abgeleitet, niemals vom Client persistent vorgegeben. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Rebirth-, Hatch-Index-, Quest-/Index-Claim- und Receipt-Änderungen verwenden denselben Save-Prozess. Ein Rebirth verändert nur die freigegebenen Felder; `quests` bleibt einschließlich normaler Claims und noch gültiger Daily-/Weekly-Perioden erhalten. `starterPackClaimed`, `starterLuckUntil`, `monetization`, `tierShield`, `pityCharm`, `serverLuckUntil` und `processedReceipts` bleiben ebenfalls erhalten. Beim Laden normalisieren `EggTiers.migratePetVariants`, `PetCombatMath.normalizeEquipment`, `PetIndexMath.ensureData` und `QuestMath.ensureData` ihre jeweiligen Subtabellen, ohne Inventar-Pets zu löschen. Die Variantenmigration läuft nach dem Einfügen Offline-Rewards erneut und erfasst deshalb auch alte Pending-Rewards.
 
-Beim Laden migriert `EggTiers.migrateSaveData` idempotent `CommonEgg → BasicEgg`, `RareEgg → WaterEgg`, `EpicEgg → IceEgg`, `LegendaryEgg → FireEgg` und `MythicEgg → MagmaEgg`. Alte und neue Bestände werden addiert, `submittedEggId` folgt demselben Mapping und unbekannte Werte fallen auf `BasicEgg` zurück. Die stabilen IDs zeigen jetzt Commun/Rare/Glace/Epique/Lave/Legendaire/Mythique/Galaxie an; deshalb ist keine weitere Schema-Erhöhung nötig.
+Beim Laden migriert `EggTiers.migrateSaveData` idempotent `CommonEgg → BasicEgg`, `RareEgg → WaterEgg`, `EpicEgg → IceEgg`, `LegendaryEgg → FireEgg` und `MythicEgg → MagmaEgg`. Alte und neue Bestände werden addiert, `submittedEggId` folgt demselben Mapping und unbekannte Werte fallen auf `BasicEgg` zurück. Die stabilen IDs zeigen Commun/Rare/Glace/Epique/Lave/Legendaire/Mythique/Galaxie an; die Egg-Migration selbst benötigt keine weitere ID-Änderung.
 
-Neue Hatches verwenden 42 Animal-`petId`-Werte aus disjunkten, größenbasierten Egg-Pools. Die elf alten Pup-IDs bleiben als `Legacy = true` in `EggTiers.Pets` gültig, damit vorhandene Inventare und Equipments lesbar bleiben, droppen aber nicht mehr. `rarity`, `tier` und `variant` bleiben die einzigen persistenten Pet-Klassifikationen. Die Optikvariante Base/Gold/Diamond/Rainbow wird aus `rarity` abgeleitet und nicht zusätzlich gespeichert. Details stehen in `docs/egg_tiers_v1.md` und `docs/animal_catalog_v1.md`.
+Neue Hatches verwenden 42 Animal-`petId`-Werte aus disjunkten, größenbasierten Egg-Pools und starten mit `variant = "Base"`. Die elf alten Pup-IDs bleiben als `Legacy = true` gültig, droppen aber nicht mehr. `rarity`, `tier` und `variant` bleiben die persistenten Pet-Klassifikationen: Rarity steuert weiterhin Drop/Stats, die Optik folgt ausschließlich `variant`. DataStore v4 migriert Normal/Shiny/Void zu Base/Gold/Diamond in Inventar und Pending-Rewards; Rainbow ist neu. Snail cappt bei Diamond, fehlende Hamster-/Crab-Stufen sind prozedural ergänzt. Details stehen in `docs/egg_tiers_v1.md`, `docs/animal_catalog_v1.md` und `docs/animal_variants_v1.md`.
 
-`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v3. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
+`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v4. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 
 ## Fail-Safe und Rejoin
 

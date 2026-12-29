@@ -55,7 +55,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 3. **10-Slot-Team-Formation (`PetFormation`):** Zehn mit `VisualScale = 2.75` skalierte Sockel (`Slot_01` bis `Slot_10`) um den jeweiligen Turret auf einer Ellipse mit 30 × 10 Studs Radius. Der 18° Startoffset ergibt fünf Podeste links und fünf rechts; die volle Ringbreite beträgt 64,51 Studs. Gesperrte Slots zeigen Schloss und Freischalt-Zahl.
 4. **Brütslot-Konsole (`HatchConsole`):** Interaktives Podest mit Faktor 3 auf der lokalen Turret→Ei-Achse, 16 Studs vor dem Turret und vor dem Podestring, mit schwebender Vorschau des aktuell eingelegten Eis und Live-Anzeige von T̄ und Teff.
 5. **Ei-Boss-Arena (Ferne):** Gigantischer, leicht rotierender Ei-Monolith auf einer abgesetzten Energie-Insel; Distanz so gewählt, dass Geschosse ca. 0.4–0.7s fliegen.
-6. **Fusion-Station (`FusionStation`):** Rechts auf der Hub-Plattform gelegen; zeigt visuell 3 Eingangs-Podeste und 1 schwebendes Ergebnis-Podest (Normal → Shiny → Void).
+6. **Fusion-Station (`FusionStation`):** Rechts auf der Hub-Plattform gelegen; zeigt visuell 3 Eingangs-Podeste und 1 schwebendes Ergebnis-Podest (Base → Gold → Diamond → Rainbow; Snail maximal Diamond).
 7. **Index- & Collection-Wand (`IndexWall`):** Zeigt alle entdeckten Pets als Silhouetten oder 3D-Icons mit Prozent-Fortschritt und Meilenstein-Belohnungen.
 8. **Damage- & Hatch-Leaderboard:** Große, von überall lesbare Tafeln für Top Boss Damage (Session), Total Hatches und Highest Egg Tier.
 9. **Beleuchtung & Atmosphäre:** Dynamischer Lichtwechsel je nach aktiver Ei-Schicht (Kalk = warmes Gold, Kristall = kühles Cyan, Core-Shell = Violett/Rot).
@@ -127,15 +127,15 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 6. **Auto-Equip-Best:** Sortiert automatisch die 10 DPS-stärksten Pets (inkl. Element-Bonus).
 7. **Rarity-Basis:** Common (60 %), Rare (25 %), Epic (10 %), Legendary (4 %), Mythic (0.9 %), Godly (0.1 %).
 8. **Pity-System:** Soft Pity ab 50 Rolls (+2 % Luck/Roll); Hard Pity bei 150 Rolls (mind. Legendary).
-9. **Fusion:** 3× Normal → Shiny (1.6×); 3× Shiny → Void (2.8×).
+9. **Fusion:** 3× Base → Gold (1.6×); 3× Gold → Diamond (2.8×); 3× Diamond → Rainbow (5×). Base wirkt mit 1×; Snail endet bei Diamond.
 10. **Traits (max. 1/Pet):** Splitter (Splash), Shatter (+12 % Team-DMG, Cap 24 %), Volt (Chain), Greed (+20 % Coins), Overclock (+25 % Tempo).
 11. **Element-Dreieck:** Pyro > Cryo > Volt > Pyro (1.35×); Neutral/Void konstant 1.0×.
-12. **Animal-Lootpols:** Die 42 Tierarten aus dem Owner-bereitgestellten Animals-Export werden anhand ihres Bounding-Volumes aufsteigend auf die acht Eier verteilt: fünf Arten pro Tier 1–7 und sieben große Arten in Tier 8. Die Pools sind disjunkt. Die sechs Rarities bleiben pro Hatch-Instanz erhalten und wählen zusätzlich die Optik Base/Gold/Diamond/Rainbow. Die elf bisherigen Pup-Pets bleiben nur als Legacy-Bestand für vorhandene Inventare erhalten und droppen nicht mehr.
+12. **Animal-Lootpols:** Die 42 Tierarten aus dem Owner-bereitgestellten Animals-Export werden anhand ihres Bounding-Volumes aufsteigend auf die acht Eier verteilt: fünf Arten pro Tier 1–7 und sieben große Arten in Tier 8. Die Pools sind disjunkt. Die sechs Rarities bleiben pro Hatch-Instanz für Drops und Stats erhalten; die Optik folgt unabhängig davon der Fusionsvariante Base/Gold/Diamond/Rainbow. Die elf bisherigen Pup-Pets bleiben nur als Legacy-Bestand für vorhandene Inventare erhalten und droppen nicht mehr.
 
 ### 8.1 Fusionslab-Auto-Auswahl
 
 1. **Auto-Fill-Button:** `AutoFillFusion` befüllt die drei Fusions-Vorschau-Slots mit der ersten vollständig kombierbaren Gruppe in Inventar-Reihenfolge. Die Aktion ersetzt nur die aktuelle Auswahl und löst keine Fusion und keinen Remote-Call aus.
-2. **Gleiche Regeln wie der Server:** Berücksichtigt werden nur nicht ausgerüstete Pets mit bekannter Pet-ID und Rarity, gültigem Trait sowie gleicher Pet-ID, Variante und Trait. Normal → Shiny und Shiny → Void verwenden die konfigurierte Anzahl; Void und ungültige oder doppelte UIDs werden ausgeschlossen.
+2. **Gleiche Regeln wie der Server:** Berücksichtigt werden nur nicht ausgerüstete Pets mit bekannter Pet-ID und Rarity, gültigem Trait sowie gleicher Pet-ID, Variante und Trait. Base/Gold/Diamond verwenden die konfigurierte Anzahl und die nächste verfügbare Variante; Rainbow, Snail-Diamond sowie ungültige oder doppelte UIDs werden ausgeschlossen.
 3. **Deaktiviert ohne Kombination:** Ohne vollständige Gruppe sowie während des Inventar-Ladens und einer laufenden Fusion ist der Button grau und für Maus/Gamepad deaktiviert. Die eigentliche Fusion bleibt ein separater Klick und wird weiterhin vollständig serverseitig geprüft.
 
 ## 9. Monetarisierung (Idempotent & Fair)
@@ -223,6 +223,22 @@ Aktuell bestehen **187 Standalone-Tests**, **101 kompilierte Luau-Dateien**, Ana
 ### 14.2 Verifikation und offene Abnahme
 
 Aktuell bestehen **188 Standalone-Tests**, **101 kompilierte Luau-Dateien**, Analyzer Exit `0`, **362 Requires ohne fehlende Referenz**, die statische SHOP-/Navigationprüfung und ein Rojo-Build mit **2.320.211 Bytes**. Offen bleiben die visuelle Prüfung der rechten Ränder auf echten Viewports, SHOP-Prompts aus verschiedenen Spielerpositionen, echte Product-/Pass-IDs und Store-Käufe sowie Desktop-/Mobile-/Gamepad- und Mehrspieler-Tests.
+
+## 15. Sprint-Update – Animal-Varianten, Fusion und Original-VFX
+
+### 15.1 Owner-Follow-up
+
+1. **Variante statt Rarity für die Optik:** Neue Hatches und das StarterPet starten mit **Base**. Die verbindliche Kette lautet **3 × Base → Gold (×1.6)**, **3 × Gold → Diamond (×2.8)** und **3 × Diamond → Rainbow (×5)**; Base selbst wirkt mit ×1. Die sechs Rarities bleiben für Drops und ihren eigenen Stats-Multiplikator unverändert, bestimmen aber nicht mehr das Animal-Modell. Tier, höchste Rarity, gemeinsamer Trait, neue Server-UID, kostenlose Fusion und die Prüfung nicht ausgerüsteter Pets bleiben wie bisher verbindlich.
+2. **Tierabhängige Maxima:** Snail besitzt real Base/Gold/Diamond und stoppt bei **Diamond**. Hamster und Crab besitzen real nur Diamond; ihre fehlenden Base-/Gold-/Rainbow-Stufen werden als **prozedurale Varianten** aus dem Diamond-Template mit Frog- beziehungsweise Goldfish-Farbdonoren ergänzt. Auto-Auswahl und Serverfusion verwenden dieselben Verfügbarkeitsregeln und bieten an Maxima keine unmögliche Gruppe an.
+3. **DataStore v4:** Normal/Shiny/Void migrieren idempotent zu Base/Gold/Diamond in Inventar und `pendingRewards`. Nach dem Einfügen von Offline-Rewards läuft die Migration erneut, damit auch alte Pending-/Offline-Rewards den neuen Wert erhalten. Echte Produktivmigration v3 → v4 und Rejoin bleiben offene Abnahme.
+4. **Original-Templates und Effekte:** `assets/blender/create_animal_templates.py` erzeugt reproduzierbar schlanke Templates mit **161 Originalmodellen, 161 MeshParts/SurfaceAppearances, 771 ParticleEmittern (692 enabled), 117 PointLights** und geprüften Referenzen. Bones, 1.200 alte Texture-Instanzen, leere Animationscontroller/Animators und SharedString-/Physics-Metadaten werden entfernt. `AssetFactory.createPet` clont die persistente Variante; der AssetService-Pfad bleibt als Fallback. VFX-Parts sind nicht kollidierend, nicht abfragbar und nicht berührbar.
+5. **Animationsgrenze:** Der Export enthält **0 Animation-Tracks und 0 Pack-Skripte**. `PetAnimationClient` ergänzt deshalb nur eine ausdrücklich prozedurale Idle-Bewegung mit UID-Phase, maximal 0,08 Studs Bob und 0,08 Radiant Sway auf Basis des replizierten `PetAnimationBase`. Keine nicht vorhandenen Pack-Animationen werden als importiert ausgegeben.
+
+### 15.2 Verifikation und offene Abnahme
+
+Aktuell bestehen **195 Standalone-Tests**, **105 kompilierte Luau-Dateien**, gezielter Shared-Analyzer Exit `0` und **372 Requires ohne fehlende Referenz**. Geprüft werden die vollständige Fusionskette, Rainbow ×5, Snail-Diamond-Cap, Auto-Auswahl, prozedurale Hamster-/Crab-Varianten, Inventar-/Pending-Migration, Original-VFX-Summen und Idle-Mathematik. Details stehen in `docs/animal_variants_v1.md` und `docs/animal_catalog_v1.md`.
+
+Offen bleiben das Öffnen und die Sichtprüfung in Roblox Studio, alle realen und prozeduralen Varianten/VFX, Donor-Farben, Idle-Bewegung, PrimaryPart-/Anchor-Ausrichtung, Instance Count/Speicher/FPS mit 1/2/4/8 Spielern sowie echte DataStore-v4-Migration und Rejoin. Die Linux-Sandbox ersetzt diese Abnahmen nicht.
 
 COLOSSUS HATCH – Master GDD v1.0
 Page 1 of 1

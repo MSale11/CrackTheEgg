@@ -107,7 +107,7 @@ local MonetizationConfig = {
 		PetId = "StarterPup",
 		Rarity = "Common",
 		Tier = 1,
-		Variant = "Normal",
+		Variant = "Base",
 	},
 	Skins = {
 		Starter = {

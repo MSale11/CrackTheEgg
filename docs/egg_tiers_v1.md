@@ -29,9 +29,9 @@ Alle exportierten Eier haben nahezu dieselbe native Größe von rund **2,56 × 3
 
 `BasicEgg` bleibt der technische Starter- und Free-Fallback und zeigt jetzt **Commun** an. Der effektive Co-op-Tier bestimmt Lootpool, `boss.eggId`, Boss-Optik und HUD-Namen.
 
-## Egg-Migration im DataStore v3
+## Egg- und Varianten-Migration im DataStore v4
 
-Die persistenten Egg-IDs bleiben unverändert. `GameConfig.Version` ist durch das spätere Questsystem jetzt **3**; `DataManager` ruft weiterhin `EggTiers.migrateSaveData` und anschließend die additive `QuestMath.ensureData`-Migration beim Laden auf:
+Die persistenten Egg-IDs bleiben unverändert. `GameConfig.Version` ist jetzt **4**; `DataManager` ruft `EggTiers.migrateSaveData`, `EggTiers.migratePetVariants` und anschließend die additiven PetIndex-/Quest-Migrationen beim Laden auf:
 
 | Alter ID | Stabile aktuelle ID | Angezeigter Name |
 | --- | --- | --- |
@@ -46,7 +46,8 @@ Die persistenten Egg-IDs bleiben unverändert. `GameConfig.Version` ist durch da
 - Die Migration ist idempotent.
 - Pets, Slots, Coins, Cannon-Upgrades, Receipts und übrige Save-Felder werden durch die Egg-Migration nicht verändert. Quests werden separat durch `QuestMath.ensureData` migriert.
 - Die 42 Animal-IDs benötigen kein neues Save-Feld. Die elf alten Pup-Pets bleiben als `Legacy = true` in `EggTiers.Pets` lesbar und spielbar, sind aber in keinem aktiven Drop-Pool mehr enthalten.
-- Die Optikvariante Base/Gold/Diamond/Rainbow wird aus der bereits persistierten Rarity abgeleitet und nicht zusätzlich gespeichert.
+- Die Optik folgt jetzt der bereits persistierten Fusionsvariante Base/Gold/Diamond/Rainbow, nicht der Rarity. Normal/Shiny/Void werden zu Base/Gold/Diamond migriert; neue Hatches starten mit Base.
+- Die Variantenmigration umfasst Inventar und `pendingRewards` und läuft nach dem Einfügen von Offline-Rewards erneut. Snail wird auf maximal Diamond normalisiert; fehlende Hamster-/Crab-Stufen sind prozedural ergänzt.
 
 Die echte DataStore-Migration mit vorhandenen Produktivdaten und Rejoin bleibt eine separate Abnahme.
 
@@ -71,12 +72,14 @@ AssetStatus = "ImportedMesh",
 
 Die 42 Tierarten sind anhand ihres exportierten Bounding-Volumes aufsteigend sortiert. Tier 1–7 enthält je fünf Arten, Tier 8 sieben. Die Pools sind disjunkt; jede Art kommt genau einmal vor. Neue Hatches verwenden ausschließlich diese Animal-IDs.
 
-Pro sichtbarem Animal-Pet erzeugt `AssetFactory.createPet` über die offiziellen AssetService-APIs ein gecachtes `MeshPart` mit `SurfaceAppearance` und bei Bedarf einen `TextureContent`-Fallback. Die 161 Exportmodelle werden nicht vollständig instanziiert: Bones, AnimationController, ParticleEmitter, PointLights und Textures aus dem Editor-Rig bleiben ungenutzt. Die Tiere sind zunächst statische Meshes ohne Rig-Animation. Rare/Epic bevorzugen Gold, Legendary Diamond, Mythic/Godly Rainbow und Common Base; fehlende Varianten fallen auf eine vorhandene Optik zurück.
+Pro sichtbarem Animal-Pet clont `AssetFactory.createPet` das Template der persistenten Variante Base/Gold/Diamond/Rainbow. Die schlanken Original-Templates enthalten Mesh, SurfaceAppearance und die vorhandenen ParticleEmitter/PointLights; Bones, alte Textur-Instanzen und leere Animationscontroller sind entfernt. Der AssetService-Pfad bleibt als Fallback. Die sechs Rarities bestimmen nicht mehr die Modellvariante.
 
-Die native Größe wird für die Sockel normalisiert, damit kleine und große Arten erkennbar bleiben, ohne die Formation zu überdecken. Details und die vollständige Tabelle stehen in [`animal_catalog_v1.md`](animal_catalog_v1.md).
+Hamster und Crab erhalten ihre fehlenden Stufen prozedural aus Diamond mit Frog-/Goldfish-Farbdonoren; Snail stoppt bei Diamond. Eine dezente Idle-Bewegung ist ausdrücklich prozedural, weil der Export keine Animation-Tracks enthält. Details zu VFX, Migration und Generierung stehen in [`animal_variants_v1.md`](animal_variants_v1.md), die vollständige Tier-Tabelle in [`animal_catalog_v1.md`](animal_catalog_v1.md).
+
+Die native Größe wird für die Sockel normalisiert, damit kleine und große Arten erkennbar bleiben, ohne die Formation zu überdecken.
 
 ## Verifikation und offene Abnahme
 
-`tests/EggTiers.spec.lua` prüft die acht echten Ei-Zuordnungen, Layer-Summen, HP-/Reward-Werte, Migration, Legacy-Bestand und die aus `ShellHeight` abgeleitete Boss-Mitte. `tests/AnimalCatalog.spec.lua` prüft 42 Arten, disjunkte Lootpols, Größenreihenfolge, Stats, Varianten-Fallbacks und Asset-Referenzen. `tests/PetIndexMath.spec.lua` trennt die 42 aktiven Animals von den elf Legacy-Sammlungseinträgen; `tests/TurretMath.spec.lua` sichert die serverseitige Toleranz für beide Roblox-Sitzindikatoren. Aktuell bestehen **148 Standalone-Tests**. Der gemergte Kandidat kompiliert **83 Luau-Dateien**, besteht den gezielten Analyzer für die geänderten Logikmodule und löst **291 Requires** ohne fehlende Ziele auf. Die Exportdateien und der Egg-Katalog sind gegenüber dem bereits statisch geprüften Pre-Merge-Stand unverändert; bestätigt werden acht Eier, 42 Arten, 161 Exportmodelle und disjunkte Pools `5/5/5/5/5/5/5/7`. Der Rojo-Build ist mit **703.110 Bytes** erfolgreich. `TurretClient.lua` entspricht dabei exakt dem neueren Main-Stand; das eigentliche Sitz-, Aim-, Feuer- und Absteigverhalten bleibt eine offene Studio-Abnahme.
+`tests/EggTiers.spec.lua` prüft die acht echten Ei-Zuordnungen, Layer-Summen, HP-/Reward-Werte, Migration, Legacy-Bestand und die aus `ShellHeight` abgeleitete Boss-Mitte. `tests/AnimalCatalog.spec.lua` prüft 42 Arten, disjunkte Lootpols, Größenreihenfolge, Stats, reale/prozedurale Varianten, VFX-Summen, Asset-Referenzen und Inventar-/Pending-Migration. `tests/FusionMath.spec.lua` deckt die Kette bis Rainbow und tierabhängige Maxima ab; `tests/PetAnimationMath.spec.lua` die prozedurale Idle-Bewegung. Aktuell bestehen **195 Standalone-Tests**. Der Kandidat kompiliert **105 Luau-Dateien**, besteht den gezielten Shared-Analyzer und löst **372 Requires** ohne fehlende Ziele auf. Bestätigt werden acht Eier, 42 Arten, 161 schlanke Original-Animal-Templates, 771 ParticleEmitter, 117 PointLights und disjunkte Pools `5/5/5/5/5/5/5/7`. Der Generator ist byte-reproduzierbar; der Rojo-Build ist mit **7.814.627 Bytes** erfolgreich.
 
-Offen bleiben die Sichtprüfung aller acht Eier und Tierarten in Roblox Studio, echte DataStore-Migration/Rejoin, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern. Rig-Animationen der Animals sind nicht Teil dieses Integrationsstands.
+Offen bleiben das Öffnen und die Sichtprüfung aller Eier, Tierarten, Varianten und VFX in Roblox Studio, echte DataStore-v4-Migration/Rejoin, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern. Echte Pack-Animation-Tracks sind im Export nicht vorhanden; nur die dokumentierte prozedurale Idle-Bewegung ist integriert.

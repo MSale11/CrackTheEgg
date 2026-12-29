@@ -223,11 +223,14 @@ function PetCombatMath.calculateStats(pet, definition, config, traitConfig)
 	local tier = math.clamp(math.floor(tonumber(pet.tier) or 1), 1, config.Coop.MaxTier)
 	local tierMultiplier = 1 + (tier - 1) * combatConfig.TierDamageStep
 	local rarityMultiplier = combatConfig.RarityMultipliers[pet.rarity] or 1
-	local variantMultiplier = 1
-	if pet.variant == "Shiny" then
-		variantMultiplier = config.Hatch.Fusion.ShinyMultiplier
-	elseif pet.variant == "Void" then
-		variantMultiplier = config.Hatch.Fusion.VoidMultiplier
+	local fusionConfig = config.Hatch.Fusion
+	local variantMultiplier = fusionConfig.BaseMultiplier or 1
+	if pet.variant == "Gold" or pet.variant == "Shiny" then
+		variantMultiplier = fusionConfig.GoldMultiplier
+	elseif pet.variant == "Diamond" or pet.variant == "Void" then
+		variantMultiplier = fusionConfig.DiamondMultiplier
+	elseif pet.variant == "Rainbow" then
+		variantMultiplier = fusionConfig.RainbowMultiplier
 	end
 	local tempoMultiplier = 1
 	if type(traitConfig) == "table" and type(traitConfig.Traits) == "table" and pet.trait == "Overclock" then

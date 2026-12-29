@@ -122,7 +122,8 @@ local EggTiers = {
 			DisplayName = "Hamster", Element = "Neutral", BaseDPS = 1.8, AttackInterval = 0.65, MinTier = 1,
 			Size = { 1.3542255, 2.1219053, 1.2328722 },
 			MeshId = "rbxassetid://72299473576219",
-			Variants = { Diamond = true },
+			Variants = { Base = true, Gold = true, Diamond = true, Rainbow = true },
+			ProceduralVariants = { Base = true, Gold = true, Rainbow = true },
 			SpecialColorMap = "rbxassetid://110587781490620",
 			SpecialRoughnessMap = "rbxassetid://80876986843571",
 			SpecialTexturePack = "rbxassetid://137215195885179",
@@ -155,7 +156,8 @@ local EggTiers = {
 			DisplayName = "Crab", Element = "Neutral", BaseDPS = 2.1, AttackInterval = 0.65, MinTier = 1,
 			Size = { 2.9271393, 1.3561797, 2.5331836 },
 			MeshId = "rbxassetid://81995017315328",
-			Variants = { Diamond = true },
+			Variants = { Base = true, Gold = true, Diamond = true, Rainbow = true },
+			ProceduralVariants = { Base = true, Gold = true, Rainbow = true },
 			SpecialColorMap = "rbxassetid://88642286571140",
 			SpecialRoughnessMap = "rbxassetid://140494965225711",
 			SpecialTexturePack = "rbxassetid://100850582578761",
@@ -637,21 +639,8 @@ local EggTiers = {
 		{ Id = "Mythic", Weight = 0.9 },
 		{ Id = "Godly", Weight = 0.1 },
 	},
-	RarityModelVariants = {
-		Common = "Base",
-		Rare = "Gold",
-		Epic = "Gold",
-		Legendary = "Diamond",
-		Mythic = "Rainbow",
-		Godly = "Rainbow",
-	},
-
-	ModelVariantColors = {
-		Base = { 1, 1, 1 },
-		Gold = { 1, 0.6666667, 0 },
-		Diamond = { 0.24705884, 0.7568628, 0.909804 },
-		Rainbow = { 1, 1, 1 },
-	},
+	VariantOrder = { "Base", "Gold", "Diamond", "Rainbow" },
+	LegacyVariantIds = { Normal = "Base", Shiny = "Gold", Void = "Diamond" },
 }
 
 function EggTiers.getTier(tier)
@@ -684,21 +673,88 @@ function EggTiers.getRarityRank(rarityId)
 	return 0
 end
 
-function EggTiers.getModelVariant(petId, rarity)
-	local definition = if type(petId) == "table" then petId else EggTiers.Pets[petId]
-	if not definition or not definition.MeshId or type(definition.Variants) ~= "table" then
+local function isVariantAvailable(definition, variant)
+	return type(definition.Variants) ~= "table" or definition.Variants[variant] == true
+end
+
+function EggTiers.normalizeVariant(petId, variant)
+	local definition = EggTiers.Pets[petId]
+	if not definition then
 		return nil
 	end
-	local preferred = EggTiers.RarityModelVariants[rarity] or "Base"
-	if definition.Variants[preferred] then
-		return preferred
+	local requested = EggTiers.LegacyVariantIds[variant] or variant or "Base"
+	local requestedIndex = 0
+	for index, candidate in ipairs(EggTiers.VariantOrder) do
+		if candidate == requested then
+			requestedIndex = index
+			break
+		end
 	end
-	for _, fallback in ipairs({ "Base", "Gold", "Diamond", "Rainbow" }) do
-		if definition.Variants[fallback] then
-			return fallback
+	if requestedIndex == 0 then
+		requested = "Base"
+		requestedIndex = 1
+	end
+	local fallback = nil
+	for index = 1, requestedIndex do
+		local candidate = EggTiers.VariantOrder[index]
+		if isVariantAvailable(definition, candidate) then
+			fallback = candidate
+		end
+	end
+	if fallback then
+		return fallback
+	end
+	for _, candidate in ipairs(EggTiers.VariantOrder) do
+		if isVariantAvailable(definition, candidate) then
+			return candidate
 		end
 	end
 	return nil
+end
+
+function EggTiers.getNextVariant(petId, variant)
+	local definition = EggTiers.Pets[petId]
+	local current = EggTiers.normalizeVariant(petId, variant)
+	if not definition or not current then
+		return nil
+	end
+	local foundCurrent = false
+	for _, candidate in ipairs(EggTiers.VariantOrder) do
+		if foundCurrent and isVariantAvailable(definition, candidate) then
+			return candidate
+		end
+		if candidate == current then
+			foundCurrent = true
+		end
+	end
+	return nil
+end
+
+local function migratePetVariant(pet)
+	if type(pet) ~= "table" or type(pet.petId) ~= "string" then
+		return
+	end
+	local variant = EggTiers.normalizeVariant(pet.petId, pet.variant)
+	if variant then
+		pet.variant = variant
+	end
+end
+
+function EggTiers.migratePetVariants(data)
+	if type(data) ~= "table" then
+		return data
+	end
+	if type(data.pets) == "table" then
+		for _, pet in ipairs(data.pets) do
+			migratePetVariant(pet)
+		end
+	end
+	if type(data.pendingRewards) == "table" then
+		for _, reward in ipairs(data.pendingRewards) do
+			migratePetVariant(reward)
+		end
+	end
+	return data
 end
 
 function EggTiers.migrateEggId(eggId)

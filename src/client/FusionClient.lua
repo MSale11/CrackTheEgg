@@ -45,7 +45,7 @@ local reasonMessages = {
 	DuplicatePetUid = "Die Pet-Daten sind inkonsistent",
 	UidConflict = "Die Pet-ID ist bereits vergeben",
 	UnknownPet = "Mindestens ein Pet ist nicht mehr im Inventar",
-	MaxVariant = "Void ist die höchste Fusionsstufe",
+	MaxVariant = "Diese Variante ist für das Tier die höchste verfügbare Fusionsstufe",
 	MixedPets = "Alle Pets brauchen dieselbe Pet-ID und Variante",
 	MixedTraits = "Alle Pets brauchen denselben Trait (oder keinen)",
 	InvalidTrait = "Unbekannter Trait",
@@ -85,23 +85,27 @@ local function getRequiredCount()
 	local first = findPet(selectedUids[1])
 	local fusion = GameConfig.Hatch.Fusion
 	if first then
-		local variant = first.variant or "Normal"
-		if variant == "Normal" then
-			return fusion.NormalToShinyCount
-		elseif variant == "Shiny" then
-			return fusion.ShinyToVoidCount
-		end
+		local variant = EggTiers.normalizeVariant(first.petId, first.variant)
+		return FusionMath.getRequiredCount(GameConfig, variant)
+			or math.max(fusion.BaseToGoldCount, fusion.GoldToDiamondCount, fusion.DiamondToRainbowCount)
 	end
-	return math.max(fusion.NormalToShinyCount, fusion.ShinyToVoidCount)
+	return math.max(fusion.BaseToGoldCount, fusion.GoldToDiamondCount, fusion.DiamondToRainbowCount)
 end
 
-local function getNextVariant(variant)
-	if variant == "Normal" then
-		return "Shiny"
-	elseif variant == "Shiny" then
-		return "Void"
+local function getNextVariant(petId, variant)
+	return EggTiers.getNextVariant(petId, variant) or "Max"
+end
+
+local function getVariantMultiplier(variant)
+	local fusion = GameConfig.Hatch.Fusion
+	if variant == "Gold" then
+		return fusion.GoldMultiplier
+	elseif variant == "Diamond" then
+		return fusion.DiamondMultiplier
+	elseif variant == "Rainbow" then
+		return fusion.RainbowMultiplier
 	end
-	return "Max"
+	return fusion.BaseMultiplier
 end
 
 local function createTextLabel(parent, name, text, position, size, textSize, font, color)
@@ -134,14 +138,14 @@ local function updateSelectionSummary()
 	local required = getRequiredCount()
 	local first = findPet(selectedUids[1])
 	if first then
-		local variant = first.variant or "Normal"
+		local variant = first.variant or "Base"
 		selectionLabel.Text = string.format(
 			"%d/%d ausgewählt  |  %s  |  %s → %s  |  Trait: %s",
 			#selectedUids,
 			required,
 			first.displayName or first.petId,
 			variant,
-			getNextVariant(variant),
+			getNextVariant(first.petId, variant),
 			first.trait or "Keiner"
 		)
 	else
@@ -196,14 +200,14 @@ local function selectPet(uid, onlyAdd)
 		renderFusion()
 		return
 	end
-	local variant = pet.variant or "Normal"
+	local variant = EggTiers.normalizeVariant(pet.petId, pet.variant)
 	if pet.slotIndex then
 		setStatus(reasonMessages.PetEquipped)
-	elseif variant ~= "Normal" and variant ~= "Shiny" then
+	elseif not EggTiers.getNextVariant(pet.petId, variant) then
 		setStatus(reasonMessages.MaxVariant)
 	else
 		local first = findPet(selectedUids[1])
-		local firstVariant = first and first.variant or "Normal"
+		local firstVariant = first and EggTiers.normalizeVariant(first.petId, first.variant) or "Base"
 		if first and first.trait ~= pet.trait then
 			setStatus(reasonMessages.MixedTraits)
 		elseif first and (first.petId ~= pet.petId or firstVariant ~= variant) then
@@ -254,9 +258,9 @@ local function renderPreview()
 		resultLabel.TextColor3 = Color3.fromRGB(148, 163, 184)
 		return
 	end
-	local variant = first.variant or "Normal"
-	local nextVariant = getNextVariant(variant)
-	local multiplier = if variant == "Shiny" then GameConfig.Hatch.Fusion.VoidMultiplier else GameConfig.Hatch.Fusion.ShinyMultiplier
+	local variant = EggTiers.normalizeVariant(first.petId, first.variant)
+	local nextVariant = getNextVariant(first.petId, variant)
+	local multiplier = getVariantMultiplier(nextVariant)
 	local highestTier = 0
 	local highestRarity = first.rarity or "Common"
 	local highestRank = 0
@@ -539,7 +543,7 @@ local function performAutoFill()
 	setStatus(string.format(
 		"Auto-Auswahl: %s · %s · Trait: %s. Vorschau gefüllt; die Fusion ist noch nicht gestartet.",
 		first and (first.displayName or first.petId) or "Pets",
-		first and (first.variant or "Normal") or "Normal",
+		first and (first.variant or "Base") or "Base",
 		first and (first.trait or "Keiner") or "Keiner"
 	))
 	renderFusion()
@@ -682,22 +686,22 @@ local function createInterface()
 	createTextLabel(
 		panel,
 		"Rules",
-		"3 × Normal → Shiny (×1.6)   |   3 × Shiny → Void (×2.8)   |   kostenlos",
+		"3 × Base → Gold (×1.6)  |  3 × Gold → Diamond (×2.8)\n3 × Diamond → Rainbow (×5)  |  kostenlos  |  Snail max. Diamond",
 		UDim2.new(0, 18, 0, 48),
-		UDim2.new(1, -36, 0, 24),
-		14,
+		UDim2.new(1, -36, 0, 38),
+		12,
 		Enum.Font.GothamBold,
 		Color3.fromRGB(247, 200, 67)
 	)
-	statusLabel = createTextLabel(panel, "Status", "Wähle drei Pets.", UDim2.new(0, 18, 0, 76), UDim2.new(1, -36, 0, 34), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
-	selectionLabel = createTextLabel(panel, "Selection", "0/3 ausgewählt", UDim2.new(0, 18, 0, 114), UDim2.new(1, -36, 0, 28), 15, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
+	statusLabel = createTextLabel(panel, "Status", "Wähle drei Pets.", UDim2.new(0, 18, 0, 90), UDim2.new(1, -36, 0, 34), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
+	selectionLabel = createTextLabel(panel, "Selection", "0/3 ausgewählt", UDim2.new(0, 18, 0, 126), UDim2.new(1, -36, 0, 28), 15, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
 
 	previewSlots = {}
 	previewSlotLabels = {}
 	local inventoryPane = Instance.new("Frame")
 	inventoryPane.Name = "InventoryPane"
-	inventoryPane.Position = UDim2.new(0, 18, 0, 150)
-	inventoryPane.Size = UDim2.new(0.48, -24, 1, -286)
+	inventoryPane.Position = UDim2.new(0, 18, 0, 162)
+	inventoryPane.Size = UDim2.new(0.48, -24, 1, -298)
 	inventoryPane.BackgroundTransparency = 1
 	inventoryPane.BorderSizePixel = 0
 	inventoryPane.Parent = panel
@@ -731,8 +735,8 @@ local function createInterface()
 
 	dropZone = Instance.new("Frame")
 	dropZone.Name = "FusionDropZone"
-	dropZone.Position = UDim2.new(0.52, 6, 0, 150)
-	dropZone.Size = UDim2.new(0.48, -24, 1, -286)
+	dropZone.Position = UDim2.new(0.52, 6, 0, 162)
+	dropZone.Size = UDim2.new(0.48, -24, 1, -298)
 	dropZone.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
 	dropZone.BackgroundTransparency = 0.05
 	dropZone.BorderSizePixel = 0
@@ -771,7 +775,11 @@ local function createInterface()
 	slotLayout.Padding = UDim.new(0, 8)
 	slotLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	slotLayout.Parent = slotContainer
-	local previewCount = math.max(GameConfig.Hatch.Fusion.NormalToShinyCount, GameConfig.Hatch.Fusion.ShinyToVoidCount)
+	local previewCount = math.max(
+		GameConfig.Hatch.Fusion.BaseToGoldCount,
+		GameConfig.Hatch.Fusion.GoldToDiamondCount,
+		GameConfig.Hatch.Fusion.DiamondToRainbowCount
+	)
 	for index = 1, previewCount do
 		local slot = Instance.new("Frame")
 		slot.Name = "PreviewSlot_" .. tostring(index)

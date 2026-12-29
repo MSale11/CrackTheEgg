@@ -15,9 +15,9 @@ end
 function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 	local tests = {}
 
-	function tests.commonNormalUsesBaseDPS()
+	function tests.commonBaseUsesBaseDPS()
 		local stats = PetCombatMath.calculateStats(
-			{ tier = 1, rarity = "Common", variant = "Normal" },
+			{ tier = 1, rarity = "Common", variant = "Base" },
 			EggTiers.Pets.StarterPup,
 			GameConfig
 		)
@@ -28,7 +28,7 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 
 	function tests.tierRarityAndVariantMultiplyDPS()
 		local stats = PetCombatMath.calculateStats(
-			{ tier = 3, rarity = "Rare", variant = "Shiny" },
+			{ tier = 3, rarity = "Rare", variant = "Gold" },
 			EggTiers.Pets.EmberPup,
 			GameConfig
 		)
@@ -39,9 +39,9 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertNear(stats.DamagePerProjectile, 6.4584)
 	end
 
-	function tests.voidGodlyScalesDamageAndProjectileSize()
+	function tests.diamondGodlyScalesDamageAndProjectileSize()
 		local stats = PetCombatMath.calculateStats(
-			{ tier = 5, rarity = "Godly", variant = "Void" },
+			{ tier = 5, rarity = "Godly", variant = "Diamond" },
 			EggTiers.Pets.ColossusWhelp,
 			GameConfig
 		)
@@ -51,10 +51,21 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assert(stats.ProjectileSize < GameConfig.PetCombat.MaxProjectileSize)
 	end
 
+	function tests.rainbowUsesFiveTimesVariantMultiplierWithoutChangingRarity()
+		local stats = PetCombatMath.calculateStats(
+			{ tier = 1, rarity = "Common", variant = "Rainbow" },
+			EggTiers.Pets.Bunny,
+			GameConfig
+		)
+		assertNear(stats.VariantMultiplier, 5)
+		assertNear(stats.RarityMultiplier, 1)
+		assertNear(stats.DPS, EggTiers.Pets.Bunny.BaseDPS * 5)
+	end
+
 	function tests.tierEightUsesConfiguredMaximum()
 		local definition = EggTiers.Pets.Triceratops
 		local stats = PetCombatMath.calculateStats(
-			{ tier = 8, rarity = "Common", variant = "Normal" },
+			{ tier = 8, rarity = "Common", variant = "Base" },
 			definition,
 			GameConfig
 		)
@@ -62,7 +73,7 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertNear(stats.DPS, 180.4)
 		assertNear(stats.DamagePerProjectile, 243.54)
 		local above = PetCombatMath.calculateStats(
-			{ tier = 99, rarity = "Common", variant = "Normal" },
+			{ tier = 99, rarity = "Common", variant = "Base" },
 			definition,
 			GameConfig
 		)
@@ -186,9 +197,9 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 	function tests.autoEquipRankingUsesCurrentElementBonus()
 		local data = {
 			pets = {
-				{ uid = "frost", petId = "FrostPup", tier = 1, rarity = "Common", variant = "Normal" },
-				{ uid = "ember", petId = "EmberPup", tier = 1, rarity = "Common", variant = "Normal" },
-				{ uid = "volt", petId = "VoltPup", tier = 1, rarity = "Common", variant = "Normal" },
+				{ uid = "frost", petId = "FrostPup", tier = 1, rarity = "Common", variant = "Base" },
+				{ uid = "ember", petId = "EmberPup", tier = 1, rarity = "Common", variant = "Base" },
+				{ uid = "volt", petId = "VoltPup", tier = 1, rarity = "Common", variant = "Base" },
 			},
 			slots = { unlocked = 2 },
 		}
@@ -211,11 +222,11 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 	function tests.autoEquipRankingFiltersDuplicatesAndBreaksTies()
 		local data = {
 			pets = {
-				{ uid = "b", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Normal" },
-				{ uid = "a", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Normal" },
-				{ uid = "shiny", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Shiny" },
-				{ uid = "a", petId = "ColossusWhelp", tier = 5, rarity = "Godly", variant = "Void" },
-				{ uid = "unknown", petId = "MissingPet", tier = 1, rarity = "Common", variant = "Normal" },
+				{ uid = "b", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Base" },
+				{ uid = "a", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Base" },
+				{ uid = "shiny", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Gold" },
+				{ uid = "a", petId = "ColossusWhelp", tier = 5, rarity = "Godly", variant = "Diamond" },
+				{ uid = "unknown", petId = "MissingPet", tier = 1, rarity = "Common", variant = "Base" },
 			},
 			slots = { unlocked = 2 },
 		}
@@ -233,7 +244,7 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 	function tests.autoEquipEquipmentHonorsUnlocksAndEmptyInventory()
 		local data = {
 			pets = {
-				{ uid = "one", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Normal" },
+				{ uid = "one", petId = "StarterPup", tier = 1, rarity = "Common", variant = "Base" },
 			},
 			slots = { unlocked = 0 },
 		}

@@ -1,0 +1,68 @@
+# Animal-Varianten, Fusion und VFX
+
+Status: **Base → Gold → Diamond → Rainbow ist implementiert**. Die Optik folgt der persistenten Fusionsvariante, nicht mehr der Rarity. Die sechs Rarities Common/Rare/Epic/Legendary/Mythic/Godly bleiben für Drop-Wahrscheinlichkeiten und ihren eigenen Stats-Multiplikator unverändert.
+
+## Verbindliche Fusionsregeln
+
+| Aktuelle Variante | Rezept | Ergebnis | Ergebnis-Stats |
+| --- | --- | --- | ---: |
+| Base | 3 × Base | Gold | ×1.6 |
+| Gold | 3 × Gold | Diamond | ×2.8 |
+| Diamond | 3 × Diamond | Rainbow | ×5.0 |
+| Rainbow | — | Maximum | ×5.0 |
+
+Base selbst hat den Multiplikator ×1. Wie bisher werden drei nicht ausgerüstete Pets mit gleicher `petId`, Variante und Trait verbraucht; „kein Trait“ ist kompatibel. Die Fusion bleibt kostenlos und wird innerhalb `DataManager.updatePlayer` serverseitig erneut geprüft. Das Ergebnis erbt das höchste Tier, die höchste Rarity und den gemeinsamen Trait, erhält eine neue Server-UID und `acquiredAt` und bleibt unausgerüstet. Die Auto-Auswahl verwendet exakt dieselben Verfügbarkeitsregeln und bietet an Variantenmaxima keine unmögliche Gruppe an.
+
+**Snail** besitzt real nur Base/Gold/Diamond. Diamond ist daher ihr Maximum; ein gespeicherter oder angefragter Rainbow-Wert wird auf Diamond normalisiert und nicht fusioniert. **Hamster und Crab** besitzen im Export nur Diamond. Für sie sind Base/Gold/Rainbow zusätzlich als vollständige spielbare Progressionskette freigegeben, aber ausdrücklich als prozedurale Varianten gekennzeichnet.
+
+## DataStore v4 und Migration
+
+`GameConfig.Version` ist jetzt **4**. `EggTiers.migratePetVariants` migriert Inventar-Pets und `pendingRewards` idempotent:
+
+| Alter Wert | Neuer Wert |
+| --- | --- |
+| Normal | Base |
+| Shiny | Gold |
+| Void | Diamond |
+| fehlend/unbekannt | Base; Snail Rainbow wird zusätzlich auf Diamond gecappt |
+
+Neue Hatches und das StarterPet starten mit **Base**. `DataManager.loadPlayer` fügt Offline-Rewards erst nach dem ersten `migrateData`-Aufruf in `pendingRewards` ein; deshalb läuft die Variantenmigration nach diesem Einfügen ein zweites Mal. Dadurch werden alte Offline-/Pending-Rewards nicht mit einem Legacy-Wert ausgegeben. Rarity, Tier, Trait, UID und übrige Save-Felder bleiben erhalten. Die echte Produktivmigration v3 → v4 und Rejoin bleiben eine offene DataStore-Abnahme.
+
+## Original-Templates und Effekte
+
+Die Owner-Datei [`assets/studio-import/ANimals.rbxm`](../assets/studio-import/ANimals.rbxm) bleibt unverändert. `python3 assets/blender/create_animal_templates.py` konvertiert sie mit Rojo und erzeugt reproduzierbar:
+
+- [`assets/runtime/AnimalTemplates.rbxmx`](../assets/runtime/AnimalTemplates.rbxmx)
+- [`assets/runtime/AnimalTemplates.manifest.json`](../assets/runtime/AnimalTemplates.manifest.json)
+- [`src/shared/AnimalVariants.lua`](../src/shared/AnimalVariants.lua)
+
+Die Laufzeit-Templates enthalten **161 Originalmodelle mit 161 MeshParts und SurfaceAppearances, 771 ParticleEmittern (692 enabled), 117 PointLights, 117 VFX-Parts/WeldConstraints und 179 Attachments**. Entfernt werden 3.563 Bones, 1.200 alte Texture-Instanzen, 161 leere AnimationController, 160 Animators sowie Kamera-/ObjectValue-/SharedString-/Physics-Metadaten. Alle verbleibenden Referenzen werden geprüft. `ReplicatedStorage.AssetPacks.AnimalTemplates` enthält nur diese schlanken Templates, nicht das vollständige Showcase-Rig.
+
+`AssetFactory.createPet(petId, scale, variant)` clont das Template der gespeicherten Variante. Mesh und VFX behalten ihre relativen CFrames; `PrimaryPart` ist `AnimalMesh`. Der Server zentriert das Modell über `PivotTo`, skaliert es wie bisher und positioniert es anhand seiner Bounding-Box über dem PetAnchor. VFX-Parts sind nicht kollidierend, nicht abfragbar und nicht berührbar. Der bisherige AssetService-Pfad bleibt als Fallback, falls ein Template fehlt; dann wird `VFXStatus = "Unavailable"` repliziert. Schlägt nur die prozedurale SurfaceAppearance-Erzeugung fehl, bleibt das vorhandene Diamond-Appearance mit Varianten-Tint als Fallback erhalten.
+
+### Reale Variantenverteilung
+
+| Variante | Modelle | Modelle mit Particles | Particles | Enabled | PointLights |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 40 | 5 | 49 | 37 | 5 |
+| Gold | 40 | 31 | 163 | 152 | 35 |
+| Diamond | 42 | 34 | 190 | 178 | 40 |
+| Rainbow | 39 | 32 | 369 | 325 | 37 |
+
+Die unterschiedlichen Original-Texturen und VFX werden nicht durch eine Rarity-Farbe ersetzt. Base-Effekte existieren nur bei Triceratops, Jellyfish, Unicorn, Seal und Owl. Tiere ohne ParticleEmitter oder PointLight bleiben bewusst ohne diese Effekte.
+
+### Prozedurale Hamster-/Crab-Ergänzungen
+
+Für fehlende Hamster-Varianten verwendet die Darstellung das reale Hamster-Diamond-Template und **Frog** als Farbdonor. Bei Crab ist der Farbdonor **Goldfish**. Mesh und VFX-Stammbaum stammen aus Diamond; SurfaceAppearance wird über `AssetService:CreateSurfaceAppearanceAsync` mit den Donor-Maps neu erzeugt. Varianten-Tint und Particle-/PointLight-Farben unterscheiden Base/Gold/Rainbow; Rainbow verwendet eine prozedurale Farbsequenz. Diese sechs ergänzten Varianten tragen `Procedural = true` in `AnimalVariants` und `AssetStatus = "ProceduralVariant"` zur Laufzeit. Sie werden nicht als originale Pack-Modelle ausgegeben.
+
+## Animationen
+
+Der Export enthält **0 Animation-Instanzen/Tracks und 0 Pack-Skripte**, trotz 161 AnimationControllern und 160 Animators. Es werden daher keine nicht vorhandenen Pack-Animationen behauptet oder geladen.
+
+`PetAnimationClient` ergänzt eine kleine **prozedurale Idle-Bewegung** für sichtbare `PetVisual_<uid>`-Modelle: deterministische Phase aus der UID, maximal 0,08 Studs Bob und 0,08 Radiant Sway. Der Server repliziert nach der Positionierung `PetAnimationBase` als CFrame; der Client wendet die Bewegung ausschließlich lokal und additiv an. Das gilt auch für Snail sowie die prozeduralen Hamster-/Crab-Varianten. `PetAnimationMath` und `GameConfig.PetAnimation` enthalten die prüfbaren Werte. Ob Bewegung, Effektstärke und Skalierung in Studio angenehm aussehen, bleibt eine visuelle Abnahme.
+
+## Verifikation und offene Abnahme
+
+`tests/AnimalCatalog.spec.lua` prüft Katalog/Lootpols, Variantenunabhängigkeit von Rarity, reale und prozedurale Verfügbarkeit, vollständige Asset-Referenzen, 161/771/692/117-VFX-Summen und die idempotente Inventar-/Pending-Migration. `tests/FusionMath.spec.lua` prüft die komplette Kette bis Rainbow, Rainbow-Maximum, Snail-Diamond-Cap und Auto-Auswahl. `tests/PetCombatMath.spec.lua` prüft ×1/×1.6/×2.8/×5 unabhängig von der Rarity. `tests/PetAnimationMath.spec.lua` prüft deterministische Phase, Amplituden und Disable-Verhalten.
+
+Offen bleiben Roblox-Studio-Sichtprüfung aller Varianten und Original-VFX, das Öffnen der gebauten Place-Datei, prozedurale Donor-Optik, Idle-Bewegung, PrimaryPart-/Anchor-Ausrichtung, Instance Count/Speicher/FPS mit 1/2/4/8 Spielern sowie echte DataStore-v4-Migration und Rejoin. Die Linux-Sandbox kann diese Abnahmen nicht ersetzen.

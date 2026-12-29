@@ -1,10 +1,12 @@
 local GameConfig = require("../src/shared/GameConfig")
 local EggTiers = require("../src/shared/EggTiers")
+local AnimalVariants = require("../src/shared/AnimalVariants")
 local HatchMath = require("../src/shared/HatchMath")
 local BossMath = require("../src/shared/BossMath")
 local CannonConfig = require("../src/shared/CannonConfig")
 local TurretMath = require("../src/shared/TurretMath")
 local PetCombatMath = require("../src/shared/PetCombatMath")
+local PetAnimationMath = require("../src/shared/PetAnimationMath")
 local FusionMath = require("../src/shared/FusionMath")
 local InitGuard = require("../src/shared/InitGuard")
 local TraitConfig = require("../src/shared/TraitConfig")
@@ -39,6 +41,7 @@ local BossMathSpec = require("../tests/BossMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
 local TurretMathSpec = require("../tests/TurretMath.spec")
 local PetCombatMathSpec = require("../tests/PetCombatMath.spec")
+local PetAnimationMathSpec = require("../tests/PetAnimationMath.spec")
 local FusionMathSpec = require("../tests/FusionMath.spec")
 local InitGuardSpec = require("../tests/InitGuard.spec")
 local TraitMathSpec = require("../tests/TraitMath.spec")
@@ -61,12 +64,13 @@ local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
-	{ name = "AnimalCatalog", tests = AnimalCatalogSpec.run(EggTiers) },
+	{ name = "AnimalCatalog", tests = AnimalCatalogSpec.run(EggTiers, AnimalVariants) },
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },
 	{ name = "PetCombatMath", tests = PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath) },
+	{ name = "PetAnimationMath", tests = PetAnimationMathSpec.run(PetAnimationMath, GameConfig) },
 	{ name = "FusionMath", tests = FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig) },
 	{ name = "InitGuard", tests = InitGuardSpec.run(InitGuard) },
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
