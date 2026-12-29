@@ -216,7 +216,7 @@ local function createMilestoneRow(parent, milestone, index)
 end
 
 local function getCollectionTabState(tabIndex)
-  local rebirth = tabIndex - 1
+  local rebirth = math.max(0, tabIndex - 2)
   return InterfaceShellMath.getCollectionTabState(
     tabIndex,
     latestSnapshot and latestSnapshot.rebirths or 0,
@@ -226,13 +226,15 @@ local function getCollectionTabState(tabIndex)
 end
 
 local function updateTabButtons()
-  for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do
+  for tabIndex = 1, RebirthConfig.MaxRebirths + 2 do
     local button = tabButtons[tabIndex]
     if button then
       local state = getCollectionTabState(tabIndex)
       local selected = activeTab == tabIndex
       if tabIndex == 1 then
         button.Text = "PETS"
+      elseif tabIndex == 2 then
+        button.Text = "REBIRTH"
       elseif state.State == "Locked" then
         button.Text = string.format("R%d · OFF", state.Rebirth)
       elseif state.HasData then
@@ -270,6 +272,8 @@ local function setActiveTab(tabIndex)
   end
   if tabIndex == 1 then
     setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
+  elseif tabIndex == 2 then
+    setStatus("Aktuelle Rebirth-Meilensteine · Fortschritt und Claims starten nach Rebirth neu.")
   elseif state.HasData then
     setStatus(string.format("Rebirth %d · archivierter Sammlungs-Snapshot.", state.Rebirth))
   else
@@ -431,6 +435,19 @@ local function renderRebirthHistory()
   end
 end
 
+local function renderMilestones()
+  summaryLabel.Text = string.format(
+    "REBIRTH MILESTONES · Progress %d / %d (%d %%)",
+    latestSnapshot.progressCount,
+    latestSnapshot.progressTotal,
+    latestSnapshot.progressPercent
+  )
+  createSection(list, "REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH", 0)
+  for index, milestone in ipairs(latestSnapshot.milestones) do
+    createMilestoneRow(list, milestone, index)
+  end
+end
+
 local function renderContent()
   if not list or not latestSnapshot then
     return
@@ -442,8 +459,12 @@ local function renderContent()
   layout.Padding = UDim.new(0, 7)
   layout.SortOrder = Enum.SortOrder.LayoutOrder
   layout.Parent = list
-  if activeTab ~= 1 then
+  if activeTab >= 3 then
     renderRebirthHistory()
+    return
+  end
+  if activeTab == 2 then
+    renderMilestones()
     return
   end
   summaryLabel.Text = string.format(
@@ -518,10 +539,6 @@ local function renderContent()
       Color3.fromRGB(203, 213, 225)
     )
   end
-  createSection(list, "REBIRTH-MEILENSTEINE · NACH REBIRTH ERNEUT ERSPIELBAR", 999)
-  for index, milestone in ipairs(latestSnapshot.milestones) do
-    createMilestoneRow(list, milestone, index)
-  end
 end
 
 render = function()
@@ -592,6 +609,8 @@ local function setOpen(open)
     render()
     if activeTab == 1 then
       setStatus("Sammlung bleibt bei Rebirth erhalten; Fortschritt und Claims starten neu.")
+    elseif activeTab == 2 then
+      setStatus("Aktuelle Rebirth-Meilensteine · Fortschritt und Claims starten nach Rebirth neu.")
     else
       local state = getCollectionTabState(activeTab)
       if state.HasData then
@@ -692,7 +711,7 @@ local function createInterface()
   createTextLabel(
     panel,
     "Rules",
-    "5/E/Esc/B: schließen · Pets: aktuelle Sammlung · R1–R10: archivierte Runden oder ausdrücklich nicht aufgezeichnet",
+    "5/E/Esc/B: schließen · Pets: aktuelle Sammlung · Rebirth: aktuelle Meilensteine · R1–R10: Archive",
     UDim2.new(0, 18, 0, 80),
     UDim2.new(1, -36, 0, 22),
     11,
@@ -725,7 +744,7 @@ local function createInterface()
   tabLayout.Padding = UDim.new(0, 6)
   tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
   tabLayout.Parent = tabList
-  for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do
+  for tabIndex = 1, RebirthConfig.MaxRebirths + 2 do
     createTabButton(tabList, tabIndex)
   end
   updateTabButtons()

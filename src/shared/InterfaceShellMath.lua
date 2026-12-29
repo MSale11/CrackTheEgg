@@ -71,7 +71,10 @@ function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirth
   if index == 1 then
     return { State = "Collection", Unlocked = true, HasData = true, Rebirth = 0, RequiredRebirths = 0 }
   end
-  local rebirth = index - 1
+  if index == 2 then
+    return { State = "Milestones", Unlocked = true, HasData = true, Rebirth = 0, RequiredRebirths = 0 }
+  end
+  local rebirth = index - 2
   if rebirth > maximum then
     return { State = "Invalid", Unlocked = false, HasData = false, Rebirth = rebirth, RequiredRebirths = rebirth }
   end
