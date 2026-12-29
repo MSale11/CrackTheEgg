@@ -84,14 +84,22 @@ local function preparePortraitModel(model, definition)
     tint = Color3.new(definition.Tint[1], definition.Tint[2], definition.Tint[3])
   end
   local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
-  if appearance then
+  if definition and type(definition.ColorMap) == "string" then
+    mesh.TextureContent = Content.fromUri(definition.ColorMap)
+  elseif appearance then
     mesh.TextureContent = appearance.ColorMapContent
-    appearance:Destroy()
+  end
+  for _, child in ipairs(mesh:GetChildren()) do
+    child:Destroy()
   end
   mesh.Color = tint
   mesh.Material = Enum.Material.SmoothPlastic
   mesh.Transparency = 0
   mesh.CastShadow = false
+  mesh.Anchored = true
+  mesh.CanCollide = false
+  mesh.CanQuery = false
+  mesh.CanTouch = false
   return mesh
 end
 
@@ -100,24 +108,17 @@ local function framePortrait(viewport, model, definition)
   if not mesh then
     return false
   end
-  model.PrimaryPart = mesh
-  model:PivotTo(CFrame.new())
-  for _, descendant in ipairs(model:GetDescendants()) do
-    if descendant:IsA("ParticleEmitter") or descendant:IsA("PointLight") then
-      descendant:Destroy()
-    elseif descendant:IsA("BasePart") then
-      if descendant ~= mesh then
-        descendant:Destroy()
-      else
-        descendant.Anchored = true
-        descendant.CanCollide = false
-        descendant.CanQuery = false
-        descendant.CanTouch = false
-        descendant.CastShadow = false
-      end
-    end
+  local portrait = Instance.new("Model")
+  portrait.Name = "PetPortrait"
+  mesh.Parent = portrait
+  portrait.PrimaryPart = mesh
+  if definition and type(definition.Size) == "table" then
+    mesh.Size = Vector3.new(definition.Size[1], definition.Size[2], definition.Size[3])
   end
-  local bounds, boundingSize = model:GetBoundingBox()
+  mesh.CFrame = CFrame.new()
+  portrait.Parent = model.Parent
+  model:Destroy()
+  local bounds, boundingSize = portrait:GetBoundingBox()
   local maximumAxis = math.max(boundingSize.X, boundingSize.Y, boundingSize.Z)
   if maximumAxis <= 0 then
     return false
@@ -128,7 +129,7 @@ local function framePortrait(viewport, model, definition)
   camera.Parent = viewport
   viewport.CurrentCamera = camera
   local target = bounds.Position
-  local distance = math.max(2, maximumAxis * 3)
+  local distance = math.max(1.5, maximumAxis * 2.4)
   local direction = Vector3.new(0.85, 0.35, 1).Unit
   camera.CFrame = CFrame.lookAt(target + direction * distance, target)
   viewport:SetAttribute("PortraitBounds", boundingSize)
@@ -184,7 +185,7 @@ local function buildPetViewport(parent, pet, name, position, size)
       viewport:SetAttribute("PortraitMaterial", "ColorMapOnly")
       return viewport
     end
-    model:Destroy()
+    worldModel:Destroy()
   end
   viewport:SetAttribute("PortraitSource", "ProceduralFallback")
   UIAssetClient.createIcon(

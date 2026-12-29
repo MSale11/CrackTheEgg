@@ -298,7 +298,9 @@ local function styleText(instance, button)
     instance.TextColor3 = C.Text
     instance.TextScaled = true
     instance.TextWrapped = false
-    instance.TextStrokeTransparency = 1
+    if not button then
+      instance.TextStrokeTransparency = 1
+    end
   elseif not button and instance.TextColor3 == Color3.new(0, 0, 0) then
     instance.TextColor3 = C.Text
   end
@@ -323,7 +325,11 @@ local function applyButtonTextContrast(button)
   button.TextColor3 = if role == "Dark" then C.Outline else C.Text
   button.TextTransparency = 0
   button.TextStrokeColor3 = C.Outline
-  button.TextStrokeTransparency = 0.12
+  button.TextStrokeTransparency = 0
+  local textStroke = button:FindFirstChild("ReferenceTextStroke")
+  if textStroke then
+    textStroke.Enabled = false
+  end
 end
 
 local function styleButton(button, normalizeColors)

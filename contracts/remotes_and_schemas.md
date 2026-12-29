@@ -16,12 +16,12 @@ Status: **verbindlicher Ist-Zustand**. Authoritative Definitionen stehen in `src
 | Remote | Kind | Payload | Rückgabe / Zweck |
 | --- | --- | --- | --- |
 | `FireCannon` | Event | `{ aimPosition: Vector3, clientShotId?: string }` | kein Return; serverseitige Trefferprüfung |
-| `UpgradeCannon` | Function | `{ upgrade: "Caliber"\|"FireRate"\|"ShellBreaker"\|"AutoFire" }` | `{ ok, reason?, level?, cost? }` |
+| `UpgradeCannon` | Function | `{ upgrade: "Caliber"\|"FireRate"\|"ShellBreaker"\|"AutoFire"\|"AutoFireSpeed" }` | `{ ok, reason?, level?, cost? }`; `AutoFireRequired` sperrt Speed ohne Damage-Freischaltung |
 | `ToggleTurretSeat` | Function | `{}` | `{ ok, seated?, reason? }` |
 | `EquipPet` | Function | `{ petUid: string, slotIndex?: integer >= 1 }` | `{ ok, slotIndex?, reason? }` |
 | `UnequipPet` | Function | `{ petUid: string }` | `{ ok, reason? }` |
 | `AutoEquipBest` | Function | `{}` | `{ ok, equippedCount?, targetElement?, reason? }` |
-| `UnlockSlot` | Function | `{ slotIndex: integer >= 1 }` | `{ ok, slotIndex?, cost?, coinCost?, passUnlocked?, requirementType?, requirements?, reason?, required?, rebirthRequired? }`; `cost` ist die tatsächliche Zahlung, `coinCost` der konfigurierte Coin-Preis |
+| `UnlockSlot` | Function | `{ slotIndex: integer >= 1 }` | `{ ok, slotIndex?, cost?, coinCost?, passUnlocked?, requirementType?, requirements?, reason?, required?, rebirthRequired? }`; `cost` ist die tatsächliche Zahlung, `coinCost` der konfigurierte Coin-Preis; Nähe zum Marketplace **oder zum ausgewählten eigenen Pet-Sockel** ist erforderlich |
 | `RequestInventory` | Function | `{}` | `{ ok, inventory?: InventorySnapshot, reason? }` |
 | `RequestState` | Function | `{}` | `StateSnapshot` |
 | `RequestRebirthStatus` | Function | `{}` | Status mit Rebirths, Hatches, Coins, Kosten, Multiplikatoren und Zyklus-/Pending-Flags |
@@ -118,6 +118,7 @@ Es gibt **kein `eggs`-Feld und keinen EGGs-Tab**. BAG enthält nur **PETS** und 
   unlockedSlots = number, availableSlots = { number },
   weakspotRadius = number, caliber = number, fireRate = number,
   shellBreaker = number, autoFire = number, autoFireMultiplier = number,
+  autoFireSpeed = number, autoFireSpeedMultiplier = number,
   teamSlotsPurchased = number, seated = boolean,
   armorCrackActive = boolean, weakspotMarkActive = boolean,
   combo = number, lobbyCombo = number,
@@ -125,6 +126,8 @@ Es gibt **kein `eggs`-Feld und keinen EGGs-Tab**. BAG enthält nur **PETS** und 
   comboTimeRemaining = number,
 }
 ```
+
+`autoFire` und `autoFireSpeed` sind getrennte Level von 0 bis 6. `autoFireMultiplier` ist der totale automatische Schadensmultiplikator **0,50 / 0,56 / 0,62 / 0,68 / 0,74 / 0,80**; `autoFireSpeedMultiplier` ist der totale Turret-Speed-Multiplikator in derselben Staffel und kein additiver Bonus. Der Kauf von `AutoFire`-Stufe 1 für **100 Coins** schaltet die Automatik frei und setzt `autoFireSpeed = 1` mit **50 % Turret-Speed** kostenlos. Damage-Stufen 2–6 kosten **200 / 400 / 800 / 1.600 / 3.200 Coins**. Speed-Stufen 2–6 kosten dieselben Beträge; ein direkter Speed-Kauf ohne Damage-Stufe 1 wird mit `AutoFireRequired` abgelehnt. `CannonConfig.migrateData` übernimmt alte `autoFire = 1`-Saves auf Damage/Speed-Stufe 1 und erzwingt bei Damage 0 auch Speed 0. `AutoTurretMastery` überschreibt weiterhin nur den automatischen Schaden auf 100 %; die gekaufte Speed-Stufe bleibt davon unberührt.
 
 `bossLuck` ist der beim Spawn eingefrorene Lobby-Bonus. `dps` ist die persönliche nominale DPS aus manueller Turret und eindeutig ausgerüsteten Pets inklusive permanenter Rebirth-/Damage-Boosts, ohne situative Weakspot-, Element-, Armor-Crack- oder Team-Boni. `lobbyDps` ist die beim Spawn eingefrorene Summe dieser Werte aller Teilnehmer. `dpsTierCap` ist der höchste Tier, dessen tatsächlich skalierte Gesamt-HP höchstens `lobbyDps × dpsTargetSeconds` betragen; mindestens Tier 1 bleibt immer erlaubt. `damageShare`, `rewardTier` und `rewardTierPenalty` beschreiben die persönliche Reward-Prognose; sie ersetzen keinen serverseitigen Reward-Roll.
 
@@ -189,7 +192,7 @@ Für die Lesbarkeit bereits persistierter alter Outbox-Einträge bleiben `submit
 
 ## DataStore v7
 
-`defaultData()` enthält `version`, `coins`, `shards`, `gems`, `cannon { caliber, fireRate, shellBreaker, autoFire }`, `pets`, `slots { unlocked, equipped }`, `pity`, `totalHatches`, `totalLayerBreaks`, `totalQuestClaims`, `highestEggTier`, `rebirths`, `processedReceipts`, `petIndex`, `quests`, `traitItems`, `rarityShards` und `pendingRewards`.
+`defaultData()` enthält `version`, `coins`, `shards`, `gems`, `cannon { caliber, fireRate, shellBreaker, autoFire, autoFireSpeed }`, `pets`, `slots { unlocked, equipped }`, `pity`, `totalHatches`, `totalLayerBreaks`, `totalQuestClaims`, `highestEggTier`, `rebirths`, `processedReceipts`, `petIndex`, `quests`, `traitItems`, `rarityShards` und `pendingRewards`.
 
 ```lua
 monetization = {

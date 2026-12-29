@@ -293,6 +293,8 @@ local stateSnapshot = {
     shellBreaker = numberField,
     autoFire = numberField,
     autoFireMultiplier = numberField,
+    autoFireSpeed = numberField,
+    autoFireSpeedMultiplier = numberField,
     teamSlotsPurchased = numberField,
     seated = booleanField,
     armorCrackActive = booleanField,
@@ -428,7 +430,10 @@ local RemoteSchemas = {
       Arguments = {
         Type = "table",
         Fields = {
-          upgrade = { Type = "string", Values = { "Caliber", "FireRate", "ShellBreaker", "AutoFire" } },
+          upgrade = {
+            Type = "string",
+            Values = { "Caliber", "FireRate", "ShellBreaker", "AutoFire", "AutoFireSpeed" },
+          },
         },
       },
       Returns = {

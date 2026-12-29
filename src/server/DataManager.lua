@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local CannonConfig = require(Shared.CannonConfig)
 local EggTiers = require(Shared.EggTiers)
 local HatchRewardMath = require(Shared.HatchRewardMath)
 local PetCombatMath = require(Shared.PetCombatMath)
@@ -47,6 +48,7 @@ local function defaultData()
       fireRate = 1,
       shellBreaker = 1,
       autoFire = 0,
+      autoFireSpeed = 0,
     },
     pets = {},
     slots = {
@@ -100,6 +102,7 @@ end
 local function migrateData(oldData)
   local data = if type(oldData) ~= "table" then defaultData() else deepCopy(oldData)
   PetCombatMath.migrateSlotProgress(data, QuestConfig)
+  CannonConfig.migrateData(data)
   fillMissing(data, defaultData())
   if type(data.processedReceipts) ~= "table" then
     data.processedReceipts = {}

@@ -194,7 +194,7 @@ local function createTabButton(parent, tabIndex)
   button.BorderSizePixel = 0
   button.Font = Enum.Font.GothamBold
   button.TextSize = 11
-  button.TextColor3 = UIStyleClient.Colors.Muted
+  button.TextColor3 = UIStyleClient.Colors.Text
   button.TextStrokeColor3 = UIStyleClient.Colors.Outline
   button.TextStrokeTransparency = 0.1
   button.LayoutOrder = tabIndex

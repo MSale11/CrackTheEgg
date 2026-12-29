@@ -92,8 +92,8 @@ function MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConf
 		assertEqual(MonetizationMath.getDamageMultiplier(false, true, MonetizationConfig), 1.5)
 		assertEqual(MonetizationMath.getDamageMultiplier(true, true, MonetizationConfig), 1.5)
 		assertEqual(MonetizationMath.getCoinMultiplier(true, true, MonetizationConfig), 1.5)
-		assertNear(MonetizationMath.getAutoFireStatMultiplier(false, 0.8, MonetizationConfig), 0.8)
-		assertNear(MonetizationMath.getAutoFireStatMultiplier(true, 0.8, MonetizationConfig), 1)
+		assertNear(MonetizationMath.getAutoFireDamageMultiplier(false, 0.5, MonetizationConfig), 0.5)
+		assertNear(MonetizationMath.getAutoFireDamageMultiplier(true, 0.5, MonetizationConfig), 1)
 	end
 
 	function tests.luckPurchasesStackDurationAndRespectCaps()

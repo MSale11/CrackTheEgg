@@ -11,7 +11,7 @@ Status: **Config-first mit DataStore v7**. Die Mechanik ist serverseitig impleme
 | `DamageBoost` | Game Pass | +50 % eigener Kanonen- und Pet-Schaden. |
 | `TeamSlotI` | Developer Product, einmalig | Erster Kaufstufe für den ersten noch gesperrten Zusatz-Sockel von 9/10. |
 | `TeamSlotII` | Developer Product, einmalig | Zweite Kaufstufe nach `TeamSlotI`; höherer Store-Preis. |
-| `AutoTurretMastery` | Game Pass | Automatische Schüsse mit 100 % Schaden und 100 % Feuerrate statt 80 %/80 %. |
+| `AutoTurretMastery` | Game Pass | Automatische Schüsse mit 100 % Schaden statt der stufigen 50–80 %; der separate Speed-Pfad bleibt unverändert. |
 | `ServerLuckBoost` | Developer Product | Pro Kauf +1 Boss-Ei-Luck und +15 Minuten; aktive Lobby-Stacks bis +4. |
 | `RarityLuckBoost` | Developer Product | Pro Kauf +1 persönliches Rarity-Luck und +15 Minuten; eigene aktive Stacks bis +4. |
 
@@ -87,7 +87,9 @@ Beim Disconnect werden Pity und der aktuelle persönliche Rarity-Luck am Pool-Ei
 
 ## Auto-Turret
 
-Die kostenlose Auto-Turret-Freischaltung bleibt bestehen. Ohne Mastery gelten weiterhin 80 % Grundschaden und 80 % Feuerrate (1,25× Cooldown). Mit verifiziertem `AutoTurretMastery` verwendet `CannonService` für beide Werte 100 % des manuellen Werts. Das Sitzen auf dem Turret pausiert die Automatik weiterhin; manuelle Schüsse und Weakspot-Regeln bleiben unverändert. `StateChanged.autoFireMultiplier` und das HUD zeigen den tatsächlich aktiven Wert.
+Auto-Turret besitzt zwei getrennte Coin-Pfade mit je sechs Stufen. **Auto-Turret Damage** kostet **100 / 200 / 400 / 800 / 1.600 / 3.200 Coins** und verwendet total **50 / 56 / 62 / 68 / 74 / 80 %** des Grundschadens. Der erste Damage-Kauf schaltet die Automatik frei und enthält **Auto-Turret Speed Stufe 1 mit 50 % der normalen Turret-Geschwindigkeit kostenlos**. Speed-Stufen 2–6 kosten **200 / 400 / 800 / 1.600 / 3.200 Coins** und steigern den totalen Speed-Multiplikator auf **56 / 62 / 68 / 74 / 80 %**; es gibt keinen additiven Geschwindigkeitsbonus. Direkte Speed-Käufe ohne Damage-Freischaltung werden serverseitig mit `AutoFireRequired` abgelehnt. `CannonConfig.migrateData` überführt bestehende `autoFire = 1`-Saves auf Damage/Speed-Stufe 1; Rebirth setzt beide Pfade auf 0.
+
+Mit verifiziertem `AutoTurretMastery` verwendet `CannonService` für den automatischen Schaden 100 % des manuellen Werts; die gekaufte Speed-Stufe bleibt unverändert. Das Sitzen auf dem Turret pausiert die Automatik weiterhin; manuelle Schüsse und Weakspot-Regeln bleiben unverändert. `StateChanged.autoFireMultiplier`, `autoFireSpeedMultiplier` und das HUD zeigen die tatsächlich aktiven totalen Werte.
 
 ## Server-Autorität und Receipts
 
@@ -117,6 +119,6 @@ Die drei ehemaligen Index-Ei-Belohnungen wurden in bestehende Währung umgewande
 
 ## Verifikation und offene Abnahme
 
-`tests/BossEggMath.spec.lua` prüft Basisverteilung, Roll-Grenzen, Luck-Cap und sämtliche Damage-Schwellen. `tests/MonetizationMath.spec.lua` prüft Offer-Liste, +50 % ohne Stapelung, Luck-Dauer/Caps, Legacy-Migration, Bundle-Redundanz und TeamSlot-Sequenzen einschließlich bereits freier Rebirth-Slots. `tests/PlayerDataMath.spec.lua` sichert die Ei-Löschung und den Erhalt von Pets/Pending-Rewards. `scripts/validate_boss_egg_v7.py` prüft die Config numerisch und nach dem Build auch den Place-Inhalt.
+`tests/BossEggMath.spec.lua` prüft Basisverteilung, Roll-Grenzen, Luck-Cap und sämtliche Damage-Schwellen. `tests/MonetizationMath.spec.lua` prüft Offer-Liste, +50 % ohne Stapelung, Luck-Dauer/Caps, Legacy-Migration, Bundle-Redundanz und TeamSlot-Sequenzen einschließlich bereits freier Rebirth-Slots. `tests/PlayerDataMath.spec.lua` sichert die Ei-Löschung und den Erhalt von Pets/Pending-Rewards. `tests/CannonConfig.spec.lua` prüft zusätzlich alle sechs Damage-/Speed-Stufen, exakte Kosten, totale Speed-Multiplikatoren, die Damage-Voraussetzung und die Migration auf die enthaltene Speed-Stufe 1. `scripts/validate_inventory_auto_turret.py` sichert diese Verträge sowie Podest-Kontext, Portraits und Button-Kontrast in Source und Built-Place; `scripts/validate_boss_egg_v7.py` prüft die Config numerisch und nach dem Build auch den Place-Inhalt.
 
 Offen bleiben echte Roblox-Store-IDs und Preise, Marketplace-/Receipt-Tests, Trial-/Refund-Regeln, echte DataStore-Migration v6 → v7, Studio- und Geräte-Tests sowie 1/2/4/8-Spieler-Läufe mit Disconnect/Rejoin, FPS, Speicher und Instance Count.

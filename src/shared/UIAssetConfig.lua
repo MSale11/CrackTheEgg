@@ -74,6 +74,7 @@ local UIAssetConfig = {
   IconAliases = {
     Caliber = "Cannon",
     AutoFire = "AutoTurret",
+    AutoFireSpeed = "FireRate",
     TeamSlotI = "TeamSlot",
     TeamSlotII = "TeamSlot",
     AutoTurretMastery = "AutoTurret",

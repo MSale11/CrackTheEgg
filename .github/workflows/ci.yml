@@ -99,6 +99,9 @@ jobs:
       - name: Check reference UI theme and icons
         run: python3 scripts/validate_reference_ui.py
 
+      - name: Check inventory and auto-turret follow-up contracts
+        run: python3 scripts/validate_inventory_auto_turret.py
+
       - name: Check animal template scaling
         run: python3 scripts/validate_animal_scaling.py
 
@@ -115,6 +118,9 @@ jobs:
 
       - name: Check reference UI in built place
         run: python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check inventory and auto-turret follow-up in built place
+        run: python3 scripts/validate_inventory_auto_turret.py --place /tmp/ColossusHatch.rbxlx
 
       - name: Check English game text in built place
         run: python3 scripts/validate_english_game_text.py --place /tmp/ColossusHatch.rbxlx

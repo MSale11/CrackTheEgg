@@ -39,7 +39,7 @@ function MonetizationMath.getCoinMultiplier(individualOwned, bundleOwned, config
   return if individualOwned == true or bundleOwned == true then config.Effects.CoinMultiplier else 1
 end
 
-function MonetizationMath.getAutoFireStatMultiplier(masteryOwned, baseMultiplier, config)
+function MonetizationMath.getAutoFireDamageMultiplier(masteryOwned, baseMultiplier, config)
   return if masteryOwned == true then config.Effects.AutoTurretMasteryMultiplier else baseMultiplier
 end
 

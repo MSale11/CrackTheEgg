@@ -58,19 +58,59 @@ function CannonConfigSpec.run(CannonConfig, GameConfig)
 		assertEqual(CannonConfig.getUpgradeCost("Unknown", 1), nil)
 	end
 
-	function tests.autoFireUnlockAndStats()
-		assertEqual(CannonConfig.MaxLevels.AutoFire, 1)
-		assertEqual(CannonConfig.getUpgradeCost("AutoFire", 0), 0)
-		assertEqual(CannonConfig.getUpgradeCost("AutoFire", 1), nil)
-		local stats = CannonConfig.getAutoFireStats(1, 1, 0.8)
-		assertNear(stats.Damage, 4)
-		assertNear(stats.Cooldown, 0.5)
-		local upgraded = CannonConfig.getAutoFireStats(2, 2, 0.8)
-		assertNear(upgraded.Damage, 4.72)
-		assertNear(upgraded.Cooldown, 0.475)
-		local mastery = CannonConfig.getAutoFireStats(1, 1, 1)
+	function tests.autoFireDamageLevelsAndCosts()
+		assertEqual(CannonConfig.MaxLevels.AutoFire, 6)
+		assertEqual(CannonConfig.MaxLevels.AutoFireSpeed, 6)
+		local multipliers = { 0.5, 0.56, 0.62, 0.68, 0.74, 0.8 }
+		local costs = { 100, 200, 400, 800, 1600, 3200 }
+		assertEqual(CannonConfig.getAutoFireDamageMultiplier(0), 0)
+		for index, multiplier in ipairs(multipliers) do
+			assertNear(CannonConfig.getAutoFireDamageMultiplier(index), multiplier)
+			assertEqual(CannonConfig.getUpgradeCost("AutoFire", index - 1), costs[index])
+			assertEqual(CannonConfig.getUpgradeCost("AutoFireSpeed", index - 1), costs[index])
+		end
+		assertEqual(CannonConfig.getUpgradeCost("AutoFire", 6), nil)
+		assertEqual(CannonConfig.getUpgradeCost("AutoFireSpeed", 6), nil)
+	end
+
+	function tests.autoFireSpeedUsesTotalTurretSpeedMultiplier()
+		local multipliers = { 0.5, 0.56, 0.62, 0.68, 0.74, 0.8 }
+		assertNear(CannonConfig.getAutoFireSpeedMultiplier(0), 0.5)
+		for index, multiplier in ipairs(multipliers) do
+			assertNear(CannonConfig.getAutoFireSpeedMultiplier(index), multiplier)
+		end
+		local stats = CannonConfig.getAutoFireStats(1, 1, 0.5, 0.5)
+		assertNear(stats.Damage, 2.5)
+		assertNear(stats.Cooldown, 0.8)
+		local upgraded = CannonConfig.getAutoFireStats(2, 2, 0.56, 0.56)
+		assertNear(upgraded.Damage, 3.304)
+		assertNear(upgraded.Cooldown, 0.38 / 0.56)
+		local mastery = CannonConfig.getAutoFireStats(1, 1, 1, 0.8)
 		assertNear(mastery.Damage, 5)
-		assertNear(mastery.Cooldown, 0.4)
+		assertNear(mastery.Cooldown, 0.5)
+	end
+
+	function tests.autoFireSpeedRequiresTheDamageUnlock()
+		assertEqual(CannonConfig.getUpgradeLockReason("AutoFireSpeed", 0, 0), "AutoFireRequired")
+		assertEqual(CannonConfig.getUpgradeLockReason("AutoFireSpeed", 0, 1), "AutoFireRequired")
+		assertEqual(CannonConfig.getUpgradeLockReason("AutoFireSpeed", 1, 0), "AutoFireRequired")
+		assertEqual(CannonConfig.getUpgradeLockReason("AutoFireSpeed", 1, 1), nil)
+		assertEqual(CannonConfig.getUpgradeLockReason("AutoFire", 0, 0), nil)
+	end
+
+	function tests.autoFireMigrationGrantsSpeedLevelOneWithDamage()
+		local legacy = { cannon = { autoFire = 1 } }
+		CannonConfig.migrateData(legacy)
+		assertEqual(legacy.cannon.autoFire, 1)
+		assertEqual(legacy.cannon.autoFireSpeed, 1)
+		local locked = { cannon = { autoFire = 0, autoFireSpeed = 4 } }
+		CannonConfig.migrateData(locked)
+		assertEqual(locked.cannon.autoFire, 0)
+		assertEqual(locked.cannon.autoFireSpeed, 0)
+		local capped = { cannon = { autoFire = 99, autoFireSpeed = 99 } }
+		CannonConfig.migrateData(capped)
+		assertEqual(capped.cannon.autoFire, 6)
+		assertEqual(capped.cannon.autoFireSpeed, 6)
 	end
 
 	function tests.shotAudioUsesOwnerSelectedAssetAndBoundedMix()

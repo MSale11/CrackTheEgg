@@ -27,6 +27,7 @@ local upgradeKeys = {
   FireRate = "fireRate",
   ShellBreaker = "shellBreaker",
   AutoFire = "autoFire",
+  AutoFireSpeed = "autoFireSpeed",
 }
 
 local function spawnTracer(startPosition, endPosition, isWeakspot, evolutionStage)
@@ -128,7 +129,8 @@ local function fire(player, payload, automatic)
     then CannonConfig.getAutoFireStats(
       data.cannon.caliber,
       data.cannon.fireRate,
-      MonetizationService.getAutoFireStatMultiplier(player)
+      MonetizationService.getAutoFireDamageMultiplier(player, data.cannon.autoFire),
+      CannonConfig.getAutoFireSpeedMultiplier(data.cannon.autoFireSpeed)
     )
     else nil
   local cooldown = if automaticStats then automaticStats.Cooldown else CannonConfig.getCooldown(data.cannon.fireRate)
@@ -214,6 +216,12 @@ local function upgrade(player, payload)
   local result = nil
   DataManager.updatePlayer(player, function(current)
     local currentLevel = tonumber(current.cannon[key]) or 0
+    local lockReason =
+      CannonConfig.getUpgradeLockReason(payload.upgrade, currentLevel, tonumber(current.cannon.autoFire) or 0)
+    if lockReason then
+      result = { ok = false, reason = lockReason }
+      return
+    end
     local cost = CannonConfig.getUpgradeCost(payload.upgrade, currentLevel)
     if not cost then
       result = { ok = false, reason = "MaxLevel" }
@@ -225,6 +233,9 @@ local function upgrade(player, payload)
     end
     current.coins -= cost
     current.cannon[key] = currentLevel + 1
+    if payload.upgrade == "AutoFire" and currentLevel == 0 then
+      current.cannon.autoFireSpeed = 1
+    end
     result = { ok = true, level = current.cannon[key], cost = cost }
   end)
   if not result.ok then

@@ -163,6 +163,19 @@ function TeamService.isNearMarketplace(player)
   return (root.Position - counter.Position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2
 end
 
+local function isNearPetSlot(player, slotIndex)
+  local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+  local station = stations[player.UserId]
+  local slotModel = station and index and station.slotModels[index]
+  local anchor = slotModel and (slotModel.PrimaryPart or station.slots[index])
+  local character = player.Character
+  local root = character and character:FindFirstChild("HumanoidRootPart")
+  if not root or not anchor then
+    return false
+  end
+  return (root.Position - anchor.Position).Magnitude <= GameConfig.Slots.InteractionDistance + 2
+end
+
 local function ensureFusionStation()
   local root = ensureWorld()
   local fusionStation = root:FindFirstChild("FusionStation")
@@ -1092,7 +1105,7 @@ function TeamService.autoEquipBest(player, targetInfo)
 end
 
 function TeamService.unlockSlot(player, payload)
-  if not TeamService.isNearMarketplace(player) then
+  if not TeamService.isNearMarketplace(player) and not isNearPetSlot(player, payload.slotIndex) then
     return { ok = false, reason = "TooFar" }
   end
   local groupContext = TeamService.refreshGroupMembership(player)

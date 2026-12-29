@@ -55,14 +55,21 @@ local upgradeDefinitions = {
   {
     id = "AutoFire",
     stateKey = "autoFire",
-    displayName = "Auto-Turret",
-    description = "80% damage/speed · Mastery: 100% · pauses while seated.",
+    displayName = "Auto-Turret Damage",
+    description = "Unlocks Auto-Turret with 50% damage and 50% speed · Mastery: 100% damage.",
+  },
+  {
+    id = "AutoFireSpeed",
+    stateKey = "autoFireSpeed",
+    displayName = "Auto-Turret Speed",
+    description = "Level 1 is included with Damage · Upgrades reach 80% of normal Turret speed.",
   },
 }
 
 local reasonMessages = {
   InvalidPayload = "Invalid Upgrade request",
   UnknownUpgrade = "Unknown Upgrade",
+  AutoFireRequired = "Buy Auto-Turret Damage Level 1 first; it includes Speed Level 1",
   MaxLevel = "This maximum Level has already been reached",
   NotEnoughCoins = "Not enough Coins for this Upgrade",
   InvalidSlot = "Unlock the Pet Slots in sequence",
@@ -142,6 +149,16 @@ local function getUpgradeValues(definition)
     if cost then
       nextValue = CannonConfig.getShellBreakerMultiplier(level + 1, 1)
     end
+  elseif definition.id == "AutoFire" then
+    currentValue = CannonConfig.getAutoFireDamageMultiplier(level)
+    if cost then
+      nextValue = CannonConfig.getAutoFireDamageMultiplier(level + 1)
+    end
+  elseif definition.id == "AutoFireSpeed" then
+    currentValue = CannonConfig.getAutoFireSpeedMultiplier(level)
+    if cost and level >= 1 then
+      nextValue = CannonConfig.getAutoFireSpeedMultiplier(level + 1)
+    end
   else
     currentValue = level
     if cost then
@@ -149,6 +166,10 @@ local function getUpgradeValues(definition)
     end
   end
   return level, cost, currentValue, nextValue
+end
+
+local function formatPercent(value)
+  return string.format("%d%%", math.floor((tonumber(value) or 0) * 100 + 0.5))
 end
 
 local function formatUpgradeValue(definition, currentValue, nextValue)
@@ -168,11 +189,18 @@ local function formatUpgradeValue(definition, currentValue, nextValue)
     if nextValue then
       text = text .. string.format("  →  ×%.2f", nextValue)
     end
-  else
-    text = "Automatic: " .. (if currentValue > 0 then "On" else "Off")
+  elseif definition.id == "AutoFire" then
+    text = if currentValue > 0 then "Damage: " .. formatPercent(currentValue) else "Damage: Locked"
     if nextValue then
-      text = text .. (if nextValue > 0 then "  →  On" else "  →  Off")
+      text = text .. "  →  " .. formatPercent(nextValue)
     end
+  elseif definition.id == "AutoFireSpeed" then
+    text = "Turret speed: " .. formatPercent(currentValue)
+    if nextValue then
+      text = text .. "  →  " .. formatPercent(nextValue)
+    end
+  else
+    text = "Level: " .. tostring(currentValue)
   end
   return text
 end
@@ -344,7 +372,8 @@ end
 local function createUpgradeRow(parent, definition, index)
   local level, cost, currentValue, nextValue = getUpgradeValues(definition)
   local maxLevel = CannonConfig.MaxLevels[definition.id]
-  local canBuy = cost ~= nil and latestState.coins >= cost and not purchaseInFlight
+  local lockReason = CannonConfig.getUpgradeLockReason(definition.id, level, latestState.autoFire)
+  local canBuy = cost ~= nil and not lockReason and latestState.coins >= cost and not purchaseInFlight
   local evolutionStage = if definition.id == "Caliber" then CannonConfig.getEvolutionStage(level) else nil
   local evolutionColor = if evolutionStage
     then Color3.new(evolutionStage.GlowColor.R, evolutionStage.GlowColor.G, evolutionStage.GlowColor.B)
@@ -425,7 +454,10 @@ local function createUpgradeRow(parent, definition, index)
   createTextLabel(
     row,
     "Cost",
-    if cost then string.format("Cost: %d Coins", cost) else "Maximum Level reached",
+    if definition.id == "AutoFireSpeed" and level == 0
+      then "Included with Damage Level 1"
+      elseif cost then string.format("Cost: %d Coins", cost)
+      else "Maximum Level reached",
     UDim2.new(0, 12, 0, 85),
     UDim2.new(1, -160, 0, 20),
     12,
@@ -442,9 +474,9 @@ local function createUpgradeRow(parent, definition, index)
   button.TextColor3 = Color3.fromRGB(255, 255, 255)
   button.Font = Enum.Font.GothamBold
   button.TextSize = 14
-  button.Text = if not cost
-    then "MAX"
-    elseif definition.id == "AutoFire" then "ACTIVATE"
+  button.Text = if lockReason
+    then "LOCKED"
+    elseif not cost then "MAX"
     elseif latestState.coins < cost then "TOO EXPENSIVE"
     else "BUY"
   button.Active = canBuy
@@ -684,7 +716,9 @@ local function createTabButton(parent, tab, text, position)
   button.Font = Enum.Font.GothamBold
   button.TextSize = 13
   button.Text = text
-  button.TextColor3 = UIStyleClient.Colors.Muted
+  button.TextColor3 = UIStyleClient.Colors.Text
+  button.TextStrokeColor3 = UIStyleClient.Colors.Outline
+  button.TextStrokeTransparency = 0
   button.Parent = parent
   local corner = Instance.new("UICorner")
   corner.CornerRadius = UDim.new(0, 8)

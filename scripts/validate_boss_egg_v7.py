@@ -226,7 +226,7 @@ def main():
     require(errors, "src/server/MonetizationService.lua", [
         "MonetizationMath.getDamageMultiplier",
         "MonetizationMath.getCoinMultiplier",
-        "MonetizationMath.getAutoFireStatMultiplier",
+        "MonetizationMath.getAutoFireDamageMultiplier",
         "MonetizationMath.combineLuck",
     ])
     require(errors, "src/shared/RemoteSchemas.lua", [

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local CannonConfig = require(Shared.CannonConfig)
 local MonetizationConfig = require(Shared.MonetizationConfig)
 local MonetizationMath = require(Shared.MonetizationMath)
 local PetCombatMath = require(Shared.PetCombatMath)
@@ -304,10 +305,10 @@ function MonetizationService.getCoinMultiplier(player)
   )
 end
 
-function MonetizationService.getAutoFireStatMultiplier(player)
-  return MonetizationMath.getAutoFireStatMultiplier(
+function MonetizationService.getAutoFireDamageMultiplier(player, autoFireLevel)
+  return MonetizationMath.getAutoFireDamageMultiplier(
     isPassOwned(player, "AutoTurretMastery"),
-    GameConfig.Turret.AutoFireStatMultiplier,
+    CannonConfig.getAutoFireDamageMultiplier(autoFireLevel),
     MonetizationConfig
   )
 end

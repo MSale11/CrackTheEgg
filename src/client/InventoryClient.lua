@@ -51,17 +51,6 @@ local function isSlotAvailable(inventory, slotIndex)
   return false
 end
 
-local function isNearMarketplace()
-  local character = player.Character
-  local root = character and character:FindFirstChild("HumanoidRootPart")
-  local world = workspace:FindFirstChild("ColossusHatch-World")
-  local marketplace = world and world:FindFirstChild("Marketplace")
-  local counter = marketplace and (marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart)
-  return root ~= nil
-    and counter ~= nil
-    and (root.Position - counter.Position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2
-end
-
 local reasonMessages = {
   UnknownPet = "Pet not found",
   NoFreeSlot = "No free unlocked Slot",
@@ -74,7 +63,7 @@ local reasonMessages = {
   MilestoneRequired = "Not enough Hatches yet",
   RebirthRequired = "The required Rebirth Level is missing",
   ProgressionRequired = "This unlock is currently unavailable",
-  TooFar = "Go to the Marketplace for this unlock",
+  TooFar = "Move closer to the Marketplace or the selected Pet Slot",
   NoUnlockedSlots = "Unlock a Pet Slot first",
   NoPets = "You have no valid Pets yet",
   Unavailable = "Action temporarily unavailable",
@@ -119,15 +108,11 @@ local function sendPetAction(pet)
 end
 
 local function sendUnlockSlot()
-  if not latestInventory then
+  if not latestInventory or not selectedSlotIndex then
     return
   end
-  local slotIndex = latestInventory.unlockedSlots + 1
+  local slotIndex = selectedSlotIndex
   if slotIndex > latestInventory.maxSlots then
-    return
-  end
-  if not isNearMarketplace() then
-    setStatus(reasonMessages.TooFar)
     return
   end
   local evaluation = PetCombatMath.evaluateInventorySlotUnlock(latestInventory, slotIndex, GameConfig)
@@ -157,7 +142,7 @@ local function sendUnlockSlot()
 end
 
 local function sendAutoEquipBest()
-  if autoEquipInFlight then
+  if autoEquipInFlight or not selectedSlotIndex then
     return
   end
   autoEquipInFlight = true
@@ -174,9 +159,10 @@ local function sendAutoEquipBest()
     end)
     autoEquipInFlight = false
     if autoEquipButton then
-      autoEquipButton.Active = true
-      autoEquipButton.Selectable = true
-      autoEquipButton.AutoButtonColor = true
+      local available = autoEquipButton.Visible and selectedSlotIndex ~= nil
+      autoEquipButton.Active = available
+      autoEquipButton.Selectable = available
+      autoEquipButton.AutoButtonColor = available
       autoEquipButton.Text = "AUTO-EQUIP BEST"
     end
     if not ok then
@@ -225,24 +211,30 @@ end
 
 local function updateUnlockButton()
   local inventory = latestInventory
-  if activeTab ~= "Pets" then
+  if activeTab ~= "Pets" or not inventory or not selectedSlotIndex then
     unlockButton.Visible = false
+    unlockButton.Active = false
+    unlockButton.Selectable = false
     return
   end
-  if not inventory then
-    unlockButton.Visible = false
-    return
-  end
-  local slotIndex = inventory.unlockedSlots + 1
+  local slotIndex = selectedSlotIndex
   if slotIndex > inventory.maxSlots then
     unlockButton.Visible = false
+    unlockButton.Active = false
+    unlockButton.Selectable = false
     return
   end
-  unlockButton.Visible = true
-  local passAvailable = isSlotAvailable(inventory, slotIndex) and slotIndex > inventory.unlockedSlots
+  local available = isSlotAvailable(inventory, slotIndex)
+  local passAvailable = available and slotIndex > inventory.unlockedSlots
   local evaluation = PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)
-  if passAvailable then
-    unlockButton.Text = string.format("Slot %d: Bonus Slot active · Free progression remains optional", slotIndex)
+  unlockButton.Visible = true
+  unlockButton.Active = not available and evaluation.ok
+  unlockButton.Selectable = unlockButton.Active
+  unlockButton.AutoButtonColor = unlockButton.Active
+  if slotIndex <= inventory.unlockedSlots then
+    unlockButton.Text = string.format("Slot %d: Unlocked", slotIndex)
+  elseif passAvailable then
+    unlockButton.Text = string.format("Slot %d: Bonus Slot active", slotIndex)
   elseif evaluation.ok then
     unlockButton.Text =
       string.format("Slot %d: Unlock now · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
@@ -267,7 +259,11 @@ local function renderInventoryContent()
   end
   if activeTab == "Items" then
     autoEquipButton.Visible = false
+    autoEquipButton.Active = false
+    autoEquipButton.Selectable = false
     unlockButton.Visible = false
+    unlockButton.Active = false
+    unlockButton.Selectable = false
     if not latestInventory then
       summaryLabel.Text = "ITEMS · LOADING"
       return
@@ -325,7 +321,11 @@ local function renderInventoryContent()
   if not inventory then
     summaryLabel.Text = "Loading Inventory ..."
     unlockButton.Visible = false
+    unlockButton.Active = false
+    unlockButton.Selectable = false
     autoEquipButton.Visible = false
+    autoEquipButton.Active = false
+    autoEquipButton.Selectable = false
     return
   end
   local availableSlots = getAvailableSlots(inventory)
@@ -341,7 +341,10 @@ local function renderInventoryContent()
     inventory.maxSlots
   )
   updateUnlockButton()
-  autoEquipButton.Visible = #inventory.pets > 0 and #availableSlots > 0
+  autoEquipButton.Visible = selectedSlotIndex ~= nil and #inventory.pets > 0 and #availableSlots > 0
+  autoEquipButton.Active = autoEquipButton.Visible
+  autoEquipButton.Selectable = autoEquipButton.Visible
+  autoEquipButton.AutoButtonColor = autoEquipButton.Visible
   local firstAction = nil
   if #inventory.pets == 0 then
     local empty = Instance.new("TextLabel")
@@ -427,7 +430,7 @@ local function createTabButton(parent, tab, index)
   button.Font = Enum.Font.GothamBold
   button.TextSize = 12
   button.Text = tab.Label
-  button.TextColor3 = UIStyleClient.Colors.Muted
+  button.TextColor3 = UIStyleClient.Colors.Text
   button.TextStrokeColor3 = UIStyleClient.Colors.Outline
   button.TextStrokeTransparency = 0.1
   button.Active = tab.Enabled
@@ -740,6 +743,9 @@ function InventoryClient.init()
     selectedSlotIndex = slotIndex
     setActiveTab("Pets")
     setOpen(true)
+    if panel.Visible then
+      renderInventory()
+    end
     setStatus(
       string.format("Slot %d selected · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
     )

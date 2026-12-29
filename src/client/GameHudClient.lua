@@ -365,11 +365,12 @@ end
 local function updateOffers(state)
   local active = (tonumber(state.autoFire) or 0) > 0
   local paused = active and state.seated == true
-  local percentage = math.floor((tonumber(state.autoFireMultiplier) or 0.8) * 100 + 0.5)
+  local damagePercentage = math.floor((tonumber(state.autoFireMultiplier) or 0.5) * 100 + 0.5)
+  local speedPercentage = math.floor((tonumber(state.autoFireSpeedMultiplier) or 0.5) * 100 + 0.5)
   local text = if paused
     then "AUTO paused · Manual 100%"
-    elseif active then string.format("AUTO-TURRET · %d%% Damage/Speed", percentage)
-    else "AUTO-TURRET INACTIVE · Activate at the Marketplace"
+    elseif active then string.format("AUTO-TURRET · %d%% Damage · %d%% Speed", damagePercentage, speedPercentage)
+    else "AUTO-TURRET INACTIVE · Buy Damage Level 1 at the Marketplace"
   HudShellClient.setAutoStatus(text, if active and not paused then C.Green else C.Gold)
 end
 

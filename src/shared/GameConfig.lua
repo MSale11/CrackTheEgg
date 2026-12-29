@@ -134,7 +134,6 @@ local GameConfig = {
     TouchWeakspotAssistRadius = 0.35,
     TracerPoolSize = 64,
     TracerLifetime = 0.15,
-    AutoFireStatMultiplier = 0.8,
     AutoFireTickInterval = 0.1,
     ShotSoundId = "rbxassetid://134876319507428",
     ShotSoundVolume = 0.3,

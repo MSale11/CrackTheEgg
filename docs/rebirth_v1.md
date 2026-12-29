@@ -26,7 +26,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - `coins = 0`.
 - Alle Pets einschließlich Varianten und Traits sowie alle `traitItems` werden gelöscht.
 - Alle Equipment-Zuordnungen in `slots.equipped` werden geleert.
-- Kanone: `caliber = 1`, `fireRate = 1`, `shellBreaker = 1`, `autoFire = 0`.
+- Kanone: `caliber = 1`, `fireRate = 1`, `shellBreaker = 1`, `autoFire = 0`, `autoFireSpeed = 0`.
 - Ei-Felder bleiben entfernt; es werden keine Eier erzeugt oder in ein Inventar gelegt. Die nächste Boss-Runde startet weiterhin automatisch mit einem zufälligen Ei.
 - Pet-Index: Vor dem Reset archiviert `PetIndexMath.archiveRebirth` die abgeschlossene Runde in `petIndex.history`. Danach werden `petIndex.progress`, `petIndex.claimed` und `roundHatches` geleert, damit Meilensteine und Beispiel-Belohnungen erneut erspielt werden können. Ein Archive-Fehler verhindert mit `ArchiveFailed` den gesamten Reset.
 

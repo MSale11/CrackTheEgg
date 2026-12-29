@@ -4,7 +4,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um die owner-freigegebene Slice-Umsetzung
 
 ## Verbindliche Regel
 
-Die Evolutionsstufe und die normale Tracer-Farbe werden ausschließlich aus dem persistenten serverseitigen **`cannon.caliber`**-Level abgeleitet. FireRate, ShellBreaker, AutoFire, Pets, Rebirths und Client-Angaben beeinflussen die Optik-Stufe nicht. Upgrade-Kosten, das Caliber-Maxlevel 15 und die nominale DPS je Level bleiben unverändert. Für das Owner-Feedback wurden der Basisschaden von 10 auf 5 halbiert und die gesamte Cooldown-Kurve halbiert; dadurch feuert der Turret doppelt so schnell bei halbiertem Schaden pro Treffer. Die entfernten Starter-/Super-Cannon-Skins aus Sprint 7 sind seit Store v2 kein Körper-Overlay mehr; ausschließlich die Caliber-Stufe bestimmt die Optik.
+Die Evolutionsstufe und die normale Tracer-Farbe werden ausschließlich aus dem persistenten serverseitigen **`cannon.caliber`**-Level abgeleitet. FireRate, ShellBreaker, AutoFire, AutoFireSpeed, Pets, Rebirths und Client-Angaben beeinflussen die Optik-Stufe nicht. Upgrade-Kosten, das Caliber-Maxlevel 15 und die nominale DPS je Level bleiben unverändert. Für das Owner-Feedback wurden der Basisschaden von 10 auf 5 halbiert und die gesamte Cooldown-Kurve halbiert; dadurch feuert der Turret doppelt so schnell bei halbiertem Schaden pro Treffer. Die entfernten Starter-/Super-Cannon-Skins aus Sprint 7 sind seit Store v2 kein Körper-Overlay mehr; ausschließlich die Caliber-Stufe bestimmt die Optik.
 
 | Stufe | Caliber-Level | Körperfarbe / Material | Glow und Tracer | PointLight |
 | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Die GDD-Formulierung „alle 10 Stufen“ ist mit dem gleichzeitig bestehenden C
 
 ## Feuerrate und nominale DPS
 
-Level 1 verwendet jetzt **5 Schaden / 0,4 s = 12,5 DPS** statt bisher 10 Schaden / 0,8 s. Über alle Level gilt `Schaden = 5 × 1.18^(Level−1)` und `Cooldown = max(0.125, 0.4 − (Level−1) × 0.02)`. Beide Werte sind gegenüber der vorherigen Kurve halbiert; `CannonConfig.getDps` und die Regressionstests bestätigen dadurch auf jedem Level dieselbe nominale DPS wie zuvor. AutoFire mit 80 % beziehungsweise Mastery mit 100 % multipliziert Schaden und Tempo weiterhin auf derselben neuen Basis, ohne Weakspot-Bonus der Automatik. Die optischen Evolutionsschwellen und Upgrade-Kosten bleiben unverändert.
+Level 1 verwendet jetzt **5 Schaden / 0,4 s = 12,5 DPS** statt bisher 10 Schaden / 0,8 s. Über alle Level gilt `Schaden = 5 × 1.18^(Level−1)` und `Cooldown = max(0.125, 0.4 − (Level−1) × 0.02)`. Beide Werte sind gegenüber der vorherigen Kurve halbiert; `CannonConfig.getDps` und die Regressionstests bestätigen dadurch auf jedem Level dieselbe nominale DPS wie zuvor. AutoFire Damage und AutoFire Speed verwenden auf derselben neuen Basis getrennte totale Multiplikatoren von 50–80 % in sechs Stufen; Damage-Stufe 1 enthält Speed-Stufe 1 mit 50 % kostenlos. Mastery setzt nur den Auto-Schaden auf 100 %, ohne Weakspot-Bonus der Automatik. Die optischen Evolutionsschwellen und Upgrade-Kosten bleiben unverändert.
 
 ## Server-Logik und Darstellung
 

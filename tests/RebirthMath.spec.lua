@@ -23,7 +23,7 @@ local function makeData()
 		traitItems = { Volt = 2 },
 		rarityShards = { Common = 40 },
 		slots = { unlocked = 6, equipped = { ["1"] = "pet-1" } },
-		cannon = { caliber = 4, fireRate = 3, shellBreaker = 2, autoFire = 1 },
+		cannon = { caliber = 4, fireRate = 3, shellBreaker = 2, autoFire = 1, autoFireSpeed = 1 },
 		shards = 120,
 		gems = 7,
 		highestEggTier = 4,
@@ -115,6 +115,7 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.cannon.fireRate, 1)
 		assertEqual(data.cannon.shellBreaker, 1)
 		assertEqual(data.cannon.autoFire, 0)
+		assertEqual(data.cannon.autoFireSpeed, 0)
 		assertEqual(data.eggs, nil)
 		assertEqual(data.submittedEggId, nil)
 		assertEqual(data.autoRefill, nil)

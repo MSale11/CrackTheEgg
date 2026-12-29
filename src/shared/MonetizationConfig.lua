@@ -59,7 +59,7 @@ local MonetizationConfig = {
       Kind = "Pass",
       StoreId = 0,
       Name = "Auto-Turret Mastery",
-      Description = "Automatic shots with 100% damage and 100% fire rate instead of 80%.",
+      Description = "Automatic shots with 100% damage instead of 50–80%; purchased Auto-Speed is unchanged.",
     },
     ServerLuckBoost = {
       Id = "ServerLuckBoost",

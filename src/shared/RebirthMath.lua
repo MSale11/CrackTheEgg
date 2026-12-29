@@ -93,6 +93,7 @@ function RebirthMath.applyRebirth(data, config, gameConfig, cycleInProgress, bef
     fireRate = 1,
     shellBreaker = 1,
     autoFire = 0,
+    autoFireSpeed = 0,
   }
   data.eggs = nil
   data.submittedEggId = nil
