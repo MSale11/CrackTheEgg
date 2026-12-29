@@ -29,7 +29,7 @@ local JuiceConfig = {
   LayerLightRange = 180,
   LayerLightFlashMultiplier = 2,
   LayerStyles = {
-    Neutral = { Color = { R = 1, G = 0.75, B = 0.25 }, Brightness = 2, Range = 180 },
+    Neutral = { Color = { R = 1, G = 0.92, B = 0.78 }, Brightness = 0.75, Range = 160 },
     Cryo = { Color = { R = 0.25, G = 0.85, B = 1 }, Brightness = 2.2, Range = 190 },
     Volt = { Color = { R = 1, G = 0.9, B = 0.2 }, Brightness = 2.4, Range = 200 },
     Pyro = { Color = { R = 1, G = 0.35, B = 0.15 }, Brightness = 2.4, Range = 200 },

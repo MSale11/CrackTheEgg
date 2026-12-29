@@ -107,6 +107,11 @@ function ComboMath.isHighSpeed(spinMultiplier, config)
   return (finiteNumber(spinMultiplier) or 1) >= threshold
 end
 
+function ComboMath.isTrailSpeed(spinMultiplier, config)
+  local threshold = finiteNumber(config.TrailSpeedThreshold) or 1.2
+  return (finiteNumber(spinMultiplier) or 1) > threshold
+end
+
 function ComboMath.getPlaybackSpeed(spinMultiplier, config)
   local maximum = math.max(1, finiteNumber(config.MaxPlaybackSpeed) or maxMultiplier(config))
   return math.clamp(finiteNumber(spinMultiplier) or 1, 1, maximum)
@@ -114,7 +119,7 @@ end
 
 function ComboMath.formatComboText(combo, damageMultiplier, spinMultiplier)
   return string.format(
-    "COMBO x%d  •  %.1fx DMG  •  %.1fx SPIN",
+    "COMBO x%d  •  %.1fx DMG  •  ⚡ %.1fx SPIN",
     ComboMath.normalizeCombo(combo),
     finiteNumber(damageMultiplier) or 1,
     finiteNumber(spinMultiplier) or 1

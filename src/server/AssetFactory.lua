@@ -465,6 +465,222 @@ local function applyEggPattern(model, style)
   end
 end
 
+local function guiFrame(parent, name, position, size, color, transparency)
+  local frame = Instance.new("Frame")
+  frame.Name = name
+  frame.AnchorPoint = Vector2.new(0.5, 0.5)
+  frame.Position = position
+  frame.Size = size
+  frame.BackgroundColor3 = color
+  frame.BackgroundTransparency = transparency or 0
+  frame.BorderSizePixel = 0
+  frame.Parent = parent
+  return frame
+end
+
+local function guiCorner(frame, radius)
+  local corner = Instance.new("UICorner")
+  corner.CornerRadius = radius
+  corner.Parent = frame
+  return corner
+end
+
+local function guiStroke(frame, color, thickness, transparency)
+  local stroke = Instance.new("UIStroke")
+  stroke.Color = color
+  stroke.Thickness = thickness
+  stroke.Transparency = transparency or 0
+  stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+  stroke.Parent = frame
+  return stroke
+end
+
+local function createWeakspotGui(parent)
+  local gui = Instance.new("SurfaceGui")
+  gui.Name = "WeakspotGui"
+  gui.Face = Enum.NormalId.Front
+  gui.AlwaysOnTop = false
+  gui.CanvasSize = Vector2.new(128, 128)
+  gui.LightInfluence = 0
+  gui.ZOffset = 0.15
+  gui.Parent = parent
+  local root = guiFrame(gui, "Root", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(1, 0, 1, 0), C.White, 1)
+  local timerRing =
+    guiFrame(root, "WeakspotTimerRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.98, 0, 0.98, 0), C.Gold, 1)
+  timerRing.Visible = false
+  guiCorner(timerRing, UDim.new(0.5, 0))
+  guiStroke(timerRing, C.Gold, 3, 0.2)
+  local timerScale = Instance.new("UIScale")
+  timerScale.Parent = timerRing
+  local outerRing =
+    guiFrame(root, "WeakspotOuterRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.82, 0, 0.82, 0), C.Gold, 1)
+  guiCorner(outerRing, UDim.new(0.5, 0))
+  guiStroke(outerRing, C.Gold, 5, 0.05)
+  local innerRing =
+    guiFrame(root, "WeakspotInnerRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.46, 0, 0.46, 0), C.Gold, 1)
+  guiCorner(innerRing, UDim.new(0.5, 0))
+  guiStroke(innerRing, C.Gold, 4, 0.05)
+  local core = guiFrame(root, "WeakspotCore", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.24, 0, 0.24, 0), C.Green, 0.15)
+  guiCorner(core, UDim.new(0.5, 0))
+  guiStroke(core, C.Gold, 3, 0.05)
+  for _, line in ipairs({
+    { "Top", UDim2.new(0.5, 0, 0.08, 0), UDim2.new(0.05, 0, 0.22, 0) },
+    { "Bottom", UDim2.new(0.5, 0, 0.92, 0), UDim2.new(0.05, 0, 0.22, 0) },
+    { "Left", UDim2.new(0.08, 0, 0.5, 0), UDim2.new(0.22, 0, 0.05, 0) },
+    { "Right", UDim2.new(0.92, 0, 0.5, 0), UDim2.new(0.22, 0, 0.05, 0) },
+    { "Horizontal", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.58, 0, 0.035, 0) },
+    { "Vertical", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.035, 0, 0.58, 0) },
+  }) do
+    guiFrame(root, "WeakspotCross_" .. line[1], line[2], line[3], C.Gold, 0)
+  end
+  return gui
+end
+
+local function createArmorGui(parent)
+  local gui = Instance.new("SurfaceGui")
+  gui.Name = "ArmorGui"
+  gui.Face = Enum.NormalId.Front
+  gui.AlwaysOnTop = false
+  gui.CanvasSize = Vector2.new(128, 160)
+  gui.LightInfluence = 0
+  gui.ZOffset = 0.15
+  gui.Parent = parent
+  local root = guiFrame(gui, "Root", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(1, 0, 1, 0), C.White, 1)
+  local border = guiFrame(root, "ArmorBorder", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.92, 0, 0.94, 0), C.White, 1)
+  guiCorner(border, UDim.new(0, 12))
+  guiStroke(border, C.IceDark, 4, 0.1)
+  local hazard = guiFrame(root, "HazardStripe", UDim2.new(0.5, 0, 0.18, 0), UDim2.new(0.72, 0, 0.16, 0), C.Yellow, 0)
+  hazard.ClipsDescendants = true
+  guiCorner(hazard, UDim.new(0, 4))
+  for index = 1, 5 do
+    local stripe = guiFrame(
+      hazard,
+      "HazardBlack_" .. tostring(index),
+      UDim2.new((index - 0.5) / 5, 0, 0.5, 0),
+      UDim2.new(0.10, 0, 1.4, 0),
+      C.Black,
+      0
+    )
+    stripe.Rotation = -25
+  end
+  for _, position in ipairs({
+    UDim2.new(0.14, 0, 0.12, 0),
+    UDim2.new(0.86, 0, 0.12, 0),
+    UDim2.new(0.14, 0, 0.88, 0),
+    UDim2.new(0.86, 0, 0.88, 0),
+  }) do
+    local rivet = guiFrame(root, "ArmorRivet", position, UDim2.new(0.07, 0, 0.07, 0), C.IceDark, 0)
+    guiCorner(rivet, UDim.new(0.5, 0))
+    guiStroke(rivet, C.Navy, 1, 0)
+  end
+  return gui
+end
+
+local function surfaceCFrame(position)
+  local normal = Vector3.new(position.X / (1.28 * 1.28), position.Y / (1.65 * 1.65), position.Z / (1.28 * 1.28)).Unit
+  return CFrame.lookAt(position, position + normal)
+end
+
+local function weldToShell(shell, instance)
+  local weld = Instance.new("WeldConstraint")
+  weld.Part0 = shell
+  weld.Part1 = instance
+  weld.Parent = instance
+  return weld
+end
+
+local function createWeakspot(model, shell, index, position)
+  local visual = part(
+    model,
+    "WeakspotVisual_" .. tostring(index),
+    Enum.PartType.Block,
+    Vector3.new(0.9, 0.9, 0.08),
+    surfaceCFrame(position),
+    C.Gold,
+    Enum.Material.Neon,
+    0,
+    false
+  )
+  visual.CanTouch = false
+  visual.CanQuery = true
+  visual:SetAttribute("BaseCanQuery", true)
+  visual:SetAttribute("WeakspotIndex", index)
+  createWeakspotGui(visual)
+  weldToShell(shell, visual)
+  local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
+  local weakspotAnchor = anchor(model, anchorName, position)
+  weakspotAnchor:SetAttribute("WeakspotIndex", index)
+  return weakspotAnchor
+end
+
+local function createArmorPlate(model, shell, index, position)
+  local frame = surfaceCFrame(position)
+  local bevel = part(
+    model,
+    "ArmorPlateBevel_" .. tostring(index),
+    Enum.PartType.Block,
+    Vector3.new(0.80, 1.03, 0.10),
+    frame * CFrame.new(0, 0, 0.06),
+    C.Navy,
+    Enum.Material.Metal,
+    0,
+    false
+  )
+  bevel.CanQuery = false
+  bevel.CanTouch = false
+  bevel:SetAttribute("BaseCanQuery", false)
+  weldToShell(shell, bevel)
+  local plate = part(
+    model,
+    "ArmorPlate_" .. tostring(index),
+    Enum.PartType.Block,
+    Vector3.new(0.72, 0.95, 0.14),
+    frame,
+    C.Rock,
+    Enum.Material.Metal,
+    0,
+    false
+  )
+  plate.CanTouch = false
+  plate.CanQuery = true
+  plate:SetAttribute("BaseCanQuery", true)
+  plate:SetAttribute("ArmorPlate", true)
+  createArmorGui(plate)
+  weldToShell(shell, plate)
+  return plate
+end
+
+local function createSpeedRing(model)
+  local ringModel = Instance.new("Model")
+  ringModel.Name = "ComboSpeedRing"
+  ringModel.Parent = model
+  for ringIndex = 1, 2 do
+    local radius = 1.55 + (ringIndex - 1) * 0.18
+    local y = -0.55 + (ringIndex - 1) * 1.1
+    for index = 0, 23 do
+      local angle = index * math.pi * 2 / 24
+      local segment = block(
+        ringModel,
+        "ComboSpeedSegment",
+        Vector3.new(0.30, 0.055, 0.10),
+        Vector3.new(math.cos(angle) * radius, y, math.sin(angle) * radius),
+        C.Gold,
+        Enum.Material.Neon,
+        1,
+        false
+      )
+      segment.CFrame = CFrame.new(segment.Position) * CFrame.Angles(0, -angle, 0)
+      segment.CanQuery = false
+      segment.CanTouch = false
+      segment:SetAttribute("BaseCanQuery", false)
+      segment:SetAttribute("BaseTransparency", 1)
+      segment:SetAttribute("SpeedSegment", true)
+      segment:SetAttribute("SpeedTransparency", 0.3)
+    end
+  end
+  return ringModel
+end
+
 local function importedEggShell(model, layer, egg)
   local shell = meshPartFromAsset(egg.MeshId)
   if not shell then
@@ -476,6 +692,7 @@ local function importedEggShell(model, layer, egg)
   shell.TextureContent = Content.fromUri(egg.TextureId)
   shell.Color = C.White
   shell.Material = Enum.Material.SmoothPlastic
+  shell.Reflectance = 0
   shell.Transparency = 0
   shell.Anchored = true
   shell.CanCollide = false
@@ -553,7 +770,13 @@ function AssetFactory.createEggShell(layer, scale, egg)
       )
     end
   end
-  anchor(model, "Boss_WeakspotAnchor", Vector3.new(0, 0, 1.35))
+  createWeakspot(model, shell, 1, Vector3.new(0, 0, 1.35))
+  createWeakspot(model, shell, 2, Vector3.new(-0.72, 0.55, 1.05))
+  createWeakspot(model, shell, 3, Vector3.new(0.78, -0.45, 1.04))
+  createArmorPlate(model, shell, 1, Vector3.new(-0.95, -0.05, 0.94))
+  createArmorPlate(model, shell, 2, Vector3.new(0.72, 0.85, 0.91))
+  createSpeedRing(model)
+  model:SetAttribute("WeakspotNativeRadius", 0.55)
   if egg then
     model:SetAttribute("EggId", egg.Id)
     model:SetAttribute("EggTier", egg.Tier)

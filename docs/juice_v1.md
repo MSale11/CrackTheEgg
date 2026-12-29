@@ -46,7 +46,7 @@ Helligkeit und Reichweite stehen pro Element in `JuiceConfig.LayerStyles`. Ein L
 
 ## Object Pooling und Hit-Effekte
 
-Debris-Bursts verwenden jetzt einen Pool aus maximal **8 Models à 10 Fragmenten** statt eines Destroy-Pfads über `Debris:AddItem`. Getrennte Pools halten außerdem **96 Pet-Projektile, 64 Cannon-Tracer, 32 Impact-Sparks und 24 Damage-Zahlen**. Freigaben brechen Tweens ab und setzen `Parent = nil`; Generation-Tokens verhindern veraltete Freigaben nach Oldest-Active-Recycling. Impact-Sparks und Damage-Zahlen entstehen erst aus bestätigtem `dealt`/`totalDealt` und bleiben von der Combat-Berechnung getrennt. Vollständige Lifecycle-Regeln stehen in [`pooling_v1.md`](pooling_v1.md).
+Debris-Bursts verwenden jetzt einen Pool aus maximal **8 Models à 10 Fragmenten** statt eines Destroy-Pfads über `Debris:AddItem`. Getrennte Pools halten außerdem **96 Pet-Projektile, 64 Cannon-Tracer, 32 Impact-Sparks und 24 Damage-Zahlen**. Freigaben brechen Tweens ab und setzen `Parent = nil`; Generation-Tokens verhindern veraltete Freigaben nach Oldest-Active-Recycling. Impact-Sparks und Damage-Zahlen entstehen erst aus bestätigtem `dealt`/`totalDealt` und bleiben von der Combat-Berechnung getrennt. Bestätigte Weakspot-Treffer verwenden denselben Damage-Number-Pool für goldene **CRIT!**-Texte mit Tausendertrennung und `CritBurst`; regelkonforme Armor-Treffer zeigen **BLOCKED** ohne Damage. Vollständige Lifecycle-Regeln stehen in [`pooling_v1.md`](pooling_v1.md).
 
 ## Bewusst offene Folgepunkte
 

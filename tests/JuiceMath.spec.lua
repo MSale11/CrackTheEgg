@@ -78,6 +78,15 @@ function JuiceMathSpec.run(JuiceMath, JuiceConfig)
 		assertEqual(JuiceMath.getDebrisVelocity(1, 0, JuiceConfig), nil)
 	end
 
+	function tests.damageTextFormatsCritsAndThousands()
+		assertEqual(JuiceMath.formatDamageText(1250, "Weakspot"), "CRIT! 1,250")
+		assertEqual(JuiceMath.formatDamageText(1250, "Cannon"), "1,250")
+		assertEqual(JuiceMath.formatDamageText(0.25, "Weakspot"), "CRIT! 0.2")
+		assertEqual(JuiceMath.formatDamageText(0, "Weakspot"), nil)
+		assertEqual(JuiceMath.formatDamageText(0 / 0, "Weakspot"), nil)
+		assertEqual(JuiceMath.formatInteger(1234567), "1,234,567")
+	end
+
 	function tests.effectActivityHonorsModalAndExpiration()
 		assertEqual(JuiceMath.isEffectActive(false, 10, 11), true)
 		assertEqual(JuiceMath.isEffectActive(true, 10, 11), false)

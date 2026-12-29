@@ -1,4 +1,4 @@
-# Combo-Rotation und Weakspot-Minigame v1
+# Combo-Rotation, Weakspots und Armor v1
 
 Verbindliche Quelle ist [`GDD.md`](GDD.md), Abschnitt 28. Dieser Vertrag ersetzt für die aktuelle Runde die frühere konstante Boss-Rotation. DataStore **v7**, Rewards, Rarity, Fusion, Traits und die übrigen Server-Guards bleiben unverändert.
 
@@ -12,13 +12,15 @@ Verbindliche Quelle ist [`GDD.md`](GDD.md), Abschnitt 28. Dieser Vertrag ersetzt
 | Maximaler Multiplikator | **3,5×** für Spin und Damage |
 | Reset | **3 Sekunden** ohne manuellen Weakspot-Treffer; bei genau 3 Sekunden ist die Combo abgelaufen |
 | Glättung | `alpha = 1 - exp(-10 × deltaTime)`, danach `math.lerp(aktuell, ziel, alpha)` |
-| High-Speed-Feedback | ab tatsächlichem **2,0× Spin** |
+| Speed-Trails | strikt über **1,2× Spin**, nur am aktiven Layer |
+| Combo-Audio-Loop | weiterhin ab tatsächlichem **2,0× Spin** |
 
 Bei Combo 14 betragen die Zielwerte **2,12× Spin** und **2,75× Damage**. Das HUD rundet auf eine Nachkommastelle und zeigt daher **2,1× SPIN** und **2,8× DMG**. Die Werte aus dem Referenzscreenshot waren Beispiele; die oben bestätigten Formeln sind maßgeblich.
 
 ## 2. Combo-Aufbau und Damage-Scope
 
-- Ausschließlich **manuelle Cannon-Treffer auf den aktuellen Weakspot** erhöhen die persönliche Combo und refreshen ihren Timer.
+- Ausschließlich **manuelle Cannon-Treffer auf einen der drei aktuellen Weakspots** erhöhen die persönliche Combo und refreshen ihren Timer. Der Server nimmt den kürzesten Abstand zu allen drei replizierten Positionen; der Trefferadius skaliert mit dem jeweiligen Layer.
+- **Armor-Platten haben Vorrang vor Weakspot- und Layer-Treffern.** Ein regelkonformer Cannon-Treffer auf `ArmorPlate_1` oder `ArmorPlate_2` wird in `recordArmorBlock` erneut serverseitig validiert, verursacht **0 Schaden**, zeigt `BLOCKED` und löscht die persönliche Combo. Pet-Schüsse und Reward-Berechnung bleiben unverändert.
 - Der treffende Weakspot-Schuss erhöht die Combo zuerst; der neue Multiplikator gilt bereits für diesen Schuss.
 - **Alle manuellen Cannon-Schüsse** desselben Spielers erhalten während seiner aktiven Combo den Damage-Multiplikator, auch normale Ei-Treffer.
 - **Auto-Schüsse** bauen keine Combo auf, refreshen keinen Timer und erhalten keinen Combo-Damage.
@@ -54,30 +56,36 @@ Pro Heartbeat:
 5. genau einmal `model:PivotTo(...)` mit dem gespeicherten `basePivot` ausführen,
 6. den gerundeten Ist-Wert bei Änderung als `ComboSpeedMult` setzen und den vorhandenen gebündelten State-Broadcast anstoßen.
 
-Layer, Armor-Teile und `Boss_WeakspotAnchor` sind bereits Kinder desselben Modells und rotieren dadurch automatisch mit. Es gibt keine separate Weakspot- oder Armor-Rotation.
+Layer, `ArmorPlate_1`/`ArmorPlate_2`, `WeakspotVisual_1`–`WeakspotVisual_3`, alle drei `Boss_WeakspotAnchor`-Positionen und die `ComboSpeedSegment`-Ringe sind Kinder desselben Modells und über WeldConstraints mit der Schale verbunden. Sie rotieren dadurch automatisch mit. Es gibt keine separate Weakspot- oder Armor-Rotation.
 
 ## 5. Pet-Ziele im unteren Ei-Drittel
 
 `BossMath.getPetTargetOffset` erzeugt den lokalen Pet-Ziel-Offset. Die Y-Komponente ist auf **−1/6 bis −1/2 der Layer-Höhe** begrenzt; alle Pet-Projektile zielen damit in das untere Ei-Drittel statt in den zentrierten Weakspot-Bereich. X-Streuung und positive Z-Tiefe bleiben erhalten. `PetCombatService` transformiert diesen Offset wie bisher mit dem aktuellen `layerCFrame`, sodass das Ziel der rotierenden Schale folgt.
+
+## 5.1 Sichtbare Weakspots, Armor und Crit-Feedback
+
+Jeder Layer erzeugt drei echte Weakspots: zentral, oben links und rechts unten. `WeakspotVisual_1`–`WeakspotVisual_3` tragen prozedurale goldene SurfaceGui-Fadenkreuze mit `AlwaysOnTop = false`; die Ei-Geometrie verdeckt dadurch Ringe auf der Rückseite. `WeakspotTimerRing` folgt lokal geglättet dem persönlichen Combo-Timer. `BossMath.getWeakspotRadius` berechnet den Trefferadius aus `WeakspotNativeRadius × LayerScale`, damit sichtbarer Ring und Trefferbereich auf allen 3–11 Layern zusammenpassen.
+
+Zwei dunkelgraue Metallplatten mit Bevel, Nieten und gelb-schwarzen Warnstreifen liegen ebenfalls auf der Außenhaut. Der Client zeigt beim Anvisieren `ARMOR • BLOCKED`, entscheidet aber nicht über den Treffer. `CannonService` prüft die orientierte Platten-Box vor dem Layer und `recordArmorBlock` validiert sie nochmals. Bestätigte Weakspot-Treffer erzeugen über den vorhandenen Damage-Number-Pool ein goldenes **CRIT!** mit Tausendertrennung und orangefarbenem `CritBurst`; Armor-Blocks verwenden denselben Pool für **BLOCKED**. Es entstehen keine unbegrenzten Popup-Instanzen.
 
 ## 6. Glossy-Combo-HUD
 
 `TurretClient` erweitert das vorhandene `TurretHud` um:
 
 ```text
-COMBO x14  •  2.8x DMG  •  2.1x SPIN
-COMBO TIMER  2.4s
+COMBO x14  •  2.8x DMG  •  ⚡ 2.1x SPIN
+COMBO TIMER  •  2.4s
 ```
 
-- DarkWindow-Panel mit ActionGold-Akzent, BottomBevel, doppeltem Rahmen, GothamBlack-Werten und lesbarer Textkontur.
-- `TextScaled`, `TextWrapped = false` und TextSize-Constraints verhindern umbrechende Combo-Zeilen.
-- Der Timer-Balken interpoliert zwischen den 10-Hz-Server-Snapshots lokal weiter; maßgeblich bleibt der Serverwert bei jedem Snapshot.
-- Ab 560 Pixeln Viewport-Höhe steht das Panel 140 Pixel unter der Oberkante. Bei kürzeren Viewports dockt es 92 Pixel über der Unterkante an, damit Boss-Bar, Fadenkreuz, Control-Hint und FIRE-Button nicht überdeckt werden.
-- Das Panel ist nur während des Turret-Sitzes und bei aktivem Boss sichtbar und folgt der vorhandenen Interface-Protection.
+- Kompakte Bottom-Pill mit `AnchorPoint = (0.5, 1)`, `Position = (0.5, 0, 0.96, 0)`, **42 % Breite und 68 Pixeln Höhe** statt des früheren großen DarkWindow-Kastens.
+- Gold-Orange-Violett-`UIGradient`, hellgoldener **2,5-Pixel-UIStroke**, dunkler `ComboPanelBevel` und weiße FredokaOne-Schrift mit dunkler Kontur.
+- Der gold-orange Timer-Balken liegt direkt unter der Combo-Zeile, besitzt elf feine Segment-Striche und enthält das Label **`COMBO TIMER` einschließlich Restsekunden** integriert statt als loses Label.
+- `TextScaled`, `TextWrapped = false` und TextSize-Constraints verhindern umbrechende Combo-Zeilen. Der Timer-Balken und die Weakspot-Timer-Ringe interpolieren zwischen Server-Snapshots lokal weiter.
+- Bei **Combo 0 ist die Pill vollständig unsichtbar**. Ab Combo 1 erscheint sie während des Turret-Sitzes bei aktivem Boss mit einem kurzen Back/Out-Pop-Tween und folgt weiterhin der Interface-Protection.
 
 ## 7. High-Speed-VFX
 
-Jeder Ei-Layer besitzt einen prozeduralen `ParticleEmitter` namens `ComboSpeedTrails` an seiner `PrimaryPart`. Nur der aktuelle Layer emittiert, nur während eines aktiven Bosses und erst ab tatsächlichem **2,0× Spin**. Die goldenen Partikel verwenden kurze Lifetime, abnehmende Size und steigende Transparency. Es werden keine neuen Roblox-Asset-IDs erzeugt. Beim Abbremsen unter 2,0×, beim Layer-Wechsel und beim Hatch werden die Emitter deaktiviert.
+Jeder Ei-Layer besitzt einen prozeduralen `ParticleEmitter` namens `ComboSpeedTrails` und zwei Ringe aus je **24 `ComboSpeedSegment`-Parteien**. Nur der aktuelle Layer zeigt die Effects, nur während eines aktiven Bosses und strikt über **1,2× Spin**. Die goldenen Segmente rotieren mit dem Boss; die Partikel verwenden kurze Lifetime, abnehmende Size und steigende Transparency, ihre Rate folgt dem Spin. Es werden keine neuen Roblox-Asset-IDs erzeugt. Beim Abbremsen auf höchstens 1,2×, beim Layer-Wechsel und beim Hatch werden Emitter und Segmente deaktiviert. Die Segmente werden pro Layer einmal in `boss.speedSegments` gecacht, nicht in jedem Heartbeat neu gesucht. Der **Audio-Loop bleibt unabhängig davon bei 2,0×**.
 
 ## 8. Konfiguriertes Combo-Audio und Quellen
 
@@ -97,7 +105,7 @@ Die Herkunft und die Rechtehinweise beider Assets sind in [`THIRD_PARTY_NOTICES.
 
 ## 9. Remote-Vertrag
 
-Die Remote-Anzahl bleibt **40: 24 Client→Server und 16 Server→Client**. Es gibt kein neues Remote und keine Client-Autorität. `StateSnapshot` wurde um fünf Pflichtfelder erweitert:
+Die Remote-Anzahl bleibt **40: 24 Client→Server und 16 Server→Client**. Es gibt kein neues Remote und keine Client-Autorität. `StateSnapshot` enthält die fünf Combo-Pflichtfelder sowie diese Weakspot-Erweiterungen:
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -106,18 +114,22 @@ Die Remote-Anzahl bleibt **40: 24 Client→Server und 16 Server→Client**. Es g
 | `comboDamageMultiplier` | persönlicher Damage-Faktor, 1–3,5 |
 | `comboSpinMultiplier` | geglätteter gemeinsamer Spin-Ist-Wert, 1–3,5 |
 | `comboTimeRemaining` | persönliche Restzeit in Sekunden, ≥ 0 |
+| `weakspotPositions` | optionale Liste mit genau drei Weakspot-`Vector3`-Positionen |
+| `weakspotRadius` | Layer-skalierter Trefferadius für alle drei Positionen |
+
+`weakspotPosition` bleibt als erste zentrale Position für ältere Clients erhalten. Die neue Liste ist optional und wird bei vorhandenem Wert durch `MinItems = MaxItems = 3` validiert. Armor-Geometrie wird nicht als Client-Trefferauthorität akzeptiert; sie wird serverseitig aus den Layer Parts gelesen und erneut geprüft.
 
 `src/shared/RemoteSchemas.lua`, [`contracts/remotes_and_schemas.md`](../contracts/remotes_and_schemas.md), Server und Client sind synchron.
 
 ## 10. Tests und offene Abnahme
 
-`tests/ComboMath.spec.lua` prüft Formeln, Caps, 3-Sekunden-Grenze, Refresh, Lobby-Maximum, Disconnect-Ausschluss, Timer, `math.lerp`, High-Speed, PlaybackSpeed, Damage-Scope und HUD-Text. `tests/BossMath.spec.lua` prüft 20 Slot-Offsets auf das untere Ei-Drittel. `tests/RemoteSchemas.spec.lua` prüft die neuen Pflichtfelder und ihre Grenzen. Beide Test-Registries enthalten die Suite.
+`tests/ComboMath.spec.lua` prüft Formeln, Caps, 3-Sekunden-Grenze, Refresh, Lobby-Maximum, Disconnect-Ausschluss, Timer, `math.lerp`, getrennte Trail-/Audio-Schwellen, PlaybackSpeed, Damage-Scope und HUD-Text. `tests/BossMath.spec.lua` prüft 20 Slot-Offsets, orientierte Armor-Boxen, First-Hit-Auswahl und den Layer-skalierten Weakspot-Radius. `tests/JuiceMath.spec.lua` sichert Crit- und Tausenderformatierung; `tests/RemoteSchemas.spec.lua` prüft die Combo-Felder sowie genau drei Weakspot-Positionen und ihre Grenzen.
 
-`scripts/validate_combo_rotation.py` prüft Source und optional den Built-Place: genau ein Rotations-Heartbeat und ein `PivotTo`, manueller Damage-Scope, kein Combo-Damage in `recordPetShot`, Pet-Ziel-Offset, HUD-/VFX-/Schema-Verdrahtung und die freigegebenen Nicht-PSE-Audio-IDs. CI führt den Validator vor und nach dem Rojo-Build aus.
+`scripts/validate_combo_rotation.py` prüft weiterhin genau ein Rotations-Heartbeat und ein `PivotTo`, manuellen Damage-Scope, Pet-Ziele, HUD-/VFX-/Schema-Verdrahtung und Audio-IDs. `scripts/validate_boss_visuals.py` prüft zusätzlich Source und Built-Place auf drei echte Weakspots, zwei Armor-Platten, 0-Schaden-Blocks mit Combo-Reset und erneuter Servervalidierung, `AlwaysOnTop = false`, WeldConstraints, Crit-/BLOCKED-Popups, Bottom-Combo-Pill, Combo-0-Ausblendung und 1,2×-Trails. CI führt beide Validatoren vor und nach dem Rojo-Build aus.
 
-Aktuell lokal verifiziert: **276 Standalone-Tests**, **127 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 0 Parse Errors** bei 2.750 erlaubten Warnungen, StyLua, **478 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.238.301 Bytes**. `COMBO_ROTATION_OK ... built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
+Aktuell lokal verifiziert: **279 Standalone-Tests**, **127 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 0 Parse Errors** bei 2.877 erlaubten Warnungen, StyLua, **478 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.261.683 Bytes**. `COMBO_ROTATION_OK ... built=true`, `BOSS_VISUALS_OK weakspots=3 armor_plates=2 trail_threshold=1.2 audio_threshold=2 combo_bottom=true crit=true blocked=true built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
 
-Nicht durch Linux-Prüfungen ersetzbar sind die visuelle und akustische Abnahme in Roblox Studio, Partikel-Dichte und Performance, Textmetriken auf Desktop/Mobile/Gamepad sowie echte 1/2/4/8-Spieler-Läufe mit Combo-Reset, Layer-Wechsel und Disconnect.
+Nicht durch Linux-Prüfungen ersetzbar sind die visuelle und akustische Abnahme in Roblox Studio, SurfaceGui-Okklusion auf der Ei-Rückseite, Weakspot-/Armor-Treffergefühl, Crit- und BLOCKED-Lesbarkeit, Partikel-Dichte, Instance Count und Performance, Combo-Pill-Textmetriken auf Desktop/Mobile/Gamepad sowie echte 1/2/4/8-Spieler-Läufe mit Combo-Reset, Armor-Block, Layer-Wechsel und Disconnect.
 
 Lokaler Build:
 

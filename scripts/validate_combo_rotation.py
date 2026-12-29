@@ -11,6 +11,7 @@ REQUIRED = {
         "DamagePerCombo = 0.125",
         "MaxMultiplier = 3.5",
         "HighSpeedThreshold = 2",
+        "TrailSpeedThreshold = 1.2",
         'RotationSoundId = "rbxassetid://141268701"',
         'PowerDownSoundId = "rbxassetid://162611968"',
         "TargetLowerThird = {",
@@ -21,6 +22,7 @@ REQUIRED = {
         "function ComboMath.canBuildCombo",
         "function ComboMath.canBenefitFromDamage",
         "function ComboMath.getHighestActiveCombo",
+        "function ComboMath.isTrailSpeed",
     ],
     "src/shared/BossMath.lua": [
         "function BossMath.getPetTargetOffset",
@@ -33,11 +35,13 @@ REQUIRED = {
         "ComboMath.canBenefitFromDamage(automatic, applyTeamTraits)",
         "ComboMath.getHighestActiveCombo(boss.combos, now, comboConfig)",
         'emitter.Name = "ComboSpeedTrails"',
+        "ComboMath.isTrailSpeed",
+        "SpeedSegment",
         "combos = {}",
         "RunService.Heartbeat:Connect(rotateBoss)",
     ],
     "src/server/CannonService.lua": [
-        "local isWeakspot = not automatic and weakspotDistance <= weakspotRadius",
+        "local isWeakspot = not automatic and not armorHit and weakspotDistance <= weakspotRadius",
         "payload.aimPosition, automatic",
     ],
     "src/server/PetCombatService.lua": [

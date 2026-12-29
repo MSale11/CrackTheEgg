@@ -142,8 +142,16 @@ local function fire(player, payload, automatic)
     return
   end
   local weakspotDistance = (payload.aimPosition - target.weakspotPosition).Magnitude
+  if target.weakspotPositions then
+    weakspotDistance = math.huge
+    for _, position in ipairs(target.weakspotPositions) do
+      weakspotDistance = math.min(weakspotDistance, (payload.aimPosition - position).Magnitude)
+    end
+  end
+  local armorHit = BossMath.getArmorHit(payload.aimPosition, target.armorPlates, GameConfig.Boss.ArmorAimTolerance)
   if
-    not BossMath.isAimOnLayer(
+    not armorHit
+    and not BossMath.isAimOnLayer(
       payload.aimPosition,
       target.layerPosition,
       target.layerSize,
@@ -166,8 +174,8 @@ local function fire(player, payload, automatic)
   end
 
   shotHistory[player.UserId] = now
-  local weakspotRadius = GameConfig.Boss.WeakspotRadius
-  local isWeakspot = not automatic and weakspotDistance <= weakspotRadius
+  local weakspotRadius = target.weakspotRadius or GameConfig.Boss.WeakspotRadius
+  local isWeakspot = not automatic and not armorHit and weakspotDistance <= weakspotRadius
   local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
   local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
   local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)
@@ -175,10 +183,21 @@ local function fire(player, payload, automatic)
   if not tracerOk then
     warn("[Cannon] Tracer presentation failed: " .. tostring(tracerErr))
   end
-  local shotOk, dealt =
-    HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition, automatic)
-  if shotOk then
-    TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
+  local shotAccepted = false
+  if armorHit then
+    shotAccepted = HatchPoolService.recordArmorBlock(player, payload.aimPosition)
+    if shotAccepted then
+      reject("ArmorBlocked", "BLOCKED • Armor interrupted your combo")
+    end
+  else
+    local shotOk, dealt =
+      HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition, automatic)
+    shotAccepted = shotOk
+    if shotOk then
+      TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
+    end
+  end
+  if shotAccepted then
     local audioOk, audioErr = pcall(playShotSound, player)
     if not audioOk then
       warn("[Cannon] Shot audio failed: " .. tostring(audioErr))

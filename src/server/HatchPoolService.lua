@@ -124,12 +124,19 @@ local function updateComboSpeedTrails()
   if not boss or not boss.layerModels then
     return
   end
-  local highSpeed = boss.active == true and ComboMath.isHighSpeed(boss.spinMultiplier or 1, GameConfig.Boss.Combo)
+  local config = GameConfig.Boss.Combo
+  local spinMultiplier = boss.spinMultiplier or 1
+  local trailSpeed = boss.active == true and ComboMath.isTrailSpeed(spinMultiplier, config)
   for index, layerModel in pairs(boss.layerModels) do
+    local active = trailSpeed and index == boss.currentLayer
     local primaryPart = layerModel.PrimaryPart
     local emitter = primaryPart and primaryPart:FindFirstChild("ComboSpeedTrails")
     if emitter and emitter:IsA("ParticleEmitter") then
-      emitter.Enabled = highSpeed and index == boss.currentLayer
+      emitter.Enabled = active
+      emitter.Rate = config.TrailRate * math.max(1, spinMultiplier)
+    end
+    for _, segment in ipairs(boss.speedSegments and boss.speedSegments[index] or {}) do
+      segment.Transparency = if active then segment:GetAttribute("SpeedTransparency") or 0.3 else 1
     end
   end
 end
@@ -147,6 +154,9 @@ local function setLayerVisible(layerModel, visible)
       else
         descendant.CanQuery = false
       end
+    end
+    if descendant:IsA("SurfaceGui") then
+      descendant.Enabled = visible
     end
   end
 end
@@ -179,6 +189,7 @@ local function createBossVisual()
     model:SetAttribute("EggModel", egg.ModelName or "Procedural")
   end
   boss.layerModels = {}
+  boss.speedSegments = {}
   local center = bossPosition()
   for index in ipairs(boss.layers) do
     local baseScale = BossMath.getLayerScale(index, #boss.layers, GameConfig.Boss)
@@ -186,10 +197,19 @@ local function createBossVisual()
     local layerModel = AssetFactory.createEggShell(index, scale, egg)
     layerModel.Parent = model
     local shellHeight = layerModel:GetAttribute("ShellHeight") or 4.1
+    local nativeWeakspotRadius = layerModel:GetAttribute("WeakspotNativeRadius") or 0.55
+    layerModel:SetAttribute("WeakspotRadius", BossMath.getWeakspotRadius(nativeWeakspotRadius, scale))
     local layerCenter =
       Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + shellHeight / 2 * scale, center.Z)
     layerModel:PivotTo(CFrame.new(layerCenter))
     createComboSpeedTrails(layerModel.PrimaryPart)
+    local speedSegments = {}
+    for _, descendant in ipairs(layerModel:GetDescendants()) do
+      if descendant:GetAttribute("SpeedSegment") == true then
+        table.insert(speedSegments, descendant)
+      end
+    end
+    boss.speedSegments[index] = speedSegments
     boss.layerModels[index] = layerModel
   end
   local firstLayer = boss.layerModels[1]
@@ -252,9 +272,28 @@ local function getTargetInfo()
   local layer = boss.layers[boss.currentLayer]
   local layerModel = boss.layerModels[boss.currentLayer]
   local layerPart = layerModel and layerModel.PrimaryPart
-  local weakspot = layerModel and layerModel:FindFirstChild("Boss_WeakspotAnchor", true)
-  if not model or not layerPart or not weakspot then
+  local weakspotPositions = {}
+  if layerModel then
+    for index = 1, 3 do
+      local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
+      local weakspot = layerModel:FindFirstChild(anchorName, true)
+      if weakspot then
+        table.insert(weakspotPositions, weakspot.Position)
+      end
+    end
+  end
+  if not model or not layerPart or #weakspotPositions == 0 then
     return nil
+  end
+  local armorPlates = {}
+  for _, descendant in ipairs(layerModel:GetDescendants()) do
+    if descendant:IsA("BasePart") and descendant:GetAttribute("ArmorPlate") == true then
+      table.insert(armorPlates, {
+        Position = descendant.Position,
+        Size = descendant.Size,
+        CFrame = descendant.CFrame,
+      })
+    end
   end
   return {
     model = model,
@@ -265,7 +304,10 @@ local function getTargetInfo()
     layerSize = layerPart.Size,
     layerCFrame = layerPart.CFrame,
     element = layer.element or "Neutral",
-    weakspotPosition = weakspot.Position,
+    weakspotPosition = weakspotPositions[1],
+    weakspotPositions = if #weakspotPositions == 3 then weakspotPositions else nil,
+    weakspotRadius = layerModel:GetAttribute("WeakspotRadius") or GameConfig.Boss.WeakspotRadius,
+    armorPlates = armorPlates,
   }
 end
 
@@ -347,6 +389,7 @@ local function getStateForPlayer(player)
     aimPosition = target and target.layerPosition or nil,
     layerSize = target and target.layerSize or nil,
     weakspotPosition = target and target.weakspotPosition or nil,
+    weakspotPositions = target and target.weakspotPositions or nil,
     coins = data.coins,
     shards = data.shards,
     gems = data.gems,
@@ -362,7 +405,7 @@ local function getStateForPlayer(player)
     unlockedSlots = math.clamp(math.floor(tonumber(data.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots),
     availableSlots = PetCombatMath.getAvailableSlots(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots),
     teamSlotsPurchased = PetCombatMath.getTeamSlotsPurchased(data),
-    weakspotRadius = GameConfig.Boss.WeakspotRadius,
+    weakspotRadius = target and target.weakspotRadius or GameConfig.Boss.WeakspotRadius,
     caliber = data.cannon.caliber,
     fireRate = data.cannon.fireRate,
     shellBreaker = data.cannon.shellBreaker,
@@ -606,6 +649,29 @@ local function getShatterMultiplier()
     end
   end
   return TraitMath.getShatterMultiplier(count, TraitConfig)
+end
+
+function HatchPoolService.recordArmorBlock(player, hitPosition)
+  if not boss or not boss.active then
+    return false, 0
+  end
+  local entry = pool[player.UserId]
+  if not entry or not entry.connected then
+    return false, 0
+  end
+  local target = getTargetInfo()
+  local armorHit = target and BossMath.getArmorHit(hitPosition, target.armorPlates, GameConfig.Boss.ArmorAimTolerance)
+  if not armorHit then
+    return false, 0
+  end
+  boss.combos = boss.combos or {}
+  boss.combos[player.UserId] = nil
+  local ok, err = pcall(JuiceService.spawnArmorBlocked, armorHit.Position)
+  if not ok then
+    warn("[Juice] Armor block presentation failed: " .. tostring(err))
+  end
+  broadcastState()
+  return true, 0
 end
 
 function HatchPoolService.recordShot(

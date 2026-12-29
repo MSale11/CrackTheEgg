@@ -106,6 +106,9 @@ function ComboMathSpec.run(ComboMath, GameConfig)
 	function tests.highSpeedThresholdAndPlaybackSpeedAreBounded()
 		assertEqual(ComboMath.isHighSpeed(1.99, config), false)
 		assertEqual(ComboMath.isHighSpeed(2, config), true)
+		assertEqual(ComboMath.isTrailSpeed(1.2, config), false)
+		assertEqual(ComboMath.isTrailSpeed(1.21, config), true)
+		assertEqual(ComboMath.isHighSpeed(1.21, config), false)
 		assertNear(ComboMath.getPlaybackSpeed(2.4, config), 2.4)
 		assertNear(ComboMath.getPlaybackSpeed(99, config), config.MaxPlaybackSpeed)
 		assertNear(ComboMath.getPlaybackSpeed(0, config), 1)
@@ -114,7 +117,7 @@ function ComboMathSpec.run(ComboMath, GameConfig)
 	function tests.comboTextMatchesHudContract()
 		assertEqual(
 			ComboMath.formatComboText(14, 2.75, 2.12),
-			"COMBO x14  •  2.8x DMG  •  2.1x SPIN"
+			"COMBO x14  •  2.8x DMG  •  ⚡ 2.1x SPIN"
 		)
 	end
 

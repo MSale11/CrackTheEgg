@@ -71,6 +71,13 @@ function BossMathSpec.run(BossMath, GameConfig)
 		end
 	end
 
+	function tests.weakspotRadiusScalesWithEveryLayer()
+		assertNear(BossMath.getWeakspotRadius(0.55, 60), 33)
+		assertNear(BossMath.getWeakspotRadius(0.55, 16), 8.8)
+		assertNear(BossMath.getWeakspotRadius(nil, nil), 0.55)
+		assertNear(BossMath.getWeakspotRadius(-2, -3), 0.0001)
+	end
+
 	function tests.petCountScalesHPAndCapsAtConfiguredMaximum()
 		assertNear(BossMath.scaleHPWithPets(240, 1, 4, GameConfig.Boss), 4800)
 		local capped = BossMath.scaleHPWithPets(240, 1, GameConfig.Boss.MaxPetCount, GameConfig.Boss)
@@ -119,6 +126,25 @@ function BossMathSpec.run(BossMath, GameConfig)
 				error("invalid frame")
 			end,
 		}), false)
+	end
+
+	function tests.armorBoxesUseOrientedBoundsAndFirstHit()
+		local center = { X = 0, Y = 0, Z = 0 }
+		local size = { X = 10, Y = 20, Z = 4 }
+		assertEqual(BossMath.isAimOnArmor({ X = 5, Y = 10, Z = 2 }, center, size, 0), true)
+		assertEqual(BossMath.isAimOnArmor({ X = 5.1, Y = 0, Z = 0 }, center, size, 0), false)
+		assertEqual(BossMath.isAimOnArmor({ X = 5.1, Y = 0, Z = 0 }, center, size, 0.2), true)
+		local frame = {
+			PointToObjectSpace = function(_, value)
+				return { X = value.Z, Y = value.Y, Z = value.X }
+			end,
+		}
+		assertEqual(BossMath.isAimOnArmor({ X = 2, Y = 0, Z = 5 }, center, size, 0, frame), true)
+		local first = { Position = center, Size = size }
+		local second = { Position = { X = 30, Y = 0, Z = 0 }, Size = size }
+		assertEqual(BossMath.getArmorHit({ X = 0, Y = 0, Z = 0 }, { first, second }, 0) == first, true)
+		assertEqual(BossMath.getArmorHit({ X = 30, Y = 0, Z = 0 }, { first, second }, 0) == second, true)
+		assertEqual(BossMath.getArmorHit({ X = 90, Y = 0, Z = 0 }, { first, second }, 0), nil)
 	end
 
 	function tests.nonFiniteAimIsRejected()

@@ -29,6 +29,12 @@ function BossMath.getLayerScale(index, layerCount, config)
   return math.max(minimumScale, baseScale - (safeIndex - 1) * step)
 end
 
+function BossMath.getWeakspotRadius(nativeRadius, scale)
+  local native = math.max(0.01, tonumber(nativeRadius) or 0.55)
+  local factor = math.max(0.01, tonumber(scale) or 1)
+  return native * factor
+end
+
 function BossMath.createLayers(baseHP, layerWeights, playerCount, config, petCount)
   local totalHP = BossMath.getTotalHP(baseHP, playerCount, config, petCount)
   assert(totalHP >= #layerWeights, "Base HP must provide at least 1 HP per layer")
@@ -103,6 +109,55 @@ function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance,
   local y = (localAim.Y - localCenter.Y) / radiusY
   local z = (localAim.Z - localCenter.Z) / radiusZ
   return x * x + y * y + z * z <= 1
+end
+
+function BossMath.isAimOnArmor(aimPosition, armorPosition, armorSize, tolerance, armorCFrame)
+  if
+    not BossMath.isFiniteVector(aimPosition)
+    or not BossMath.isFiniteVector(armorPosition)
+    or not BossMath.isFiniteVector(armorSize)
+  then
+    return false
+  end
+  local localAim = aimPosition
+  local localCenter = armorPosition
+  if armorCFrame ~= nil then
+    local aimOk, transformedAim = pcall(function()
+      return armorCFrame:PointToObjectSpace(aimPosition)
+    end)
+    local centerOk, transformedCenter = pcall(function()
+      return armorCFrame:PointToObjectSpace(armorPosition)
+    end)
+    if
+      not aimOk
+      or not centerOk
+      or not BossMath.isFiniteVector(transformedAim)
+      or not BossMath.isFiniteVector(transformedCenter)
+    then
+      return false
+    end
+    localAim = transformedAim
+    localCenter = transformedCenter
+  end
+  local extra = math.max(0, tonumber(tolerance) or 0)
+  local radiusX = math.max(0.01, math.abs(armorSize.X) / 2 + extra)
+  local radiusY = math.max(0.01, math.abs(armorSize.Y) / 2 + extra)
+  local radiusZ = math.max(0.01, math.abs(armorSize.Z) / 2 + extra)
+  return math.abs(localAim.X - localCenter.X) <= radiusX
+    and math.abs(localAim.Y - localCenter.Y) <= radiusY
+    and math.abs(localAim.Z - localCenter.Z) <= radiusZ
+end
+
+function BossMath.getArmorHit(aimPosition, armorPlates, tolerance)
+  for _, plate in ipairs(armorPlates or {}) do
+    if
+      type(plate) == "table"
+      and BossMath.isAimOnArmor(aimPosition, plate.Position, plate.Size, tolerance, plate.CFrame)
+    then
+      return plate
+    end
+  end
+  return nil
 end
 
 function BossMath.getPetTargetOffset(slotIndex, layerSize, config)

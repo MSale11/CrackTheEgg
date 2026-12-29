@@ -28,6 +28,10 @@ REQUIRED = {
         "sound:Stop()",
         "sound:Play()",
         "pcall(playShotSound, player)",
+        "local shotAccepted = false",
+        "shotAccepted = HatchPoolService.recordArmorBlock",
+        "shotAccepted = shotOk",
+        "if shotAccepted then",
         "[Cannon] Shot audio failed:",
         "pcall(fire, player, { aimPosition = target.layerPosition }, true)",
         "remotes.FireCannon.OnServerEvent:Connect",
@@ -80,17 +84,19 @@ def check_accepted_shot_scope() -> list[str]:
         errors.append("CannonService must create at most one reusable Sound per muzzle")
     if text.count("pcall(playShotSound, player)") != 1:
         errors.append("playShotSound must have exactly one fail-safe call site")
-    start = text.find("local shotOk, dealt =")
+    start = text.find("local shotAccepted = false")
     end = text.find("local function upgrade", start)
     if start < 0 or end < 0:
         return errors + ["accepted-shot block boundary missing"]
     block = text[start:end]
-    if "if shotOk then" not in block:
-        errors.append("shot audio must be inside the shotOk block")
-    record = block.find("HatchPoolService.recordShot")
     audio = block.find("pcall(playShotSound, player)")
-    if record < 0 or audio < 0 or audio < record:
-        errors.append("shot audio must run after HatchPoolService.recordShot")
+    accepted = block.rfind("if shotAccepted then", 0, audio) if audio >= 0 else -1
+    record = block.find("HatchPoolService.recordShot")
+    armor = block.find("HatchPoolService.recordArmorBlock")
+    if accepted < 0 or audio < 0 or audio < accepted:
+        errors.append("shot audio must be inside the shotAccepted block")
+    if record < 0 or armor < 0 or record > accepted or armor > accepted:
+        errors.append("both damage and armor outcomes must precede the accepted-audio block")
     return errors
 
 

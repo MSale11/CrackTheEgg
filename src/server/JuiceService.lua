@@ -125,6 +125,22 @@ local function createDamageNumber()
   gui.MaxDistance = 300
   gui.StudsOffset = Vector3.new(0, 2, 0)
   gui.Parent = anchor
+  local critBurst = Instance.new("TextLabel")
+  critBurst.Name = "CritBurst"
+  critBurst.BackgroundTransparency = 1
+  critBurst.Size = UDim2.new(1, 0, 1, 0)
+  critBurst.Font = Enum.Font.GothamBlack
+  critBurst.TextSize = 54
+  critBurst.Text = "✹"
+  critBurst.TextColor3 = Color3.fromRGB(255, 145, 20)
+  critBurst.TextStrokeColor3 = Color3.fromRGB(5, 10, 24)
+  critBurst.TextStrokeTransparency = 0.2
+  critBurst.TextTransparency = 0.2
+  critBurst.TextXAlignment = Enum.TextXAlignment.Center
+  critBurst.TextYAlignment = Enum.TextYAlignment.Center
+  critBurst.Visible = false
+  critBurst.ZIndex = 1
+  critBurst.Parent = gui
   local label = Instance.new("TextLabel")
   label.Name = "DamageNumberText"
   label.BackgroundTransparency = 1
@@ -136,15 +152,17 @@ local function createDamageNumber()
   label.TextStrokeTransparency = 0
   label.TextXAlignment = Enum.TextXAlignment.Center
   label.TextYAlignment = Enum.TextYAlignment.Center
+  label.ZIndex = 2
   label.Parent = gui
   return anchor
 end
 
 local damageNumberColors = {
   Cannon = Color3.fromRGB(248, 250, 252),
-  Weakspot = Color3.fromRGB(248, 113, 113),
+  Weakspot = Color3.fromRGB(255, 215, 65),
   Pet = Color3.fromRGB(39, 229, 242),
   Receipt = Color3.fromRGB(247, 200, 67),
+  Armor = Color3.fromRGB(185, 205, 245),
 }
 
 local function createImpactSpark()
@@ -191,16 +209,8 @@ function JuiceService.spawnImpactSpark(position, kind)
   end)
 end
 
-function JuiceService.spawnDamageNumber(position, dealt, kind)
-  local amount = tonumber(dealt)
-  if
-    typeof(position) ~= "Vector3"
-    or not amount
-    or amount ~= amount
-    or amount == math.huge
-    or amount == -math.huge
-    or amount <= 0
-  then
+local function spawnPopup(position, text, kind, crit)
+  if typeof(position) ~= "Vector3" or type(text) ~= "string" or text == "" then
     return
   end
   local entry = EffectPoolService.acquire("DamageNumber", JuiceConfig.DamageNumberPoolSize, createDamageNumber)
@@ -211,11 +221,17 @@ function JuiceService.spawnDamageNumber(position, dealt, kind)
   local anchor = entry.Instance
   local gui = anchor:FindFirstChild("DamageNumberGui")
   local label = gui:FindFirstChild("DamageNumberText")
-  local rounded = math.floor(amount + 0.5)
-  label.Text = if rounded > 0 then tostring(rounded) else string.format("%.1f", amount)
+  local critBurst = gui:FindFirstChild("CritBurst")
+  gui.Size = if crit then UDim2.fromOffset(230, 80) else UDim2.fromOffset(140, 60)
+  label.Text = text
+  label.Font = if crit then Enum.Font.GothamBlack else Enum.Font.GothamBold
+  label.TextSize = if crit then 28 else 24
   label.TextColor3 = damageNumberColors[kind] or damageNumberColors.Cannon
   label.TextTransparency = 0
   label.TextStrokeTransparency = 0
+  critBurst.Visible = crit
+  critBurst.TextTransparency = 0.2
+  critBurst.TextStrokeTransparency = 0.2
   anchor.CFrame = CFrame.new(position)
   anchor.Parent = TeamService.getWorld()
   EffectPoolService.playTween(
@@ -234,9 +250,31 @@ function JuiceService.spawnDamageNumber(position, dealt, kind)
       { TextTransparency = 1, TextStrokeTransparency = 1 }
     )
   )
+  if crit then
+    EffectPoolService.playTween(
+      entry,
+      TweenService:Create(
+        critBurst,
+        TweenInfo.new(JuiceConfig.DamageNumberLifetime, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+        { TextTransparency = 1, TextStrokeTransparency = 1 }
+      )
+    )
+  end
   task.delay(JuiceConfig.DamageNumberLifetime, function()
     EffectPoolService.release(entry, generation)
   end)
+end
+
+function JuiceService.spawnDamageNumber(position, dealt, kind)
+  local text = JuiceMath.formatDamageText(dealt, kind)
+  if not text then
+    return
+  end
+  spawnPopup(position, text, kind, kind == "Weakspot")
+end
+
+function JuiceService.spawnArmorBlocked(position)
+  spawnPopup(position, "BLOCKED", "Armor", false)
 end
 
 function JuiceService.setLayerElement(element)

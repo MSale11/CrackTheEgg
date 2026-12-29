@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local SoundService = game:GetService("SoundService")
@@ -45,6 +46,12 @@ local renderedCycleId = nil
 local rotationSound = nil
 local powerDownSound = nil
 local powerDownArmed = false
+local comboBevel = nil
+local comboScale = nil
+local comboPopTween = nil
+local updateComboPanelVisibility = nil
+local weakspotTimerRings = {}
+local weakspotTimerKey = ""
 
 local function setCrosshairColor(color)
   for _, part in ipairs(crosshairParts) do
@@ -61,8 +68,8 @@ local function setHudVisible(visible)
   targetLabel.Visible = visible
   hintLabel.Visible = visible
   fireButton.Visible = visible
-  if comboPanel then
-    comboPanel.Visible = visible and latestState ~= nil and latestState.active == true
+  if updateComboPanelVisibility then
+    updateComboPanelVisibility()
   end
   if not visible then
     fireHeld = false
@@ -198,13 +205,88 @@ local function snapCameraToTarget()
   end)
 end
 
+local function updateWeakspotTimerFraction(remaining)
+  local fraction = ComboMath.getRemainingFraction(remaining, GameConfig.Boss.Combo)
+  for _, ring in ipairs(weakspotTimerRings) do
+    ring.Visible = remaining > 0
+    local scale = ring:FindFirstChildOfClass("UIScale")
+    if scale then
+      scale.Scale = math.max(0.05, fraction)
+    end
+  end
+end
+
+local function updateWeakspotTimerRings(state)
+  local key = tostring(state.cycleId) .. ":" .. tostring(state.layer)
+  if key ~= weakspotTimerKey or #weakspotTimerRings == 0 then
+    weakspotTimerKey = key
+    weakspotTimerRings = {}
+    local world = workspace:FindFirstChild("ColossusHatch-World")
+    local model = world and world:FindFirstChild("EggBoss") or nil
+    if model then
+      for _, descendant in ipairs(model:GetDescendants()) do
+        if descendant:IsA("SurfaceGui") and descendant.Name == "WeakspotGui" and descendant.Enabled then
+          local ring = descendant:FindFirstChild("WeakspotTimerRing", true)
+          if ring then
+            table.insert(weakspotTimerRings, ring)
+          end
+        end
+      end
+    end
+  end
+  updateWeakspotTimerFraction(tonumber(state.comboTimeRemaining) or 0)
+end
+
+updateComboPanelVisibility = function()
+  if not comboPanel then
+    return
+  end
+  local state = latestState
+  local combo = tonumber(state and state.combo) or 0
+  local visible = state ~= nil
+    and state.seated == true
+    and state.active == true
+    and combo > 0
+    and not interfaceProtectionSuspended
+  if comboBevel then
+    comboBevel.Visible = visible
+  end
+  if not visible then
+    if comboPopTween then
+      comboPopTween:Cancel()
+      comboPopTween = nil
+    end
+    comboPanel.Visible = false
+    if comboScale then
+      comboScale.Scale = 1
+    end
+    return
+  end
+  if not comboPanel.Visible then
+    comboPanel.Visible = true
+    if comboScale then
+      comboScale.Scale = 0.8
+      if comboPopTween then
+        comboPopTween:Cancel()
+      end
+      comboPopTween = TweenService:Create(
+        comboScale,
+        TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        { Scale = 1 }
+      )
+      comboPopTween:Play()
+    end
+  end
+end
+
 local function updateComboTimer(now)
   if not comboPanel or not comboPanel.Visible or not comboTimerFill or not comboTimerLabel then
     return
   end
   local remaining = math.max(0, comboTimeRemaining - (now - comboTimerUpdatedAt))
   comboTimerFill.Size = UDim2.new(ComboMath.getRemainingFraction(remaining, GameConfig.Boss.Combo), 0, 1, 0)
-  comboTimerLabel.Text = string.format("COMBO TIMER  %.1fs", remaining)
+  comboTimerLabel.Text = string.format("COMBO TIMER  •  %.1fs", remaining)
+  updateWeakspotTimerFraction(remaining)
 end
 
 local function renderComboState(state)
@@ -220,8 +302,9 @@ local function renderComboState(state)
   if comboLabel then
     comboLabel.Text = ComboMath.formatComboText(state.combo, state.comboDamageMultiplier, state.comboSpinMultiplier)
   end
-  if comboPanel then
-    comboPanel.Visible = state.seated == true and state.active == true and not interfaceProtectionSuspended
+  updateWeakspotTimerRings(state)
+  if updateComboPanelVisibility then
+    updateComboPanelVisibility()
   end
   updateComboTimer(comboTimerUpdatedAt)
 end
@@ -330,21 +413,31 @@ local function getTouchWeakspotAssist(camera)
   if not UserInputService.TouchEnabled or not latestState or not latestState.weakspotPosition then
     return nil
   end
-  local screenPosition, onScreen = camera:WorldToViewportPoint(latestState.weakspotPosition)
+  local positions = latestState.weakspotPositions or { latestState.weakspotPosition }
   local viewportSize = camera.ViewportSize
-  if
-    CrossPlatformMath.isWeakspotAssistActive(
-      screenPosition.X,
-      screenPosition.Y,
-      viewportSize.X,
-      viewportSize.Y,
-      onScreen,
-      GameConfig.Turret.TouchWeakspotAssistRadius
-    )
-  then
-    return latestState.weakspotPosition
+  local center = Vector2.new(viewportSize.X / 2, viewportSize.Y / 2)
+  local bestPosition = nil
+  local bestDistance = math.huge
+  for _, worldPosition in ipairs(positions) do
+    local screenPosition, onScreen = camera:WorldToViewportPoint(worldPosition)
+    if
+      CrossPlatformMath.isWeakspotAssistActive(
+        screenPosition.X,
+        screenPosition.Y,
+        viewportSize.X,
+        viewportSize.Y,
+        onScreen,
+        GameConfig.Turret.TouchWeakspotAssistRadius
+      )
+    then
+      local distance = (Vector2.new(screenPosition.X, screenPosition.Y) - center).Magnitude
+      if distance < bestDistance then
+        bestDistance = distance
+        bestPosition = worldPosition
+      end
+    end
   end
-  return nil
+  return bestPosition
 end
 
 local function getAim()
@@ -352,11 +445,11 @@ local function getAim()
   local world = workspace:FindFirstChild("ColossusHatch-World")
   local boss = world and world:FindFirstChild("EggBoss") or nil
   if not camera or not boss or not latestState or not latestState.seated or not latestState.active then
-    return nil
+    return nil, nil
   end
   local assistedPosition = getTouchWeakspotAssist(camera)
   if assistedPosition then
-    return assistedPosition
+    return assistedPosition, nil
   end
   local viewportSize = camera.ViewportSize
   local ray = camera:ViewportPointToRay(viewportSize.X / 2, viewportSize.Y / 2)
@@ -373,23 +466,23 @@ local function getAim()
   end
   local hit = workspace:Raycast(ray.Origin, ray.Direction * GameConfig.Turret.AimRayDistance, params)
   if hit and boss:IsAncestorOf(hit.Instance) then
-    return hit.Position
+    return hit.Position, hit.Instance
   end
   local center = latestState.aimPosition
   local size = latestState.layerSize
   if not center or not size then
-    return nil
+    return nil, nil
   end
   local direction = ray.Direction.Unit
   local distance = TurretMath.getProjectionDistance(ray.Origin, direction, center, GameConfig.Turret.AimRayDistance)
   if not distance then
-    return nil
+    return nil, nil
   end
   local projected = ray.Origin + direction * distance
   if BossMath.isAimOnLayer(projected, center, size, GameConfig.Boss.AimTolerance) then
-    return projected
+    return projected, nil
   end
-  return nil
+  return nil, nil
 end
 
 local function updateCrosshair()
@@ -399,15 +492,28 @@ local function updateCrosshair()
   if os.clock() < noticeUntil then
     return
   end
-  local aim = getAim()
+  local aim, hitInstance = getAim()
   if not aim then
     setCrosshairColor(Color3.fromRGB(255, 255, 255))
     targetLabel.Text = if latestState.active then "Aim at the Egg" else "No active Egg"
     return
   end
+  if hitInstance and hitInstance:GetAttribute("ArmorPlate") == true then
+    setCrosshairColor(Color3.fromRGB(185, 205, 245))
+    targetLabel.Text = "ARMOR • BLOCKED"
+    return
+  end
   local weakspotRadius = tonumber(latestState.weakspotRadius) or GameConfig.Boss.WeakspotRadius
-  if latestState.weakspotPosition and (aim - latestState.weakspotPosition).Magnitude <= weakspotRadius then
-    setCrosshairColor(Color3.fromRGB(248, 113, 113))
+  local positions = latestState.weakspotPositions or { latestState.weakspotPosition }
+  local isWeakspot = false
+  for _, position in ipairs(positions) do
+    if position and (aim - position).Magnitude <= weakspotRadius then
+      isWeakspot = true
+      break
+    end
+  end
+  if isWeakspot then
+    setCrosshairColor(Color3.fromRGB(255, 215, 65))
     targetLabel.Text = "WEAKSPOT"
   else
     setCrosshairColor(Color3.fromRGB(39, 229, 242))
@@ -459,78 +565,80 @@ local function fitComboPanel()
   if not comboPanel then
     return
   end
-  local camera = workspace.CurrentCamera
-  local height = camera and camera.ViewportSize.Y or 720
-  if height < 560 then
-    comboPanel.AnchorPoint = Vector2.new(0.5, 1)
-    comboPanel.Position = UDim2.new(0.5, 0, 1, -92)
-  else
-    comboPanel.AnchorPoint = Vector2.new(0.5, 0)
-    comboPanel.Position = UDim2.new(0.5, 0, 0, 140)
+  comboPanel.AnchorPoint = Vector2.new(0.5, 1)
+  comboPanel.Position = UDim2.new(0.5, 0, 0.96, 0)
+  if comboBevel then
+    comboBevel.AnchorPoint = Vector2.new(0.5, 1)
+    comboBevel.Position = UDim2.new(0.5, 0, 0.96, 5)
+    comboBevel.Size = comboPanel.Size
   end
 end
 
 local function createComboInterface(gui)
+  comboBevel = Instance.new("Frame")
+  comboBevel.Name = "ComboPanelBevel"
+  comboBevel.Size = UDim2.new(0.42, 0, 0, 68)
+  comboBevel.BackgroundColor3 = Color3.fromRGB(38, 20, 70)
+  comboBevel.BackgroundTransparency = 0
+  comboBevel.BorderSizePixel = 0
+  comboBevel.Visible = false
+  comboBevel.ZIndex = 1
+  comboBevel.Parent = gui
+  local bevelCorner = Instance.new("UICorner")
+  bevelCorner.CornerRadius = UDim.new(0, 16)
+  bevelCorner.Parent = comboBevel
+
   comboPanel = Instance.new("Frame")
   comboPanel.Name = "ComboPanel"
-  comboPanel.Size = UDim2.new(0.52, 0, 0, 82)
-  comboPanel.BackgroundColor3 = C.Panel
-  comboPanel.BackgroundTransparency = 0.02
+  comboPanel.Size = UDim2.new(0.42, 0, 0, 68)
+  comboPanel.BackgroundColor3 = C.Gold
+  comboPanel.BackgroundTransparency = 0
   comboPanel.BorderSizePixel = 0
   comboPanel.Visible = false
+  comboPanel.ZIndex = 2
   comboPanel.Parent = gui
+  comboScale = Instance.new("UIScale")
+  comboScale.Parent = comboPanel
+  local panelCorner = Instance.new("UICorner")
+  panelCorner.CornerRadius = UDim.new(0, 16)
+  panelCorner.Parent = comboPanel
   local sizeConstraint = Instance.new("UISizeConstraint")
-  sizeConstraint.MaxSize = Vector2.new(560, 82)
+  sizeConstraint.MinSize = Vector2.new(300, 68)
+  sizeConstraint.MaxSize = Vector2.new(560, 68)
   sizeConstraint.Parent = comboPanel
 
   comboLabel = Instance.new("TextLabel")
   comboLabel.Name = "ComboStats"
-  comboLabel.Position = UDim2.new(0, 12, 0, 6)
-  comboLabel.Size = UDim2.new(1, -24, 0, 30)
+  comboLabel.Position = UDim2.new(0, 10, 0, 4)
+  comboLabel.Size = UDim2.new(1, -20, 0, 30)
   comboLabel.BackgroundTransparency = 1
-  comboLabel.Font = Enum.Font.GothamBlack
-  comboLabel.TextColor3 = C.Gold
+  comboLabel.Font = Enum.Font.FredokaOne
+  comboLabel.TextColor3 = C.Text
   comboLabel.TextStrokeColor3 = C.Outline
-  comboLabel.TextStrokeTransparency = 0.15
+  comboLabel.TextStrokeTransparency = 0
   comboLabel.TextScaled = true
   comboLabel.TextWrapped = false
   comboLabel.TextXAlignment = Enum.TextXAlignment.Center
   comboLabel.TextYAlignment = Enum.TextYAlignment.Center
-  comboLabel.Text = "COMBO x0  •  1.0x DMG  •  1.0x SPIN"
+  comboLabel.Text = "COMBO x0  •  1.0x DMG  •  ⚡ 1.0x SPIN"
+  comboLabel.ZIndex = 5
   comboLabel.Parent = comboPanel
   local comboTextConstraint = Instance.new("UITextSizeConstraint")
-  comboTextConstraint.MinTextSize = 10
-  comboTextConstraint.MaxTextSize = 20
+  comboTextConstraint.MinTextSize = 14
+  comboTextConstraint.MaxTextSize = 28
   comboTextConstraint.Parent = comboLabel
-
-  comboTimerLabel = Instance.new("TextLabel")
-  comboTimerLabel.Name = "ComboTimerLabel"
-  comboTimerLabel.Position = UDim2.new(0, 12, 0, 38)
-  comboTimerLabel.Size = UDim2.new(1, -24, 0, 18)
-  comboTimerLabel.BackgroundTransparency = 1
-  comboTimerLabel.Font = Enum.Font.GothamBold
-  comboTimerLabel.TextColor3 = C.Muted
-  comboTimerLabel.TextStrokeColor3 = C.Outline
-  comboTimerLabel.TextStrokeTransparency = 0.2
-  comboTimerLabel.TextScaled = true
-  comboTimerLabel.TextWrapped = false
-  comboTimerLabel.TextXAlignment = Enum.TextXAlignment.Center
-  comboTimerLabel.Text = "COMBO TIMER  0.0s"
-  comboTimerLabel.Parent = comboPanel
-  local timerTextConstraint = Instance.new("UITextSizeConstraint")
-  timerTextConstraint.MinTextSize = 9
-  timerTextConstraint.MaxTextSize = 13
-  timerTextConstraint.Parent = comboTimerLabel
 
   local timerBar = Instance.new("Frame")
   timerBar.Name = "ComboTimerBar"
-  timerBar.Position = UDim2.new(0, 12, 0, 64)
-  timerBar.Size = UDim2.new(1, -24, 0, 8)
-  timerBar.BackgroundColor3 = C.InnerDark
+  timerBar.Position = UDim2.new(0, 10, 0, 38)
+  timerBar.Size = UDim2.new(1, -20, 0, 24)
+  timerBar.BackgroundColor3 = Color3.fromRGB(28, 20, 55)
+  timerBar.BackgroundTransparency = 0
   timerBar.BorderSizePixel = 0
+  timerBar.ZIndex = 2
   timerBar.Parent = comboPanel
   local timerCorner = Instance.new("UICorner")
-  timerCorner.CornerRadius = UDim.new(0.5, 0)
+  timerCorner.CornerRadius = UDim.new(0, 12)
   timerCorner.Parent = timerBar
 
   comboTimerFill = Instance.new("Frame")
@@ -538,16 +646,93 @@ local function createComboInterface(gui)
   comboTimerFill.Size = UDim2.new(0, 0, 1, 0)
   comboTimerFill.BackgroundColor3 = C.Gold
   comboTimerFill.BorderSizePixel = 0
+  comboTimerFill.ZIndex = 3
   comboTimerFill.Parent = timerBar
   local fillCorner = Instance.new("UICorner")
-  fillCorner.CornerRadius = UDim.new(0.5, 0)
+  fillCorner.CornerRadius = UDim.new(0, 12)
   fillCorner.Parent = comboTimerFill
+
+  for index = 1, 11 do
+    local segment = Instance.new("Frame")
+    segment.Name = "ComboTimerSegment_" .. tostring(index)
+    segment.AnchorPoint = Vector2.new(0.5, 0.5)
+    segment.Position = UDim2.new(index / 12, 0, 0.5, 0)
+    segment.Size = UDim2.new(0, 1, 0.55, 0)
+    segment.BackgroundColor3 = C.Text
+    segment.BackgroundTransparency = 0.35
+    segment.BorderSizePixel = 0
+    segment.ZIndex = 4
+    segment.Parent = timerBar
+  end
+
+  comboTimerLabel = Instance.new("TextLabel")
+  comboTimerLabel.Name = "ComboTimerLabel"
+  comboTimerLabel.Position = UDim2.new()
+  comboTimerLabel.Size = UDim2.new(1, 0, 1, 0)
+  comboTimerLabel.BackgroundTransparency = 1
+  comboTimerLabel.Font = Enum.Font.GothamBlack
+  comboTimerLabel.TextColor3 = C.Text
+  comboTimerLabel.TextStrokeColor3 = C.Outline
+  comboTimerLabel.TextStrokeTransparency = 0.1
+  comboTimerLabel.TextScaled = true
+  comboTimerLabel.TextWrapped = false
+  comboTimerLabel.TextXAlignment = Enum.TextXAlignment.Center
+  comboTimerLabel.TextYAlignment = Enum.TextYAlignment.Center
+  comboTimerLabel.Text = "COMBO TIMER"
+  comboTimerLabel.ZIndex = 5
+  comboTimerLabel.Parent = timerBar
+  local timerTextConstraint = Instance.new("UITextSizeConstraint")
+  timerTextConstraint.MinTextSize = 10
+  timerTextConstraint.MaxTextSize = 14
+  timerTextConstraint.Parent = comboTimerLabel
 
   fitComboPanel()
   local camera = workspace.CurrentCamera
   if camera then
     camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitComboPanel)
   end
+end
+
+local function styleComboInterface()
+  local gradient = comboPanel:FindFirstChildOfClass("UIGradient")
+  if not gradient then
+    gradient = Instance.new("UIGradient")
+    gradient.Parent = comboPanel
+  end
+  gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 225, 75)),
+    ColorSequenceKeypoint.new(0.48, Color3.fromRGB(245, 145, 20)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(125, 45, 215)),
+  })
+  gradient.Rotation = 90
+  comboPanel.BackgroundColor3 = Color3.fromRGB(255, 225, 75)
+  local outerStroke = comboPanel:FindFirstChild("ReferenceOuterStroke") or comboPanel:FindFirstChildOfClass("UIStroke")
+  if outerStroke then
+    outerStroke.Color = Color3.fromRGB(255, 225, 75)
+    outerStroke.Thickness = 2.5
+    outerStroke.Transparency = 0
+    outerStroke.Enabled = true
+  end
+  local internalBevel = comboPanel:FindFirstChild("ReferenceBottomBevel")
+  if internalBevel then
+    internalBevel.Visible = false
+  end
+  comboLabel.Font = Enum.Font.FredokaOne
+  comboLabel.TextColor3 = C.Text
+  comboLabel.TextStrokeTransparency = 0
+  comboTimerLabel.Font = Enum.Font.GothamBlack
+  comboTimerLabel.TextColor3 = C.Text
+  comboTimerLabel.TextStrokeTransparency = 0.1
+  local timerBar = comboPanel:FindFirstChild("ComboTimerBar")
+  local timerStroke = timerBar:FindFirstChildOfClass("UIStroke")
+  if not timerStroke then
+    timerStroke = Instance.new("UIStroke")
+    timerStroke.Parent = timerBar
+  end
+  timerStroke.Color = C.Gold
+  timerStroke.Thickness = 1.5
+  timerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+  UIStyleClient.applyGradient(comboTimerFill, "ActionGold", true)
 end
 
 local function createInterface()
@@ -632,15 +817,7 @@ local function createInterface()
   createComboInterface(gui)
   UIStyleClient.styleTree(gui, true)
   UIStyleClient.stylePanel(comboPanel, C.Gold, false)
-  UIStyleClient.applyGradient(comboTimerFill, "ActionGold", true)
-  comboLabel.TextStrokeTransparency = 0.15
-  comboTimerLabel.TextStrokeTransparency = 0.2
-  local timerBar = comboPanel:FindFirstChild("ComboTimerBar")
-  local timerStroke = Instance.new("UIStroke")
-  timerStroke.Color = C.Outline
-  timerStroke.Thickness = 1.5
-  timerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-  timerStroke.Parent = timerBar
+  styleComboInterface()
   createComboAudio()
 end
 

@@ -5,6 +5,13 @@ local optionalString = { Type = "string", Optional = true }
 local optionalNumber = { Type = "number", Optional = true }
 local optionalBoolean = { Type = "boolean", Optional = true }
 local optionalVector3 = { Type = "Vector3", Optional = true }
+local optionalVector3Array = {
+  Type = "table",
+  Items = { Type = "Vector3" },
+  MinItems = 3,
+  MaxItems = 3,
+  Optional = true,
+}
 local emptyPayload = { Type = "table", Fields = {} }
 local noReturn = { Type = "nil" }
 local stringArray = { Type = "table", Items = stringField }
@@ -257,6 +264,7 @@ local stateSnapshot = {
     aimPosition = optionalVector3,
     layerSize = optionalVector3,
     weakspotPosition = optionalVector3,
+    weakspotPositions = optionalVector3Array,
     coins = numberField,
     shards = numberField,
     gems = numberField,

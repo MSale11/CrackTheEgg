@@ -237,10 +237,10 @@ local function createNavigationInterface()
   )
   gemIcon.ZIndex = questCurrencyPanel.ZIndex + 3
   local gemPlus =
-    makeButton(questCurrencyPanel, "BuyGems", "+", UDim2.new(1, -38, 0.5, 0), UDim2.new(0, 30, 0, 30), C.Green)
+    makeButton(questCurrencyPanel, "BuyGems", "+", UDim2.new(1, -40, 0.5, 0), UDim2.new(0, 32, 0, 32), C.Green)
   gemPlus.AnchorPoint = Vector2.new(1, 0.5)
   gemPlus:SetAttribute("UIThemeRole", "ActionGreen")
-  addCorner(gemPlus, 15)
+  addCorner(gemPlus, 16)
   gemPlus.Activated:Connect(function()
     if callbacks.onShop then
       callbacks.onShop()
