@@ -27,6 +27,7 @@ local GameConfig = {
     PlatformRadius = 90,
     BaseLayerScale = 3,
     LayerScaleStep = 0.35,
+    MinLayerScale = 0.8,
     VisualMultiplier = 20,
   },
 

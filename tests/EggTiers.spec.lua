@@ -66,22 +66,46 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 
 	function tests.layerWeightsAndRewardsAreValid()
 		local expectedHP = { 240, 600, 1500, 3600, 8000, 16000, 32000, 64000 }
-		local expectedCoins = { 40, 90, 180, 360, 750, 1500, 3000, 6000 }
-		local expectedShards = { 0, 1, 2, 4, 8, 16, 32, 64 }
-		local expectedLayers = { 3, 3, 4, 5, 5, 5, 5, 5 }
+		local expectedCoinTotals = { 120, 270, 720, 1800, 3750, 7500, 15000, 30000 }
+		local expectedShardTotals = { 0, 3, 8, 20, 40, 80, 160, 320 }
+		local expectedLayers = { 3, 4, 5, 6, 8, 9, 10, 11 }
 		for tier = 1, 8 do
 			local config = EggTiers.getTier(tier)
-			local sum = 0
-			for _, weight in ipairs(config.LayerWeights) do
-				assert(weight > 0)
-				sum += weight
-			end
-			assertNear(sum, 1)
-			assertEqual(#config.LayerWeights, expectedLayers[tier])
+			local layerCount = expectedLayers[tier]
+			local denominator = layerCount * (layerCount + 1) / 2
+			local weightSum = 0
+			local coinTotal = 0
+			local shardTotal = 0
+			assertEqual(#config.LayerWeights, layerCount)
+			assertEqual(#config.LayerCoinRewards, layerCount)
+			assertEqual(#config.LayerShardRewards, layerCount)
 			assertEqual(config.BaseHP, expectedHP[tier])
-			assertEqual(config.LayerCoinReward, expectedCoins[tier])
-			assertEqual(config.LayerShardReward, expectedShards[tier])
+			for index, weight in ipairs(config.LayerWeights) do
+				assertNear(weight, index / denominator)
+				weightSum += weight
+				local coins = config.LayerCoinRewards[index]
+				local shards = config.LayerShardRewards[index]
+				assert(coins > 0 and coins % 1 == 0)
+				assert(shards >= 0 and shards % 1 == 0)
+				if index > 1 then
+					assert(weight > config.LayerWeights[index - 1])
+					assert(coins > config.LayerCoinRewards[index - 1])
+					assert(shards >= config.LayerShardRewards[index - 1])
+				end
+				coinTotal += coins
+				shardTotal += shards
+			end
+			assertNear(weightSum, 1)
+			assertEqual(coinTotal, expectedCoinTotals[tier])
+			assertEqual(shardTotal, expectedShardTotals[tier])
+			if shardTotal > 0 then
+				assert(config.LayerShardRewards[layerCount] > config.LayerShardRewards[layerCount - 1])
+			end
 		end
+		local first = EggTiers.getTier(1)
+		assertEqual(first.LayerCoinRewards[1], 20)
+		assertEqual(first.LayerCoinRewards[2], 40)
+		assertEqual(first.LayerCoinRewards[3], 60)
 	end
 
 	function tests.dropTablesUseActiveAnimals()

@@ -19,6 +19,16 @@ function BossMath.getTotalHP(baseHP, playerCount, config, petCount)
   return round(BossMath.scaleHPWithPets(baseHP, playerCount, petCount, config))
 end
 
+function BossMath.getLayerScale(index, layerCount, config)
+  local count = math.max(1, math.floor(tonumber(layerCount) or 1))
+  local safeIndex = math.clamp(math.floor(tonumber(index) or 1), 1, count)
+  local baseScale = tonumber(config.BaseLayerScale) or 3
+  local minimumScale = math.max(0.01, tonumber(config.MinLayerScale) or 0.8)
+  local preferredStep = math.max(0, tonumber(config.LayerScaleStep) or 0)
+  local step = if count > 1 then math.max(0, math.min(preferredStep, (baseScale - minimumScale) / (count - 1))) else 0
+  return math.max(minimumScale, baseScale - (safeIndex - 1) * step)
+end
+
 function BossMath.createLayers(baseHP, layerWeights, playerCount, config, petCount)
   local totalHP = BossMath.getTotalHP(baseHP, playerCount, config, petCount)
   assert(totalHP >= #layerWeights, "Base HP must provide at least 1 HP per layer")

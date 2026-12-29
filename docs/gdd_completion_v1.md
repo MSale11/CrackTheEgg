@@ -1,11 +1,12 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **246 Standalone-Tests**.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **248 Standalone-Tests**.
 
 ## Automatische Boss-Runde und Rewards
 
 - Jede neue Boss-Runde erhält serverseitig genau ein zufälliges Ei. `SubmitEgg`, Ei-Inventar, `submittedEggId`, Auto-Refill und der frühere Co-op-Pool-Durchschnitt sind entfernt.
 - Die Basisverteilung beträgt **80 % Tier 1** und **20 % für Tier 2–8**, darin linear absteigend. `BossEggMath` und `scripts/validate_boss_egg_v7.py` prüfen die Gewichte und Roll-Grenzen.
+- Die Layer-Staffel umfasst jetzt **3 / 4 / 5 / 6 / 8 / 9 / 10 / 11** Layer. HP und Coins steigen pro Schicht, Shards erhalten einen Final-Bonus; Tier 1 zahlt **20 / 40 / 60 Coins**. Gesamt-HP sowie Coin-/Shard-Budgets bleiben unverändert.
 - Nach dem Luck-Roll begrenzt der owner-bestätigte DPS-Cap den Spawn auf den höchsten Tier, dessen tatsächliche Spieler-/Pet-skalierte HP höchstens **Lobby-DPS × 60 s** betragen; Minimum ist Tier 1. Die Lobby-DPS summiert manuelle Turret- und ausgerüstete Pet-DPS inklusive permanenter Boosts, ohne situative Boni. Eine grüne persönliche `/sec`-Anzeige steht unter GEMS.
 - `ServerLuckBoost` addiert pro Kauf eine Stufe und 15 Minuten. Beim Spawn werden die aktiven Stacks aller verbundenen Spieler bis **+4** kombiniert; nur die Gewichte der Tiers 2–8 werden erhöht. Änderungen während eines Bosses gelten erst für die nächste Runde.
 - Nur Teilnehmer mit mehr als 0 Schaden erhalten ein Pet. Ab 10 % Schadensanteil bleibt der Boss-Tier erhalten; danach gelten die festen Abzüge **−1/−2/−3** bei 5–<10 %, 1–<5 % und >0–<1 %. Der Reward-Tier wird auf mindestens 1 begrenzt.
@@ -51,7 +52,7 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 
 - Der Ei-Boss rotiert mit **0,08 Radiant/Sekunde** um seinen gespeicherten Ausgangs-Pivot. Weakspot- und Layer-Positionen bleiben serverseitig authoritative.
 - `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server-Snapshots und Clients sind synchron. Nach dem Entfernen von `SubmitEgg` bleiben **40 Remotes: 24 eingehend, 24 Guards, 16 ausgehend und 24 Client-Referenzen**.
-- `scripts/validate_boss_egg_v7.py` prüft Offer-Liste, Gewichte, Damage-Schwellen, Luck-Caps, Migration und nach dem Build den Place-Inhalt.
+- `scripts/validate_boss_egg_v7.py` prüft Offer-Liste, Gewichte, Damage-Schwellen, Luck-Caps, die 3–11-Layer-Staffel mit unveränderten Budgets, Migration und nach dem Build den Place-Inhalt.
 - `scripts/validate_leaderboard_display.py` prüft die **60 × 8 Studs** Station, **19 × 18 Studs** Panels, **2048 × 2048 CanvasSize**, `TextWrapped = false`, explizite Ein-Zeile-Formatierung und dieselben Eigenschaften im Built-Place. Der minimale Leaderboard-/Spielerabstand beträgt **2,491070 Studs**.
 
 ## Gesamtabdeckung der GDD
@@ -61,7 +62,7 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 | 1–4 Vision, Welt, Core Loop | Turret, automatische Zufalls-Eier, 42 Animals, zehn Sockel, Stationen, Reveal, Fusion, Rebirth, Index und Leaderboards | FTUE, Sichtachsen, Kamera, Kollisionen und Balancing in Studio/auf Geräten |
 | 5 Automatische Co-op-Runde | Zufalls-Tier, Lobby-Luck, Damage-Rewards, Disconnect-Sicherung und Reward-Outbox vorhanden | Echte 1/2/4/8-Spieler-Läufe, Disconnect/Rejoin und produktive DataStores |
 | 6 Geschütz | Schaden, Feuerrate, ShellBreaker, Weakspots, Team-Mark, Auto-Fire/Mastery, Evolutionen und Server-Raycasts | Aim-Gefühl, Sichtlinien, Projektile und Balance auf echter Hardware |
-| 7 Ei-Boss | 3–5 Layers, HP-Skalierung, Armor Crack, Original-Meshes, Juice und Rotation | Sichtprüfung aller Layers/VFX, Audio und FPS/Speicher |
+| 7 Ei-Boss | 3–11 Layers, HP-Skalierung, Armor Crack, Original-Meshes, Juice und Rotation | Sichtprüfung aller Layers/VFX, Audio und FPS/Speicher |
 | 8 Team, Rarity, Traits, Fusion | Sechs Rarities, vier Varianten, fünf Traits, Elemente, Trait-Items, Shards, Recycling und Auto-Equip | Live-Economy und vollständige Geräte-/Mehrspieler-Abnahme |
 | 9 Monetarisierung | Acht Config-first Offers, Ownership, atomare Receipts und Gameplay-Effekte | **Blocker:** Store-IDs, Preise, Trial-/Refund-Regeln und Store-Tests |
 | 10 Architektur | Shared-Logik, Schema-Guards, Session-Lock, Retry, BindToClose, Pooling und Telemetry | Echte DataStore-Fehlerfälle, Replikation, Instance Count und FPS |
@@ -87,4 +88,4 @@ python3 scripts/validate_boss_egg_v7.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
 ```
 
-Aktuell gemessen: **246 Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua grün, **450 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.140.462 Bytes**. `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen den gebauten Kandidat. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe.
+Aktuell gemessen: **248 Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua grün, **450 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.144.059 Bytes**. `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen den gebauten Kandidat. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe.

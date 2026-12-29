@@ -30,7 +30,7 @@ Die elf Legacy-Pets bleiben in der persistenten Sammlung und an der IndexWall si
 | Rare Round | 8 | 180 Coins + 2 Gems |
 | Complete Tier Collection | 42 | 860 Coins + 250 Shards + 5 Gems |
 
-Die ehemaligen Water-/Ice-/Fire-Ei-Belohnungen wurden mit ihren vorhandenen LayerCoinReward-Werten in 90/180/360 Coins umgewandelt. Die Belohnungen werden manuell an der IndexWall abgeholt; bereits abgelohte Meilensteine werden nicht nachträglich vergütet. `ClaimPetIndexReward` prüft Payload, Stationsnähe und In-Flight-Sperre. Fortschritt und Claim werden erneut innerhalb von `DataManager.updatePlayer` validiert; Claim-Markierung und sämtliche Belohnungen werden in derselben Mutation geschrieben. Historische Meilensteine sind nur lesend und besitzen `canClaim = false`.
+Die ehemaligen Water-/Ice-/Fire-Ei-Belohnungen wurden mit ihren früheren pauschalen Layer-Werten in 90/180/360 Coins umgewandelt. Die Belohnungen werden manuell an der IndexWall abgeholt; bereits abgelohte Meilensteine werden nicht nachträglich vergütet. `ClaimPetIndexReward` prüft Payload, Stationsnähe und In-Flight-Sperre. Fortschritt und Claim werden erneut innerhalb von `DataManager.updatePlayer` validiert; Claim-Markierung und sämtliche Belohnungen werden in derselben Mutation geschrieben. Historische Meilensteine sind nur lesend und besitzen `canClaim = false`.
 
 ## Persistenz ab DataStore v7
 

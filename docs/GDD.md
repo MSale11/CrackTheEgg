@@ -474,3 +474,38 @@ Offen bleibt die visuelle Roblox-Studio-Abnahme der längeren englischen Texte, 
 Aktuell lokal verifiziert: **247 Standalone-Tests**, **122 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Remote-Wiring bleibt mit **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client** grün. `STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53` und ein erneuter Hash-Vergleich bestätigen die reproduzierbare Generierung.
 
 Der Rojo-Build umfasst **11.140.981 Bytes**. `ENGLISH_GAME_TEXT_OK lua_strings=6651 generator_strings=401 runtime_strings=22 tabs=PETS,REBIRTH,R1-R10 built_strings=22 built=true` bestätigt Source, Generator, Runtime und Built-Place. `LEADERBOARD_DISPLAY_OK`, `BOSS_EGG_V7_OK` und `GDD_COMPLETION_OK` enden jeweils mit `built=true`; `ANIMAL_SCALING_OK` bestätigt zusätzlich alle 161 Scale-Beziehungen und 3.563 Bones. Die visuelle Studio-/Geräte-Abnahme der englischen Textlängen und des neuen Tab-Layouts bleibt wie in 24.1 ausdrücklich offen.
+
+## 25. Sprint-Update – Mehr Egg-Layer mit stabilem HP- und Reward-Budget
+
+### 25.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die älteren Layer-Anzahlen und pauschalen Layer-Belohnungen für die aktuelle Runde; frühere Sprint-Abschnitte bleiben als Historie erhalten. Der Owner hat ausdrücklich **„Linear & budgetstabil“** bestätigt.
+
+1. **Layer-Staffel:** Tier 1–8 besitzt jetzt **3 / 4 / 5 / 6 / 8 / 9 / 10 / 11 Layer**. `EggTiers.Tiers[tier].LayerWeights`, `LayerCoinRewards` und `LayerShardRewards` enthalten für jeden Tier genau so viele Einträge. Die Namen `ShellLayer_1` bis `ShellLayer_11` bleiben stabil.
+2. **Lineare HP-Verteilung:** Bei `n` Layern erhält Schicht `i` das Gewicht `i / (n × (n + 1) / 2)`. `BossMath.createLayers` rundet kumulativ und weist die letzte Differenz der letzten Schicht zu, damit die gerundeten Einzel-HP exakt die bisherige Gesamt-HP ergeben. `BaseHP`, Spieler-/Pet-Skalierung, DPS-Cap und Gesamt-HP bleiben unverändert.
+3. **Aufsteigende Belohnungen:** Coins steigen in jedem Tier streng von Schicht zu Schicht. Shards fallen nicht und erhalten bei jedem Tier mit Shard-Budget auf der letzten Schicht einen streng höheren Wert als auf der vorherigen. Tier 1 bleibt bei 0 Shards. Die bisherigen **Coin- und Shard-Gesamtsummen pro Ei bleiben exakt erhalten**; zusätzliche Layer erhöhen weder Economy noch Gesamt-HP.
+4. **Tier 1:** Solo bleiben es **2.400 Gesamt-HP**, jetzt verteilt als **400 / 800 / 1.200 HP**. Die Layer-Belohnung lautet exakt **20 / 40 / 60 Coins** bei weiterhin **120 Coins und 0 Shards insgesamt**.
+5. **Bestehende Multiplikatoren:** Greed, Rebirth und Monetarisierung wirken weiterhin auf den jeweiligen Coin-Layer-Break. Shard-Werte werden wie zuvor pro Schicht addiert. Rarity, Pet-Lootpools, Reward-Tiers und sonstige Boss-Regeln ändern sich nicht.
+6. **Visuelle Skalierung:** `BossMath.getLayerScale` behält den bisherigen Step von 0.35 bis einschließlich fünf Layer bei. Bei mehr Layern reduziert es den Step nur so weit, dass die innerste Schicht `GameConfig.Boss.MinLayerScale = 0.8` erreicht. Damit bleibt auch Layer 11 positiv skalierbar, ohne die bestehende Optik niedriger Layer-Anzahlen zu verändern.
+7. **Persistenz und Verträge:** `GameConfig.Version` bleibt **7**. Es sind keine Save-Migration und keine Remote-Schema-Änderung erforderlich. Alle spielerseitigen Texte bleiben Englisch; interne IDs und Save-Felder bleiben stabil.
+
+| Tier | Layer | BaseHP unverändert | Coins pro Layer | Shards pro Layer | Coins gesamt | Shards gesamt |
+| ---: | ---: | ---: | --- | --- | ---: | ---: |
+| 1 | 3 | 240 | 20 / 40 / 60 | 0 / 0 / 0 | 120 | 0 |
+| 2 | 4 | 600 | 27 / 54 / 81 / 108 | 0 / 0 / 1 / 2 | 270 | 3 |
+| 3 | 5 | 1.500 | 48 / 96 / 144 / 192 / 240 | 0 / 1 / 2 / 2 / 3 | 720 | 8 |
+| 4 | 6 | 3.600 | 86 / 171 / 257 / 343 / 429 / 514 | 1 / 2 / 3 / 4 / 4 / 6 | 1.800 | 20 |
+| 5 | 8 | 8.000 | 104 / 208 / 313 / 417 / 521 / 625 / 729 / 833 | 1 / 2 / 3 / 4 / 6 / 7 / 8 / 9 | 3.750 | 40 |
+| 6 | 9 | 16.000 | 167 / 333 / 500 / 667 / 833 / 1.000 / 1.167 / 1.333 / 1.500 | 2 / 4 / 5 / 7 / 9 / 11 / 12 / 14 / 16 | 7.500 | 80 |
+| 7 | 10 | 32.000 | 273 / 545 / 818 / 1.091 / 1.364 / 1.636 / 1.909 / 2.182 / 2.455 / 2.727 | 3 / 6 / 9 / 12 / 15 / 17 / 20 / 23 / 26 / 29 | 15.000 | 160 |
+| 8 | 11 | 64.000 | 455 / 909 / 1.364 / 1.818 / 2.273 / 2.727 / 3.182 / 3.636 / 4.091 / 4.545 / 5.000 | 5 / 10 / 15 / 19 / 24 / 29 / 34 / 39 / 44 / 48 / 53 | 30.000 | 320 |
+
+`LayerElements` besitzt weiterhin fünf Einträge; höhere Layer verwenden den bestehenden `Neutral`-Fallback. ShellBreaker wirkt unverändert nur auf Layern 1 und 2. Die vollständige Asset- und Reward-Referenz steht in [`egg_tiers_v1.md`](egg_tiers_v1.md).
+
+### 25.2 Verifikation und offene Abnahme
+
+Aktuell lokal verifiziert: **248 Standalone-Tests**, **122 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Remote-Wiring bleibt mit **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client** grün.
+
+`tests/EggTiers.spec.lua` sichert Layer-Anzahlen, lineare HP-Gewichte, streng steigende Coins, nicht fallende Shards, Final-Shard-Boni sowie die unveränderten Coin-/Shard-Budgets und exakt **20 / 40 / 60** für Tier 1. `tests/BossMath.spec.lua` prüft **400 / 800 / 1.200 HP**, vier Layer bei Tier 2 und positive Skalierung bis Layer 11. `scripts/validate_boss_egg_v7.py` bestätigt dieselben Werte numerisch sowie Server- und Built-Place-Verdrahtung: `BOSS_EGG_V7_OK ... layers=3-11 budgets=preserved built=true`.
+
+Der Rojo-Build umfasst **11.144.059 Bytes**. `ENGLISH_GAME_TEXT_OK`, `LEADERBOARD_DISPLAY_OK`, `BOSS_EGG_V7_OK`, `GDD_COMPLETION_OK` und `ANIMAL_SCALING_OK` enden jeweils mit `built=true`. Offen bleiben die visuelle Roblox-Studio-Abnahme aller bis zu elf Schalen, ihre Skalierung und Weakspots, VFX, Performance auf Desktop/Mobile sowie das tatsächliche Belohnungsgefühl und echte Mehrspieler-Läufe.

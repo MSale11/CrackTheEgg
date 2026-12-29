@@ -132,7 +132,7 @@ local function createBossVisual()
   boss.layerModels = {}
   local center = bossPosition()
   for index in ipairs(boss.layers) do
-    local baseScale = GameConfig.Boss.BaseLayerScale - (index - 1) * GameConfig.Boss.LayerScaleStep
+    local baseScale = BossMath.getLayerScale(index, #boss.layers, GameConfig.Boss)
     local scale = baseScale * GameConfig.Boss.VisualMultiplier
     local layerModel = AssetFactory.createEggShell(index, scale, egg)
     layerModel.Parent = model
@@ -488,7 +488,8 @@ end
 local function handleLayerBreak(player)
   local brokenLayer = boss.currentLayer
   local tierConfig = EggTiers.getTier(boss.tier)
-  local baseCoins = tierConfig.LayerCoinReward
+  local baseCoins = tierConfig.LayerCoinRewards[brokenLayer]
+  local baseShards = tierConfig.LayerShardRewards[brokenLayer]
   local coinsAwarded = baseCoins
   DataManager.updatePlayer(player, function(data)
     local hasGreed =
@@ -501,7 +502,7 @@ local function handleLayerBreak(player)
         + 0.5
     )
     data.coins += coinsAwarded
-    data.shards += tierConfig.LayerShardReward
+    data.shards += baseShards
     data.totalLayerBreaks += 1
     QuestMath.addProgress(data, "layer", 1, QuestConfig, os.time())
   end)

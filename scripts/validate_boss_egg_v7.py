@@ -25,6 +25,10 @@ RETIRED_OFFERS = [
     "PityCharm",
     "InstantCoreCrack",
 ]
+EXPECTED_LAYERS = [3, 4, 5, 6, 8, 9, 10, 11]
+EXPECTED_BASE_HP = [240, 600, 1500, 3600, 8000, 16000, 32000, 64000]
+EXPECTED_COIN_TOTALS = [120, 270, 720, 1800, 3750, 7500, 15000, 30000]
+EXPECTED_SHARD_TOTALS = [0, 3, 8, 20, 40, 80, 160, 320]
 
 
 def read(relative):
@@ -75,6 +79,54 @@ def check_weights(errors):
         errors.append("BossEggConfig: tiers 2-8 are not strictly descending")
 
 
+def check_layer_progression(errors):
+    text = read("src/shared/EggTiers.lua")
+    pattern = re.compile(
+        r"BaseHP = (\d+),\s*LayerWeights = \{([^}]*)\},\s*"
+        r"LayerCoinRewards = \{([^}]*)\},\s*LayerShardRewards = \{([^}]*)\}",
+        re.S,
+    )
+    matches = pattern.findall(text)
+    if len(matches) != 8:
+        errors.append(f"EggTiers: expected 8 layer configurations, got {len(matches)}")
+        return
+    for tier, (base_hp, weight_text, coin_text, shard_text) in enumerate(matches, start=1):
+        try:
+            weights = [numeric_expression(value.strip()) for value in weight_text.split(",") if value.strip()]
+            coins = [numeric_expression(value.strip()) for value in coin_text.split(",") if value.strip()]
+            shards = [numeric_expression(value.strip()) for value in shard_text.split(",") if value.strip()]
+        except ValueError as error:
+            errors.append(f"EggTiers: tier {tier} has an invalid layer value: {error}")
+            continue
+        expected_count = EXPECTED_LAYERS[tier - 1]
+        if not (len(weights) == len(coins) == len(shards) == expected_count):
+            errors.append(
+                f"EggTiers: tier {tier} expected {expected_count} weights/coins/shards, "
+                f"got {len(weights)}/{len(coins)}/{len(shards)}"
+            )
+            continue
+        if int(base_hp) != EXPECTED_BASE_HP[tier - 1]:
+            errors.append(f"EggTiers: tier {tier} BaseHP changed to {base_hp}")
+        denominator = expected_count * (expected_count + 1) / 2
+        for index, weight in enumerate(weights, start=1):
+            if abs(weight - index / denominator) > 0.000000001:
+                errors.append(f"EggTiers: tier {tier} layer {index} weight {weight} is not linear")
+        if abs(sum(weights) - 1) > 0.000000001:
+            errors.append(f"EggTiers: tier {tier} layer weights sum to {sum(weights)}")
+        if any(coins[index] <= coins[index - 1] for index in range(1, expected_count)):
+            errors.append(f"EggTiers: tier {tier} coin rewards are not strictly increasing")
+        if any(shards[index] < shards[index - 1] for index in range(1, expected_count)):
+            errors.append(f"EggTiers: tier {tier} shard rewards decrease")
+        if abs(sum(coins) - EXPECTED_COIN_TOTALS[tier - 1]) > 0.000000001:
+            errors.append(f"EggTiers: tier {tier} coin total changed to {sum(coins)}")
+        if abs(sum(shards) - EXPECTED_SHARD_TOTALS[tier - 1]) > 0.000000001:
+            errors.append(f"EggTiers: tier {tier} shard total changed to {sum(shards)}")
+        if sum(shards) > 0 and shards[-1] <= shards[-2]:
+            errors.append(f"EggTiers: tier {tier} final layer has no shard bonus")
+    if matches and [numeric_expression(value.strip()) for value in matches[0][2].split(",")] != [20, 40, 60]:
+        errors.append("EggTiers: tier 1 coin rewards must be exactly 20/40/60")
+
+
 def check_offers(errors):
     text = read("src/shared/MonetizationConfig.lua")
     block = text.split("OfferOrder = {", 1)[1].split("},", 1)[0]
@@ -101,8 +153,9 @@ def main():
     args = parser.parse_args()
     errors = []
     check_weights(errors)
+    check_layer_progression(errors)
     check_offers(errors)
-    require(errors, "src/shared/GameConfig.lua", ["Version = 7"])
+    require(errors, "src/shared/GameConfig.lua", ["Version = 7", "MinLayerScale = 0.8"])
     require(errors, "src/shared/CannonConfig.lua", [
         "BaseDamage = 5",
         "BaseCooldown = 0.4",
@@ -110,7 +163,7 @@ def main():
         "MinCooldown = 0.125",
         "function CannonConfig.getDps",
     ])
-    require(errors, "src/shared/BossMath.lua", ["function BossMath.getTotalHP"])
+    require(errors, "src/shared/BossMath.lua", ["function BossMath.getTotalHP", "function BossMath.getLayerScale"])
     require(errors, "src/shared/PetCombatMath.lua", ["function PetCombatMath.calculateEquippedDps"])
     require(errors, "src/shared/BossEggConfig.lua", [
         "MaxServerLuck = 4",
@@ -128,6 +181,9 @@ def main():
         "BossMath.getTotalHP(candidate.BaseHP, #entries, GameConfig.Boss, petCount)",
         "BossEggMath.getDpsTierCap(lobbyDps, scaledHpByTier, BossEggConfig)",
         "local cappedTier = math.min(rolledTier, dpsTierCap)",
+        "BossMath.getLayerScale(index, #boss.layers, GameConfig.Boss)",
+        "tierConfig.LayerCoinRewards[brokenLayer]",
+        "tierConfig.LayerShardRewards[brokenLayer]",
         "dps = dpsStats.totalDps",
         "MonetizationService.getServerLuckBonus()",
         "MonetizationService.getRarityLuckBonus(player, data)",
@@ -215,6 +271,10 @@ def main():
                 "expiresAt",
                 "DpsTargetSeconds",
                 "getDpsTierCap",
+                "getLayerScale",
+                "LayerCoinRewards",
+                "LayerShardRewards",
+                "MinLayerScale = 0.8",
                 "DpsMeter",
             ):
                 if snippet not in place:
@@ -238,7 +298,7 @@ def main():
         return 1
     print(
         "BOSS_EGG_V7_OK version=7 offers=8 base_tier1=80 higher_tiers=20 "
-        "luck_cap=4 dps_target=60 reward_thresholds=4 egg_inventory=false "
+        "luck_cap=4 dps_target=60 reward_thresholds=4 egg_inventory=false layers=3-11 budgets=preserved "
         f"built={str(built).lower()}"
     )
     return 0

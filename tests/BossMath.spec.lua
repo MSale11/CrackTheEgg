@@ -31,12 +31,12 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.layerHPAddsUpToScaledTotal()
-		local layers, totalHP = BossMath.createLayers(240, { 0.25, 0.35, 0.40 }, 1, GameConfig.Boss, 0)
+		local layers, totalHP = BossMath.createLayers(240, { 1 / 6, 2 / 6, 3 / 6 }, 1, GameConfig.Boss, 0)
 		assertEqual(totalHP, 2400)
 		assertEqual(#layers, 3)
-		assertEqual(layers[1].hp, 600)
-		assertEqual(layers[2].hp, 840)
-		assertEqual(layers[3].hp, 960)
+		assertEqual(layers[1].hp, 400)
+		assertEqual(layers[2].hp, 800)
+		assertEqual(layers[3].hp, 1200)
 		assertEqual(layers[1].name, "ShellLayer_1")
 		local sum = 0
 		for _, layer in ipairs(layers) do
@@ -46,7 +46,7 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.roundedMultiplayerLayersPreserveTotal()
-		local layers, totalHP = BossMath.createLayers(240, { 0.25, 0.35, 0.40 }, 2, GameConfig.Boss, 0)
+		local layers, totalHP = BossMath.createLayers(240, { 1 / 6, 2 / 6, 3 / 6 }, 2, GameConfig.Boss, 0)
 		local sum = 0
 		for _, layer in ipairs(layers) do
 			assert(layer.hp > 0)
@@ -54,6 +54,21 @@ function BossMathSpec.run(BossMath, GameConfig)
 		end
 		assertEqual(totalHP, 2832)
 		assertEqual(sum, totalHP)
+	end
+
+	function tests.layerScaleSupportsElevenLayersAndPreservesExistingSteps()
+		for index = 1, 5 do
+			assertNear(BossMath.getLayerScale(index, 5, GameConfig.Boss), 3 - (index - 1) * 0.35)
+		end
+		assertNear(BossMath.getLayerScale(1, 1, GameConfig.Boss), 3)
+		assertNear(BossMath.getLayerScale(1, 11, GameConfig.Boss), 3)
+		assertNear(BossMath.getLayerScale(11, 11, GameConfig.Boss), 0.8)
+		for index = 2, 11 do
+			local previous = BossMath.getLayerScale(index - 1, 11, GameConfig.Boss)
+			local current = BossMath.getLayerScale(index, 11, GameConfig.Boss)
+			assert(current >= 0.8)
+			assert(current < previous)
+		end
 	end
 
 	function tests.petCountScalesHPAndCapsAtConfiguredMaximum()
@@ -65,9 +80,10 @@ function BossMathSpec.run(BossMath, GameConfig)
 
 	function tests.totalHPMatchesLayerCreationForDpsCap()
 		local expected = math.floor(BossMath.scaleHPWithPets(600, 2, 3, GameConfig.Boss) + 0.5)
-		local layers, totalHP = BossMath.createLayers(600, { 0.2, 0.3, 0.5 }, 2, GameConfig.Boss, 3)
+		local layers, totalHP = BossMath.createLayers(600, { 0.1, 0.2, 0.3, 0.4 }, 2, GameConfig.Boss, 3)
 		assertEqual(BossMath.getTotalHP(600, 2, GameConfig.Boss, 3), expected)
 		assertEqual(totalHP, expected)
+		assertEqual(#layers, 4)
 		local sum = 0
 		for _, layer in ipairs(layers) do
 			sum += layer.hp

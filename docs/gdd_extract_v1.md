@@ -20,7 +20,7 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 ### Boss und Geschütz
 
 - Boss-HP: `HP(T_eff, N) = BaseHP(T_eff) * (1 + 0.18 * max(0, N - 1))`, `N` gedeckelt auf 8.
-- Low-Tier: 3 Schalen; High-Tier: bis zu 5 Schalen (`ShellLayer_1` bis `ShellLayer_5`).
+- Aktuell nach Owner-Update in GDD Abschnitt 25: **3 bis 11 Schalen** (`ShellLayer_1` bis `ShellLayer_11`), Tier 1–8 mit 3 / 4 / 5 / 6 / 8 / 9 / 10 / 11 Layern.
 - Armor Crack nach Layer-Break: +25 % Team-Schaden für 4 Sekunden.
 - Weakspot-Schaden: 1.5× bis 2.5×.
 - Weakspot-Team-Markierung: 3 Sekunden, +15 % Crit-Chance für eigene und verbündete Pets.
@@ -66,8 +66,8 @@ Dieser Extrakt ist ein Arbeitsabriss für ENG/QA. Bei Abweichungen gilt ausschli
 
 Die folgenden Werte machen den Slice spielbar und sind in `GameConfig.lua`, `EggTiers.lua`, `CannonConfig.lua`, `PetCombatMath.lua`, `FusionMath.lua`, `TraitConfig.lua`, `TraitMath.lua`, `RebirthConfig.lua`, `RebirthMath.lua`, `PetIndexConfig.lua`, `PetIndexMath.lua`, `LeaderboardMath.lua`, `JuiceConfig.lua`, `JuiceMath.lua`, `JoinIntroConfig.lua`, `JoinIntroMath.lua`, `CrossPlatformMath.lua`, `EffectPoolMath.lua`, `TelemetryConfig.lua`, `TelemetryMath.lua`, `MonetizationConfig.lua` und `MonetizationMath.lua` zentral änderbar:
 
-- Commun: Tier 1, 240 Basis-HP, drei Schichtgewichte 0.25 / 0.35 / 0.40.
-- Tier-Basis-HP: 240 / 600 / 1500 / 3600 / 8000 / 16000 / 32000 / 64000; Schichtanzahl 3 / 3 / 4 / 5 / 5 / 5 / 5 / 5. Die vollständige Ei-, Reward- und Migrations-Tabelle steht in [`egg_tiers_v1.md`](egg_tiers_v1.md).
+- Commun: Tier 1, 240 Basis-HP, drei linear steigende Schichtgewichte 1/6 / 2/6 / 3/6 und **20 / 40 / 60 Coins**; Solo-HP 400 / 800 / 1.200 bei weiterhin 2.400 gesamt.
+- Tier-Basis-HP: unverändert 240 / 600 / 1500 / 3600 / 8000 / 16000 / 32000 / 64000; Schichtanzahl jetzt **3 / 4 / 5 / 6 / 8 / 9 / 10 / 11**. HP-Gewichte und Coins steigen linear, Shards sind nicht fallend mit Final-Bonus; die bisherigen Gesamt-HP sowie Coin-/Shard-Budgets bleiben erhalten. Die vollständige Ei-, Reward- und Migrations-Tabelle steht in [`egg_tiers_v1.md`](egg_tiers_v1.md).
 - Slice-HP-Overlay bei Zyklusstart: `round(BaseHP × (1 + 0.18 × max(0, N−1)) × 10 × (1 + 0.25 × min(Pets, 80)))`. `Pets` zählt eindeutige, gültige Pets in freigeschalteten Slots aller Teilnehmer. Solo Commun: 2.400 HP ohne Pets, 4.800 HP mit vier Pets. Equip-Änderungen während des Zyklus verändern seine HP-Schwelle erst beim nächsten Zyklus.
 - DPS-Cap: Persönliche nominale DPS = manuelle Turret-DPS plus gültig ausgerüstete Pet-DPS, inklusive permanenter Rebirth-/Damage-Boosts und ohne situative Boni. Die Lobby-DPS ist die Summe aller Teilnehmer. Nach dem Luck-Roll gilt `spawnTier = min(Roll, höchster Tier mit skalierter Gesamt-HP <= Lobby-DPS × 60 s)`, mindestens Tier 1. Cap und HP werden beim Spawn eingefroren; die grüne persönliche `/sec`-Anzeige steht direkt unter GEMS.
 - Kanone Level 1: 5 Schaden und 0.4 s Cooldown, weiterhin 12,5 nominale DPS; Weakspot-Faktor 2.0×.
