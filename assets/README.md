@@ -18,6 +18,12 @@ Unter [`studio-import/`](studio-import/) liegen die Owner-bereitgestellten Datei
 
 Zur Laufzeit werden die Packdateien nicht vollständig geladen. Eier verwenden ein MeshPart pro Boss-Layer; Animals verwenden ein MeshPart mit SurfaceAppearance pro sichtbarem Pet. Die Erzeugung erfolgt über die offiziellen AssetService-APIs mit lazy Template-Caches und prozeduralem beziehungsweise TextureContent-Fallback. Rig-, Bone-, Animations- und Particle-Instanzen des Animals-Exports bleiben ungenutzt. Zuordnungen, Stats und offene Studio-Abnahme stehen in [`docs/egg_tiers_v1.md`](../docs/egg_tiers_v1.md) und [`docs/animal_catalog_v1.md`](../docs/animal_catalog_v1.md).
 
+## Studio-Exporte: Berry-Icons und Nature-Deko
+
+`studio-import/uiIcons.rbxm` ist das owner-bereitgestellte Berry Basic UI Pack mit 20 Icons. Verwendet werden acht direkt aus `Templates/ImageLabels`/`AssetIds` verifizierte individuelle Image-IDs in `src/shared/UIAssetConfig.lua`; DemoGallery und Pack-Skripte werden nicht geladen.
+
+`studio-import/NatureStarter.rbxm` ist das owner-bereitgestellte Stud Nature Starter Pack. `runtime/NatureTemplates.rbxmx` enthält nur die 19 verwendeten Originalmodelle. `python3 assets/blender/create_nature_decor.py` erzeugt daraus `runtime/NatureDecor.rbxmx` mit 25 statischen Platzierungen und `runtime/NatureDecor.manifest.json` mit Bounds und SHA-256-Hashes. Das vollständige Showcase-Pack, Alternatives und Wind-Skripte werden nicht in die Laufzeit geladen. Rechte und Credits stehen in [`docs/THIRD_PARTY_NOTICES.md`](../docs/THIRD_PARTY_NOTICES.md), die Platzierungen in [`docs/nature_decor_v1.md`](../docs/nature_decor_v1.md).
+
 ## Statische Laufzeit-Plattformen
 
 `blender/create_runtime_platform.py` erzeugt reproduzierbar `runtime/StarterPlatform.model.json` und `runtime/BossPlatform.model.json`. Rojo mappt beide Modelle in `Workspace/ColossusHatch-World`, sodass sie bereits vor dem Play-Test sichtbar sind. Die Hauptplattform hat 360 Studs Durchmesser und einen neutralen Spawn; die separate Bossplattform hat 180 Studs Durchmesser und liegt bei Z = −330. Nach Änderungen am Generator beide JSON-Dateien neu erzeugen und anschließend den Rojo-Build wiederholen.

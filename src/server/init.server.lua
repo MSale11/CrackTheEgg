@@ -21,6 +21,13 @@ TelemetryService.init()
 DataManager.init()
 MonetizationService.init()
 TeamService.init()
+local natureDecorOk = InitGuard.runOptional("NatureDecorService", function()
+	local NatureDecorService = require(script.NatureDecorService)
+	NatureDecorService.init()
+end, warn)
+if natureDecorOk then
+	print("[ColossusHatch] Nature decor initialized")
+end
 PetIndexService.init()
 LeaderboardService.init()
 JuiceService.init()

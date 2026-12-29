@@ -31,7 +31,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 5. **Co-op-Brütpool-Identität:** Spieler legen Eier in einen gemeinsamen Brütslot; der gewichtete Durchschnitt macht jedes Lobby-Gefühl dynamisch und sozial.
 6. **Vom 0-Pet-Solo zum 10-Slot-Squad:** Die sichtbare Transformation von einer einsamen Kanone zu einem feuernden 10-Pet-Arsenal ist der zentrale Machtzuwachs.
 7. **Fairness-Versprechen:** Alle 10 Slots, alle Eggs und die Fusionen sind ohne Robux erspielbar; Geld kauft Komfort, Geschwindigkeit, Schutz vor Down-Averaging und Optik.
-8. **Tonalität & Stil:** Buntes, kontrastreiches Stylized-Low-Poly mit starken Neon-/Glow-Akzenten für Risse, Weakspots und Rarity-Explosionen. Die owner-freigegebene UI-Shell überträgt diesen Anspruch mit kräftigen Cartoon-Verläufen, dunklen Konturen, großen prozeduralen Icons und klar lesbaren Tabs auf das HUD.
+8. **Tonalität & Stil:** Buntes, kontrastreiches Stylized-Low-Poly mit starken Neon-/Glow-Akzenten für Risse, Weakspots und Rarity-Explosionen. Die owner-freigegebene UI-Shell überträgt diesen Anspruch mit kräftigen Cartoon-Verläufen, dunklen Konturen, großen Icons aus dem owner-bereitgestellten Berry Basic UI Pack und klar lesbaren Tabs auf das HUD.
 9. **Modularität für Live-Ops:** Neue Egg-Tiers, Schalen-Typen, Traits und zeitlich begrenzte Event-Eier lassen sich rein über Konfig-Tabellen (`EggTiers.lua`) nachschieben.
 10. **Unique Selling Proposition (USP):** Die Kombination aus aktivem Geschütz-Weakspot-Aiming, mehrschichtiger Boss-Zerstörung und gemeinsamem Egg-Durchschnitt hebt das Spiel klar ab.
 
@@ -61,6 +61,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 9. **Beleuchtung & Atmosphäre:** Dynamischer Lichtwechsel je nach aktiver Ei-Schicht (Kalk = warmes Gold, Kristall = kühles Cyan, Core-Shell = Violett/Rot).
 10. **Kamera-Regie:** 1.5s-Intro-Schwenk beim Join vom Geschütz zum Riesenei; Mikro-Shake bei Layer-Break; Zoom-Fokus beim Hatch-Klimax.
 11. **Audio-Raumplanung:** Klarer Kontrast zwischen Schalen-Aufprall, Kristall-Ping, Weakspot-Crit-Chime und Hatch-Fanfare.
+12. **Zentrale Stationen & Nature-Deko:** Marketplace, Fusion, Rebirth, IndexWall und Leaderboard liegen auf einem 3/4-Kreis mit 60 Studs Radius um Z = 25; der Viertelkreis zum Ei bleibt frei. Der Viertelkreis wird nicht durch Deko verstellt. 25 statische Platzierungen aus 19 Modellen des owner-bereitgestellten Stud Nature Starter Packs rahmen den Marktplatz, ohne Spawn, Spielerformationen, Prompts oder Kampf-Raycasts zu blockieren.
 
 ## 4. Core Gameplay Loop (0-Pet-Start bis 10-Slot-Squad)
 
@@ -158,6 +159,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 9. **Logging & Telemetry:** Präfix-Logs (`[HatchPool]`, `[Cannon]`, `[Receipt]`) + Funnel-Events.
 10. **Fail-Safe Defaults:** Sicherer Fallback bei fehlenden Assets oder DataStore-Ausfällen.
 11. **Sprint-Update – UI-Shell:** `HudShellClient` ergänzt die linke Navigation für Backpack, Collection, Quests und Shop, Options unten rechts sowie einen schmalen Auto-Status ohne ToolToolbar. **Taste 1 ist frei**; Backpack öffnet über **I**, Gamepad **Y**, den Navigationsbutton oder einen Pet-Sockel. Backpack nutzt echte Pet-/Ei-Daten; Collection nutzt die persistente Sammlung und schaltet R1–R10 nach Rebirth frei. Historische Rebirth-Daten, Quests, Items und die neue Quest-Währung bleiben ausdrücklich deaktivierte Platzhalter ohne neue Remotes oder DataStore-Migration. Details und offene Abnahme stehen in `docs/ui_shell_v1.md`.
+12. **Sprint-Update – Pack-Assets & Layout:** Acht verifizierte Image-IDs aus `Templates/ImageLabels` des Berry Basic UI Packs ersetzen die bisherigen Text-Icons für Navigation, Coins, Gems, Options und Schließen-Buttons; DemoGallery und Pack-Skripte werden nicht geladen. `NatureDecor` enthält 25 statische Platzierungen aus 19 Nature-Templates mit 43 BaseParts und sieben Baum-Collidern. `NatureTemplates` dient nur als optionaler Fallback. Config, statische Rojo-Modelle, Runtime-Fallbacks, orientierte Footprint-Tests und Rechtehinweise sind synchronisiert; Details stehen in `docs/nature_decor_v1.md` und `docs/THIRD_PARTY_NOTICES.md`.
 
 ## 11. Release-Checkliste & Sprint-Reihenfolge (v1.0)
 

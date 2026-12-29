@@ -27,8 +27,44 @@ Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhan
 
 ### Abgrenzung und Verwendung
 
-Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: kräftige Cartoon-Farben, dunkle Konturen, farbige Verläufe, große Icons, Tabs und Karten-Raster. Die Umsetzungen in `src/client/GameHudClient.lua`, `src/client/HudShellClient.lua`, `src/client/InventoryClient.lua`, `src/client/PetIndexClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette, prozedurale Text-Icons und eigene Roblox-UI-Instanzen.
+Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: kräftige Cartoon-Farben, dunkle Konturen, farbige Verläufe, große Icons, Tabs und Karten-Raster. Die Umsetzungen in `src/client/GameHudClient.lua`, `src/client/HudShellClient.lua`, `src/client/InventoryClient.lua`, `src/client/PetIndexClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette und eigene Roblox-UI-Instanzen. Echte Image-IDs werden ausschließlich aus dem separaten, owner-bereitgestellten Berry Basic UI Pack unterhalb verwendet; aus diesem Simulator-GUI-Pack werden weiterhin keine Icons oder Runtime-IDs übernommen.
 
 Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Collection, Quests, Tooltips, Turret-HUD und F3-Debug verwenden denselben eigenständigen Stil; keine Pack-Dateien oder Runtime-Asset-IDs werden dafür geladen.
 
 **Credit:** Simulator GUI Pack by **Vexyron_PluginDev** als Stilreferenz; die Implementierung in diesem Repository ist eigenständig.
+
+## Berry Basic UI 20 Icons Free Pack
+
+- **Asset:** [Berry Basic UI 20 Icons Free Pack](https://create.roblox.com/store/asset/96940797507934/Berry-Basic-UI-20-Icons-Free-Pack)
+- **Asset-ID:** `96940797507934`
+- **Owner-Quelldatei:** `assets/studio-import/uiIcons.rbxm`
+- **Im Modell eingebetteter Creator:** **AlgerDev**
+- **Im Modell eingebettete Version:** `1.0.1`
+- **Im Modell eingebetteter Rechtehinweis:** „Free for personal and commercial games. Attribution optional. No standalone paid redistribution.“
+
+### Verifizierte Verwendung
+
+Die acht verwendeten Image-IDs wurden direkt aus `Basic_UI_Pack/Templates/ImageLabels` und zusätzlich aus `AssetIds` gelesen, nicht aus der Store-Seiten-ID abgeleitet oder erfunden:
+
+- `Inventory` → Backpack, `Leaderboard` → Collection, `Quests` → Quests, `Shop` → Shop.
+- `Settings` → Options, `Coins` → Coins, `Gems` → deaktivierter Quest-Währungsplatzhalter, `Close` → zentrale Schließen-Buttons.
+
+`src/shared/UIAssetConfig.lua` enthält ausschließlich diese acht individuellen Image-IDs. `UIAssetClient` erzeugt eigene, nicht interaktive `ImageLabel`; die Pack-DemoGallery, ImageButtons, StringValues und Skripte werden nicht in die Laufzeit geladen. Die vorherigen Textbuchstaben bleiben nur als Fallback bei fehlender Config erhalten. Die vollständige Zuordnung steht in `docs/ui_shell_v1.md`.
+
+**Credit:** Basic UI Pack by **AlgerDev**. Attribution ist laut Embedded-Lizenz optional und wird hier dennoch genannt. Eine eigenständige bezahlte Weiterverbreitung des Packs ist nicht Bestandteil dieses Tasks.
+
+## Stud Nature Starter Pack
+
+- **Asset:** [Stud Nature Starter Pack](https://create.roblox.com/store/asset/97424713340885/Stud-Nature-Starter-Pack)
+- **Asset-ID:** `97424713340885`
+- **Owner-Quelldatei:** `assets/studio-import/NatureStarter.rbxm`
+- **Laut Embedded-README:** **SYLINKTEN Studios**, Version `1.0.0-rc.1`
+- **Im Embedded-README enthaltener Rechtehinweis:** „Free for your experiences, including commercial ones. Do not re-upload or resell the pack itself.“
+
+### Verifizierte Verwendung
+
+`assets/runtime/NatureTemplates.rbxmx` enthält 19 ausgewählte Originalmodelle. `assets/runtime/NatureDecor.rbxmx` platziert diese als 25 statische, in Studio editierbare Modelle mit 43 BaseParts und sieben Baum-Collidern unter `Workspace/ColossusHatch-World/NatureDecor`. Dieselben 19 Templates liegen für einen optionalen Fallback unter `ReplicatedStorage/AssetPacks/NatureTemplates`.
+
+Nicht integriert sind das Showcase-Layout, `Trees/Alternatives`, `Editable_PartVersions`, Props/Fantasy und sämtliche Pack-Skripte einschließlich `SylinktenWind`. Meshes, Unions, Texturen und vorhandene individuelle Asset-Referenzen bleiben erhalten. `create_nature_decor.py` dokumentiert die Transformation und schreibt Source-/Conservative-Bounds sowie SHA-256-Hashes in `NatureDecor.manifest.json`.
+
+**Credit:** Stud Nature Starter Pack by **SYLINKTEN Studios**. Die Nutzung erfolgt in diesem Spiel entsprechend der Embedded-README; ein erneutes Hochladen oder Verkaufen des Packs selbst ist nicht Bestandteil dieses Tasks.

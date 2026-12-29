@@ -9,10 +9,10 @@ Diese Änderung ist eine **UI-Shell auf einem unabhängigen Branch von `origin/m
 | Bereich | Umsetzung |
 | --- | --- |
 | Oben mittig | Bestehende Boss-Healthbar mit Ei-Name, Tier, Schicht, Schicht-HP und Gesamt-HP bleibt erhalten. |
-| Oben rechts | Bestehende Coins-Anzeige; direkt darunter eine deaktivierte Anzeige **QUEST-WÄHRUNG · BALD** mit `—`. |
-| Links | Vier rechteckige Buttons untereinander: **Backpack**, **Collection**, **Quests · bald**, **Shop**. Jeder besitzt ein eigenes prozedurales Text-Icon, einen Farbverlauf und eine dunkle Kontur. |
+| Oben rechts | Bestehende Coins-Anzeige mit echtem Coins-Icon; direkt darunter eine deaktivierte Anzeige **QUEST-WÄHRUNG · BALD** mit `—` und Gems-Icon. |
+| Links | Vier rechteckige Buttons untereinander: **Backpack**, **Collection**, **Quests · bald**, **Shop**. Sie verwenden die echten Pack-Icons **Inventory**, **Leaderboard**, **Quests** und **Shop**, jeweils mit Farbverlauf und dunkler Kontur. |
 | Unten mittig | Nur eine schmale Auto-Status-Textzeile ohne Panel, Werkzeug-Slots oder Input-Handler. |
-| Unten rechts | **Options** öffnet das vorhandene Einstellungsfenster und ist vertikal von Auto-Status und Toasts getrennt. |
+| Unten rechts | **Options** mit Settings-Icon öffnet das vorhandene Einstellungsfenster und ist vertikal von Auto-Status und Toasts getrennt. |
 | Kompakt/Sitz | Navigation, Auto-Status und Options werden ausgeblendet. Im kompakten Modus erscheint `CompactNavigation`; Coins, Quest-Platzhalter, Boss-HP und Turret-HUD bleiben sichtbar. |
 
 `HudShellClient` skaliert die linke Navigation bei Viewport-Höhen unter 700 beziehungsweise 500 Pixeln und reagiert auf `ViewportSize`-Änderungen. Toasts liegen oberhalb von Auto-Status und Options.
@@ -35,7 +35,20 @@ Die neue Quest-Währungsanzeige ist bewusst **nicht** mit den vorhandenen `shard
 
 ## Stil und Assets
 
-`UIStyleClient` und `HudShellClient` verwenden eine eigene Palette mit kräftigen Blau-, Pink-, Orange-, Gold- und Cyan-Verläufen, dunklen Konturen, abgerundeten Karten und konturierter Schrift. Alle Icons sind prozedurale Textzeichen. Es werden keine Originaldateien, Decals, Icons, Skripte oder Runtime-Asset-IDs aus den Referenz-Packs geladen oder kopiert. Details stehen in `docs/THIRD_PARTY_NOTICES.md`.
+`UIStyleClient` und `HudShellClient` verwenden eine eigene Palette mit kräftigen Blau-, Pink-, Orange-, Gold- und Cyan-Verläufen, dunklen Konturen, abgerundeten Karten und konturierter Schrift. `UIAssetConfig` enthält acht Image-IDs, die direkt aus `Templates/ImageLabels` und `AssetIds` der owner-bereitgestellten `uiIcons.rbxm` verifiziert wurden:
+
+| Verwendung | Pack-Template | Image-ID |
+| --- | --- | --- |
+| Backpack | Inventory | `rbxassetid://95338657327605` |
+| Collection | Leaderboard | `rbxassetid://122400187905753` |
+| Quests | Quests | `rbxassetid://77359789350483` |
+| Shop | Shop | `rbxassetid://132000942692847` |
+| Options | Settings | `rbxassetid://109558273647021` |
+| Coins | Coins | `rbxassetid://132123388448433` |
+| Quest-Währungsplatzhalter | Gems | `rbxassetid://108846984313264` |
+| Schließen-Buttons | Close | `rbxassetid://93352627659643` |
+
+`UIAssetClient` erzeugt nicht interaktive `ImageLabel` mit `ScaleType.Fit`; die bisherigen Buchstaben bleiben nur als Fallback bei fehlender Config erhalten. `UIStyleClient` wendet das Close-Icon zentral auf vorhandene Schließen-Buttons an. Die DemoGallery, ImageButtons und Skripte des Packs werden nicht geladen. Aus dem kostenpflichtigen Simulator-GUI-Pack werden weiterhin keine Dateien oder Runtime-IDs verwendet. Details und Rechte stehen in `docs/THIRD_PARTY_NOTICES.md`.
 
 ## Eingabe und Modul-Isolierung
 
@@ -54,4 +67,4 @@ Die neue Quest-Währungsanzeige ist bewusst **nicht** mit den vorhandenen `shard
 
 ## Verifikation
 
-Der aktuelle Stand umfasst **163 bestandene Standalone-Tests**, **91 fehlerfrei kompilierte Luau-Dateien**, Analyzer Exit `0` für die neuen reinen Module/Specs, **320 auflösbare Requires ohne fehlende Referenz** und einen erfolgreichen Rojo-Build mit **1.061.256 Bytes**. Stationslayout, statische Welt, IndexWall-Schrift und der neue UI-Shell-Static-Check bestehen ebenfalls. Reine Logik ist durch `tests/InterfaceShellMath.spec.lua` und `tests/InventoryMath.spec.lua` abgesichert; diese Prüfungen ersetzen keine Studio-Abnahme. Details stehen in `tasks/ui-shell.md`.
+Der aktuelle Stand umfasst **168 bestandene Standalone-Tests**, **96 fehlerfrei kompilierte Luau-Dateien**, Analyzer Exit `0` für fünf reine Module/Specs, **333 auflösbare Requires ohne fehlende Referenz** (187 relativ, 146 Shared, 14 Client-Init) und einen erfolgreichen Rojo-Build mit **2.266.595 Bytes**. Die orientierte Stations-/Naturprüfung, statische Welt, IndexWall-Schrift und UI-Interaktionsprüfungen bestehen. Der Validator bestätigt außerdem 20 Pack-Icons mit acht direkten Template-Zuordnungen, bytegleiche Nature-Templates zum Original-Export, 25 gebaute Nature-Modelle, 19 Templates, 43 BaseParts und gültige PrimaryParts. Reine Logik ist durch `tests/InterfaceShellMath.spec.lua`, `tests/InventoryMath.spec.lua`, `tests/StationLayoutMath.spec.lua` und `tests/UIAssetConfig.spec.lua` abgesichert; diese Prüfungen ersetzen keine Studio-Abnahme. Details stehen in `tasks/ui-shell.md` und `docs/nature_decor_v1.md`.

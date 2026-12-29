@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local InterfaceShellMath = require(Shared.InterfaceShellMath)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIAssetClient = require(script.Parent.UIAssetClient)
 
 local HudShellClient = {}
 local player = Players.LocalPlayer
@@ -127,7 +128,7 @@ local function makeScreen(name, displayOrder)
 	return gui
 end
 
-local function createNavigationButton(parent, name, label, icon, accent, callback)
+local function createNavigationButton(parent, name, label, iconId, fallbackIcon, accent, callback)
 	local button = makeButton(parent, name, "", UDim2.new(), UDim2.new(1, 0, 0, 54), accent)
 	local badge = Instance.new("Frame")
 	badge.Name = "IconBadge"
@@ -139,9 +140,14 @@ local function createNavigationButton(parent, name, label, icon, accent, callbac
 	badge.Parent = button
 	addCorner(badge, 9)
 	addStroke(badge, C.Outline, 2)
-	local iconLabel = makeLabel(badge, "Icon", icon, UDim2.new(), UDim2.new(1, 0, 1, 0), 21, C.Outline)
-	iconLabel.TextXAlignment = Enum.TextXAlignment.Center
-	iconLabel.TextStrokeTransparency = 1
+	if iconId and iconId ~= "" then
+		local icon = UIAssetClient.createIcon(badge, "Icon", iconId, UDim2.new(0.08, 0, 0.08, 0), UDim2.new(0.84, 0, 0.84, 0))
+		icon.ZIndex = button.ZIndex + 1
+	else
+		local iconLabel = makeLabel(badge, "Icon", fallbackIcon, UDim2.new(), UDim2.new(1, 0, 1, 0), 21, C.Outline)
+		iconLabel.TextXAlignment = Enum.TextXAlignment.Center
+		iconLabel.TextStrokeTransparency = 1
+	end
 	local textLabel = makeLabel(button, "Label", label, UDim2.new(0, 58, 0, 0), UDim2.new(1, -66, 1, 0), 15, C.Text)
 	textLabel.TextXAlignment = Enum.TextXAlignment.Left
 	button.Activated:Connect(function()
@@ -269,9 +275,14 @@ local function createNavigationInterface()
 	badge.Parent = questCurrencyPanel
 	addCorner(badge, 8)
 	addStroke(badge, C.Outline, 2)
-	local badgeLabel = makeLabel(badge, "Letter", "Q", UDim2.new(), UDim2.new(1, 0, 1, 0), 16, C.Text)
-	badgeLabel.TextXAlignment = Enum.TextXAlignment.Center
-	badgeLabel.TextStrokeTransparency = 1
+	if UIAssetClient.Icons.Gems then
+		local icon = UIAssetClient.createIcon(badge, "Icon", UIAssetClient.Icons.Gems, UDim2.new(0.12, 0, 0.12, 0), UDim2.new(0.76, 0, 0.76, 0))
+		icon.ZIndex = questCurrencyPanel.ZIndex + 1
+	else
+		local badgeLabel = makeLabel(badge, "Letter", "Q", UDim2.new(), UDim2.new(1, 0, 1, 0), 16, C.Text)
+		badgeLabel.TextXAlignment = Enum.TextXAlignment.Center
+		badgeLabel.TextStrokeTransparency = 1
+	end
 
 	navigationPanel = Instance.new("Frame")
 	navigationPanel.Name = "MainNavigation"
@@ -287,22 +298,30 @@ local function createNavigationInterface()
 	layout.Padding = UDim.new(0, 12)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = navigationPanel
-	local backpack = createNavigationButton(navigationPanel, "Navigation_Backpack", "BACKPACK", "B", Blue, callbacks.onBackpack)
+	local backpack = createNavigationButton(navigationPanel, "Navigation_Backpack", "BACKPACK", UIAssetClient.Icons.Backpack, "B", Blue, callbacks.onBackpack)
 	backpack.LayoutOrder = 1
-	local collection = createNavigationButton(navigationPanel, "Navigation_Collection", "COLLECTION", "★", Pink, callbacks.onCollection)
+	local collection = createNavigationButton(navigationPanel, "Navigation_Collection", "COLLECTION", UIAssetClient.Icons.Collection, "★", Pink, callbacks.onCollection)
 	collection.LayoutOrder = 2
-	local quests = createNavigationButton(navigationPanel, "Navigation_Quests", "QUESTS · BALD", "!", Orange, function()
+	local quests = createNavigationButton(navigationPanel, "Navigation_Quests", "QUESTS · BALD", UIAssetClient.Icons.Quests, "!", Orange, function()
 		setQuestOpen(true)
 	end)
 	quests.LayoutOrder = 3
-	local shop = createNavigationButton(navigationPanel, "Navigation_Shop", "SHOP", "$", C.Red, callbacks.onShop)
+	local shop = createNavigationButton(navigationPanel, "Navigation_Shop", "SHOP", UIAssetClient.Icons.Shop, "$", C.Red, callbacks.onShop)
 	shop.LayoutOrder = 4
 
 	autoStatusLabel = makeLabel(gui, "AutoStatus", "AUTO-TURRET INAKTIV", UDim2.new(0.5, 0, 1, -76), UDim2.new(0.8, 0, 0, 22), 11, C.Gold)
 	autoStatusLabel.AnchorPoint = Vector2.new(0.5, 1)
 	autoStatusLabel.TextXAlignment = Enum.TextXAlignment.Center
 
-	optionsButton = makeButton(gui, "Options", "O  ·  OPTIONS", UDim2.new(1, -16, 1, -16), UDim2.new(0, 132, 0, 48), C.Purple)
+	optionsButton = makeButton(gui, "Options", "", UDim2.new(1, -16, 1, -16), UDim2.new(0, 132, 0, 48), C.Purple)
+	if UIAssetClient.Icons.Options then
+		local icon = UIAssetClient.createIcon(optionsButton, "Icon", UIAssetClient.Icons.Options, UDim2.new(0, 8, 0, 8), UDim2.new(0, 32, 0, 32))
+		icon.ZIndex = optionsButton.ZIndex + 1
+		local label = makeLabel(optionsButton, "Label", "OPTIONS", UDim2.new(0, 44, 0, 0), UDim2.new(1, -50, 1, 0), 13, C.Text)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+	else
+		optionsButton.Text = "O  ·  OPTIONS"
+	end
 	optionsButton.AnchorPoint = Vector2.new(1, 1)
 	optionsButton.Activated:Connect(function()
 		if callbacks.onOptions then

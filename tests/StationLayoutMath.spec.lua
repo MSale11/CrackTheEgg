@@ -12,14 +12,40 @@ local function assertNear(actual, expected, tolerance)
 	end
 end
 
-function StationLayoutMathSpec.run(StationLayoutMath, GameConfig)
+local function joinGroups(first, second)
+	local result = {}
+	for _, item in ipairs(first) do
+		table.insert(result, item)
+	end
+	for _, item in ipairs(second) do
+		table.insert(result, item)
+	end
+	return result
+end
+
+local function getMinimumPairClearance(StationLayoutMath, footprints)
+	local minimum = nil
+	for firstIndex = 1, #footprints - 1 do
+		for secondIndex = firstIndex + 1, #footprints do
+			local first = footprints[firstIndex]
+			local second = footprints[secondIndex]
+			local distance = StationLayoutMath.getDistance(first, second)
+			if not minimum or distance < minimum.Distance then
+				minimum = { Distance = distance, FirstId = first.Id, SecondId = second.Id }
+			end
+		end
+	end
+	return minimum
+end
+
+function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig)
 	local tests = {}
 	local entries = {
-		{ config = "Leaderboards", angle = "Leaderboard", x = 63.64, z = -43.64 },
-		{ config = "FusionStation", angle = "Fusion", x = 83.15, z = 54.45 },
-		{ config = "Marketplace", angle = "Marketplace", x = 0, z = 110 },
-		{ config = "RebirthStation", angle = "Rebirth", x = -83.15, z = 54.45 },
-		{ config = "PetIndexStation", angle = "PetIndex", x = -63.64, z = -43.64 },
+		{ config = "Leaderboards", angle = "Leaderboard", x = 42.43, z = -17.43 },
+		{ config = "FusionStation", angle = "Fusion", x = 55.43, z = 47.96 },
+		{ config = "Marketplace", angle = "Marketplace", x = 0, z = 85 },
+		{ config = "RebirthStation", angle = "Rebirth", x = -55.43, z = 47.96 },
+		{ config = "PetIndexStation", angle = "PetIndex", x = -42.43, z = -17.43 },
 	}
 
 	function tests.servicePositionsMatchConfiguredRing()
@@ -50,12 +76,12 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig)
 		assertNear((ordered[5] + gapEnd) / 2, 270)
 		assert(GameConfig.Boss.Position.Z < 0)
 		for _, entry in ipairs(entries) do
-			assert(GameConfig[entry.config].Position.Z >= -43.64)
+			assert(GameConfig[entry.config].Position.Z >= -17.43)
 		end
 	end
 
 	function tests.playerOriginsUseConfiguredRows()
-		local rows = { -130, -90, 5, 85 }
+		local rows = { -130, -90, 5, 90 }
 		for index = 0, GameConfig.MaxPlayers - 1 do
 			local origin = StationLayoutMath.getPlayerOrigin(index, GameConfig.Station)
 			assertNear(origin.X, if index % 2 == 0 then -60 else 60)
@@ -76,31 +102,49 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig)
 	end
 
 	function tests.footprintsStayOnPlatform()
-		local slots = GameConfig.Slots
-		local rowWidth = (slots.MaxSlots - 1) * slots.ColumnSpacing + 1.64 * slots.VisualScale
-		local halfDepth = 1.64 * slots.VisualScale / 2
-		for index = 0, GameConfig.MaxPlayers - 1 do
-			local origin = StationLayoutMath.getPlayerOrigin(index, GameConfig.Station)
-			for _, sideX in ipairs({ -1, 1 }) do
-				for _, sideZ in ipairs({ -1, 1 }) do
-					local x = origin.X + sideX * rowWidth / 2
-					local z = origin.Z + slots.FormationZOffset + sideZ * halfDepth
-					assert(math.sqrt(x * x + z * z) <= GameConfig.World.MainPlatformRadius)
-				end
-			end
-		end
-		local footprints = {
-			{ config = "Marketplace", width = 10, depth = 7 },
-			{ config = "FusionStation", width = 30, depth = 24 },
-			{ config = "RebirthStation", width = 18, depth = 16 },
-			{ config = "PetIndexStation", width = 36, depth = 8 },
-			{ config = "Leaderboards", width = 48, depth = 8 },
-		}
-		for _, footprint in ipairs(footprints) do
-			local position = GameConfig[footprint.config].Position
-			local centerRadius = math.sqrt(position.X * position.X + position.Z * position.Z)
-			local halfDiagonal = math.sqrt(footprint.width ^ 2 + footprint.depth ^ 2) / 2
-			assert(centerRadius + halfDiagonal <= GameConfig.World.MainPlatformRadius)
+		local services = StationLayoutMath.getServiceFootprints(GameConfig)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
+		local maximum = StationLayoutMath.getMaximumRadius(joinGroups(services, players))
+		assertNear(maximum, 170.450345, 0.001)
+		assert(maximum <= GameConfig.World.MainPlatformRadius)
+		assertEqual(#services, 5)
+		assertEqual(#players, GameConfig.MaxPlayers)
+	end
+
+	function tests.rotatedServiceAndPlayerFootprintsHavePositiveClearance()
+		local services = StationLayoutMath.getServiceFootprints(GameConfig)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
+		local servicePlayer = StationLayoutMath.getMinimumClearance(services, players)
+		local serviceService = getMinimumPairClearance(StationLayoutMath, services)
+		local playerPlayer = getMinimumPairClearance(StationLayoutMath, players)
+		assertNear(servicePlayer.Distance, 6.200220, 0.0001)
+		assertEqual(servicePlayer.FirstId, "Leaderboard")
+		assertEqual(servicePlayer.SecondId, "Player_5")
+		assertNear(serviceService.Distance, 23.965794, 0.0001)
+		assertNear(playerPlayer.Distance, 2.98, 0.0001)
+		assert(servicePlayer.Distance >= 6)
+		assert(serviceService.Distance > 0)
+		assert(playerPlayer.Distance > 0)
+	end
+
+	function tests.natureFootprintsAvoidWorldEachOtherAndEggQuarter()
+		local services = StationLayoutMath.getServiceFootprints(GameConfig)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig)
+		local nature = StationLayoutMath.getNatureFootprints(NatureDecorConfig)
+		local worldMinimum = StationLayoutMath.getMinimumClearance(nature, joinGroups(services, players))
+		local natureMinimum = getMinimumPairClearance(StationLayoutMath, nature)
+		assertEqual(#nature, #NatureDecorConfig.Placements)
+		assertNear(worldMinimum.Distance, 4.665750, 0.0001)
+		assertEqual(worldMinimum.FirstId, "Flower_Market_West_B")
+		assertEqual(worldMinimum.SecondId, "Player_6")
+		assert(worldMinimum.Distance >= NatureDecorConfig.MinimumWorldClearance)
+		assert(natureMinimum.Distance >= NatureDecorConfig.MinimumNatureClearance)
+		local maximum = StationLayoutMath.getMaximumRadius(nature)
+		assertNear(maximum, 157.325107, 0.0001)
+		assert(maximum <= NatureDecorConfig.RailClearanceRadius)
+		for _, placement in ipairs(NatureDecorConfig.Placements) do
+			local angle = math.deg(math.atan2(placement.Z, placement.X)) % 360
+			assert(not (angle > 225 and angle < 315), placement.Id .. " blocks the egg quarter")
 		end
 	end
 

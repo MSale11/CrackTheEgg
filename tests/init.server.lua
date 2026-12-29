@@ -19,9 +19,11 @@ local TraitConfig = require(Shared.TraitConfig)
 local TraitMath = require(Shared.TraitMath)
 local MenuInputMath = require(Shared.MenuInputMath)
 local InterfaceShellMath = require(Shared.InterfaceShellMath)
+local UIAssetConfig = require(Shared.UIAssetConfig)
 local InventoryMath = require(Shared.InventoryMath)
 local FormationMath = require(Shared.FormationMath)
 local StationLayoutMath = require(Shared.StationLayoutMath)
+local NatureDecorConfig = require(Shared.NatureDecorConfig)
 local RebirthConfig = require(Shared.RebirthConfig)
 local RebirthMath = require(Shared.RebirthMath)
 local PetIndexConfig = require(Shared.PetIndexConfig)
@@ -48,6 +50,7 @@ local InitGuardSpec = require(script:WaitForChild("InitGuard.spec"))
 local TraitMathSpec = require(script:WaitForChild("TraitMath.spec"))
 local MenuInputMathSpec = require(script:WaitForChild("MenuInputMath.spec"))
 local InterfaceShellMathSpec = require(script:WaitForChild("InterfaceShellMath.spec"))
+local UIAssetConfigSpec = require(script:WaitForChild("UIAssetConfig.spec"))
 local InventoryMathSpec = require(script:WaitForChild("InventoryMath.spec"))
 local FormationMathSpec = require(script:WaitForChild("FormationMath.spec"))
 local StationLayoutMathSpec = require(script:WaitForChild("StationLayoutMath.spec"))
@@ -74,9 +77,10 @@ local suites = {
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
 	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },
 	{ name = "InterfaceShellMath", tests = InterfaceShellMathSpec.run(InterfaceShellMath) },
+	{ name = "UIAssetConfig", tests = UIAssetConfigSpec.run(UIAssetConfig) },
 	{ name = "InventoryMath", tests = InventoryMathSpec.run(InventoryMath, EggTiers, GameConfig) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath) },
-	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig) },
+	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig) },
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },

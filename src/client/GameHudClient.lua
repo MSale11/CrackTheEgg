@@ -13,6 +13,7 @@ local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 local PetTooltipClient = require(script.Parent.PetTooltipClient)
 local HudShellClient = require(script.Parent.HudShellClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIAssetClient = require(script.Parent.UIAssetClient)
 
 local GameHudClient = {}
 local player = Players.LocalPlayer
@@ -381,9 +382,14 @@ local function createMainInterface()
 	coinBadge.Parent = cashPanel
 	addCorner(coinBadge, 8)
 	addStroke(coinBadge, C.Outline, 2)
-	local coinLetter = makeLabel(coinBadge, "Letter", "C", UDim2.new(), UDim2.new(1, 0, 1, 0), 18, Enum.Font.GothamBold, C.Background)
-	coinLetter.TextXAlignment = Enum.TextXAlignment.Center
-	coinLetter.TextStrokeTransparency = 1
+	if UIAssetClient.Icons.Coins then
+		local icon = UIAssetClient.createIcon(coinBadge, "Icon", UIAssetClient.Icons.Coins, UDim2.new(0.12, 0, 0.12, 0), UDim2.new(0.76, 0, 0.76, 0))
+		icon.ZIndex = cashPanel.ZIndex + 1
+	else
+		local coinLetter = makeLabel(coinBadge, "Letter", "C", UDim2.new(), UDim2.new(1, 0, 1, 0), 18, Enum.Font.GothamBold, C.Background)
+		coinLetter.TextXAlignment = Enum.TextXAlignment.Center
+		coinLetter.TextStrokeTransparency = 1
+	end
 
 	bossPanel = makePanel(gui, "BossHP", UDim2.new(0.5, 0, 0, 16), UDim2.new(0.34, 0, 0, 82), C.Panel, C.Cyan)
 	bossPanel.AnchorPoint = Vector2.new(0.5, 0)

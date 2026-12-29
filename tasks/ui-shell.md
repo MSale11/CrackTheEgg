@@ -15,6 +15,12 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Optionales PetIndexClient über `InitGuard` und einen registrierten Callback entkoppelt halten.
 - [x] Reine Logik mit `InterfaceShellMath`- und `InventoryMath`-Specs absichern.
 - [x] GDD, README, Remote-Vertrag, Cross-Platform-Doku und Third-Party-Abgrenzung aktualisieren.
+- [x] Acht direkt aus `uiIcons.rbxm` verifizierte Berry-Icons für Navigation, Coins, Gems, Options und Schließen-Buttons integrieren; DemoGallery und Pack-Skripte bleiben ungenutzt.
+- [x] Service-Stationen auf einen 60-Studs-Ring um Z = 25 zentrieren und die hintere Spielerreihe auf Z = 90 anpassen.
+- [x] Orientierte Footprint-Tests inklusive Index-Konsole, Spielerformationen und Natur ergänzen; minimaler Service-/Spieler-Abstand 6,20 Studs.
+- [x] 19 Nature-Templates und 25 statische Platzierungen mit 43 BaseParts und sieben Baum-Collidern erzeugen; vollständiges Showcase-Pack und Wind-Skripte bleiben ungenutzt.
+- [x] `NatureDecorService` als optionaler, fail-sicherer Fallback und `create_nature_decor.py` mit Manifest/Konservativ-Bounds ergänzen.
+- [x] `docs/nature_decor_v1.md`, Asset-Verträge, README und Embedded-Pack-Rechte in `THIRD_PARTY_NOTICES.md` aktualisieren.
 
 ## Verifikation
 
@@ -28,10 +34,22 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Initialer Working-/Staged-Diff: **1.896 Zeilen**, Index-Inhalte identisch; Working- und Staged-Secret-Scans mit **20 Dateien** ohne Befund.
 - [x] Follow-up Working-/Staged-Diff: **452 Zeilen in 13 Dateien**, Index-Inhalte identisch; Working- und Staged-Secret-Scans ohne Befund.
 
+### Berry-Icons und Nature-Layout – finaler Follow-up
+
+- [x] **96 Luau-Dateien** fehlerfrei kompiliert; **168 Standalone-Tests** bestanden; gezielter Analyzer für fünf reine Module/Specs mit Exit `0`.
+- [x] Require-Auflösung: **333 total**, **187 script-relative**, **146 shared**, **14 client_init**, **0 missing**.
+- [x] Generatoren: `STATIC_STATIONS_OK models=5 index_sockets=53 index_anchors=53` und `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7`.
+- [x] Binary-Prüfung: 20 Berry-Templates gelesen und acht exakte Zuordnungen bestätigt; Nature-Templates bei erneuter Extraktion bytegleich zum Original-Export.
+- [x] Rojo 7.8.1: **2.266.595 Bytes**; gebaute Place mit 25 NatureDecor-Modellen, 19 Templates, 43 BaseParts, gültigen PrimaryParts, übereinstimmenden CFrames/Sizes und ohne Nature-Skripte.
+- [x] Static World: fünf Stationen, 53 Sockets/Anchors, fünf PrimaryParts, vier Prompts, IndexWall 1024×256 mit 48/36 px und allen neuen Positionen.
+- [x] UI: acht Icon-IDs in Config und Tests, Taste 1 frei, I/Y und Hotkeys 2–5 erhalten, keine ToolToolbar/ToolSlot-Instanzen, Icon-Labels nicht interaktiv.
+
 ## Offene Abnahme
 
 - [ ] Roblox Studio: alle acht Ei-Zeilen, Pets, Collection-Tabs, Quests, Shop, Options, Icons, Kontraste und Toasts visuell prüfen.
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
+- [ ] Roblox Studio: alle 25 Nature-Platzierungen, Unions, Texturen, Skalierungen, PrimaryParts und Baum-Collider visuell prüfen; Fallback durch Entfernen von `NatureDecor` in einer lokalen Kopie testen.
+- [ ] Desktop/Mobile/Gamepad: Deko blockiert keine Prompts, Spawn, Camera oder Ei-Sichtachse; Instance Count, Speicher und FPS mit 1/2/4/8 Spielern messen.
 - [ ] Owner-Entscheidung für echte historische Rebirth-Snapshots inklusive Save-Migration.
 - [ ] Separate System-Sprints für Quests, Quest-Währung und Items inklusive Server-Autorität.
 - [ ] Separate QA der bestehenden fehlenden Marktplatz-Distanzprüfung in `CannonService.upgrade`; durch diese UI-Shell nicht verändert.

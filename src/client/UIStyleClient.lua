@@ -1,5 +1,7 @@
 local GuiService = game:GetService("GuiService")
 
+local UIAssetClient = require(script.Parent.UIAssetClient)
+
 local UIStyleClient = {}
 
 local C = {
@@ -114,6 +116,7 @@ local function accentForButton(button)
 end
 
 local function styleButton(button, normalizeColors)
+	UIAssetClient.styleCloseButton(button)
 	ensureCorner(button, 10)
 	button.BorderSizePixel = 0
 	styleText(button, true)

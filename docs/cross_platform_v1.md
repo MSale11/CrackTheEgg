@@ -26,7 +26,7 @@ Die Tasten **2–5** schließen ihr jeweils zugeordnetes offenes Menü auch bei 
 
 ## UI-Shell und kompaktes HUD
 
-- `HudShellClient` bündelt links **Backpack**, **Collection**, **Quests · bald** und **Shop**. Unten mittig steht nur eine schmale Auto-Status-Textzeile ohne `ToolToolbar` oder Slots; unten rechts öffnet **Options** die vorhandenen Einstellungen.
+- `HudShellClient` bündelt links **Backpack**, **Collection**, **Quests · bald** und **Shop** mit den verifizierten Berry-Icons **Inventory**, **Leaderboard**, **Quests** und **Shop**. Unten mittig steht nur eine schmale Auto-Status-Textzeile ohne `ToolToolbar` oder Slots; unten rechts öffnet **Options** mit Settings-Icon die vorhandenen Einstellungen. Coins, Gems-Platzhalter und Schließen-Buttons verwenden ebenfalls die zugeordneten Pack-Icons.
 - Die Einstellung **Kompaktes HUD** blendet `MainNavigation`, `AutoStatus` und `Options` aus. Im kompakten Modus erscheint `CompactNavigation` mit **MENÜ** und stellt sie durch `settings.Compact = false` wieder her.
 - Während eines gültigen Turret-Sitzes blendet `applyActionVisibility` Navigation, Auto-Status, Options und `CompactNavigation` aus. Coins, der deaktivierte Quest-Währungsplatzhalter, Boss-HP, Turret-HUD und modale Menüs bleiben unverändert.
 - Options liegt unten rechts; Auto-Status und Toasts sind vertikal davon getrennt. Die linke Navigation skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln über `UIScale` und ein `ViewportSize`-Signal.
@@ -71,3 +71,10 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 - Die obige Sprint-6-Verifikation ist historisch. Für die aktuelle Shell gilt: **Taste 1 ist frei**, Inventar öffnet über **I/Y**, Backpack oder Pet-Sockel, die Hotkeys **2–5** bleiben unverändert und es existiert keine `ToolToolbar` mehr.
 - Der Auto-Status bleibt als schmale Textzeile ohne Panel oder Input-Handler erhalten. Options liegt wieder direkt unten rechts.
 - Follow-up verifiziert: **91 kompilierte Luau-Dateien**, **163 Standalone-Tests**, Analyzer Exit `0`, **320 Requires ohne fehlende Referenz**, bestandene UI-/Layout-/Static-World-Checks und Rojo-Build mit **1.061.256 Bytes**. Die gebaute Place enthält keine `ToolToolbar`-/`ToolSlot_`-Instanzen.
+
+## Owner-Follow-up – Berry-Icons und zentriertes Nature-Layout
+
+- Die Navigation verwendet jetzt die direkt aus dem Berry-RBXM verifizierten Icons; **Taste 1 bleibt frei**, I/Y und Hotkeys 2–5 sind unverändert und weiterhin existiert keine ToolToolbar.
+- Die Service-Stationen liegen auf einem 60-Studs-Ring um Z = 25; die orientierte Prüfung einschließlich Natur und Index-Konsole besteht mit 6,20 Studs minimalem Service-/Spieler-Abstand.
+- Aktueller Follow-up: **96 kompilierte Luau-Dateien**, **168 Standalone-Tests**, Analyzer Exit `0`, **333 Requires ohne fehlende Referenz** und Rojo-Build mit **2.266.595 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates und keine `ToolToolbar`-/`ToolSlot_`-Instanzen.
+- Die visuelle Icon-, Natur-, Prompt-, Geräte- und FPS-Abnahme bleibt offen; Details stehen in `docs/ui_shell_v1.md`, `docs/nature_decor_v1.md` und `tasks/ui-shell.md`.
