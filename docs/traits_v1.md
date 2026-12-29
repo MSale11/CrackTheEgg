@@ -6,7 +6,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um die für CH-022 ausdrücklich freigege
 
 - Jeder berechtigte Hatch-Roll hat serverseitig **10 % Chance** auf genau einen Trait.
 - Bei einem erfolgreichen Wurf wird gleichverteilt einer der fünf Traits gewählt: **Splitter, Shatter, Volt, Greed, Overclock** (jeweils 2 % Gesamtchance pro Hatch).
-- Ein Pet besitzt höchstens einen Trait. Das optionale Feld `pets[].trait` ist ein String oder fehlt bei keinem Trait; das aktuelle Schema ist **v6**. `traitItems` speichert zusätzlich abgezogene Traits als stapelbare Items und ältere Pets bleiben durch die additive Migration gültig.
+- Ein Pet besitzt höchstens einen Trait. Das optionale Feld `pets[].trait` ist ein String oder fehlt bei keinem Trait; das aktuelle Schema ist **v7**. `traitItems` speichert zusätzlich abgezogene Traits als stapelbare Items und ältere Pets bleiben durch die additive Migration gültig.
 - Hatch-Roll, Reward und Speicherung erfolgen ausschließlich auf dem Server. Auch Offline-Rewards in `pendingRewards` übernehmen das Feld.
 - Es gibt keinen Trait-Kauf und kein gezieltes Rollen. Im Fusionslab kann ein vorhandener Trait für 25 Gems als Item abgezogen und für 40 Gems plus Item an ein anderes Pet ohne Trait angelegt werden; Details stehen in [`pet_items_v1.md`](pet_items_v1.md).
 
@@ -27,7 +27,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um die für CH-022 ausdrücklich freigege
 | **Overclock** | +25 % Tempo und DPS; `AttackInterval` wird durch 1,25 geteilt. |
 
 - Gültig ausgerüstet bedeutet: Das Pet existiert, sein Slot ist freigeschaltet und die eindeutige UID ist tatsächlich diesem Slot zugeordnet. Gesperrte, verwaiste oder doppelte Zuordnungen zählen nicht.
-- Shatter wird über alle verbundenen Spieler summiert und auf **Kanonen- und Pet-Schaden** angewandt. Der Cap gilt teamweit, nicht pro Spieler. Receipt-Schaden wie `InstantCoreCrack` erhält diesen Bonus nicht.
+- Shatter wird über alle verbundenen Spieler summiert und auf **Kanonen- und Pet-Schaden** angewandt. Der Cap gilt teamweit, nicht pro Spieler. Der entfernte `InstantCoreCrack`-Receipt-Schaden existiert nicht mehr; Shatter verändert ausschließlich die vorhandenen Kanonen- und Pet-Schadenspfade.
 - Greed wird beim Layer-Break aus dem dann aktuellen eigenen Equipment berechnet und vor der Coin-Gutschrift gerundet. Beispiele: 40 → 48, 90 → 108, 180 → 216, 360 → 432 und 750 → 900 Coins.
 - Overclock verändert bei den aktuellen Pet-Definitionen den Schaden pro Projektil nicht: DPS × 1,25 und Intervall ÷ 1,25 heben sich in `DamagePerProjectile = DPS × AttackInterval` auf. Die kürzeren serverseitigen Abstände erhöhen die tatsächliche DPS. Overclock fließt auch in das Auto-Equip-Ranking ein.
 

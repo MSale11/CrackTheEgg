@@ -1,6 +1,6 @@
 # Rebirth v1 — owner-freigegebener Slice-Stand
 
-Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v6**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere Daten werden additiv migriert.
+Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v7**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere Daten werden additiv migriert.
 
 ## Voraussetzung und Kosten
 
@@ -27,9 +27,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Alle Pets einschließlich Varianten und Traits sowie alle `traitItems` werden gelöscht.
 - Alle Equipment-Zuordnungen in `slots.equipped` werden geleert.
 - Kanone: `caliber = 1`, `fireRate = 1`, `shellBreaker = 1`, `autoFire = 0`.
-- Eier: genau `3 Commun Eggs` (`BasicEgg`) aus `GameConfig.StartingEggs`; andere Ei-Bestände werden entfernt.
-- `submittedEggId = GameConfig.StarterEggId`.
-- `autoRefill = true`.
+- Ei-Felder bleiben entfernt; es werden keine Eier erzeugt oder in ein Inventar gelegt. Die nächste Boss-Runde startet weiterhin automatisch mit einem zufälligen Ei.
 - Pet-Index: Vor dem Reset archiviert `PetIndexMath.archiveRebirth` die abgeschlossene Runde in `petIndex.history`. Danach werden `petIndex.progress`, `petIndex.claimed` und `roundHatches` geleert, damit Meilensteine und Beispiel-Belohnungen erneut erspielt werden können. Ein Archive-Fehler verhindert mit `ArchiveFailed` den gesamten Reset.
 
 ## Bewusst erhalten
@@ -37,9 +35,9 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Bereits freigeschaltete Pet-Sockel über `slots.unlocked`.
 - Shards und Gems einschließlich aller sechs `rarityShards`-Bestände.
 - `totalHatches`, `totalLayerBreaks`, `totalQuestClaims` und `highestEggTier`.
-- Pity und Consumables.
-- `serverLuckUntil`, `starterPackClaimed` und `starterLuckUntil`.
-- `monetization.passes` und `monetization.passStoreIds` sowie `tierShield` und `pityCharm`.
+- Pity.
+- `monetization.passes`, `monetization.passStoreIds` und `monetization.teamSlotsPurchased`.
+- `monetization.serverLuck` und `monetization.rarityLuck` einschließlich `expiresAt` und `stacks`.
 - `processedReceipts`.
 - Die persistente Pet-Index-Sammlung `petIndex.discovered` einschließlich `firstAcquiredAt` und `hatchCount` sowie alle archivierten `petIndex.history`-Runden.
 - `quests` einschließlich normaler Fortschritte/Claims und noch gültiger Daily-/Weekly-Perioden; der erfolgreiche Rebirth wird anschließend als Questfortschritt gezählt.
@@ -55,7 +53,7 @@ Mit `b = min(rebirths, 10)` gilt nach dem Reset:
 - Kanonen- und Pet-Schaden: `1 + 0.10 × b`, maximal **2.0× / +100 %**.
 - Layer-Coins: `1 + 0.05 × b`, maximal **1.5× / +50 %**.
 
-Der Bonus wird multiplikativ mit den vorhandenen Trait- und verifizierten Monetarisierungs-Effekten verrechnet. Greed, Rebirth und DoubleCoins werden bei Layer-Coins gemeinsam angewendet und erst nach allen Multiplikatoren einmal gerundet. DoubleDamage multipliziert normale Kanonen-/Pet-Schäden zusätzlich. Receipt-Schaden erhält weder Shatter, Rebirth- noch DoubleDamage-Boni; die normale Layer-Coin-Formel bleibt davon unberührt. Details stehen in `docs/monetization_v1.md`.
+Der Bonus wird multiplikativ mit den vorhandenen Trait- und verifizierten Monetarisierungs-Effekten verrechnet. Greed, Rebirth und höchstens ein +50-%-Coin-Effekt aus `CoinBoost` oder `CombatBundle` werden bei Layer-Coins gemeinsam angewendet und erst nach allen Multiplikatoren einmal gerundet. Für normalen Kanonen-/Pet-Schaden zählt höchstens ein +50-%-Effekt aus `DamageBoost` oder `CombatBundle`; Bundle und Einzel-Pass stapeln nicht. Details stehen in `docs/monetization_v1.md`.
 
 ## Zyklus- und Request-Schutz
 
@@ -74,7 +72,7 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `ArchiveFailed`, `Unavai
 - Slot **7** akzeptiert Rebirth 2, **1 Quest-Claim oder eine serverseitig verifizierte Gruppe**; Slot **8** Rebirth 2, **3 Quest-Claims oder Gruppe**. Slots **9/10** bleiben bei Rebirth 4/6.
 - `totalLayerBreaks` und `totalQuestClaims` sind lebenslang und bleiben bei Rebirth erhalten. Eine erfüllte Gratisalternative ersetzt die Coin-Zahlung.
 - Für den Gratisweg darf nur `unlocked + 1` freigeschaltet werden. `UnlockSlot` prüft Marktplatznähe, Reihenfolge und alle Alternativen erneut in der Servermutation. `GroupId = 153704805` aktiviert die Gruppenalternative für die bestätigte Community **CrackTheEgg**; der echte Mitgliedschaftstest bleibt als Live-QA offen.
-- Ein verifizierter TeamSlots-Pass ergänzt 9/10 in `availableSlots`, ohne `slots.unlocked` zu verändern; der Pass-Weg ist in `docs/monetization_v1.md` dokumentiert.
+- `TeamSlotI` und `TeamSlotII` ergänzen nur noch gesperrte Sockel von 9/10 in `availableSlots`, ohne `slots.unlocked` zu verändern. Bereits durch Rebirth freie Sockel werden übersprungen; die Produktdetails stehen in `docs/monetization_v1.md`.
 
 ## Station und Bestätigungsfenster
 
@@ -86,6 +84,6 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `ArchiveFailed`, `Unavai
 
 ## Verifikation und offener Playtest
 
-`tests/RebirthMath.spec.lua` enthält acht Tests für Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen, ungültige Daten und Archive-Fehler. `tests/PetIndexMath.spec.lua` prüft idempotente, unveränderliche Archive; `tests/PetCombatMath.spec.lua` alle Slot-Alternativen. Der aktuelle Gesamtstand mit 240 Tests und die externen Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
+`tests/RebirthMath.spec.lua` enthält acht Tests für Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen, ungültige Daten und Archive-Fehler. `tests/PetIndexMath.spec.lua` prüft idempotente, unveränderliche Archive; `tests/PetCombatMath.spec.lua` alle Slot-Alternativen. Der aktuelle Gesamtstand mit 237 Tests und die externen Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 Offen bleiben der echte Roblox-Studio-Test für Prompt, Zwei-Klick-Bestätigung, Maus/Kamera/WASD, Gamepad/Touch, den kurzen Zwischenzyklus, Sichtbarkeit der Reset-Folgen und Persistenz nach Rejoin sowie ein echter DataStore-/Co-op-Test.

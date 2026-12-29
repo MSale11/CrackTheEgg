@@ -10,7 +10,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um die technische Umsetzung der in Abschn
 | **Total Hatches** | Lebenslange berechtigte Hatch-Rewards | Persistentes `totalHatches`; bleibt bei Rebirth erhalten |
 | **Highest Egg Tier** | Höchster jemals gehatchter Egg-Tier | Persistentes `highestEggTier`; bleibt bei Rebirth erhalten |
 
-Für die Session-Tafel zählen Kanonen-, Pet- und Receipt-Schaden einschließlich tatsächlicher Splitter-/Volt-Sekundärschaden. Ausschlaggebend ist jeweils der vom Server mit `BossMath.damageLayer` bestätigte `dealt`-Wert, niemals eine Client-Angabe oder der rechnerische Rohschaden vor HP-Begrenzung. Die Session-Werte bleiben bei einem Rejoin im selben Serverprozess erhalten und werden bei Rebirth nicht gelöscht. Ein Serverneustart setzt sie zurück. Es werden nur aktuell verbundene Spieler mit einem Wert größer als 0 angezeigt.
+Für die Session-Tafel zählen Kanonen- und Pet-Schaden einschließlich tatsächlicher Splitter-/Volt-Sekundärschaden. Ausschlaggebend ist jeweils der vom Server mit `BossMath.damageLayer` bestätigte `dealt`-Wert, niemals eine Client-Angabe oder der rechnerische Rohschaden vor HP-Begrenzung. Die Session-Werte bleiben bei einem Rejoin im selben Serverprozess erhalten und werden bei Rebirth nicht gelöscht. Ein Serverneustart setzt sie zurück. Es werden nur aktuell verbundene Spieler mit einem Wert größer als 0 angezeigt.
 
 ## Ranking und Aktualisierung
 

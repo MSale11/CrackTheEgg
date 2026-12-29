@@ -1,10 +1,11 @@
 # Pet-Index v1 — Owner-Regeln, Historie und Beispiel-Balancing
+# Pet-Index, Belohnungen & Rebirth-Historie
 
-Dieses Dokument ergänzt `docs/GDD.md` um die für CH-024 vorgegebenen Regeln und den aktuellen DataStore-v6-Stand. Die Meilensteine und Belohnungen sind ausdrücklich **Beispielwerte für den Slice** und liegen zentral in `src/shared/PetIndexConfig.lua`.
+Dieses Dokument ergänzt `docs/GDD.md` um die für CH-024 vorgegebenen Regeln und den aktuellen DataStore-v7-Stand. Die Meilensteine und Belohnungen sind ausdrücklich **Beispielwerte für den Slice** und liegen zentral in `src/shared/PetIndexConfig.lua`.
 
 ## Erfassung, Outbox und Duplikate
 
-- Ein Pet wird erst beim erfolgreichen Hatch nach der Zerstörung des Boss-Eies in den Index aufgenommen. Equip, Ansehen und Fusionieren erfassen nichts.
+- Ein Pet wird erst beim erfolgreichen Hatch nach der Zerstörung des Boss-Eies in den Index aufgenommen. Equip, Ansehen und Fusionieren erfassen nichts. Seit v7 erhalten nur Teilnehmer mit mehr als 0 Schaden einen Reward; der persönliche Reward-Tier folgt der dokumentierten Schadensstaffel.
 - Online-, Offline- und Rejoin-Rewards verwenden denselben `grantReward`-Pfad und dieselbe `pendingRewards`-Outbox. Ein Pending-Eintrag wird erst nach erfolgreicher Verarbeitung entfernt.
 - `petIndex.processedRewards` dedupliziert die Reward-UID. Nach einem Abbruch werden Index, `totalHatches` und Questfortschritt nicht erneut gezählt; `TeamService.addPet` dedupliziert zusätzlich die Pet-UID.
 - Offline verarbeitete Rewards setzen `skipReveal = true` und lösen keine nachträgliche Celebration aus. `acquiredAt` bleibt der ursprüngliche Hatch-Zeitpunkt.
@@ -24,14 +25,14 @@ Die elf Legacy-Pets bleiben in der persistenten Sammlung und an der IndexWall si
 | Meilenstein | Verschiedene aktive Animals | Beispiel-Belohnung |
 | --- | ---: | --- |
 | Erster Fund | 1 | 100 Coins |
-| Kleiner Schwarm | 3 | 1 WaterEgg (Rare) |
+| Kleiner Schwarm | 3 | 90 Coins |
 | Wachsende Sammlung | 5 | 250 Coins + 100 Shards |
-| Seltene Runde | 8 | 1 IceEgg (Glace) + 2 Gems |
-| Vollständige Tier-Sammlung | 42 | 500 Coins + 250 Shards + 5 Gems + 1 FireEgg (Epique) |
+| Seltene Runde | 8 | 180 Coins + 2 Gems |
+| Vollständige Tier-Sammlung | 42 | 860 Coins + 250 Shards + 5 Gems |
 
-Die Belohnungen werden manuell an der IndexWall abgeholt. `ClaimPetIndexReward` prüft Payload, Stationsnähe und In-Flight-Sperre. Fortschritt und Claim werden erneut innerhalb von `DataManager.updatePlayer` validiert; Claim-Markierung und sämtliche Belohnungen werden in derselben Mutation geschrieben. Historische Meilensteine sind nur lesend und besitzen `canClaim = false`.
+Die ehemaligen Water-/Ice-/Fire-Ei-Belohnungen wurden mit ihren vorhandenen LayerCoinReward-Werten in 90/180/360 Coins umgewandelt. Die Belohnungen werden manuell an der IndexWall abgeholt; bereits abgelohte Meilensteine werden nicht nachträglich vergütet. `ClaimPetIndexReward` prüft Payload, Stationsnähe und In-Flight-Sperre. Fortschritt und Claim werden erneut innerhalb von `DataManager.updatePlayer` validiert; Claim-Markierung und sämtliche Belohnungen werden in derselben Mutation geschrieben. Historische Meilensteine sind nur lesend und besitzen `canClaim = false`.
 
-## Persistenz ab DataStore v6
+## Persistenz ab DataStore v7
 
 ```lua
 petIndex = {
@@ -55,7 +56,7 @@ petIndex = {
 }
 ```
 
-`DataManager` migriert fehlende Felder additiv auf v6. `PetIndexMath.ensureData` normalisiert unbekannte Pet-IDs, Meilensteine, verwaiste Fortschrittseinträge, Reward-Marker und Archive. `RebirthService` archiviert vor `RebirthMath.applyRebirth`; ein Archive-Fehler liefert `ArchiveFailed` ohne Reset.
+`DataManager` migriert fehlende Felder additiv auf v7 und löscht dabei die alten Ei-Bestände ausdrücklich. `PetIndexMath.ensureData` normalisiert unbekannte Pet-IDs, Meilensteine, verwaiste Fortschrittseinträge, Reward-Marker und Archive. `RebirthService` archiviert vor `RebirthMath.applyRebirth`; ein Archive-Fehler liefert `ArchiveFailed` ohne Reset.
 
 ## IndexWall und Client
 

@@ -22,7 +22,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um die native Slice-Umsetzung von Layer-B
 - `playPetReveal` erzeugt über dem `SubmittedEggAnchor` der eigenen HatchConsole eine neonfarbene, halbtransparente Pet-Projektion. Sie schwebt und rotiert für 3 Sekunden und wird danach zerstört.
 - Maximal **8 persönliche Reveals** sind gleichzeitig aktiv. Die Projektion verwendet 50 % der normalen Pet-Visual-Skalierung und aktualisiert ihre Position alle 0,1 Sekunden.
 - Nur aktuelle, verbundene Hatch-Teilnehmer erhalten eine Projektion und `revealPosition`. Offline-Rewards, die später über `claimPendingRewards` abgeholt werden, erzeugen **keine nachträgliche Celebration und keinen Zoom**.
-- Bei verifiziertem Auto-Hatch wird nur dieses persönliche Juice-Reveal übersprungen. Pet Index, Online-Telemetry, Reward und `HatchResult` bleiben unverändert; die globale Hatch-Celebration läuft weiter.
+- Es gibt kein Auto-Hatch mehr. Das persönliche Reveal wird ausschließlich bei Offline-Rewards über `skipReveal = true` übersprungen; aktuelle Online-Hatches behalten Celebration, Pet Index, Telemetry und `HatchResult`.
 
 ## Dynamische Schichtbeleuchtung
 

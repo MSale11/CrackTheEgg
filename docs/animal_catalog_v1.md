@@ -67,7 +67,7 @@ Die sechs vorhandenen Rarities und ihre Wurfwahrscheinlichkeiten bleiben unverä
 
 | Variante | Rezept | Stats-Multiplikator |
 | --- | --- | ---: |
-| Base | neuer Hatch / Starter | ×1 |
+| Base | neuer Hatch | ×1 |
 | Gold | 3 × Base | ×1.6 |
 | Diamond | 3 × Gold | ×2.8 |
 | Rainbow | 3 × Diamond | ×5 |

@@ -399,3 +399,24 @@ Dieser Abschnitt ersetzt die ältere Konfigurationsbeschreibung `GroupId = 0`; f
 ### 20.2 Verifikation
 
 Es bestehen weiterhin **240 Standalone-Tests**, **119 kompilierte Luau-Dateien** und **443 Requires ohne fehlende Referenz**. Luau-LSP endet mit Exit `0`, Selene mit **0 Errors** bei 2.544 erlaubten Warnungen und StyLua ist grün. Remote-Wiring, Animal-Scaling und die reproduzierbare Stationsgenerierung bleiben grün. Der Rojo-Build mit der eingetragenen Group-ID umfasst **11.140.626 Bytes**; `GDD_COMPLETION_OK ... built=true` bestätigt den Built-Stand. Ein echter `IsInGroup`-Aufruf ist in der Linux-Sandbox nicht möglich und wird nicht als erfolgreich ausgegeben.
+
+## 21. Sprint-Update – Automatische Boss-Eier und Store v2
+
+### 21.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die älteren Beschreibungen zu Ei-Inventar, `SubmitEgg`, Auto-Refill, Co-op-Pool/Down-Average und den bisherigen Monetarisierungs-Offers. Frühere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Automatische Runden:** Jede neue Boss-Runde erhält serverseitig genau ein zufälliges gemeinsames Ei. Ei-Inventar, `SubmitEgg`, manuelles Einlegen, `submittedEggId`, Auto-Refill und der alte Co-op-Pool sind entfernt. BAG enthält nur noch **PETS / ITEMS**. Alte Ei-Bestände werden bei **DataStore v6 → v7 ausdrücklich gelöscht**; Pets, Währungen, Slots, Quests, Index-Daten, Receipts und bestehende `pendingRewards` bleiben erhalten.
+2. **Boss-Tier-Verteilung:** Die Basis sind **80 % Tier 1** und insgesamt **20 % linear absteigend für Tier 2–8**. Die Gewichte lauten `80, 5, 30/7, 25/7, 20/7, 15/7, 10/7, 5/7`. `ServerLuckBoost` gewährt pro Kauf **+1 Luck und +15 Minuten**; aktive Stacks aller verbundenen Spieler werden beim Spawn summiert und auf **+4** gedeckelt. Nur die Gewichte der Tier 2–8 werden mit `(1 + L)` multipliziert, danach wird normiert. Änderungen während eines laufenden Bosses gelten erst für die nächste Runde.
+3. **Reward-Tiers:** Maßgeblich ist der tatsächliche persönliche Schadensanteil: **mindestens 10 %** voller Boss-Tier, **5 % bis unter 10 %** −1 Tier, **1 % bis unter 5 %** −2 Tier, **über 0 % bis unter 1 %** −3 Tier, **0 Schaden** kein Reward. Das Minimum bleibt Tier 1. Beispiel: Boss Tier 8 bei 0,1 % Anteil ergibt Reward Tier 5.
+4. **Getrennter Rarity-Luck:** `RarityLuckBoost` ist ein separates persönliches Developer Product mit **+1 Rarity-Luck und +15 Minuten pro Kauf**, maximal **+4 aktive eigene Stacks**. Es wirkt nur auf Pet-Rarity, nicht auf den Boss-Ei-Tier. Beim Disconnect werden Pity und persönlicher Rarity-Luck für Offline-Rewards am Pool-Eintrag gesichert.
+5. **Genau acht Offers:** `CombatBundle` (+50 % Layer-Break-Coins und +50 % Schaden), `CoinBoost` (+50 % Layer-Break-Coins), `DamageBoost` (+50 % Schaden), `TeamSlotI`, `TeamSlotII`, `AutoTurretMastery`, `ServerLuckBoost` und `RarityLuckBoost`. Bundle und Einzel-Pässe stapeln nicht pro Kategorie; redundante Käufe werden serverseitig abgelehnt. `AutoTurretMastery` erhöht automatischen Schaden **und** Feuerrate von 80 % auf 100 %.
+6. **Team-Sockel:** Die Gratis-Freischaltung über **Rebirth 4/6** bleibt. `TeamSlotI` und `TeamSlotII` sind sequenzielle einmalige Developer Products und füllen nur gesperrte Sockel von 9/10. Ist Slot 9 bereits gratis frei, schaltet bereits `TeamSlotI` Slot 10 frei. Alle Store-IDs bleiben **0**, Preise unset; `TeamSlotII` muss später teurer als `TeamSlotI` sein.
+7. **Index-Belohnungen:** Die drei ehemaligen Ei-Belohnungen werden zu Coins: `WaterEgg` → **90**, `IceEgg` → **180**, `FireEgg` → **360 Coins**. Damit lauten die Meilensteine `Discover3 = 90 Coins`, `Discover8 = 180 Coins + 2 Gems`, `Discover11 = 860 Coins + 250 Shards + 5 Gems`. Bereits abgelohte Meilensteine werden nicht nachträglich vergütet.
+8. **Verträge:** `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server und Clients verwenden **40 Remotes: 24 eingehend, 24 Guards, 16 ausgehend und 24 Client-Referenzen**. Alte Pending-Reward-Felder bleiben nur optional lesbar, damit die bestehende Outbox alte Einträge genau einmal verarbeiten kann.
+
+### 21.2 Abgrenzung und offene Abnahme
+
+Die alten Offers `StarterPack`, `TeamSlots`, `AutoHatch`, `SuperCannon`, `DoubleCoins`, `DoubleDamage`, `TierShield`, `PityCharm` und `InstantCoreCrack` sind nicht mehr Bestandteil des Stores. Die Implementierungsdetails stehen in [`monetization_v1.md`](monetization_v1.md), [`egg_tiers_v1.md`](egg_tiers_v1.md) und [`gdd_completion_v1.md`](gdd_completion_v1.md).
+
+Nicht als erledigt ausgegeben werden: echte Store-IDs/Robux-Preise und Trial-/Refund-Regeln, echte Roblox-Receipts und Pass-Ownership, DataStore-Migration v6→v7 im produktiven Service, sichtbare HUD-/Shop-Abnahme sowie 1/2/4/8-Spieler-Tests für Lobby-Luck, Damage-Shares, Disconnect/Rejoin und Reward-Idempotenz. Der Owner mergt und veröffentlicht später selbst.

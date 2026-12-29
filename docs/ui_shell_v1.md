@@ -22,7 +22,7 @@ Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhanden
 | Element | Datenstand und Verhalten |
 | --- | --- |
 | Bag → Pets | Verwendet `RequestInventory`/`InventoryChanged` sowie die vorhandenen Equip-, Unequip-, Unlock- und Auto-Equip-Remotes. |
-| Bag → Eggs | Zeigt acht serverseitig aus `DataManager` abgeleitete Ei-Zeilen in Tier-Reihenfolge: `eggId`, `displayName`, `tier`, `count`, `submitted`. Der Tab verändert den eingereichten Egg nicht. |
+| Boss-Runde | Seit v7 spawnt der Server automatisch genau ein gemeinsames Zufalls-Ei. Es gibt keinen Bag-Tab für Eier, kein `SubmitEgg` und kein Auto-Refill; BAG enthält nur **PETS / ITEMS**. |
 | Bag → Items | Aktiv; echte Trait-Item-Stapel, Gems und sechs Rarity-Shard-Bestände aus `RequestInventory`. |
 | Index → Pets | Zeigt die vorhandene persistente Pet-Sammlung, den aktuellen Rebirth-Fortschritt und die vorhandenen Meilensteine über `RequestPetIndex`. Claims bleiben serverseitig an die IndexWall-Nähe gebunden. |
 | Index → R1–R10 | Tabs schalten nach der jeweiligen Rebirth-Zahl frei. Neue Rebirths archivieren Sammlung, Rundenfunde, Claims, Hatch-Zahl und Zeitpunkt in `petIndex.history`; die Ansicht ist lesend. Ältere Runden ohne Daten heißen ausdrücklich „nicht aufgezeichnet“. |
@@ -30,7 +30,7 @@ Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhanden
 | Taste 1 | **Frei** und ohne Inventar-Bindung. Bag öffnet über **I**, Gamepad **Y**, den linken Button oder einen Pet-Sockel. Die Hotkeys **2 Markt, 3 Fusion, 4 Rebirth, 5 Index** bleiben unverändert. |
 | Marktplatz | **E** oder **2** öffnet in Stationsnähe ausschließlich **TURRET** und **PET-SOCKEL** über `MarketplaceClient.toggleNearby`. Kanonen- und Sockelkäufe prüfen Distanz, Kosten und Fortschritt serverseitig erneut. |
 | Recycler | Die eigenständige Station bei **X = −42,43 / Z = 67,43** liegt bei **135°** im Service-Kreis zwischen Marktplatz und Rebirth. E/Gamepad X öffnet **RECYCLING STATION**; `RecyclePet` akzeptiert nur noch Recycler-Nähe, nicht mehr den Marktplatz. |
-| Shop | Öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES** mit Server-Katalog, Ownership-Refresh und Store-Prompts. Der Offers-Tab existiert nicht mehr im Marktplatz. |
+| Shop | Öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES** mit genau acht Offers aus Store v2, Ownership-Refresh und Store-Prompts. Alle Store-IDs sind vorerst 0; der Offers-Tab existiert nicht mehr im Marktplatz. |
 | Options | Verwendet das vorhandene Fenster für Animationen, Tooltips, kompaktes HUD, Kamera-/Steuerungshinweise und Credits. |
 
 Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `RequestState`, `InventoryChanged` und Quest-Snapshots. Quests können Coins, Shards und Gems belohnen; es wurde keine zusätzliche Währung erfunden.
@@ -57,12 +57,12 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 - `QuestClient` registriert `Quests` genau einmal über `MenuInputClient`; `HudShellClient` öffnet nur noch über diese Modulgrenze das Fenster.
 - `GameHudClient` requirt das optionale `PetIndexClient` nicht direkt. `init.client.lua` registriert den Index-Callback erst nach erfolgreicher `InitGuard`-Initialisierung.
 - Taste 1 ist frei; Hotkeys 2–5, D-pad-Weltaktionen, Kamera-/Maus-Snapshots, Turret-Sperren und Gamepad-Fokuslogik bleiben bestehen.
-- Echte Trait-Items und Rarity-Shards verwenden die validierten Pet-Item-/Recycling-Remotes und das DataStore-Schema v6. Historische Index-Tabs verwenden denselben typisierten `RequestPetIndex`-/`PetIndexChanged`-Snapshot wie die aktuelle Sammlung; es gibt keinen separaten Historie-Remote. Echte Quests verwenden ihre eigenen validierten Remotes.
+- Echte Trait-Items und Rarity-Shards verwenden die validierten Pet-Item-/Recycling-Remotes und das DataStore-Schema v7. Historische Index-Tabs verwenden denselben typisierten `RequestPetIndex`-/`PetIndexChanged`-Snapshot wie die aktuelle Sammlung; es gibt keinen separaten Historie-Remote. Echte Quests verwenden ihre eigenen validierten Remotes.
 
 ## Bewusst offen
 
 1. Visuelle Abnahme aller Fenster, Tabs, Icons, Kontraste und Viewport-Größen in Roblox Studio auf Desktop, Mobile und Gamepad, insbesondere der rechten Navigationsränder und des ortsunabhängigen SHOP-Fensters.
-2. Echte DataStore-Migration und Rejoin für v5 → v6 sowie die bewusst nicht rekonstruierbaren Index-Runden vor v6.
+2. Echte DataStore-Migration und Rejoin für v6 → v7 sowie die bewusst nicht rekonstruierbaren Index-Runden vor v6.
 3. Weitere Item-Arten; Trait-Items, Rarity-Shards und historische Rebirth-Snapshots sind bereits umgesetzt.
 4. Studio-QA der Marktplatz-Distanz-, Doppelklick- und Alternativfreischaltungen für `UpgradeCannon` und `UnlockSlot` sowie der Recycler-Ringposition, des freien Ei-Sektors, der zwei Marktplatz-Tabs und der ausschließlich recycler-nahen `RecyclePet`-Prüfung.
 5. Echte DataStore-, Mehrspieler-, Performance- und Store-Tests sind durch die Linux-Sandbox nicht abgedeckt. Für Quests sind insbesondere v2 → v3, Rejoin, UTC-Reset und Doppelclaims zu prüfen.
@@ -70,6 +70,6 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 
 ## Verifikation
 
-Der aktuelle Stand umfasst **240 bestandene Standalone-Tests**, **119 fehlerfrei kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **443 auflösbare Requires ohne fehlende Referenz**. Das Remote-Wiring bleibt mit **41 Registries / 25 eingehend / 25 Guards / 16 ausgehend / 25 Client-Referenzen** grün. Der temporäre Test-Button bleibt vollständig entfernt. Interface-Tests sichern Navigationsbreite und historische Zustände; der GDD-Completion-Validator prüft v6, Outbox, Archive, Slot-Alternativen, Marktplatz-Guards und Built-Place. Details und externe Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
+Der aktuelle Stand umfasst **237 bestandene Standalone-Tests**, **122 fehlerfrei kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **449 auflösbare Requires ohne fehlende Referenz**. Das Remote-Wiring bleibt mit **40 Registries / 24 eingehend / 24 Guards / 16 ausgehend / 24 Client-Referenzen** grün. Der temporäre Test-Button bleibt vollständig entfernt. Interface-Tests sichern Navigationsbreite und historische Zustände; die GDD-Completion- und Boss-Egg-Validatoren prüfen v7, Outbox, Archive, Slot-Alternativen, automatische Boss-Eier, Store v2, Marktplatz-Guards und Built-Place. Details und externe Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 Die vorherigen Layout-Prüfungen bleiben bestanden: lokale Ellipsen mit **30 × 10 Studs Radius**, fünf Podesten links/rechts, **64,51 Studs** Ringbreite, Turret-Reihen **Z = −130, −90, 5 und 90** mit Spaltenabständen **120/120/180/120** und separate Bossplattform. Marketplace und Turret bleiben 2× skaliert; die HatchConsole verwendet **3×** und steht **16 Studs** auf der lokalen Ei-Achse vor dem Turret. Die orientierte Prüfung von **96 einzelnen Footprints** ergibt **1,832533 Studs** minimalen Eigenabstand, **8,417349 Studs** zwischen Spielern, **5,266229 Studs** Service-/Spielerabstand, **2,60875 Studs** Naturabstand und **167,768994 Studs** maximalen Flächenradius. Statische Welt, IndexWall-Schrift, Nature- und UI-Interaktionsprüfungen bestehen; diese Prüfungen ersetzen keine Studio- oder echte Mehrspieler-Abnahme. Details stehen in `tasks/ui-shell.md`, `tasks/quests.md` und `docs/nature_decor_v1.md`.

@@ -1,12 +1,19 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v6** mit **240 Standalone-Tests**.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **237 Standalone-Tests**.
 
-## In diesem Abschluss implementiert
+## Automatische Boss-Runde und Rewards
 
-### Slot-Progression nach GDD 8
+- Jede neue Boss-Runde erhält serverseitig genau ein zufälliges Ei. `SubmitEgg`, Ei-Inventar, `submittedEggId`, Auto-Refill und der frühere Co-op-Pool-Durchschnitt sind entfernt.
+- Die Basisverteilung beträgt **80 % Tier 1** und **20 % für Tier 2–8**, darin linear absteigend. `BossEggMath` und `scripts/validate_boss_egg_v7.py` prüfen die Gewichte und Roll-Grenzen.
+- `ServerLuckBoost` addiert pro Kauf eine Stufe und 15 Minuten. Beim Spawn werden die aktiven Stacks aller verbundenen Spieler bis **+4** kombiniert; nur die Gewichte der Tiers 2–8 werden erhöht. Änderungen während eines Bosses gelten erst für die nächste Runde.
+- Nur Teilnehmer mit mehr als 0 Schaden erhalten ein Pet. Ab 10 % Schadensanteil bleibt der Boss-Tier erhalten; danach gelten die festen Abzüge **−1/−2/−3** bei 5–<10 %, 1–<5 % und >0–<1 %. Der Reward-Tier wird auf mindestens 1 begrenzt.
+- `RarityLuckBoost` ist ein separates persönliches 15-Minuten-Product mit höchstens vier aktiven Stacks. Server-Luck beeinflusst die Pet-Rarity nicht. Pity und die sechs gestaffelten Rarity-Gewichte bleiben bestehen.
+- Online-, Offline- und Rejoin-Rewards verwenden weiterhin dieselbe idempotente `pendingRewards`-Outbox. Beim Disconnect werden Pity und persönlicher Rarity-Luck am Pool-Eintrag gesichert.
 
-`GameConfig.Slots.UnlockRequirements` ist die autoritative Alternativliste. `PetCombatMath.evaluateSlotUnlock` wertet Client-Anzeige und Servermutation gegen dieselben Regeln aus. Erfüllte kostenlose Alternativen haben Vorrang vor einer Coin-Zahlung.
+## Slot-Progression und TeamSlot-Produkte
+
+`GameConfig.Slots.UnlockRequirements` bleibt die autoritative Alternativliste. Erfüllte kostenlose Alternativen haben Vorrang vor einer Coin-Zahlung.
 
 | Sockel | Implementierte Alternativen |
 | --- | --- |
@@ -16,58 +23,50 @@ Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten
 | 4–6 | 10/35/75 lebenslange Hatches **oder** Rebirth 1 |
 | 7 | Rebirth 2 **oder** 1 Quest-Claim **oder** verifizierte Gruppenmitgliedschaft |
 | 8 | Rebirth 2 **oder** 3 Quest-Claims **oder** verifizierte Gruppenmitgliedschaft |
-| 9/10 | Rebirth 4/6; verifizierter TeamSlots-Pass stellt 9/10 zusätzlich über `availableSlots` bereit |
+| 9/10 | Rebirth 4/6 **oder** sequenzielle Käufe `TeamSlotI`/`TeamSlotII` |
 
-- `totalLayerBreaks` wird in derselben Servermutation wie Layer-Coins, Shards und Questfortschritt erhöht.
-- `totalQuestClaims` wird erst nach einem erfolgreichen, nicht doppelten Quest-Claim erhöht und bleibt bei Daily-/Weekly-Resets und Rebirth erhalten.
-- Die Migration v5 → v6 übernimmt rekonstruierbare Normal-Layerwerte und vorhandene gültige Quest-Claims. Nicht rekonstruierbare ältere Werte starten bei 0.
-- `GroupId = 153704805` ist für die bestätigte Community **CrackTheEgg** von **BarschPB** eingetragen und aktiviert die Gruppenalternative für Sockel 7/8. Der Server prüft die Mitgliedschaft ausschließlich über `Player:IsInGroup`; Client-Payloads können keine Mitgliedschaft vortäuschen. Der echte Mitgliedschaftstest mit Mitglied und Nichtmitglied bleibt als Live-QA offen.
-- `UnlockSlot` und `UpgradeCannon` verlangen Marktplatznähe. Level, Kosten, Coins und Fortschritt werden innerhalb der Servermutation erneut gelesen.
+- `TeamSlotI` und `TeamSlotII` sind einmalige Developer Products; der zweite Store-Preis muss höher sein. Gekaufte Stufen füllen nur noch gesperrte Zusatz-Sockel und verändern `slots.unlocked` nicht.
+- `GroupId = 153704805` ist für **CrackTheEgg** von **BarschPB** eingetragen. Der echte Mitgliedschaftstest mit Mitglied und Nichtmitglied bleibt Live-QA.
+- `UnlockSlot` und `UpgradeCannon` verlangen Marktplatznähe und prüfen Level, Kosten, Reihenfolge und Fortschritt erneut in der Servermutation.
 
-### Reward-Outbox und Rejoin nach GDD 5.10
+## Store und Receipts
 
-- Online-, Offline- und Rejoin-Rewards verwenden dieselbe `pendingRewards`-Warteschlange und `HatchRewardMath`.
-- Ein Reward wird erst nach erfolgreicher Verarbeitung aus der Warteschlange entfernt; er wird nicht mehr vor der Verarbeitung gelöscht.
-- `petIndex.processedRewards` verhindert doppelte Index-, Hatch- und Quest-Zählungen nach einem Abbruch. Marker und Pending-Eintrag werden atomar gemeinsam entfernt.
-- `TeamService.addPet` bleibt als zweite UID-basierte Dublettensperre erhalten.
-- Offline verarbeitete Rewards erhalten `skipReveal = true` und lösen keine nachträgliche Online-Celebration aus.
-- Ein Fehler bei einem Teilnehmer blockiert nicht die Reward-Verarbeitung der übrigen Teilnehmer.
+Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamSlotI`, `TeamSlotII`, `AutoTurretMastery`, `ServerLuckBoost` und `RarityLuckBoost`.
 
-### Rebirth-Historie und Index
+- `CombatBundle` und Einzel-Pässe geben jeweils **+50 %** Layer-Break-Coins beziehungsweise Schaden und stapeln nicht. Redundante Käufe werden mit `IncludedInBundle` oder `BundleRedundant` abgelehnt.
+- `AutoTurretMastery` hebt automatischen Schaden und Feuerrate von 80 % auf 100 % des manuellen Werts.
+- TeamSlot-Kauf, Luck-Stack und Receipt-Marker werden atomar gespeichert; Save-Fehler rollen alle drei Bereiche zurück.
+- Alle Store-IDs sind 0 und alle Robux-Preise unset. Echte IDs, Preise, Trial-/Refund-Regeln und Store-Tests bleiben externe Blocker.
 
-- Vor jedem erfolgreichen Reset archiviert `PetIndexMath.archiveRebirth` die abgeschlossene Runde in `petIndex.history`.
-- Pro Runde werden Gesamt-Sammlung, Rundenfunde, Claims, `roundHatches` und `completedAt` gespeichert; maximal zehn Runden gemäß `RebirthConfig.MaxRebirths`.
-- Archive sind idempotent und unveränderlich gegenüber späteren Hatches. Ein Archive-Fehler verhindert den gesamten Reset mit `ArchiveFailed`.
-- `RequestPetIndex`/`PetIndexChanged` enthalten die typisierte `history`-Liste. R1–R10 zeigen echte Archive lesend ohne Claim-Buttons.
-- Runden vor v6 ohne rekonstruierbare Daten werden als **nicht aufgezeichnet** angezeigt; es werden keine historischen Funde erfunden.
+## Rebirth, Index und Recycler
 
-### Recycler im Service-Kreis
+- Rebirth erzeugt keine Eier mehr und erhält die neuen Pass-, TeamSlot- und Luck-Felder.
+- Vor jedem Reset archiviert `PetIndexMath.archiveRebirth` die Runde in `petIndex.history`; maximal zehn echte R1–R10-Archive bleiben lesend erhalten.
+- Die ehemaligen Index-Eier wurden in **90/180/360 Coins** umgewandelt. Bereits abgelohte Meilensteine werden nicht nachträglich vergütet.
+- Der Recycler bleibt bei **135° / X = −42,43 / Z = 67,43** zwischen Marktplatz und Rebirth. Der Marktplatz zeigt nur **TURRET** und **PET-SOCKEL**; Recycling öffnet ausschließlich an der eigenen Station.
+- Der Bag enthält nur noch **PETS** und **ITEMS**. Alte Ei-Bestände werden bei der v7-Migration ausdrücklich gelöscht; Pets und Pending-Rewards bleiben erhalten.
 
-- Die `RecycleStation` liegt bei **135° / X = −42,43 / Z = 67,43** auf dem bestehenden 60-Stud-Ring zwischen Marktplatz und Rebirth. Alle sechs Service-Footprints bleiben kollisionsfrei; der Sektor **225°–315°** zum Ei bleibt frei.
-- Der Marktplatz enthält nur noch **TURRET** und **PET-SOCKEL**. Das eigenständige Panel heißt **RECYCLING STATION**; `RecyclePet` akzeptiert ausschließlich Aufrufe in Recycler-Nähe, nicht mehr vom Marktplatz.
-- `create_static_stations.py` akzeptiert Spaces und Tabs, erzeugt alle sechs Stationsmodelle reproduzierbar und wird in CI vor dem Rojo-Build geprüft.
-- [`owner_checklist_v1.md`](owner_checklist_v1.md) listet nur externe Owner-Eingaben. Code, Layouts, prozedurale Ergänzungen, Tests, CI, Doku, Audio-/Promo-Vorschläge und QA-Plan übernehme ich.
+## Boss und Verträge
 
-### Boss und Verträge
-
-- Der Ei-Boss rotiert mit `GameConfig.Boss.RotationSpeed = 0.08` Radiant/Sekunde um seinen gespeicherten Ausgangs-Pivot. Weakspot- und Layer-Positionen bleiben serverseitig authoritative und werden gebündelt repliziert. `BossMath.isAimOnLayer` transformiert den Treffer mit der optionalen `layerCFrame` in das lokale Layer-Koordinatensystem; Pet-Projektile verwenden denselben Frame für ihre Ziel-Offsets.
-- `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server-Snapshots und Clients enthalten dieselben neuen Felder. Die Zahl der Remotes bleibt **41**; es wurden keine neuen Remote-Namen eingeführt.
+- Der Ei-Boss rotiert mit **0,08 Radiant/Sekunde** um seinen gespeicherten Ausgangs-Pivot. Weakspot- und Layer-Positionen bleiben serverseitig authoritative.
+- `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server-Snapshots und Clients sind synchron. Nach dem Entfernen von `SubmitEgg` bleiben **40 Remotes: 24 eingehend, 24 Guards, 16 ausgehend und 24 Client-Referenzen**.
+- `scripts/validate_boss_egg_v7.py` prüft Offer-Liste, Gewichte, Damage-Schwellen, Luck-Caps, Migration und nach dem Build den Place-Inhalt.
 
 ## Gesamtabdeckung der GDD
 
 | GDD-Bereich | Code-Stand | Noch externe Abnahme/Entscheidung |
 | --- | --- | --- |
-| 1–4 Vision, Welt, Core Loop | Vorhanden: Turret, acht Eier, 42 Animals, zehn Sockel, Stationen, Hatch-Reveal, Fusion, Rebirth, Index und Leaderboards | FTUE, Sichtachsen, Kamera, Kollisionen und Balancing in Studio/auf Geräten |
-| 5 Co-op-Brütslot | Pool-Mathematik, Gewichtung, Down-Average, Fallback, Auto-Refill und Reward-Outbox vorhanden | Echte 1/2/4/8-Spieler-Läufe, Disconnect/Rejoin und produktive DataStores |
-| 6 Geschütz | Schaden, Feuerrate, ShellBreaker, Weakspots, Team-Mark, Auto-Fire, Evolutionen und Server-Raycasts vorhanden | Aim-Gefühl, Sichtlinien, Projektile und Balance auf echter Hardware |
-| 7 Ei-Boss | 3–5 Layers, HP-Skalierung, Armor Crack, Original-Meshes, Juice und Rotation vorhanden | Sichtprüfung aller Layers/VFX, Audio und FPS/Speicher |
-| 8 Team, Rarity, Traits, Fusion | Sechs Rarities, vier Varianten, fünf Traits, Elemente, Trait-Items, Shards, Recycling und Auto-Equip vorhanden | Live-Economy und vollständige Geräte-/Mehrspieler-Abnahme |
-| 9 Monetarisierung | Config-first Offers, Ownership, Receipts und Gameplay-Effekte vorhanden | **Blocker:** alle Store-IDs sind 0; echte IDs, Preise, Trial-/Refund-Regeln und Store-Tests fehlen |
-| 10 Architektur | Shared-Logik, Schema-Guards, Session-Lock, Retry, BindToClose, Pooling und Telemetry vorhanden | Echte DataStore-Fehlerfälle, Replikation, Instance Count und FPS mit 1/2/4/8 Spielern |
-| 11 Release | Sprint-Code und statische CI vorhanden; [`owner_checklist_v1.md`](owner_checklist_v1.md) enthält Owner-To-dos und vorbereitete Texte/QA | **Blocker:** Store-Thumbnail/Icon-Upload, Promo-/Live-Ops-Entscheidung und Produktivfreigabe |
-| 3.11 Audio-Raumplanung | Keine Sound-Assets im Owner-Export; keine Asset-IDs erfunden; Mix-/Cap-Vorschlag steht in [`owner_checklist_v1.md`](owner_checklist_v1.md) | **Blocker:** freigegebene Sounds und Freigabe des vorbereiteten Mixes für Impact, Kristall, Weakspot und Hatch |
-| Animal-Animationen | Export nachweislich ohne Animation-Tracks; Bones und Skinning bleiben erhalten, Idle ist prozedural | Visuelle Idle-/Skinning-/VFX-Abnahme und Performance |
-| Asset-Rechte | Herkunft und bisherige Hinweise dokumentiert | **Blocker:** kommerzielle Nutzung/Weitergabe des Animals Pack und abgeleiteter Templates klären |
+| 1–4 Vision, Welt, Core Loop | Turret, automatische Zufalls-Eier, 42 Animals, zehn Sockel, Stationen, Reveal, Fusion, Rebirth, Index und Leaderboards | FTUE, Sichtachsen, Kamera, Kollisionen und Balancing in Studio/auf Geräten |
+| 5 Automatische Co-op-Runde | Zufalls-Tier, Lobby-Luck, Damage-Rewards, Disconnect-Sicherung und Reward-Outbox vorhanden | Echte 1/2/4/8-Spieler-Läufe, Disconnect/Rejoin und produktive DataStores |
+| 6 Geschütz | Schaden, Feuerrate, ShellBreaker, Weakspots, Team-Mark, Auto-Fire/Mastery, Evolutionen und Server-Raycasts | Aim-Gefühl, Sichtlinien, Projektile und Balance auf echter Hardware |
+| 7 Ei-Boss | 3–5 Layers, HP-Skalierung, Armor Crack, Original-Meshes, Juice und Rotation | Sichtprüfung aller Layers/VFX, Audio und FPS/Speicher |
+| 8 Team, Rarity, Traits, Fusion | Sechs Rarities, vier Varianten, fünf Traits, Elemente, Trait-Items, Shards, Recycling und Auto-Equip | Live-Economy und vollständige Geräte-/Mehrspieler-Abnahme |
+| 9 Monetarisierung | Acht Config-first Offers, Ownership, atomare Receipts und Gameplay-Effekte | **Blocker:** Store-IDs, Preise, Trial-/Refund-Regeln und Store-Tests |
+| 10 Architektur | Shared-Logik, Schema-Guards, Session-Lock, Retry, BindToClose, Pooling und Telemetry | Echte DataStore-Fehlerfälle, Replikation, Instance Count und FPS |
+| 11 Release | Sprint-Code und statische CI einschließlich v7-Validator | **Blocker:** Store-Thumbnail/Icon-Upload, Promo-/Live-Ops-Entscheidung und Produktivfreigabe |
+| 3.11 Audio-Raumplanung | Keine Sound-Assets im Owner-Export; Mix-/Cap-Vorschlag vorbereitet | **Blocker:** freigegebene Sounds und Mix-Freigabe |
+| Animal-Animationen | Export ohne Animation-Tracks; Idle ist prozedural | Visuelle Idle-/Skinning-/VFX-Abnahme und Performance |
+| Asset-Rechte | Herkunft und bisherige Hinweise dokumentiert | **Blocker:** kommerzielle Nutzung/Weitergabe des Animals Pack und abgeleiteter Templates |
 
 ## Verifikation und nicht ersetzbare Abnahme
 
@@ -76,12 +75,12 @@ Lokal prüfen:
 ```bash
 luau scripts/standalone-tests.lua
 python3 scripts/validate_remote_wiring.py
+python3 scripts/validate_boss_egg_v7.py
 python3 scripts/validate_animal_scaling.py
 python3 assets/blender/create_static_stations.py
 rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
+python3 scripts/validate_boss_egg_v7.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
 ```
 
-Aktuell gemessen: **240 Tests**, **119 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.544 erlaubten Warnungen, StyLua grün, **443 Requires ohne fehlende Referenz** und Rojo-Build mit **11.140.626 Bytes**. `STATIC_GENERATION_REPRODUCIBLE_OK` und `GDD_COMPLETION_OK ... recycle_ring=true marketplace_tabs=2 built=true` bestätigen die Recycler-Integration und die konfigurierte Group-ID **153704805**.
-
-Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe. Diese Punkte bleiben offen, auch wenn Syntax, Analyzer, Selene, StyLua, Unit-Tests und Rojo-Build grün sind.
+Aktuell gemessen: **237 Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.516 erlaubten Warnungen, StyLua grün, **449 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.129.539 Bytes**. `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen den gebauten Kandidat. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe.
