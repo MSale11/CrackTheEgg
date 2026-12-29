@@ -212,5 +212,17 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 
 Aktuell bestehen **187 Standalone-Tests**, **101 kompilierte Luau-Dateien**, Analyzer Exit `0`, **361 Requires ohne fehlende Referenz**, die statische Quest- und bestehende Layout-/Nature-/UI-Validierung sowie ein Rojo-Build mit **2.317.753 Bytes**. Offen bleiben die visuelle Studio-/Geräteabnahme, echte DataStore-Tests für v2 → v3 und UTC-Reset, Rejoin, Doppelclaims/Remote-Spam sowie echte 1/2/4/8-Spieler-Läufe für Co-op-Fortschritte, Performance und Speicher. Details stehen in `docs/quests_v1.md` und `tasks/quests.md`.
 
+## 14. Sprint-Update – Viewport-sichere Navigation und separater SHOP
+
+### 14.1 Owner-Follow-up
+
+1. **Navigation:** Die Buttons verwenden maximal **140 Pixel** Breite, **16 Pixel** Außenabstand und 2 Pixel Inset. `InterfaceShellMath.getNavigationWidth` begrenzt die Breite auf schmalen Viewports; zentrierte Labels mit `TextScaled` verhindern abgeschnittene rechte Ränder.
+2. **Getrennte Shops:** **SHOP** öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES**. Der Marktplatz an **E/Taste 2** enthält nur noch **TURRET** und **PET-SOCKEL**; der frühere Offers-Tab ist entfernt.
+3. **Server-Autorität:** Für Monetarisierungs-Prompts entfällt die Marktplatz-Distanz. Payload, Offer, konfigurierte Store-ID, Kontext, Ownership, Cooldown, In-Flight-Sperre und Receipt-Verarbeitung bleiben serverseitig verbindlich. Alle Store-IDs bleiben vorerst 0 und damit deaktiviert.
+
+### 14.2 Verifikation und offene Abnahme
+
+Aktuell bestehen **188 Standalone-Tests**, **101 kompilierte Luau-Dateien**, Analyzer Exit `0`, **362 Requires ohne fehlende Referenz**, die statische SHOP-/Navigationprüfung und ein Rojo-Build mit **2.320.211 Bytes**. Offen bleiben die visuelle Prüfung der rechten Ränder auf echten Viewports, SHOP-Prompts aus verschiedenen Spielerpositionen, echte Product-/Pass-IDs und Store-Käufe sowie Desktop-/Mobile-/Gamepad- und Mehrspieler-Tests.
+
 COLOSSUS HATCH – Master GDD v1.0
 Page 1 of 1

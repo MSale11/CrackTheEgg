@@ -126,7 +126,7 @@ end
 
 local function createNavigationButton(parent, name, label, iconId, fallbackIcon, accent, callback)
 	local navigation = InterfaceShellMath.Navigation
-	local button = makeButton(parent, name, "", UDim2.new(), UDim2.new(1, 0, 0, navigation.ButtonHeight), accent)
+	local button = makeButton(parent, name, "", UDim2.new(), UDim2.new(1, -2 * navigation.ButtonInset, 0, navigation.ButtonHeight), accent)
 	local badge = Instance.new("Frame")
 	badge.Name = "IconBadge"
 	badge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -145,8 +145,14 @@ local function createNavigationButton(parent, name, label, iconId, fallbackIcon,
 		iconLabel.TextXAlignment = Enum.TextXAlignment.Center
 		iconLabel.TextStrokeTransparency = 1
 	end
-	local textLabel = makeLabel(button, "Label", label, UDim2.new(0, navigation.IconSize + 14, 0, 0), UDim2.new(1, -(navigation.IconSize + 20), 1, 0), navigation.LabelTextSize, C.Text)
-	textLabel.TextXAlignment = Enum.TextXAlignment.Left
+	local textLabel = makeLabel(button, "Label", label, UDim2.new(0, navigation.IconSize + 14, 0, 0), UDim2.new(1, -(navigation.IconSize + 22), 1, 0), navigation.LabelTextSize, C.Text)
+	textLabel.TextXAlignment = Enum.TextXAlignment.Center
+	textLabel.TextWrapped = false
+	textLabel.TextScaled = true
+	local textConstraint = Instance.new("UITextSizeConstraint")
+	textConstraint.MinTextSize = navigation.LabelMinTextSize
+	textConstraint.MaxTextSize = navigation.LabelTextSize
+	textConstraint.Parent = textLabel
 	button.Activated:Connect(function()
 		if callback then
 			callback()
@@ -164,16 +170,24 @@ local function updateNavigationScale()
 		return
 	end
 	local camera = workspace.CurrentCamera
-	local height = camera and camera.ViewportSize.Y or 768
+	local viewportSize = camera and camera.ViewportSize or Vector2.new(1920, 768)
+	local height = viewportSize.Y
+	local navigation = InterfaceShellMath.Navigation
+	navigationPanel.Size = UDim2.new(
+		0,
+		InterfaceShellMath.getNavigationWidth(viewportSize.X),
+		0,
+		4 * navigation.ButtonHeight + 3 * navigation.Padding
+	)
 	if height < 500 then
 		navigationScale.Scale = 0.72
-		navigationPanel.Position = UDim2.new(0, 16, 0.35, 0)
+		navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0.35, 0)
 	elseif height < 700 then
 		navigationScale.Scale = 0.85
-		navigationPanel.Position = UDim2.new(0, 16, 0.40, 0)
+		navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0.40, 0)
 	else
 		navigationScale.Scale = 1
-		navigationPanel.Position = UDim2.new(0, 16, 0.43, 0)
+		navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0.43, 0)
 	end
 end
 
@@ -205,7 +219,7 @@ local function createNavigationInterface()
 	navigationPanel = Instance.new("Frame")
 	navigationPanel.Name = "MainNavigation"
 	navigationPanel.AnchorPoint = Vector2.new(0, 0.5)
-	navigationPanel.Position = UDim2.new(0, 16, 0.43, 0)
+	navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0.43, 0)
 	navigationPanel.Size = UDim2.new(0, navigation.Width, 0, 4 * navigation.ButtonHeight + 3 * navigation.Padding)
 	navigationPanel.BackgroundTransparency = 1
 	navigationPanel.BorderSizePixel = 0
@@ -214,6 +228,7 @@ local function createNavigationInterface()
 	navigationScale.Parent = navigationPanel
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, navigation.Padding)
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = navigationPanel
 	local backpack = createNavigationButton(navigationPanel, "Navigation_Backpack", navigation.Labels.Backpack, UIAssetClient.Icons.Backpack, "B", Blue, callbacks.onBackpack)

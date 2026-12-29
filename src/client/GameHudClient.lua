@@ -238,9 +238,9 @@ local function showToast(message, kind)
 	end)
 end
 
-local function openMarketplace()
-	if not MarketplaceClient.toggleNearby() then
-		showToast("Gehe zum Marktplatz und drücke E oder Taste 2.", "info")
+local function openShop()
+	if not MarketplaceClient.toggleShop() then
+		showToast("Der Shop ist derzeit nicht verfügbar.", "warning")
 	end
 end
 
@@ -456,7 +456,7 @@ local function createSettingsInterface()
 	end)
 	local info = makeLabel(settingsPanel, "CameraInfo", "KAMERA / MAUS\nDein Zustand vor dem Turret wird beim Absteigen wiederhergestellt.", UDim2.new(0, 20, 0, 224), UDim2.new(1, -40, 0, 48), 12, Enum.Font.Gotham, C.Muted)
 	info.TextYAlignment = Enum.TextYAlignment.Top
-	local help = makeLabel(settingsPanel, "Help", "STEUERUNG\nI Bag · 2 Shop · 3 Fusion · 4 Rebirth · 5 Index\n1 ist frei · E interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug\nQuests: Daily/Weekly/Normal · Belohnungen in Coins/Shards/Gems.", UDim2.new(0, 20, 0, 278), UDim2.new(1, -40, 0, 68), 11, Enum.Font.Gotham, C.Text)
+	local help = makeLabel(settingsPanel, "Help", "STEUERUNG\nI Bag · 2 Markt · 3 Fusion · 4 Rebirth · 5 Index\n1 ist frei · E interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug\nQuests: Daily/Weekly/Normal · Belohnungen in Coins/Shards/Gems.", UDim2.new(0, 20, 0, 278), UDim2.new(1, -40, 0, 68), 11, Enum.Font.Gotham, C.Text)
 	help.TextYAlignment = Enum.TextYAlignment.Top
 	local credit = makeLabel(settingsPanel, "Credit", "UIverse Main HUD Kit (Free) by BeePlayz000 · Simulator GUI Pack by Vexyron_PluginDev (nur Stilreferenz).\nEigene Luau-Umsetzung · keine Original-Skripte, Decals oder Asset-Dateien.", UDim2.new(0, 20, 0, 356), UDim2.new(1, -40, 0, 58), 11, Enum.Font.Gotham, C.Gold)
 	credit.TextYAlignment = Enum.TextYAlignment.Top
@@ -491,7 +491,7 @@ local function createInterface()
 			InventoryClient.toggle()
 		end,
 		onCollection = openCollection,
-		onShop = openMarketplace,
+		onShop = openShop,
 		onOptions = function()
 			setSettingsOpen(not settingsPanel.Visible)
 		end,

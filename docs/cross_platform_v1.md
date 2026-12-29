@@ -99,3 +99,9 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 - Die sichtbaren Buttons heißen **BAG / INDEX / QUESTS / SHOP** und die Navigation ist von 196 auf **156 Pixel** reduziert. Inventar und Pet-Index verwenden dieselben kurzen Titel. Die Anzeige unter Coins heißt **GEMS** und zeigt den echten Serverwert.
 - `QuestClient` bietet aktive Daily-/Weekly-/Normal-Tabs mit Fortschrittsbalken und Claims über `MenuInputClient`. Neun serverseitige Quests belohnen vorhandene Coins, Shards und Gems; Daily resetet täglich um 00:00 UTC, Weekly montags, Normal bleibt persistent.
 - Aktueller Stand: **187 Standalone-Tests**, **101 kompilierte Luau-Dateien**, **361 Requires ohne fehlende Referenz** und Rojo-Build mit **2.317.753 Bytes**. DataStore v3, fünf autoritative Fortschritts-Hooks und atomare Claims sind durch Unit- und statische Prüfungen abgedeckt. Visuelle Geräte-, echte DataStore- und Mehrspieler-Abnahme bleiben offen. Details stehen in `docs/quests_v1.md`.
+
+## Owner-Follow-up – Viewport-sicherer SHOP
+
+- Die Navigation verwendet maximal **140 Pixel** Breite, **16 Pixel** Außenabstand und 2 Pixel Button-Inset. `InterfaceShellMath.getNavigationWidth` begrenzt die Breite auf schmalen Viewports; zentrierte Labels mit `TextScaled` verhindern abgeschnittene rechte Ränder und reduzieren den bisherigen Leerraum.
+- **SHOP** öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES**. Der Marktplatz an **E/Taste 2** besitzt nur noch **TURRET** und **PET-SOCKEL**. Für Store-Prompts entfällt die Marktplatz-Distanz; Offer-, Kontext-, Ownership-, Cooldown-, Store-ID- und Receipt-Prüfungen bleiben serverseitig.
+- Aktueller Stand: **188 Standalone-Tests**, **101 kompilierte Luau-Dateien**, **362 Requires ohne fehlende Referenz** und Rojo-Build mit **2.320.211 Bytes**. Reale Store-IDs, Prompt-Käufe und die visuelle Geräteabnahme bleiben offen.

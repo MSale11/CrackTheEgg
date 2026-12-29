@@ -7,6 +7,7 @@ local GuiService = game:GetService("GuiService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CannonConfig = require(Shared.CannonConfig)
 local GameConfig = require(Shared.GameConfig)
+local InterfaceShellMath = require(Shared.InterfaceShellMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
@@ -31,6 +32,8 @@ local activeTab = "Turret"
 local closeButton = nil
 local latestCatalog = nil
 local catalogInFlight = false
+local interfaceMode = "Marketplace"
+local titleLabel = nil
 
 local upgradeDefinitions = {
 	{ id = "Caliber", stateKey = "caliber", displayName = "Kaliber", description = "Erhöht den Schaden pro Schuss." },
@@ -451,7 +454,7 @@ local function updateTabButtons()
 end
 
 local function setActiveTab(tab)
-	if not tabButtons[tab] or activeTab == tab then
+	if interfaceMode ~= "Marketplace" or not tabButtons[tab] or activeTab == tab then
 		return
 	end
 	activeTab = tab
@@ -470,7 +473,7 @@ local function createTabButton(parent, tab, text, position)
 	local button = Instance.new("TextButton")
 	button.Name = "Tab_" .. tab
 	button.Position = position
-	button.Size = UDim2.new(1 / 3, -20, 0, 34)
+	button.Size = UDim2.new(1 / #InterfaceShellMath.MarketplaceTabs, -20, 0, 34)
 	button.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
 	button.BorderSizePixel = 0
 	button.Font = Enum.Font.GothamBold
@@ -698,20 +701,37 @@ refreshMarketplace = function()
 	end
 end
 
-local function setOpen(open)
+local function applyInterfaceMode()
+	local shop = interfaceMode == "Shop"
+	titleLabel.Text = if shop then "ROBUX & PASSES" else "UPGRADE MARKT"
+	for _, button in pairs(tabButtons) do
+		button.Visible = not shop
+	end
+	list.Position = UDim2.new(0, 16, 0, if shop then 114 else 156)
+	list.Size = UDim2.new(1, -32, 1, if shop then -150 else -192)
+end
+
+local function setOpen(open, mode)
 	if open then
 		if panel.Visible then
 			return
 		end
+		interfaceMode = if mode == "Shop" then "Shop" else "Marketplace"
+		if interfaceMode == "Shop" then
+			activeTab = "Offers"
+		elseif activeTab == "Offers" then
+			activeTab = "Turret"
+		end
 		MenuInputClient.open("Marketplace")
 		panel.Visible = true
+		applyInterfaceMode()
 		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
 		GuiService.SelectedObject = closeButton
 		setStatus(if activeTab == "PetSlots" then "Sockel 2/3: Coins · 4–6: Hatches oder Rebirth 1 · 7–10: Rebirth." elseif activeTab == "Offers" then "Store-Angebote werden ausschließlich vom Server freigegeben." else "Wähle ein Turret-Upgrade.")
 		if activeTab == "Offers" then
 			refreshCatalog(false)
 		end
-		coinsLabel.Text = "Coins: ..."
+		coinsLabel.Text = if interfaceMode == "Shop" then "Server-Katalog · Ownership und Receipts serverseitig" else "Coins: ..."
 		clearList()
 		updateTabButtons()
 		task.spawn(refreshMarketplace)
@@ -726,8 +746,8 @@ local function setOpen(open)
 	MenuInputClient.close("Marketplace")
 end
 
-function MarketplaceClient.setOpen(open)
-	setOpen(open)
+function MarketplaceClient.setOpen(open, mode)
+	setOpen(open, mode)
 end
 
 function MarketplaceClient.toggleNearby()
@@ -746,7 +766,19 @@ function MarketplaceClient.toggleNearby()
 	if not root or not counter or (root.Position - counter.Position).Magnitude > GameConfig.Marketplace.PromptDistance + 2 then
 		return false
 	end
-	setOpen(true)
+	setOpen(true, "Marketplace")
+	return true
+end
+
+function MarketplaceClient.toggleShop()
+	if not panel then
+		return false
+	end
+	if panel.Visible then
+		setOpen(false)
+		return true
+	end
+	setOpen(true, "Shop")
 	return true
 end
 
@@ -787,8 +819,8 @@ local function createInterface()
 	sizeConstraint.MaxSize = Vector2.new(720, 520)
 	sizeConstraint.Parent = panel
 
-	local title = createTextLabel(panel, "Title", "UPGRADE MARKT", UDim2.new(0, 16, 0, 12), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold)
-	title.TextColor3 = Color3.fromRGB(247, 200, 67)
+	titleLabel = createTextLabel(panel, "Title", "UPGRADE MARKT", UDim2.new(0, 16, 0, 12), UDim2.new(1, -90, 0, 34), 22, Enum.Font.GothamBold)
+	titleLabel.TextColor3 = Color3.fromRGB(247, 200, 67)
 	closeButton = Instance.new("TextButton")
 	closeButton.Name = "Close"
 	closeButton.AnchorPoint = Vector2.new(1, 0)
@@ -806,9 +838,9 @@ local function createInterface()
 
 	coinsLabel = createTextLabel(panel, "Coins", "Coins: ...", UDim2.new(0, 16, 0, 50), UDim2.new(1, -32, 0, 24), 15, Enum.Font.GothamBold, Color3.fromRGB(247, 200, 67))
 	statusLabel = createTextLabel(panel, "Status", "Wähle ein Turret-Upgrade.", UDim2.new(0, 16, 0, 78), UDim2.new(1, -32, 0, 32), 13, Enum.Font.Gotham, Color3.fromRGB(165, 180, 252))
-	createTabButton(panel, "Turret", "TURRET", UDim2.new(0, 16, 0, 114))
-	createTabButton(panel, "PetSlots", "PET-SOCKEL", UDim2.new(1 / 3, 0, 0, 114))
-	createTabButton(panel, "Offers", "ROBUX & PASSES", UDim2.new(2 / 3, -16, 0, 114))
+	for index, tab in ipairs(InterfaceShellMath.MarketplaceTabs) do
+		createTabButton(panel, tab.Id, tab.Label, UDim2.new((index - 1) / #InterfaceShellMath.MarketplaceTabs, if index == 1 then 16 else 0, 0, 114))
+	end
 	updateTabButtons()
 
 	list = Instance.new("ScrollingFrame")
@@ -850,7 +882,7 @@ function MarketplaceClient.init()
 	MenuInputClient.register("Marketplace", setOpen)
 	GamepadNavigationClient.register("Marketplace", MarketplaceClient.toggleNearby)
 	Remotes.waitFor("MarketplaceOpened").OnClientEvent:Connect(function()
-		setOpen(true)
+		setOpen(true, "Marketplace")
 	end)
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(function(inventory)
 		if type(inventory) ~= "table" or not latestState then

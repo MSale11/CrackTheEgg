@@ -43,23 +43,6 @@ local function getOffer(offerId)
 	return MonetizationConfig.getOffer(offerId)
 end
 
-local function isNearMarketplace(player)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root then
-		return false
-	end
-	local world = workspace:FindFirstChild("ColossusHatch-World")
-	local marketplace = world and world:FindFirstChild("Marketplace")
-	local counter = marketplace and marketplace:FindFirstChild("MarketplaceCounter", true)
-	local position = counter and counter:IsA("BasePart") and counter.Position or nil
-	if not position then
-		local configured = GameConfig.Marketplace.Position
-		position = Vector3.new(configured.X, configured.Y, configured.Z)
-	end
-	return (root.Position - position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2
-end
-
 local function getContext(player, data)
 	local available = PetCombatMath.getAvailableSlots(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 	local equippedCount = PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
@@ -217,9 +200,6 @@ end
 local function promptPurchase(player, payload)
 	if not Remotes.validate(payload, Remotes.getDefinition("PromptMonetizationPurchase")) then
 		return { ok = false, reason = "InvalidPayload" }
-	end
-	if not isNearMarketplace(player) then
-		return { ok = false, reason = "TooFar" }
 	end
 	local userId = player.UserId
 	if promptInFlight[userId] then

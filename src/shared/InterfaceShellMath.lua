@@ -9,12 +9,19 @@ local InterfaceShellMath = {
 		{ Id = "Weekly", Label = "WEEKLY", Enabled = true },
 		{ Id = "Normal", Label = "NORMAL", Enabled = true },
 	},
+	MarketplaceTabs = {
+		{ Id = "Turret", Label = "TURRET" },
+		{ Id = "PetSlots", Label = "PET-SOCKEL" },
+	},
 	Navigation = {
-		Width = 156,
+		Width = 140,
+		HorizontalMargin = 16,
 		ButtonHeight = 48,
+		ButtonInset = 2,
 		Padding = 8,
 		IconSize = 34,
 		LabelTextSize = 13,
+		LabelMinTextSize = 9,
 		Labels = {
 			Backpack = "BAG",
 			Collection = "INDEX",
@@ -30,6 +37,15 @@ local function normalizeInteger(value)
 		return nil
 	end
 	return number
+end
+
+function InterfaceShellMath.getNavigationWidth(viewportWidth)
+	local navigation = InterfaceShellMath.Navigation
+	local width = tonumber(viewportWidth)
+	if not width or width ~= width or width == math.huge or width == -math.huge then
+		return navigation.Width
+	end
+	return math.max(0, math.min(navigation.Width, width - 2 * navigation.HorizontalMargin))
 end
 
 function InterfaceShellMath.getBackpackTab(tabId)

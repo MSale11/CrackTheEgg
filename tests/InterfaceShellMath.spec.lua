@@ -28,16 +28,39 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		end
 	end
 
-	function tests.navigationUsesShortLabelsAndReducedWidth()
+	function tests.navigationUsesShortLabelsAndViewportSafeWidth()
 		local navigation = InterfaceShellMath.Navigation
 		assertEqual(navigation.Labels.Backpack, "BAG")
 		assertEqual(navigation.Labels.Collection, "INDEX")
 		assertEqual(navigation.Labels.Quests, "QUESTS")
 		assertEqual(navigation.Labels.Shop, "SHOP")
-		assertEqual(navigation.Width, 156)
-		assert(navigation.Width < 196)
+		assertEqual(navigation.Width, 140)
+		assert(navigation.Width < 156)
+		assertEqual(navigation.HorizontalMargin, 16)
+		assertEqual(navigation.ButtonInset, 2)
+		assertEqual(navigation.LabelMinTextSize, 9)
 		assertEqual(navigation.ButtonHeight, 48)
 		assertEqual(navigation.Padding, 8)
+		assertEqual(InterfaceShellMath.getNavigationWidth(1920), 140)
+		assertEqual(InterfaceShellMath.getNavigationWidth(194), 140)
+		assertEqual(InterfaceShellMath.getNavigationWidth(160), 128)
+		assertEqual(InterfaceShellMath.getNavigationWidth(100), 68)
+		assertEqual(InterfaceShellMath.getNavigationWidth(20), 0)
+		assertEqual(InterfaceShellMath.getNavigationWidth(nil), 140)
+		assertEqual(InterfaceShellMath.getNavigationWidth(math.huge), 140)
+	end
+
+	function tests.marketplaceContainsOnlyUpgradeTabs()
+		local tabs = InterfaceShellMath.MarketplaceTabs
+		assertEqual(#tabs, 2)
+		assertEqual(tabs[1].Id, "Turret")
+		assertEqual(tabs[1].Label, "TURRET")
+		assertEqual(tabs[2].Id, "PetSlots")
+		assertEqual(tabs[2].Label, "PET-SOCKEL")
+		for _, tab in ipairs(tabs) do
+			assert(tab.Id ~= "Offers")
+			assert(tab.Label ~= "ROBUX & PASSES")
+		end
 	end
 
 	function tests.toolHotbarRemainsRemovedFromShellConfig()

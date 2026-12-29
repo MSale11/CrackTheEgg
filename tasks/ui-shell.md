@@ -83,15 +83,22 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Neun echte Daily-/Weekly-/Normal-Quests mit autoritativen Fortschritts-Hooks, UTC-Resets, DataStore v3 und atomaren Claims implementiert; Details stehen in `tasks/quests.md` und `docs/quests_v1.md`.
 - [x] **GEMS** zeigt den echten Serverwert statt eines Platzhalters. Finalstand: **187 Tests**, **101 Luau-Dateien**, **361 Requires**, Rojo-Build **2.317.753 Bytes**.
 
+### Viewport-sicherer SHOP
+
+- [x] Navigationsbuttons auf maximal **140 Pixel** mit 16 Pixel Außenabstand, 2 Pixel Inset, zentrierten Labels und viewport-abhängiger Breite umgestellt.
+- [x] **SHOP** öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES**; der Marktplatz besitzt nur noch **TURRET** und **PET-SOCKEL**.
+- [x] Die Marktplatz-Distanz für Store-Prompts ist entfernt; Offer-, Kontext-, Ownership-, Cooldown-, Store-ID- und Receipt-Prüfungen bleiben erhalten. Reale Store-IDs bleiben 0.
+- [x] Finalstand: **188 Tests**, **101 Luau-Dateien**, Analyzer Exit `0`, **362 Requires**, Rojo-Build **2.320.211 Bytes**.
+
 ## Offene Abnahme
 
 - [ ] Roblox Studio und echte 1/2/4/8-Spieler-Läufe: Ringoptik, 3× HatchConsole, Sitz, Absteigen, Kamera, Prompts, Kollisionen, Sichtlinien, Schussbahnen und Performance an jedem lokalen Turret-Frame prüfen.
 - [ ] Roblox Studio: neu erzeugte Place öffnen und bestätigen, dass `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
-- [ ] Roblox Studio: alle acht Ei-Zeilen, Pets, Index-Tabs, Quests, Shop, Options, Icons, Kontraste und Toasts visuell prüfen.
+- [ ] Roblox Studio: alle acht Ei-Zeilen, Pets, Index-Tabs, Quests, Shop, Options, Icons, Kontraste und Toasts visuell prüfen; insbesondere rechte Navigationsränder auf schmalen Viewports und SHOP aus verschiedenen Spielerpositionen.
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
 - [ ] Roblox Studio: alle 25 Nature-Platzierungen, Unions, Texturen, Skalierungen, PrimaryParts und Baum-Collider visuell prüfen; Fallback durch Entfernen von `NatureDecor` in einer lokalen Kopie testen.
 - [ ] Desktop/Mobile/Gamepad: Deko blockiert keine Prompts, Spawn, Camera oder Ei-Sichtachse; Instance Count, Speicher und FPS mit 1/2/4/8 Spielern messen.
 - [ ] Owner-Entscheidung für echte historische Rebirth-Snapshots inklusive Save-Migration.
 - [ ] Separate System-Sprints für Items inklusive Server-Autorität; echte Quests sind in `tasks/quests.md` umgesetzt.
 - [ ] Separate QA der bestehenden fehlenden Marktplatz-Distanzprüfung in `CannonService.upgrade`; durch diese UI-Shell nicht verändert.
-- [ ] Echte DataStore-, 1/2/4/8-Spieler-, Performance- und Store-Tests.
+- [ ] Echte DataStore-, 1/2/4/8-Spieler-, Performance- und Store-Tests einschließlich realer IDs und ortsunabhängiger Product-/Pass-Prompts.

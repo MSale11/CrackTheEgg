@@ -10,12 +10,12 @@ Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhanden
 | --- | --- |
 | Oben mittig | Bestehende Boss-Healthbar mit Ei-Name, Tier, Schicht, Schicht-HP und Gesamt-HP bleibt erhalten. |
 | Oben rechts | Bestehende Coins-Anzeige mit echtem Coins-Icon; direkt darunter **GEMS** mit Gems-Icon und echtem Serverwert. |
-| Links | Vier rechteckige Buttons: **BAG**, **INDEX**, **QUESTS**, **SHOP** mit den Pack-Icons **Inventory**, **Leaderboard**, **Quests** und **Shop**. Breite **156 statt 196 Pixel**, Buttonhöhe 48, Abstand 8, Icon 34 und Text 13 Pixel. |
+| Links | Vier rechteckige Buttons: **BAG**, **INDEX**, **QUESTS**, **SHOP** mit den Pack-Icons **Inventory**, **Leaderboard**, **Quests** und **Shop**. Maximalbreite **140 statt 156 Pixel**, Außenabstand 16, Button-Inset 2, Buttonhöhe 48, Abstand 8, Icon 34 und zentrierter Text 9–13 Pixel. |
 | Unten mittig | Nur eine schmale Auto-Status-Textzeile ohne Panel, Werkzeug-Slots oder Input-Handler. |
 | Unten rechts | **Options** mit Settings-Icon öffnet das vorhandene Einstellungsfenster und ist vertikal von Auto-Status und Toasts getrennt. |
 | Kompakt/Sitz | Navigation, Auto-Status und Options werden ausgeblendet. Im kompakten Modus erscheint `CompactNavigation`; Coins, Gems, Boss-HP und Turret-HUD bleiben sichtbar. |
 
-`HudShellClient` skaliert die linke Navigation bei Viewport-Höhen unter 700 beziehungsweise 500 Pixeln und reagiert auf `ViewportSize`-Änderungen. Toasts liegen oberhalb von Auto-Status und Options.
+`HudShellClient` begrenzt die Breite über `InterfaceShellMath.getNavigationWidth` auf Viewportbreite minus zwei Außenabstände, skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln und reagiert auf `ViewportSize`-Änderungen. Zentrierte Labels mit `TextScaled` und 2 Pixel Button-Inset verhindern abgeschnittene rechte Ränder. Toasts liegen oberhalb von Auto-Status und Options.
 
 ## Daten und Tabs
 
@@ -28,7 +28,8 @@ Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhanden
 | Index → R1–R10 | Tabs schalten nach der jeweiligen Rebirth-Zahl frei. Freigeschaltete historische Tabs bleiben gekennzeichnete Platzhalter, weil keine früheren Sammlungs-Snapshots vorhanden sind. |
 | Quests → Daily/Weekly/Normal | Je drei echte Quests mit serverseitigem Fortschritt, Fortschrittsbalken, Belohnungstexten und Claim-Buttons. Daily resetet täglich um 00:00 UTC, Weekly montags um 00:00 UTC; Normal bleibt persistent. Details stehen in `docs/quests_v1.md`. |
 | Taste 1 | **Frei** und ohne Inventar-Bindung. Bag öffnet über **I**, Gamepad **Y**, den linken Button oder einen Pet-Sockel. Die Hotkeys **2 Markt, 3 Fusion, 4 Rebirth, 5 Index** bleiben unverändert. |
-| Shop | Öffnet weiterhin über `MarketplaceClient.toggleNearby` mit Turret-, Pet-Sockel- und Offers-Tabs. Außerhalb der Nähe erscheint der bestehende Weg-Hinweis. |
+| Marktplatz | **E** oder **2** öffnet in Stationsnähe ausschließlich **TURRET** und **PET-SOCKEL** über `MarketplaceClient.toggleNearby`. |
+| Shop | Öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES** mit Server-Katalog, Ownership-Refresh und Store-Prompts. Der Offers-Tab existiert nicht mehr im Marktplatz. |
 | Options | Verwendet das vorhandene Fenster für Animationen, Tooltips, kompaktes HUD, Kamera-/Steuerungshinweise und Credits. |
 
 Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `RequestState`, `InventoryChanged` und Quest-Snapshots. Quests können Coins, Shards und Gems belohnen; es wurde keine zusätzliche Währung erfunden.
@@ -59,7 +60,7 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 
 ## Bewusst offen
 
-1. Visuelle Abnahme aller Fenster, Tabs, Icons, Kontraste und Viewport-Größen in Roblox Studio auf Desktop, Mobile und Gamepad.
+1. Visuelle Abnahme aller Fenster, Tabs, Icons, Kontraste und Viewport-Größen in Roblox Studio auf Desktop, Mobile und Gamepad, insbesondere der rechten Navigationsränder und des ortsunabhängigen SHOP-Fensters.
 2. Owner-Entscheidung und Save-Migration für echte historische Rebirth-Sammlungs-Snapshots.
 3. Eigener System-Sprint für Items einschließlich Server-Autorität.
 4. Separate QA der bestehenden Diskrepanz zwischen Dokumentation und `CannonService.upgrade`.
@@ -68,6 +69,6 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 
 ## Verifikation
 
-Der aktuelle Stand umfasst **187 bestandene Standalone-Tests**, **101 fehlerfrei kompilierte Luau-Dateien**, Analyzer Exit `0` für die geprüften reinen Module/Specs, **361 auflösbare Requires ohne fehlende Referenz** (196 relativ, 165 Shared, 14 Client-Init) und einen erfolgreichen Rojo-Build mit **2.317.753 Bytes**. Zehn `QuestMath`-Tests sichern Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen und Doppelclaim-Schutz. Die statische Quest-Prüfung bestätigt neun Quests, Schema v3, fünf autoritative Hooks, drei Remotes, die 156-Pixel-Navigation und echte Gems-Werte; alte Quest-Platzhaltertexte fehlen auch im Built-Place.
+Der aktuelle Stand umfasst **188 bestandene Standalone-Tests**, **101 fehlerfrei kompilierte Luau-Dateien**, Analyzer Exit `0` für die geprüften reinen Module/Specs, **362 auflösbare Requires ohne fehlende Referenz** (196 relativ, 166 Shared, 14 Client-Init) und einen erfolgreichen Rojo-Build mit **2.320.211 Bytes**. Die Interface-Tests sichern die viewport-abhängige Navigationsbreite und genau zwei Marktplatz-Tabs. Die statische Follow-up-Prüfung bestätigt den ortsunabhängigen SHOP, den entfernten Offers-Tab und den entfernten Monetarisierungs-Distanzcheck bei weiterhin validierten Offer-, Kontext-, Ownership-, Cooldown- und Receipt-Pfaden.
 
 Die vorherigen Layout-Prüfungen bleiben bestanden: lokale Ellipsen mit **30 × 10 Studs Radius**, fünf Podesten links/rechts, **64,51 Studs** Ringbreite, Turret-Reihen **Z = −130, −90, 5 und 90** mit Spaltenabständen **120/120/180/120** und separate Bossplattform. Marketplace und Turret bleiben 2× skaliert; die HatchConsole verwendet **3×** und steht **16 Studs** auf der lokalen Ei-Achse vor dem Turret. Die orientierte Prüfung von **96 einzelnen Footprints** ergibt **1,832533 Studs** minimalen Eigenabstand, **8,417349 Studs** zwischen Spielern, **5,266229 Studs** Service-/Spielerabstand, **2,60875 Studs** Naturabstand und **167,768994 Studs** maximalen Flächenradius. Statische Welt, IndexWall-Schrift, Nature- und UI-Interaktionsprüfungen bestehen; diese Prüfungen ersetzen keine Studio- oder echte Mehrspieler-Abnahme. Details stehen in `tasks/ui-shell.md`, `tasks/quests.md` und `docs/nature_decor_v1.md`.

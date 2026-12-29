@@ -53,18 +53,18 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 ## UI
 
 - Die linken Buttons heißen **BAG**, **INDEX**, **QUESTS** und **SHOP**. Interne Bezeichner wie `Navigation_Backpack` und `RequestPetIndex` bleiben aus Kompatibilitätsgründen unverändert.
-- Die Navigation ist von **196 auf 156 Pixeln** Breite reduziert. Buttons verwenden 48 Pixeln Höhe, 8 Pixeln Abstand, 34 Pixeln Icons und 13 Pixeln Text.
+- Die Navigation ist auf maximal **140 Pixeln** begrenzt und hält **16 Pixel** Außenabstand. Buttons verwenden 48 Pixel Höhe, 2 Pixel Inset, 8 Pixel Abstand, 34 Pixel Icons und zentrierten, bei Bedarf skalierten Text von 9–13 Pixel.
 - `QuestClient` besitzt aktive Daily-/Weekly-/Normal-Tabs, Questbeschreibungen, Fortschrittsbalken, Belohnungstexte und Claim-Buttons. Abgeholt, in Arbeit, ladebereit und Claim-in-Flight haben eigene Zustände.
 - Das Fenster verwendet weiterhin `MenuInputClient`, DisplayOrder 58 sowie **Esc / B / X** zum Schließen. Offene Snapshots werden durch Hatch-, Layer-, Inventory-, State- und PetIndex-Events aktualisiert.
 - Die Anzeige unter Coins heißt jetzt **GEMS** und zeigt den echten Serverwert aus `RequestState`, `InventoryChanged` oder Quest-Snapshots. Sie ist kein deaktivierter Platzhalter mehr.
 
 ## Verifikation
 
-- **187 Standalone-Tests**, davon 10 `QuestMath`-Tests für Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben und Doppelclaims.
+- **188 Standalone-Tests**, davon 10 `QuestMath`-Tests für Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben und Doppelclaims.
 - **101 Luau-Dateien** kompilieren fehlerfrei; gezielter Analyzer Exit `0` für die gemeinsamen Layout-, UI- und Quest-Module/Specs.
-- **361 Requires**: 196 script-relativ, 165 Shared, 14 Client-Init, **0 fehlend**.
-- Statische Quest-Prüfung: neun Quests, Schema v3, fünf Fortschritts-Hooks, drei Remotes, 156-Pixel-Navigation und echte Gems-Anzeige.
-- Rojo 7.8.1: Build erfolgreich mit **2.317.753 Bytes**. QuestClient, QuestService, QuestConfig und QuestMath sind im Built-Place enthalten; alte Quest-Platzhaltertexte fehlen.
+- **362 Requires**: 196 script-relativ, 166 Shared, 14 Client-Init, **0 fehlend**.
+- Statische Quest-Prüfung: neun Quests, Schema v3, fünf Fortschritts-Hooks, drei Remotes, eine Navigation von maximal 140 Pixeln und echte Gems-Anzeige.
+- Rojo 7.8.1: Build erfolgreich mit **2.320.211 Bytes**. QuestClient, QuestService, QuestConfig und QuestMath sind im Built-Place enthalten; alte Quest-Platzhaltertexte fehlen.
 - Bestehende Ring-, Nature-, Static-World- und UI-Validierung bleibt bestanden.
 
 ## Offene Abnahme

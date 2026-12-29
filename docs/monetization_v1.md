@@ -31,7 +31,7 @@ PromptMonetizationPurchase { offerId = string }
 RefreshMonetization { }
 ```
 
-Der Client sendet beim Kauf nur `offerId`. Der Server prüft Payload, Marktplatz-Nähe (höchstens `PromptDistance + 2`, aktuell 18 Studs), Cooldown (1 s), In-Flight-Sperre, Offer, konfigurierte Store-ID, Kontext und vorhandenen Ownership-Status. Bei `StoreId = 0` lautet der Grund `NotConfigured`.
+Der Client sendet beim Kauf nur `offerId`. Der separate **SHOP** öffnet den Katalog ortsunabhängig über `MarketplaceClient.toggleShop`. Der Server prüft Payload, Cooldown (1 s), In-Flight-Sperre, Offer, konfigurierte Store-ID, Kontext und vorhandenen Ownership-Status; eine Marktplatz-Distanz wird für Store-Prompts nicht mehr verlangt. Bei `StoreId = 0` lautet der Grund `NotConfigured`.
 
 Nach erfolgreicher Prüfung sendet der Server das RemoteEvent:
 
@@ -104,7 +104,7 @@ Die Pool-Berechnung und Boss-HP bleiben unverändert. Die Protection wird pro be
 
 ## Client und Daten
 
-Der Marktplatz besitzt die Tabs **TURRET**, **PET-SOCKEL** und **ROBUX & PASSES**. Der Offers-Tab zeigt den Server-Katalog, Luck-Restzeiten, Consumable-Bestand und einen manuellen Status-Refresh. Kontextangebote werden nur bei passendem Anlass eingeblendet und zusätzlich serverseitig geprüft. Nicht konfigurierte Offers haben deaktivierte Buttons mit **ID FEHLT** und `NotConfigured`. Kontextangebote werden vom Server auch dann abgelehnt, wenn ein manipulierter Client sie anfragt.
+Der Marktplatz besitzt nur noch die Tabs **TURRET** und **PET-SOCKEL**. Der linke **SHOP**-Button öffnet **ROBUX & PASSES** als eigenen Modus desselben modalen Fensters und zeigt den Server-Katalog, Luck-Restzeiten, Consumable-Bestand und einen manuellen Status-Refresh. Kontextangebote werden nur bei passendem Anlass eingeblendet und zusätzlich serverseitig geprüft. Nicht konfigurierte Offers haben deaktivierte Buttons mit **ID FEHLT** und `NotConfigured`. Kontextangebote werden vom Server auch dann abgelehnt, wenn ein manipulierter Client sie anfragt.
 
 Die v1-Daten werden abwärtskompatibel ergänzt:
 
@@ -128,5 +128,5 @@ Weiterhin offen und nicht als bestanden auszugeben:
 
 - echte Product-/Pass-IDs, Store-Preise und Marketplace-Sandbox-Käufe,
 - echte `ProcessReceipt`-Zustellung, Retry über Servergrenzen, Refund-/Trial-Fälle und DataStore-Idempotenz,
-- Studio-Prüfung der Prompt-Dialoge, Skins, Reveals, Tooltips und Menü-/Maus-Rückgabe,
+- Studio-Prüfung der Prompt-Dialoge aus verschiedenen Spielerpositionen, Skins, Reveals, Tooltips und Menü-/Maus-Rückgabe,
 - physische Desktop-/Mobile-/Gamepad-Tests, Multiplayer, Rejoin, Speicher-, Memory- und FPS-Messungen.
