@@ -30,6 +30,12 @@ local GameConfig = {
     WeakspotHitScale = 1.35,
     WeakspotPulseAmplitude = 0.035,
     WeakspotPulseSpeed = 3,
+    ArmorVisualScale = 1.45,
+    ArmorPopDuration = 0.35,
+    ArmorHitDuration = 0.18,
+    ArmorHitScale = 1.35,
+    ArmorPulseAmplitude = 0.035,
+    ArmorPulseSpeed = 3,
     SpawnCapExclusionFraction = 0.1,
     WeakspotDirections = {
       { X = 0, Y = 0.25, Z = 1 },

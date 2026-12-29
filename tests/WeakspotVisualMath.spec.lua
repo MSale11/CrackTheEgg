@@ -27,6 +27,18 @@ function WeakspotVisualMathSpec.run(WeakspotVisualMath, GameConfig)
 		assertNear(GameConfig.Boss.WeakspotPulseAmplitude, 0.035)
 	end
 
+	function tests.armorPresentationMatchesWeakspotFeedbackWithoutChangingArmorRules()
+		assertNear(GameConfig.Boss.ArmorVisualScale, 1.45)
+		assertNear(GameConfig.Boss.ArmorPopDuration, GameConfig.Boss.WeakspotPopDuration)
+		assertNear(GameConfig.Boss.ArmorHitDuration, GameConfig.Boss.WeakspotHitDuration)
+		assertNear(GameConfig.Boss.ArmorHitScale, GameConfig.Boss.WeakspotHitScale)
+		assertNear(GameConfig.Boss.ArmorPulseAmplitude, 0.035)
+		assertNear(GameConfig.Boss.ArmorPulseSpeed, 3)
+		assertNear(WeakspotVisualMath.getPulseScale(0, math.pi / 2, GameConfig.Boss.ArmorPulseAmplitude, 1), 1.035)
+		assertNear(GameConfig.Boss.ArmorBaseCount, 3)
+		assertNear(GameConfig.Boss.ArmorMaxCount, 8)
+	end
+
 	return tests
 end
 

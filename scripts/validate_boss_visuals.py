@@ -17,6 +17,12 @@ REQUIRED = {
         "SpawnCapExclusionFraction = 0.1",
         "ArmorBaseCount = 3",
         "ArmorMaxCount = 8",
+        "ArmorVisualScale = 1.45",
+        "ArmorPopDuration = 0.35",
+        "ArmorHitDuration = 0.18",
+        "ArmorHitScale = 1.35",
+        "ArmorPulseAmplitude = 0.035",
+        "ArmorPulseSpeed = 3",
     ],
     "src/shared/ComboMath.lua": [
         "function ComboMath.isTrailSpeed",
@@ -41,6 +47,19 @@ REQUIRED = {
     "src/server/AssetFactory.lua": [
         "local function createWeakspotGui",
         "local function createArmorGui",
+        '"ArmorGlowOuter"',
+        '"ArmorGlowMiddle"',
+        '"ArmorGlowInner"',
+        '"ArmorPresentationScale"',
+        '"ArmorPulseScale"',
+        '"ArmorHitFlash"',
+        "guiStroke(border, glowColor, 6, 0.05)",
+        "function AssetFactory.playArmorSpawnAnimation",
+        "function AssetFactory.playArmorHitAnimation",
+        "GameConfig.Boss.ArmorVisualScale",
+        "GameConfig.Boss.ArmorPopDuration",
+        "GameConfig.Boss.ArmorHitDuration",
+        "GameConfig.Boss.ArmorHitScale",
         "local function createSpeedRing",
         "local function surfaceFrame(shell, direction, thickness, lift)",
         "BossMath.getSpawnSurface(direction, shell.Size, GameConfig.Boss.SpawnCapExclusionFraction)",
@@ -53,6 +72,9 @@ REQUIRED = {
         "function AssetFactory.playWeakspotHitAnimation",
         "instance:SetAttribute(\"WeakspotActive\", true)",
         "plate:SetAttribute(\"ArmorActive\", active)",
+        "plate:SetAttribute(\"ArmorLayerIndex\", model:GetAttribute(\"LayerIndex\") or 0)",
+        "plate:SetAttribute(\"ArmorBaseScale\", GameConfig.Boss.ArmorVisualScale)",
+        "plate:SetAttribute(\"ArmorPopPending\", active)",
         "Vector3.new(0.36, 0.475, thickness)",
         "local thickness = 0.008",
         "gui.ZOffset = 0",
@@ -76,6 +98,10 @@ REQUIRED = {
         "ComboMath.getArmorPlateCount",
         "function HatchPoolService.recordArmorBlock",
         "boss.combos[player.UserId] = nil",
+        "AssetFactory.playArmorHitAnimation",
+        "AssetFactory.playArmorSpawnAnimation",
+        "Instance = descendant",
+        "ArmorPopPending",
         "ComboMath.isTrailSpeed",
         "boss.speedSegments",
         "descendant.Enabled = visible and isTargetActive(descendant.Parent)",
@@ -111,8 +137,25 @@ REQUIRED = {
         "TweenService:Create",
         "updateWeakspotTimerFraction",
     ],
+    "src/client/WeakspotVisualClient.lua": [
+        'local armor = instance.Name == "ArmorGui"',
+        '"ArmorPulseScale"',
+        "GameConfig.Boss.ArmorPulseAmplitude",
+        "GameConfig.Boss.ArmorPulseSpeed",
+        "WeakspotVisualMath.getPulseScale",
+    ],
     "src/client/HudShellClient.lua": [
         'makeButton(questCurrencyPanel, "BuyGems", "+", UDim2.new(1, -40, 0.5, 0), UDim2.new(0, 32, 0, 32), C.Green)',
+    ],
+    "docs/armor_presentation_v1.md": [
+        "0,36 × 0,475 × 0,008",
+        "ArmorPresentationScale",
+        "ArmorPulseScale",
+        "1,45",
+        "0,35 Sekunden",
+        "0,18-sekündigen",
+        "0 Schaden",
+        "hitbox_unchanged=true",
     ],
     "contracts/remotes_and_schemas.md": [
         "weakspotPositions = Vector3[0..5]?",
@@ -125,6 +168,8 @@ REQUIRED = {
         "Boss_WeakspotAnchor_5",
         "ArmorPlate_1",
         "ArmorPlate_8",
+        "ArmorPresentationScale = 1.45",
+        "ArmorPulseScale",
         "ComboSpeedSegment",
         "25–75 % der lokalen Ei-Höhe",
         "10-%-Kappe",
@@ -135,6 +180,11 @@ REQUIRED = {
         "function tests.ellipsoidSurfacePointsSitOnShellAndFaceOutward()",
         "function tests.spawnCapsExcludeTopAndBottomTenPercent()",
         "function tests.configuredSpawnDirectionsStayInHeightBands()",
+    ],
+    "tests/WeakspotVisualMath.spec.lua": [
+        "function tests.armorPresentationMatchesWeakspotFeedbackWithoutChangingArmorRules()",
+        "GameConfig.Boss.ArmorVisualScale",
+        "GameConfig.Boss.ArmorBaseCount",
     ],
     "tests/JuiceMath.spec.lua": [
         "function tests.damageTextFormatsCritsAndThousands()",
@@ -263,6 +313,15 @@ def check_visual_contracts() -> list[str]:
         weakspot = factory[weakspot_start:weakspot_end]
         if "Enum.Material.Neon" in weakspot or "    1,\n    false\n  )" not in weakspot:
             errors.append("weakspot carrier must be fully transparent so only the flat GUI remains visible")
+    armor_animation_start = factory.find("local function cancelArmorTweens")
+    armor_animation_end = factory.find("local function raycastWeakspotSurface", armor_animation_start)
+    if armor_animation_start < 0 or armor_animation_end < 0:
+        errors.append("armor animation function boundary missing")
+    else:
+        armor_animation = factory[armor_animation_start:armor_animation_end]
+        for forbidden in (".Size =", "CanQuery", "CFrame"):
+            if forbidden in armor_animation:
+                errors.append(f"armor presentation must not mutate logical hit geometry: {forbidden}")
     errors.extend(check_surface_distribution())
     if factory.count("gui.AlwaysOnTop = false") < 2:
         errors.append("Weakspot and Armor SurfaceGuis must both disable AlwaysOnTop")
@@ -312,6 +371,12 @@ def main() -> int:
             for snippet in (
                 "WeakspotGui",
                 "ArmorGui",
+                "ArmorGlowOuter",
+                "ArmorPresentationScale",
+                "ArmorPulseScale",
+                "ArmorHitFlash",
+                "playArmorSpawnAnimation",
+                "playArmorHitAnimation",
                 "ComboSpeedSegment",
                 "ComboPanelBevel",
                 "CritBurst",
@@ -338,6 +403,10 @@ def main() -> int:
         "distributed=true weakspot_scale=1.45 flat=true weakspot_lift=0.05 trail_threshold=1.2 "
         "audio_threshold=2 combo_bottom=true crit=true blocked=true cap_exclusion=0.1 "
         f"built={str(built).lower()}"
+    )
+    print(
+        "ARMOR_PRESENTATION_OK scale=1.45 glow=255,235,110 pop=true pulse=true hit=true "
+        f"hitbox_unchanged=true built={str(built).lower()}"
     )
     return 0
 

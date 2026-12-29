@@ -80,12 +80,12 @@ Da `ViewportFrame` SurfaceAppearance/PBR-Lighting anders darstellt als die Welt,
 
 Aktuell lokal verifiziert:
 
-- **297 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests, erweiterte `UIAssetConfig`-Tests für 28 Icons sowie ComboMath-, BossMath- und RemoteSchemas-Tests.
+- **298 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests, erweiterte `UIAssetConfig`-Tests für 28 Icons sowie ComboMath-, BossMath- und RemoteSchemas-Tests.
 - **135 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, StyLua grün.
-- Selene **0 Errors** bei 2.936 erlaubten Warnungen und **0 Parse Errors**.
+- Selene **0 Errors** bei 2.982 erlaubten Warnungen und **0 Parse Errors**.
 - **500 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
 - `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true`.
-- Rojo-Build mit **11.318.228 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion-, Combo-Rotation-, Cannon-Audio-, Music-, Boss-Visuals-, Weakspot-Presentation- und Reference-UI-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
+- Rojo-Build mit **11.326.929 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion-, Combo-Rotation-, Cannon-Audio-, Music-, Boss-Visuals-, Armor-Presentation-, Weakspot-Presentation- und Reference-UI-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
 
 CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, Tab-Schriftregeln, viewport-sichere Panel-Anmeldung, entkoppelte Fokus-Strokes und die Quest-Push-Verdrahtung ohne generisches State-Polling. `scripts/validate_combo_rotation.py` läuft ebenfalls in beiden Phasen und sichert Combo-HUD, Rotation, Damage-Scope, Pet-Ziele, State-Felder und die freigegebenen Nicht-PSE-Audio-IDs. `scripts/validate_boss_visuals.py` prüft zusätzlich fünf Weakspots mit Zwei-Treffer-Respawn, acht Armor-Platten mit 3–8 aktiven Stufen, halb große flache Träger, skalierten Radius, 0-Schaden-Blocks, Crit-/BLOCKED-Popups und die auch bei x0 sichtbare Bottom-Combo-Pill in Source und Built-Place.
 

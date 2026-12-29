@@ -180,6 +180,12 @@ local function setLayerVisible(layerModel, visible)
             warn("[HatchPool] Weakspot pop animation failed: " .. tostring(popErr))
           end
         end
+        if descendant:GetAttribute("ArmorPlate") == true and descendant:GetAttribute("ArmorPopPending") == true then
+          local popOk, popErr = pcall(AssetFactory.playArmorSpawnAnimation, descendant)
+          if not popOk then
+            warn("[HatchPool] Armor pop animation failed: " .. tostring(popErr))
+          end
+        end
       else
         descendant.CanQuery = false
       end
@@ -200,7 +206,12 @@ local function setArmorPlateCount(layerModel, count)
   for _, descendant in ipairs(layerModel:GetDescendants()) do
     if descendant:IsA("BasePart") and descendant:GetAttribute("ArmorPlate") == true then
       local index = descendant:GetAttribute("ArmorIndex") or 0
-      descendant:SetAttribute("ArmorActive", index <= normalized)
+      local wasActive = descendant:GetAttribute("ArmorActive") == true
+      local active = index <= normalized
+      descendant:SetAttribute("ArmorActive", active)
+      if active and not wasActive then
+        descendant:SetAttribute("ArmorPopPending", true)
+      end
     end
   end
 end
@@ -354,6 +365,8 @@ local function getTargetInfo()
       and descendant:GetAttribute("ArmorActive") ~= false
     then
       table.insert(armorPlates, {
+        Instance = descendant,
+        Index = descendant:GetAttribute("ArmorIndex") or 0,
         Position = descendant.Position,
         Size = descendant.Size,
         CFrame = descendant.CFrame,
@@ -756,6 +769,12 @@ function HatchPoolService.recordArmorBlock(player, hitPosition)
   end
   boss.combos = boss.combos or {}
   boss.combos[player.UserId] = nil
+  if armorHit.Instance then
+    local animationOk, animationErr = pcall(AssetFactory.playArmorHitAnimation, armorHit.Instance)
+    if not animationOk then
+      warn("[HatchPool] Armor hit animation failed: " .. tostring(animationErr))
+    end
+  end
   local ok, err = pcall(JuiceService.spawnArmorBlocked, armorHit.Position)
   if not ok then
     warn("[Juice] Armor block presentation failed: " .. tostring(err))

@@ -13,6 +13,7 @@ local AssetFactory = {}
 local meshPartCache = {}
 local surfaceAppearanceCache = {}
 local weakspotTweens = {}
+local armorTweens = {}
 
 local function meshPartFromAsset(assetId)
   local cached = meshPartCache[assetId]
@@ -598,6 +599,8 @@ local function createWeakspotGui(parent)
 end
 
 local function createArmorGui(parent)
+  local glowColor = Color3.fromRGB(255, 235, 110)
+  local goldColor = Color3.fromRGB(255, 215, 65)
   local gui = Instance.new("SurfaceGui")
   gui.Name = "ArmorGui"
   gui.Face = Enum.NormalId.Front
@@ -607,12 +610,67 @@ local function createArmorGui(parent)
   gui.ZOffset = 0
   gui.Parent = parent
   local root = guiFrame(gui, "Root", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(1, 0, 1, 0), C.White, 1)
-  local border = guiFrame(root, "ArmorBorder", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.92, 0, 0.94, 0), C.White, 1)
+  local presentationFrame =
+    guiFrame(root, "ArmorPresentation", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(1, 0, 1, 0), C.White, 1)
+  local presentationScale = Instance.new("UIScale")
+  presentationScale.Name = "ArmorPresentationScale"
+  presentationScale.Scale = GameConfig.Boss.ArmorVisualScale
+  presentationScale.Parent = presentationFrame
+  local pulseFrame =
+    guiFrame(presentationFrame, "ArmorPulse", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(1, 0, 1, 0), C.White, 1)
+  local pulseScale = Instance.new("UIScale")
+  pulseScale.Name = "ArmorPulseScale"
+  pulseScale.Parent = pulseFrame
+  for _, layer in ipairs({
+    { "ArmorGlowOuter", 1, 1, 0.86 },
+    { "ArmorGlowMiddle", 0.94, 0.94, 0.76 },
+    { "ArmorGlowInner", 0.88, 0.88, 0.64 },
+  }) do
+    local glow = guiFrame(
+      pulseFrame,
+      layer[1],
+      UDim2.new(0.5, 0, 0.5, 0),
+      UDim2.new(layer[2], 0, layer[3], 0),
+      glowColor,
+      layer[4]
+    )
+    glow.ZIndex = 0
+    guiCorner(glow, UDim.new(0, 12))
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = 45
+    gradient.Color = ColorSequence.new({
+      ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 220)),
+      ColorSequenceKeypoint.new(1, glowColor),
+    })
+    gradient.Parent = glow
+  end
+  local fill = guiFrame(pulseFrame, "ArmorFill", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.86, 0, 0.88, 0), C.Rock, 0.25)
+  fill.ZIndex = 1
+  guiCorner(fill, UDim.new(0, 12))
+  local coreGlow =
+    guiFrame(pulseFrame, "ArmorCoreGlow", UDim2.new(0.5, 0, 0.56, 0), UDim2.new(0.46, 0, 0.30, 0), glowColor, 0.45)
+  coreGlow.ZIndex = 1
+  guiCorner(coreGlow, UDim.new(0, 10))
+  local border = guiFrame(pulseFrame, "ArmorBorder", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.92, 0, 0.94, 0), C.White, 1)
+  border.ZIndex = 2
   guiCorner(border, UDim.new(0, 12))
-  guiStroke(border, C.IceDark, 4, 0.1)
-  local hazard = guiFrame(root, "HazardStripe", UDim2.new(0.5, 0, 0.18, 0), UDim2.new(0.72, 0, 0.16, 0), C.Yellow, 0)
+  guiStroke(border, glowColor, 6, 0.05)
+  local innerBorder =
+    guiFrame(pulseFrame, "ArmorInnerBorder", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.84, 0, 0.86, 0), C.White, 1)
+  innerBorder.ZIndex = 2
+  guiCorner(innerBorder, UDim.new(0, 10))
+  guiStroke(innerBorder, C.IceDark, 3, 0.1)
+  local core =
+    guiFrame(pulseFrame, "ArmorCore", UDim2.new(0.5, 0, 0.56, 0), UDim2.new(0.32, 0, 0.20, 0), C.IceDark, 0.2)
+  core.ZIndex = 2
+  guiCorner(core, UDim.new(0, 8))
+  guiStroke(core, goldColor, 3, 0.05)
+  local hazard =
+    guiFrame(pulseFrame, "HazardStripe", UDim2.new(0.5, 0, 0.18, 0), UDim2.new(0.72, 0, 0.16, 0), C.Yellow, 0)
+  hazard.ZIndex = 3
   hazard.ClipsDescendants = true
   guiCorner(hazard, UDim.new(0, 4))
+  guiStroke(hazard, glowColor, 2, 0.1)
   for index = 1, 5 do
     local stripe = guiFrame(
       hazard,
@@ -630,10 +688,15 @@ local function createArmorGui(parent)
     UDim2.new(0.14, 0, 0.88, 0),
     UDim2.new(0.86, 0, 0.88, 0),
   }) do
-    local rivet = guiFrame(root, "ArmorRivet", position, UDim2.new(0.07, 0, 0.07, 0), C.IceDark, 0)
+    local rivet = guiFrame(pulseFrame, "ArmorRivet", position, UDim2.new(0.07, 0, 0.07, 0), C.IceDark, 0)
+    rivet.ZIndex = 3
     guiCorner(rivet, UDim.new(0.5, 0))
-    guiStroke(rivet, C.Navy, 1, 0)
+    guiStroke(rivet, glowColor, 2, 0.05)
   end
+  local hitFlash =
+    guiFrame(pulseFrame, "ArmorHitFlash", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.98, 0, 0.98, 0), C.White, 1)
+  hitFlash.ZIndex = 10
+  guiCorner(hitFlash, UDim.new(0, 12))
   return gui
 end
 
@@ -789,6 +852,128 @@ function AssetFactory.playWeakspotHitAnimation(visual, willRespawn)
   trackWeakspotTween(visual, sizeTween)
 end
 
+local function cancelArmorTweens(plate)
+  local tweens = armorTweens[plate]
+  if not tweens then
+    return
+  end
+  armorTweens[plate] = nil
+  for _, tween in ipairs(tweens) do
+    tween:Cancel()
+  end
+end
+
+local function bumpArmorGeneration(plate)
+  local generation = (tonumber(plate:GetAttribute("ArmorAnimationGeneration")) or 0) + 1
+  plate:SetAttribute("ArmorAnimationGeneration", generation)
+  return generation
+end
+
+local function trackArmorTween(plate, tween)
+  local tweens = armorTweens[plate]
+  if not tweens then
+    tweens = {}
+    armorTweens[plate] = tweens
+  end
+  table.insert(tweens, tween)
+  tween:Play()
+  return tween
+end
+
+local function getArmorPresentationScale(plate)
+  return plate and plate:FindFirstChild("ArmorPresentationScale", true) or nil
+end
+
+local function getArmorBaseScale(plate)
+  return tonumber(plate:GetAttribute("ArmorBaseScale")) or GameConfig.Boss.ArmorVisualScale
+end
+
+function AssetFactory.playArmorSpawnAnimation(plate)
+  if not plate or plate:GetAttribute("ArmorPopPending") ~= true then
+    return
+  end
+  local scale = getArmorPresentationScale(plate)
+  if not scale then
+    plate:SetAttribute("ArmorPopPending", false)
+    return
+  end
+  bumpArmorGeneration(plate)
+  cancelArmorTweens(plate)
+  plate:SetAttribute("ArmorPopPending", false)
+  plate:SetAttribute("ArmorHitAnimating", false)
+  local flash = plate:FindFirstChild("ArmorHitFlash", true)
+  if flash then
+    flash.BackgroundTransparency = 1
+  end
+  local baseScale = getArmorBaseScale(plate)
+  scale.Scale = baseScale * 0.05
+  trackArmorTween(
+    plate,
+    TweenService:Create(
+      scale,
+      TweenInfo.new(GameConfig.Boss.ArmorPopDuration, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+      { Scale = baseScale }
+    )
+  )
+end
+
+function AssetFactory.playArmorHitAnimation(plate)
+  if not plate then
+    return
+  end
+  local scale = getArmorPresentationScale(plate)
+  if not scale then
+    return
+  end
+  local generation = bumpArmorGeneration(plate)
+  cancelArmorTweens(plate)
+  plate:SetAttribute("ArmorHitAnimating", true)
+  plate:SetAttribute("ArmorPopPending", false)
+  local baseScale = getArmorBaseScale(plate)
+  local flash = plate:FindFirstChild("ArmorHitFlash", true)
+  if flash then
+    flash.BackgroundTransparency = 0.05
+    trackArmorTween(
+      plate,
+      TweenService:Create(
+        flash,
+        TweenInfo.new(GameConfig.Boss.ArmorHitDuration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        { BackgroundTransparency = 1 }
+      )
+    )
+  end
+  local scaleTween = TweenService:Create(
+    scale,
+    TweenInfo.new(GameConfig.Boss.ArmorHitDuration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+    { Scale = baseScale * GameConfig.Boss.ArmorHitScale }
+  )
+  scaleTween.Completed:Connect(function()
+    if not plate.Parent or plate:GetAttribute("ArmorAnimationGeneration") ~= generation then
+      return
+    end
+    if plate:GetAttribute("ArmorActive") == false then
+      plate:SetAttribute("ArmorHitAnimating", false)
+      return
+    end
+    trackArmorTween(
+      plate,
+      TweenService:Create(
+        scale,
+        TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        { Scale = baseScale }
+      )
+    )
+    task.delay(0.22, function()
+      if not plate.Parent or plate:GetAttribute("ArmorAnimationGeneration") ~= generation then
+        return
+      end
+      scale.Scale = baseScale
+      plate:SetAttribute("ArmorHitAnimating", false)
+    end)
+  end)
+  trackArmorTween(plate, scaleTween)
+end
+
 local function raycastWeakspotSurface(shell, direction)
   if not shell or type(direction) ~= "table" then
     return nil
@@ -896,6 +1081,14 @@ local function createArmorPlate(model, shell, index, direction)
   plate:SetAttribute("ArmorPlate", true)
   plate:SetAttribute("ArmorIndex", index)
   plate:SetAttribute("ArmorActive", active)
+  plate:SetAttribute("ArmorLayerIndex", model:GetAttribute("LayerIndex") or 0)
+  plate:SetAttribute("ArmorBaseScale", GameConfig.Boss.ArmorVisualScale)
+  plate:SetAttribute("ArmorPopPending", active)
+  plate:SetAttribute("ArmorHitAnimating", false)
+  plate:SetAttribute("ArmorAnimationGeneration", 0)
+  plate.Destroying:Connect(function()
+    cancelArmorTweens(plate)
+  end)
   local gui = createArmorGui(plate)
   gui.Enabled = active
   weldToShell(shell, plate)

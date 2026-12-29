@@ -632,3 +632,21 @@ Dieser Abschnitt antwortet auf die neuen Owner-Screenshots zu PET BAG, PET INDEX
 Lokal verifiziert sind **297 Standalone-Tests**, **135 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.936 erlaubten Warnungen und 0 Parse Errors, StyLua, **500 Requires ohne fehlende Referenz**, unverändertes Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.318.228 Bytes**. `tests/InterfaceShellMath.spec.lua` prüft die neuen Reserven, kurze Viewports und abweichende Kamera-/GUI-Dimensionen. `scripts/validate_reference_ui.py` prüft Kontrast-, Portrait- und Dual-Viewport-Verträge in Source und Built-Place; alle bisherigen Built-Place-Validatoren bleiben grün.
 
 Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Die tatsächliche visuelle Abnahme der drei Screenshots, Textmetriken, ZIndex-/Bevel-Darstellung, ColorMap-Darstellung auf der verwendeten Roblox-Version, Scroll-Positionen und Fenstergrenzen auf Desktop/Mobile/Gamepad bleibt ausdrücklich offen. Statische Tests und der Rojo-Build beweisen keine finale visuelle Qualität.
+
+## 31. Sprint-Update – Armor-Platten mit Weakspot-Feedbackoptik
+
+### 31.1 Verbindlicher aktueller Stand
+
+Die grafischen Weakspot-Verbesserungen werden auf Owner-Wunsch nun auch für die Armor-Platten übernommen. Die Platten behalten ihre eigene Metall-/Hazard-Identität; Weakspot-Fadenkreuze und Lifetime-Timer werden nicht kopiert. Server-Regeln, Remote-Schemas, DataStore v7 und die zuvor vereinbarte 10-%-Kappensperre bleiben unverändert.
+
+1. **Neue Armor-GUI:** `AssetFactory.createArmorGui` ergänzt drei Gold-Weiß-Glow-Ebenen in **255/235/110**, eine dunkle Metallfläche, einen **6 px** Außenrahmen, einen **3 px** Innenrahmen, Armor-Core, verstärkte Nieten und die vorhandenen Warnstreifen. `AlwaysOnTop = false` und `ZOffset = 0` bleiben erhalten.
+2. **Getrennte Skalierung:** `ArmorPresentationScale = 1.45` und der klientseitige `ArmorPulseScale` liegen auf verschachtelten Frames. Der Spawn-Pop dauert **0,35 Sekunden**, der Puls verwendet **0,035 Amplitude bei 3 rad/s**. Ein bestätigter Block erzeugt einen **0,18-sekündigen** Hit auf **1,35×**, einen weißen Flash und eine **0,22-sekündige** Rückführung. Generation-Tokens und Tween-Cancellation verhindern veraltete Animationen.
+3. **Unveränderte Trefferlogik:** Die logischen Trefferboxen bleiben bei **0,36 × 0,475 × 0,008 native Studs**. Der Animationspfad verändert weder `Size`, `CFrame` noch `CanQuery`. Aktiv und treffbar bleiben **min(3 + höchste aktive Lobby-Combo, 8)** Platten. `recordArmorBlock` erhält nur eine interne `Instance`-Referenz für das Feedback; 0 Schaden, BLOCKED, Combo-Reset, Pet-Schüsse und Rewards bleiben unverändert.
+
+Details stehen in [`armor_presentation_v1.md`](armor_presentation_v1.md) und [`combo_rotation_v1.md`](combo_rotation_v1.md).
+
+### 31.2 Verifikation und offene Abnahme
+
+Lokal verifiziert sind **298 Standalone-Tests**, **135 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.982 erlaubten Warnungen und 0 Parse Errors, StyLua, **500 Requires ohne fehlende Referenz**, unverändertes Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.326.929 Bytes**. `tests/WeakspotVisualMath.spec.lua` prüft die neuen Werte und die unveränderte Armor-Staffel. `scripts/validate_boss_visuals.py` prüft Source und Built-Place auf die neue Optik und verbietet Geometrie-Mutationen im Animationspfad; `ARMOR_PRESENTATION_OK scale=1.45 glow=255,235,110 pop=true pulse=true hit=true hitbox_unchanged=true built=true` sowie alle bisherigen Built-Place-Validatoren sind grün.
+
+Offen bleiben die echte Glow-/Rahmen-Darstellung, die 1,45× UI-Skalierung auf gekrümmten Ei-Oberflächen, Okklusion, Pop/Puls/Hit-Timing, Warnstreifen-Lesbarkeit, Treffergefühl und Performance in Roblox Studio und auf physischen Geräten. Die statischen Prüfungen beweisen keine finale visuelle Qualität.

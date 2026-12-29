@@ -15,7 +15,12 @@ local latestActive = false
 local timesUpdatedAt = 0
 
 local function register(instance)
-  if not instance:IsA("SurfaceGui") or instance.Name ~= "WeakspotGui" or visuals[instance] then
+  if not instance:IsA("SurfaceGui") or visuals[instance] then
+    return
+  end
+  local weakspot = instance.Name == "WeakspotGui"
+  local armor = instance.Name == "ArmorGui"
+  if not weakspot and not armor then
     return
   end
   local visual = instance.Parent
@@ -23,14 +28,23 @@ local function register(instance)
     return
   end
   local root = instance:FindFirstChild("Root", true)
-  local ring = root and root:FindFirstChild("WeakspotLifetimeRing", true) or nil
+  local pulseName = if armor then "ArmorPulseScale" else "WeakspotPulseScale"
+  local indexAttribute = if armor then "ArmorIndex" else "WeakspotIndex"
+  local layerAttribute = if armor then "ArmorLayerIndex" else "WeakspotLayerIndex"
+  local ring = nil
+  local scale = nil
+  if weakspot then
+    ring = root and root:FindFirstChild("WeakspotLifetimeRing", true) or nil
+    scale = ring and ring:FindFirstChild("WeakspotLifetimeScale", true) or nil
+  end
   visuals[instance] = {
     Visual = visual,
-    Pulse = root and root:FindFirstChild("WeakspotPulseScale", true) or nil,
+    Pulse = root and root:FindFirstChild(pulseName, true) or nil,
     Ring = ring,
-    Scale = ring and ring:FindFirstChild("WeakspotLifetimeScale", true) or nil,
-    Index = tonumber(visual:GetAttribute("WeakspotIndex")) or 0,
-    Layer = tonumber(visual:GetAttribute("WeakspotLayerIndex")) or 0,
+    Scale = scale,
+    Index = tonumber(visual:GetAttribute(indexAttribute)) or 0,
+    Layer = tonumber(visual:GetAttribute(layerAttribute)) or 0,
+    Armor = armor,
   }
   instance.Destroying:Connect(function()
     visuals[instance] = nil
@@ -61,14 +75,11 @@ local function render(now)
   for gui, entry in pairs(visuals) do
     local active = gui.Enabled and latestActive and entry.Layer == latestLayer
     if entry.Pulse then
-      entry.Pulse.Scale = if active
-        then WeakspotVisualMath.getPulseScale(
-          now,
-          entry.Index,
-          GameConfig.Boss.WeakspotPulseAmplitude,
-          GameConfig.Boss.WeakspotPulseSpeed
-        )
-        else 1
+      local amplitude = if entry.Armor
+        then GameConfig.Boss.ArmorPulseAmplitude
+        else GameConfig.Boss.WeakspotPulseAmplitude
+      local speed = if entry.Armor then GameConfig.Boss.ArmorPulseSpeed else GameConfig.Boss.WeakspotPulseSpeed
+      entry.Pulse.Scale = if active then WeakspotVisualMath.getPulseScale(now, entry.Index, amplitude, speed) else 1
     end
     if entry.Ring and entry.Scale then
       local remaining = math.max(0, (tonumber(latestTimes[entry.Index]) or 0) - elapsed)
