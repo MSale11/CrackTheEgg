@@ -12,7 +12,7 @@ local function assertNear(actual, expected, tolerance)
 	end
 end
 
-function FormationMathSpec.run(FormationMath)
+function FormationMathSpec.run(FormationMath, GameConfig)
 	local tests = {}
 	local config = {
 		MaxSlots = 10,
@@ -89,6 +89,55 @@ function FormationMathSpec.run(FormationMath)
 		assertEqual(FormationMath.getRowWidth({ MaxSlots = 0 }), 0)
 		assertEqual(FormationMath.getRowWidth({ MaxSlots = 10, FormationRadiusX = 30 }), 0)
 		assertEqual(FormationMath.getRowWidth({ MaxSlots = 10, FormationRadiusX = -1, FormationRadiusZ = 10 }), 0)
+	end
+
+	function tests.socketPetScaleFitsPodiumAndPreservesTierCurve()
+		local socketScale = GameConfig.Slots.SocketPetVisualScale
+		local podiumDiameter = 1.64 * GameConfig.Slots.VisualScale
+		assertNear(socketScale, 0.935)
+		assertNear(FormationMath.getPetTargetMaximum(1), 1.6)
+		assertNear(FormationMath.getPetTargetMaximum(8), 2.86)
+		assertNear(FormationMath.getPetFinalMaximum(1, socketScale), 1.496)
+		assertNear(FormationMath.getPetFinalMaximum(8, socketScale), 2.6741)
+		assert(FormationMath.getPetFinalMaximum(1, socketScale) < podiumDiameter * 0.35)
+		assert(FormationMath.getPetFinalMaximum(8, socketScale) < podiumDiameter * 0.60)
+		assert(FormationMath.getPetFinalMaximum(8, socketScale) > FormationMath.getPetFinalMaximum(1, socketScale))
+		local goldfishMaximum = 2.6279056
+		local importedScale = FormationMath.getImportedPetScale(goldfishMaximum, 1, socketScale)
+		assertNear(importedScale * goldfishMaximum, 1.496)
+		assertNear(GameConfig.Slots.PetVisualScale, 2.3375)
+	end
+
+	function tests.socketPetCenterOffsetUsesVisibleMeshInsteadOfVfxBounds()
+		local socketScale = GameConfig.Slots.SocketPetVisualScale
+		local nativeMaximum = 2.6279056
+		local nativeHeight = 2.0407372
+		local importedScale = FormationMath.getImportedPetScale(nativeMaximum, 1, socketScale)
+		local primaryHeight = nativeHeight * importedScale
+		local offset = FormationMath.getPetCenterOffset(primaryHeight, GameConfig.Slots)
+		local anchorY = 0.45 * GameConfig.Slots.VisualScale
+		local centerY = anchorY + offset
+		assertNear(primaryHeight, 1.1617399237)
+		assertNear(offset - primaryHeight / 2, 2.3375)
+		assertNear(centerY - primaryHeight / 2, 3.575)
+		assertNear(centerY + primaryHeight / 2, 4.7367399237)
+		local vfxCenterY = anchorY + FormationMath.getPetCenterOffset(4.5331197 * importedScale, GameConfig.Slots)
+		assert(centerY < vfxCenterY)
+		assertEqual(FormationMath.getPetCenterOffset(-1, GameConfig.Slots), nil)
+		assertEqual(FormationMath.getPetCenterOffset(1, nil), nil)
+	end
+
+	function tests.petScaleRejectsInvalidInputs()
+		assertEqual(FormationMath.getPetTargetMaximum(0), nil)
+		assertEqual(FormationMath.getPetTargetMaximum(1.5), nil)
+		assertEqual(FormationMath.getPetTargetMaximum("bad"), nil)
+		assertEqual(FormationMath.getPetTargetMaximum(math.huge), nil)
+		assertEqual(FormationMath.getPetFinalMaximum(1, -1), nil)
+		assertEqual(FormationMath.getImportedPetScale(0, 1, 1), nil)
+		assertEqual(FormationMath.getImportedPetScale(-2, 1, 1), nil)
+		assertEqual(FormationMath.getImportedPetScale(2, 0, 1), nil)
+		assertEqual(FormationMath.getImportedPetScale(2, 1, -1), nil)
+		assertNear(FormationMath.getImportedPetScale(2, 1, 0), 0)
 	end
 
 	return tests

@@ -171,6 +171,7 @@ local GameConfig = {
 		PassSlots = { 9, 10 },
 		VisualScale = 2.75,
 		PetVisualScale = 0.85 * 2.75,
+		SocketPetVisualScale = 0.34 * 2.75,
 		PetLift = 0.60,
 		FormationRadiusX = 30,
 		FormationRadiusZ = 10,

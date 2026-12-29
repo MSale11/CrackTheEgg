@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EggTiers = require(Shared.EggTiers)
 local AnimalVariants = require(Shared.AnimalVariants)
+local FormationMath = require(Shared.FormationMath)
 
 local AssetFactory = {}
 local meshPartCache = {}
@@ -445,8 +446,8 @@ local function scaleImportedPet(model, mesh, definition, scale)
 	model.PrimaryPart = mesh
 	model:SetAttribute("NativeSize", mesh.Size)
 	local nativeMaximum = math.max(mesh.Size.X, mesh.Size.Y, mesh.Size.Z)
-	local targetMaximum = 1.6 + (definition.MinTier - 1) * 0.18
-	model:ScaleTo(scale * targetMaximum / nativeMaximum)
+	local importedScale = assert(FormationMath.getImportedPetScale(nativeMaximum, definition.MinTier, scale), "Invalid imported pet scale")
+	model:ScaleTo(importedScale)
 	return model
 end
 

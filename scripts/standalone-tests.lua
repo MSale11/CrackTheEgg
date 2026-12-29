@@ -83,7 +83,7 @@ local suites = {
 	{ name = "QuestMath", tests = QuestMathSpec.run(QuestMath, QuestConfig) },
 	{ name = "UIAssetConfig", tests = UIAssetConfigSpec.run(UIAssetConfig) },
 	{ name = "InventoryMath", tests = InventoryMathSpec.run(InventoryMath, EggTiers, GameConfig) },
-	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath) },
+	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath, GameConfig) },
 	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath) },
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },

@@ -61,6 +61,46 @@ function FormationMath.getRowWidth(config)
 	return (maxSlots - 1) * columnSpacing + 1.64 * visualScale
 end
 
+function FormationMath.getPetTargetMaximum(minTier)
+	local tier = finiteNumber(minTier)
+	if not tier or tier < 1 or tier % 1 ~= 0 then
+		return nil
+	end
+	return 1.6 + (tier - 1) * 0.18
+end
+
+function FormationMath.getPetFinalMaximum(minTier, scale)
+	local targetMaximum = FormationMath.getPetTargetMaximum(minTier)
+	local factor = finiteNumber(scale)
+	if not targetMaximum or not factor or factor < 0 then
+		return nil
+	end
+	return targetMaximum * factor
+end
+
+function FormationMath.getImportedPetScale(nativeMaximum, minTier, scale)
+	local maximum = finiteNumber(nativeMaximum)
+	local factor = finiteNumber(scale)
+	local targetMaximum = FormationMath.getPetTargetMaximum(minTier)
+	if not maximum or maximum <= 0 or not factor or factor < 0 or not targetMaximum then
+		return nil
+	end
+	return factor * targetMaximum / maximum
+end
+
+function FormationMath.getPetCenterOffset(primaryHeight, slotsConfig)
+	local height = finiteNumber(primaryHeight)
+	if not height or height < 0 or type(slotsConfig) ~= "table" then
+		return nil
+	end
+	local visualScale = finiteNumber(slotsConfig.VisualScale) or 1
+	local lift = finiteNumber(slotsConfig.PetLift) or 0
+	if visualScale < 0 or lift < 0 then
+		return nil
+	end
+	return height / 2 + (0.25 + lift) * visualScale
+end
+
 function FormationMath.getStationGap(stationConfig, slotsConfig)
 	if type(stationConfig) ~= "table" then
 		return 0

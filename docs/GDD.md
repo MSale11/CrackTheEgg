@@ -258,3 +258,25 @@ Page 1 of 1
 Aktuell bestehen **205 Standalone-Tests**, **111 kompilierte Luau-Dateien**, gezielter Shared-Analyzer Exit `0` und **410 Requires ohne fehlende Referenz** (`216 script-relative`, `194 shared`, `18 client-init`). Der Pet-Item-Static-Validator bestätigt Economy, fünf neue Remote-Namen, Server-Guards, UI-Verdrahtung, neue Schilder und Built-Instances. Die RecycleStation besitzt 19 Studs Marktplatzabstand, 7 Studs minimalen Nature-Abstand und 23 Studs Abstand zur nächsten Spielerformation. Der Rojo-Build ist mit **7.873.750 Bytes** erfolgreich. Details stehen in `docs/pet_items_v1.md` und den aktualisierten Verträgen.
 
 Offen bleiben die echte Roblox-Studio-Bedienung aller Tabs auf Desktop/Mobile/Gamepad, Drag-and-drop im bestehenden Fusionsfenster, Lesbarkeit auf kleinen Viewports, visuelle Stationsposition, echte DataStore-v4→v5-Migration/Rejoin, Remote-Spam/Doppelklicks, Live-Economy-Balancing sowie 1/2/4/8-Spieler-Tests für Performance und Speicher. Die Linux-Sandbox ersetzt diese Abnahmen nicht.
+
+## 17. Sprint-Update – Sockel-Pet-Skalierung und VFX-unabhängige Positionierung
+
+### 17.1 Owner-Feedback und Ursache
+
+Der Screenshot eines Goldfischs in Sockel 1 zeigte eine deutlich überdimensionierte Darstellung. Zwei Faktoren wurden bestätigt:
+
+1. `PetVisualScale = 0.85 × 2.75` erzeugte zusammen mit der Tier-Normierung maximale Mesh-Kanten von **3,74 Studs bei Tier 1** bis **6,69 Studs bei Tier 8** bei einem Sockeldurchmesser von **4,51 Studs**.
+2. `TeamService` verwendet die gesamte `Model:GetBoundingBox` für die Höhe. Unsichtbare VFXShells können größer als das sichtbare Mesh sein; beim Goldfisch beträgt die native Shell **4,5331 Studs**, das Mesh maximal **2,6279 Studs**. Dadurch wurde das Pet zusätzlich in Richtung Kamera angehoben.
+
+### 17.2 Korrektur
+
+- Sockel-Pets verwenden den separaten `SocketPetVisualScale = 0.34 × 2.75 = 0.935`. Die größte Mesh-Achse beträgt jetzt **1,496 Studs bei Tier 1** und **2,6741 Studs bei Tier 8**. Die Hatch-Reveal-Größe über `PetVisualScale` bleibt unverändert.
+- `FormationMath.getImportedPetScale`, `getPetFinalMaximum` und `getPetCenterOffset` machen Skalierung und Positionierung testbar.
+- `TeamService` verwendet die sichtbare `PrimaryPart.Size.Y` statt der VFX-haltigen Gesamt-Bounding-Box. Die Formel lautet `primaryHeight / 2 + (0.25 + PetLift) × VisualScale`; `PetLift = 0.60`, Sockel und Hologramm bleiben unverändert.
+- Beim Goldfisch ergeben sich **1,16174 Studs Mesh-Höhe**, eine Unterkante bei **3,575 Studs**, ein Zentrum bei **4,15587** und eine Oberkante bei **4,73674 Studs**. Die vorherige VFX-basierte Rechnung hätte das Zentrum auf **4,86530 Studs** gehoben.
+
+### 17.3 Verifikation und offene Abnahme
+
+Aktuell bestehen **208 Standalone-Tests**, **111 kompilierte Luau-Dateien**, Analyzer Exit `0` und **411 Requires ohne fehlende Referenz** (`216 script-relative`, `195 shared`, `18 client-init`). `tests/FormationMath.spec.lua` sichert Tier-Maxima, Goldfisch-Skalierung, PrimaryPart-Positionierung und ungültige Eingaben. Der Socket-Scale-Validator bestätigt Config, unveränderte Reveal-Größe, Goldfisch-Template-Werte und Built-Code; der Rojo-Build ist mit **7.877.659 Bytes** erfolgreich.
+
+Offen bleiben die erneute visuelle Abnahme in Roblox Studio und auf realen Geräten: Goldfisch in Sockel 1, kleine und große Tierarten aller Varianten, VFX-Überstände, Idle-Bewegung, Kameraabstand und Projektile-Startpositionen. Die Linux-Sandbox und die rechnerischen Tests ersetzen diese Sichtprüfung nicht.

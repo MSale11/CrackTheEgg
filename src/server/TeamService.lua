@@ -467,7 +467,7 @@ local function spawnPetVisual(station, slotIndex, pet)
 	if existing then
 		return existing
 	end
-	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.PetVisualScale, pet.variant or "Base")
+	local visual = AssetFactory.createPet(pet.petId, GameConfig.Slots.SocketPetVisualScale, pet.variant or "Base")
 	visual.Name = visualName
 	visual:SetAttribute("PetUid", pet.uid)
 	visual:SetAttribute("PetId", pet.petId)
@@ -485,12 +485,8 @@ local function spawnPetVisual(station, slotIndex, pet)
 	visual:SetAttribute("PetDamage", stats.DamagePerProjectile)
 	visual:SetAttribute("PetAttackInterval", stats.AttackInterval)
 	visual.Parent = anchor
-	local petLift = GameConfig.Slots.PetLift * GameConfig.Slots.VisualScale
-	local yOffset = 1.15 * GameConfig.Slots.VisualScale + petLift
-	if visual:GetAttribute("NativeSize") ~= nil then
-		local _, boundingSize = visual:GetBoundingBox()
-		yOffset = boundingSize.Y / 2 + 0.25 * GameConfig.Slots.VisualScale + petLift
-	end
+	local primaryPart = visual.PrimaryPart
+	local yOffset = FormationMath.getPetCenterOffset(primaryPart and primaryPart.Size.Y or 0, GameConfig.Slots) or 0
 	movePrimaryPartTo(visual, anchor.Position + Vector3.new(0, yOffset, 0))
 	visual:SetAttribute("PetAnimationBase", visual:GetPivot())
 	return visual
