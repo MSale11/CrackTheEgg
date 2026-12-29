@@ -6,6 +6,8 @@ local GuiService = game:GetService("GuiService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EggTiers = require(Shared.EggTiers)
 local GameConfig = require(Shared.GameConfig)
+local FusionMath = require(Shared.FusionMath)
+local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
@@ -22,6 +24,7 @@ local resultLabel = nil
 local statusLabel = nil
 local selectionLabel = nil
 local fuseButton = nil
+local autoFillButton = nil
 local closeButton = nil
 local latestInventory = nil
 local selectedUids = {}
@@ -69,6 +72,13 @@ local function findPet(uid)
 		end
 	end
 	return nil
+end
+
+local function getAutoFillUids()
+	if not latestInventory then
+		return nil
+	end
+	return FusionMath.findAutoFillUids(latestInventory.pets, EggTiers, GameConfig, TraitConfig)
 end
 
 local function getRequiredCount()
@@ -143,6 +153,16 @@ local function updateSelectionSummary()
 	fuseButton.AutoButtonColor = ready
 	fuseButton.BackgroundColor3 = if ready then Color3.fromRGB(124, 58, 237) else Color3.fromRGB(71, 85, 105)
 	fuseButton.Text = if fusionInFlight then "FUSION LÄUFT ..." elseif ready then "3 PETS FUSIONIEREN" else string.format("%d/%d AUSGEWÄHLT", #selectedUids, required)
+	if autoFillButton then
+		local autoFillUids = getAutoFillUids()
+		local autoFillReady = autoFillUids ~= nil and not fusionInFlight
+		autoFillButton.Active = autoFillReady
+		autoFillButton.Selectable = autoFillReady
+		autoFillButton.AutoButtonColor = autoFillReady
+		autoFillButton.BackgroundColor3 = if autoFillReady then Color3.fromRGB(39, 229, 242) else Color3.fromRGB(71, 85, 105)
+		autoFillButton.TextColor3 = if autoFillReady then Color3.fromRGB(5, 8, 18) else Color3.fromRGB(148, 163, 184)
+		autoFillButton.Text = if fusionInFlight then "AUTO-AUSWAHL PAUSIERT" elseif not latestInventory then "INVENTAR WIRD GELADEN ..." elseif autoFillReady then string.format("%d PASSENDE PETS AUTO-AUSWÄHLEN", #autoFillUids) else "KEINE KOMBINATION VERFÜGBAR"
+	end
 end
 
 local function findSelectedIndex(uid)
@@ -500,6 +520,31 @@ refreshInventory = function()
 	end
 end
 
+local function performAutoFill()
+	if fusionInFlight then
+		return
+	end
+	local uids = getAutoFillUids()
+	if not uids then
+		setStatus("Keine kombinierbaren Pets im Inventar verfügbar.")
+		renderFusion()
+		return
+	end
+	selectedUids = table.clone(uids)
+	selectedLookup = {}
+	for _, uid in ipairs(selectedUids) do
+		selectedLookup[uid] = true
+	end
+	local first = findPet(selectedUids[1])
+	setStatus(string.format(
+		"Auto-Auswahl: %s · %s · Trait: %s. Vorschau gefüllt; die Fusion ist noch nicht gestartet.",
+		first and (first.displayName or first.petId) or "Pets",
+		first and (first.variant or "Normal") or "Normal",
+		first and (first.trait or "Keiner") or "Keiner"
+	))
+	renderFusion()
+end
+
 local function performFusion()
 	local required = getRequiredCount()
 	if fusionInFlight or not latestInventory or #selectedUids ~= required then
@@ -560,7 +605,7 @@ local function setOpen(open)
 		panel.Visible = true
 		GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
 		GuiService.SelectedObject = closeButton
-		setStatus("Ziehe drei passende Pets in die Vorschau oder klicke sie an.")
+		setStatus("Ziehe drei passende Pets in die Vorschau, klicke sie an oder nutze AUTO-AUSWAHL.")
 		renderFusion()
 		task.spawn(refreshInventory)
 		return
@@ -652,7 +697,7 @@ local function createInterface()
 	local inventoryPane = Instance.new("Frame")
 	inventoryPane.Name = "InventoryPane"
 	inventoryPane.Position = UDim2.new(0, 18, 0, 150)
-	inventoryPane.Size = UDim2.new(0.48, -24, 1, -238)
+	inventoryPane.Size = UDim2.new(0.48, -24, 1, -286)
 	inventoryPane.BackgroundTransparency = 1
 	inventoryPane.BorderSizePixel = 0
 	inventoryPane.Parent = panel
@@ -687,7 +732,7 @@ local function createInterface()
 	dropZone = Instance.new("Frame")
 	dropZone.Name = "FusionDropZone"
 	dropZone.Position = UDim2.new(0.52, 6, 0, 150)
-	dropZone.Size = UDim2.new(0.48, -24, 1, -238)
+	dropZone.Size = UDim2.new(0.48, -24, 1, -286)
 	dropZone.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
 	dropZone.BackgroundTransparency = 0.05
 	dropZone.BorderSizePixel = 0
@@ -807,6 +852,25 @@ local function createInterface()
 	ghostStroke.Color = Color3.fromRGB(247, 200, 67)
 	ghostStroke.Parent = dragGhost
 
+	autoFillButton = Instance.new("TextButton")
+	autoFillButton.Name = "AutoFillFusion"
+	autoFillButton.AnchorPoint = Vector2.new(0, 1)
+	autoFillButton.Position = UDim2.new(0, 18, 1, -102)
+	autoFillButton.Size = UDim2.new(1, -36, 0, 36)
+	autoFillButton.BackgroundColor3 = Color3.fromRGB(71, 85, 105)
+	autoFillButton.TextColor3 = Color3.fromRGB(148, 163, 184)
+	autoFillButton.Font = Enum.Font.GothamBold
+	autoFillButton.TextSize = 15
+	autoFillButton.Text = "KEINE KOMBINATION VERFÜGBAR"
+	autoFillButton.Active = false
+	autoFillButton.Selectable = false
+	autoFillButton.AutoButtonColor = false
+	autoFillButton.Parent = panel
+	local autoFillCorner = Instance.new("UICorner")
+	autoFillCorner.CornerRadius = UDim.new(0, 9)
+	autoFillCorner.Parent = autoFillButton
+	autoFillButton.Activated:Connect(performAutoFill)
+
 	fuseButton = Instance.new("TextButton")
 	fuseButton.Name = "FusePets"
 	fuseButton.AnchorPoint = Vector2.new(0, 1)
@@ -828,7 +892,7 @@ local function createInterface()
 	local footer = createTextLabel(
 		panel,
 		"Footer",
-		"3 / X / Esc / B: schließen · Ziehen oder klicken · höchstes Tier und höchste Seltenheit.",
+		"3 / X / Esc / B: schließen · Auto-Auswahl oder ziehen/klicken · höchstes Tier und höchste Seltenheit.",
 		UDim2.new(0, 18, 1, -12),
 		UDim2.new(1, -36, 0, 22),
 		11,

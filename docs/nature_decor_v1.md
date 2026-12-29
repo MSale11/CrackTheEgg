@@ -88,12 +88,12 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 ## Verifikation
 
-- **170 Standalone-Tests**, davon neun `StationLayoutMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
+- **175 Standalone-Tests**, davon neun `StationLayoutMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`; ein erneuter Export aus dem Original-RBXM ist nach dem Entfernen derselben 26 leeren Legacy-Referenzen bytegleich mit `NatureTemplates.rbxmx`.
 - Plattform-/Stationsgeneratoren: `RUNTIME_PLATFORMS_OK player_platforms=8 bridges=8` und `STATIC_STATIONS_OK models=5 index_sockets=53 index_anchors=53`; zwei aufeinanderfolgende Läufe aller drei Generatoren sind für elf erzeugte Dateien byte-identisch.
-- Rojo 7.8.1: Build erfolgreich mit **2.679.850 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, acht Spielerplattformen, acht Brücken, acht `PlatformForward`-Marker und gültige PrimaryParts; CFrames, Sizes, Richtungsattribute und JSON-/Build-Transformationen stimmen mit den Generator-Dateien überein.
+- Rojo 7.8.1: Build erfolgreich mit **2.688.737 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, acht Spielerplattformen, acht Brücken, acht `PlatformForward`-Marker und gültige PrimaryParts; CFrames, Sizes, Richtungsattribute und JSON-/Build-Transformationen stimmen mit den Generator-Dateien überein.
 - Studio-Kompatibilitätsprüfung der erzeugten XML: **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und alle **62 Union-`Content`-URIs** aus Templates und Platzierungen weiterhin vorhanden. Das tatsächliche Öffnen in Roblox Studio bleibt ein separater Abnahmenpunkt.
-- Require-Auflösung: **333 Referenzen**, davon 187 relativ und 146 Shared, **0 fehlend**.
+- Require-Auflösung: **335 Referenzen**, davon 187 relativ und 148 Shared, **0 fehlend**.
 
 ## Offene Abnahme
 

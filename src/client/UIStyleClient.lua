@@ -32,6 +32,7 @@ local function isDynamicStyleInstance(instance)
 		or name == "ResultPreview"
 		or name == "ConfirmRebirth"
 		or name == "FusionDragGhost"
+		or name == "AutoFillFusion"
 		or string.match(name, "^Tab_") ~= nil
 		or string.match(name, "^PreviewSlot_") ~= nil
 end

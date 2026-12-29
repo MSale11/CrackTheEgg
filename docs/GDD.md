@@ -132,6 +132,12 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 11. **Element-Dreieck:** Pyro > Cryo > Volt > Pyro (1.35×); Neutral/Void konstant 1.0×.
 12. **Animal-Lootpols:** Die 42 Tierarten aus dem Owner-bereitgestellten Animals-Export werden anhand ihres Bounding-Volumes aufsteigend auf die acht Eier verteilt: fünf Arten pro Tier 1–7 und sieben große Arten in Tier 8. Die Pools sind disjunkt. Die sechs Rarities bleiben pro Hatch-Instanz erhalten und wählen zusätzlich die Optik Base/Gold/Diamond/Rainbow. Die elf bisherigen Pup-Pets bleiben nur als Legacy-Bestand für vorhandene Inventare erhalten und droppen nicht mehr.
 
+### 8.1 Fusionslab-Auto-Auswahl
+
+1. **Auto-Fill-Button:** `AutoFillFusion` befüllt die drei Fusions-Vorschau-Slots mit der ersten vollständig kombierbaren Gruppe in Inventar-Reihenfolge. Die Aktion ersetzt nur die aktuelle Auswahl und löst keine Fusion und keinen Remote-Call aus.
+2. **Gleiche Regeln wie der Server:** Berücksichtigt werden nur nicht ausgerüstete Pets mit bekannter Pet-ID und Rarity, gültigem Trait sowie gleicher Pet-ID, Variante und Trait. Normal → Shiny und Shiny → Void verwenden die konfigurierte Anzahl; Void und ungültige oder doppelte UIDs werden ausgeschlossen.
+3. **Deaktiviert ohne Kombination:** Ohne vollständige Gruppe sowie während des Inventar-Ladens und einer laufenden Fusion ist der Button grau und für Maus/Gamepad deaktiviert. Die eigentliche Fusion bleibt ein separater Klick und wird weiterhin vollständig serverseitig geprüft.
+
 ## 9. Monetarisierung (Idempotent & Fair)
 
 1. **Starter Pack (39 Robux):** Geschütz-Skin + 15 Min. 2x Luck + Start-Pet.
@@ -174,6 +180,23 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 8. **Sprint 8 – QA & Exploit-Tests:** 1/2/4/8 Spieler, Disconnect im Hatch, Remote-Spam, Leer-Inventar.
 9. **Sprint 9 – Store-Präsenz & Launch-Prep:** Thumbnail (Sichtachse), Icon, Beschreibung, 2 Promo-Codes.
 10. **Sprint 10 – Post-Launch Week-1-Plan:** FTUE/D1-Monitoring, Hotfix-Puffer, Update 1.1 (Event-Egg + Trait).
+
+## 12. Sprint-Update – Studio-World, UI & Lesbarkeit
+
+### 12.1 Verbindliche Ergänzung zum aktuellen Slice
+
+1. **Statische Studio-World:** `StarterPlatform`, `BossPlatform`, `PlayerPlatforms`, `Marketplace`, `FusionStation`, `RebirthStation`, `IndexWall` und `Leaderboard` liegen als Rojo-JSON-Modelle unter `assets/runtime/` vor. Sie sind vor dem Play-Test unter `Workspace/ColossusHatch-World` sichtbar und editierbar und enthalten die jeweils erforderlichen Anker, SurfaceGuis, ProximityPrompts und PrimaryPart-Referenzen.
+2. **Runtime-Wiederverwendung:** `TeamService` verwendet vorhandene Studio-Modelle, `PlatformTop`-Positionen und `ForwardX`/`ForwardZ`-Attribute wieder und erzeugt ausschließlich fehlende Modelle, Richtungsmarker oder Prompts als Fallback. Dadurch entstehen keine doppelten Service-Stationen oder Plattform-Doppelbelegungen; Käufe, Fusion, Rebirth, Claims, Schaden und DataStore bleiben serverseitig autoritativ.
+3. **Service- und Spieler-Layout:** Die fünf zentralen Service-Stationen bleiben auf dem 3/4-Kreis mit Radius 60 um Z = 25 angeordnet. Acht separate Spielerplattformen mit je 70 Studs Radius liegen auf einem 260-Studs-Ring und sind über Brücken mit dem Hub verbunden. Ihre zehn Pet-Slots folgen der lokalen Achse zum Ei mit fünf Slots links und fünf rechts. Der Sektor von 225° bis 315° bleibt zum Ei nach −Z offen.
+4. **Gemeinsamer UI-Stil:** `src/client/UIStyleClient.lua` überträgt das Simulator-Card-Design auf Inventar, Marktplatz, Fusion, Rebirth, Pet-Index, Tooltips, Turret-HUD und das optionale F3-Debug-Fenster. Dynamische Listen werden nach jedem Render nachgestylt; Instanznamen, Events, Layout, Interaktionsflags, Statusfarben und der Cyan-Gamepad-Fokus bleiben erhalten.
+5. **IndexWall-Lesbarkeit:** Die physische Wandbeschriftung verwendet `CanvasSize = 1024 × 256`, `TextScaled = false`, **48 px** für `IndexWallTitle` und **36 px** für `IndexWallProgress` sowie eine dunkle Textkontur. Dieselben Werte gelten im statischen Modell und im Runtime-Fallback.
+6. **Bewusste Runtime-Grenze:** Spieler-CannonPads, Pets und der zyklusabhängige `EggBoss` werden weiterhin zur Runtime erzeugt. Diese Ergänzung ändert keine Ei-/Animal-Asset-IDs und lädt keine Pack-Dateien oder neuen Runtime-Assets.
+
+### 12.2 Offene Abnahme und nächster GDD-Schritt
+
+1. **Sprint 8 – QA & Exploit-Tests:** Als nächster Release-Schritt sind 1/2/4/8-Spieler-Läufe, Disconnect/Rejoin während des Hatches, Remote-Spam, leeres Inventar und die echte DataStore-Migration zu prüfen. Die Linux-Sandbox ersetzt diese Studio- und Mehrspieler-Tests nicht.
+2. **Studio- und Geräteabnahme:** Zu prüfen sind der Edit-Modus ohne Play, Prompt-Erreichbarkeit und fehlende Duplikate, alle Menü- und Fokus-Pfade auf Desktop/Mobile/Gamepad, die Lesbarkeit der IndexWall aus der normalen Spielperspektive sowie Pet-Lift und Turret-Setzen/Zielen/Feuern/Absteigen.
+3. **Performance und Asset-Abnahme:** Instance Count, Speicher und FPS sind mit 1/2/4/8 Spielern zu messen. Echte Ei-/Animal-Darstellung, Rig-Animationen und der Audio-Mix bleiben separate Abnahme- beziehungsweise Owner-Entscheidungen und werden nicht stillschweigend als abgeschlossen angenommen.
 
 COLOSSUS HATCH – Master GDD v1.0
 Page 1 of 1

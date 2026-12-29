@@ -34,6 +34,28 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 	local function evaluate(data, uids, newUid)
 		return FusionMath.evaluateFusion(data, uids, EggTiers, GameConfig, 100, newUid or "new-pet", TraitConfig)
 	end
+	local function findAutoFill(pets, config)
+		return FusionMath.findAutoFillUids(pets, EggTiers, config or GameConfig, TraitConfig)
+	end
+	local function assertAutoFillAccepted(pets, uids, config)
+		local equipped = {}
+		for _, pet in ipairs(pets) do
+			if pet.slotIndex then
+				equipped[pet.slotIndex] = pet.uid
+			end
+		end
+		local evaluation = FusionMath.evaluateFusion(
+			makeData(pets, equipped),
+			uids,
+			EggTiers,
+			config or GameConfig,
+			100,
+			"auto-fill-result",
+			TraitConfig
+		)
+		assertEqual(evaluation.ok, true, evaluation.reason)
+		return evaluation
+	end
 
 	function tests.normalToShinyUsesBestInputStatsAndPreservesEquipment()
 		local other = makePet("other", "EmberPup", "Void", 5, "Mythic")
@@ -190,6 +212,106 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		local invalidResult = evaluate(invalid, { "a", "b", "c" })
 		assertEqual(invalidResult.ok, false)
 		assertEqual(invalidResult.reason, "InvalidTrait")
+	end
+
+	function tests.autoFillFindsFirstCompleteGroupInInventoryOrder()
+		local pets = {
+			makePet("a", "StarterPup", "Normal"),
+			makePet("x", "EmberPup", "Normal"),
+			makePet("b", "StarterPup", "Normal"),
+			makePet("y", "EmberPup", "Normal"),
+			makePet("c", "StarterPup", "Normal"),
+			makePet("z", "EmberPup", "Normal"),
+		}
+		local uids = findAutoFill(pets)
+		assertEqual(#uids, 3)
+		assertEqual(uids[1], "a")
+		assertEqual(uids[2], "b")
+		assertEqual(uids[3], "c")
+		assertAutoFillAccepted(pets, uids)
+	end
+
+	function tests.autoFillSkipsEquippedAndFindsShinyToVoid()
+		local equippedNormal = makePet("a", "StarterPup", "Normal")
+		equippedNormal.slotIndex = 1
+		local pets = {
+			equippedNormal,
+			makePet("b", "StarterPup", "Normal"),
+			makePet("c", "StarterPup", "Normal"),
+			makePet("x", "EmberPup", "Shiny", 2, "Rare", "Volt"),
+			makePet("y", "EmberPup", "Shiny", 3, "Epic", "Volt"),
+			makePet("z", "EmberPup", "Shiny", 4, "Legendary", "Volt"),
+			makePet("v1", "FrostPup", "Void"),
+			makePet("v2", "FrostPup", "Void"),
+			makePet("v3", "FrostPup", "Void"),
+		}
+		local uids = findAutoFill(pets)
+		assertEqual(#uids, 3)
+		assertEqual(uids[1], "x")
+		assertEqual(uids[2], "y")
+		assertEqual(uids[3], "z")
+		local evaluation = assertAutoFillAccepted(pets, uids)
+		assertEqual(evaluation.result.variant, "Void")
+		assertEqual(evaluation.result.trait, "Volt")
+	end
+
+	function tests.autoFillReturnsNilWithoutCompatibleGroup()
+		local mixedTraits = {
+			makePet("a", "StarterPup", "Normal", 1, "Common", "Volt"),
+			makePet("b", "StarterPup", "Normal", 1, "Common", "Volt"),
+			makePet("c", "StarterPup", "Normal", 1, "Common", "Greed"),
+		}
+		assertEqual(findAutoFill(mixedTraits), nil)
+		local mixedVariants = {
+			makePet("a", "EmberPup", "Normal"),
+			makePet("b", "EmberPup", "Normal"),
+			makePet("c", "EmberPup", "Shiny"),
+		}
+		assertEqual(findAutoFill(mixedVariants), nil)
+		local equipped = makePet("d", "FrostPup", "Normal")
+		equipped.slotIndex = 2
+		assertEqual(findAutoFill({ equipped, makePet("e", "FrostPup", "Normal"), makePet("f", "FrostPup", "Normal") }), nil)
+	end
+
+	function tests.autoFillRejectsInvalidCatalogDataAndDuplicateUids()
+		local invalid = {
+			makePet("a", "UnknownPet", "Normal"),
+			makePet("b", "UnknownPet", "Normal"),
+			makePet("c", "UnknownPet", "Normal"),
+			makePet("d", "StarterPup", "Normal", 1, "NotARealRarity"),
+			makePet("e", "StarterPup", "Normal", 1, "NotARealRarity"),
+			makePet("f", "StarterPup", "Normal", 1, "NotARealRarity"),
+			makePet("g", "EmberPup", "Normal", 1, "Common", "NotATrait"),
+			makePet("h", "EmberPup", "Normal", 1, "Common", "NotATrait"),
+			makePet("i", "EmberPup", "Normal", 1, "Common", "NotATrait"),
+		}
+		assertEqual(findAutoFill(invalid), nil)
+		local duplicate = {
+			makePet("a", "StarterPup", "Normal"),
+			makePet("b", "StarterPup", "Normal"),
+			makePet("c", "StarterPup", "Normal"),
+			makePet("a", "EmberPup", "Normal"),
+		}
+		assertEqual(findAutoFill(duplicate), nil)
+		assertEqual(findAutoFill(nil), nil)
+	end
+
+	function tests.autoFillUsesConfiguredCountAndLeavesExtraPets()
+		local config = table.clone(GameConfig)
+		config.Hatch = table.clone(GameConfig.Hatch)
+		config.Hatch.Fusion = table.clone(GameConfig.Hatch.Fusion)
+		config.Hatch.Fusion.NormalToShinyCount = 2
+		local pets = {
+			makePet("a", "StarterPup", "Normal"),
+			makePet("b", "StarterPup", "Normal"),
+			makePet("c", "StarterPup", "Normal"),
+		}
+		local uids = findAutoFill(pets, config)
+		assertEqual(#uids, 2)
+		assertEqual(uids[1], "a")
+		assertEqual(uids[2], "b")
+		assertAutoFillAccepted(pets, uids, config)
+		assertEqual(pets[3].uid, "c")
 	end
 
 	return tests

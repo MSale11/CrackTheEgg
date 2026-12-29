@@ -59,9 +59,10 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Marketplace, Turret und HatchConsole mit Faktor 2 in Config, statischen Modellen und Runtime-Fallbacks skaliert; Marketplace-Prompt auf 16 Studs erhöht.
 - [x] Rojo-Attributspeicherung korrigiert, sodass PrimaryParts sowie `ForwardX`/`ForwardZ`, `StaticWorld`, `StationType` und `VisualScale` im Build erhalten bleiben.
 - [x] `PlayerPlatforms` in Client-Aim und Server-LOS ausgenommen, damit Plattformen und Brücken keine Schüsse blockieren.
-- [x] Finalverifikation: **96 Luau-Dateien** fehlerfrei kompiliert, **170 Standalone-Tests** bestanden, gezielter Analyzer Exit `0` und **333 Requires** ohne fehlende Referenz (187 relativ, 146 Shared, 14 Client-Init).
+- [x] Finalverifikation: **96 Luau-Dateien** fehlerfrei kompiliert, **175 Standalone-Tests** bestanden, gezielter Analyzer Exit `0` und **335 Requires** ohne fehlende Referenz (187 relativ, 148 Shared, 14 Client-Init).
+- [x] `origin/main` ohne Force-Push gemergt; die neue Fusions-**AUTO-AUSWAHL** und ihre Tests/Doku bleiben erhalten, während die zwischenzeitlich veraltete Main-Layoutbeschreibung an die acht Spielerplattformen angeglichen wurde.
 - [x] Doppelter Generatorlauf für elf Plattform-, Stations- und Nature-Dateien byte-identisch; struktureller Asset-Diff ohne unerwartete Änderungen.
-- [x] Rojo 7.8.1: **2.679.850 Bytes**; acht Plattformen, acht Brücken, acht Richtungsmarker, gültige PrimaryParts und serialisierte Richtungsattribute in der gebauten Place verifiziert.
+- [x] Rojo 7.8.1: **2.688.737 Bytes**; acht Plattformen, acht Brücken, acht Richtungsmarker, gültige PrimaryParts und serialisierte Richtungsattribute in der gebauten Place verifiziert.
 - [x] Asset-Integration: Marketplace 20 × 1 × 14 Studs und Prompt 16, lokale Spawn-/Dismount-Ausrichtung sowie Client-/Server-Raycastfreigabe bestätigt; Nature weiterhin 323 SharedString-Referenzen, 0 fehlende Definitionen, 0 `NetAssetRef` und 62 Union-Content-URIs.
 
 ## Offene Abnahme

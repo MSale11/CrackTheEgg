@@ -134,6 +134,72 @@ function FusionMath.evaluateFusion(data, petUids, definitions, config, now, newU
 	}
 end
 
+local function getAutoFillCount(config, variant)
+	local fusionConfig = config.Hatch.Fusion
+	local count = if variant == "Normal" then fusionConfig.NormalToShinyCount elseif variant == "Shiny" then fusionConfig.ShinyToVoidCount else nil
+	if type(count) ~= "number" or count < 1 or count % 1 ~= 0 then
+		return nil
+	end
+	return count
+end
+
+local function isValidAutoFillTrait(traitDefinitions, trait)
+	return trait == nil or (type(trait) == "string" and traitDefinitions.Traits[trait] ~= nil)
+end
+
+function FusionMath.findAutoFillUids(pets, definitions, config, traitDefinitions)
+	if
+		type(pets) ~= "table"
+		or type(definitions) ~= "table"
+		or type(definitions.Pets) ~= "table"
+		or type(config) ~= "table"
+		or type(config.Hatch) ~= "table"
+		or type(config.Hatch.Fusion) ~= "table"
+		or type(traitDefinitions) ~= "table"
+		or type(traitDefinitions.Traits) ~= "table"
+	then
+		return nil
+	end
+	local seen = {}
+	for _, pet in ipairs(pets) do
+		if type(pet) ~= "table" or type(pet.uid) ~= "string" or pet.uid == "" or seen[pet.uid] then
+			return nil
+		end
+		seen[pet.uid] = true
+	end
+	local groups = {}
+	for _, pet in ipairs(pets) do
+		if pet.slotIndex == nil and type(pet.petId) == "string" and definitions.Pets[pet.petId] then
+			local variant = pet.variant or "Normal"
+			local required = getAutoFillCount(config, variant)
+			local rarity = pet.rarity or "Common"
+			if required and rarityRank(definitions, rarity) > 0 and isValidAutoFillTrait(traitDefinitions, pet.trait) then
+				local traitKey = pet.trait or ""
+				local petGroups = groups[pet.petId]
+				if not petGroups then
+					petGroups = {}
+					groups[pet.petId] = petGroups
+				end
+				local variantGroups = petGroups[variant]
+				if not variantGroups then
+					variantGroups = {}
+					petGroups[variant] = variantGroups
+				end
+				local group = variantGroups[traitKey]
+				if not group then
+					group = { uids = {} }
+					variantGroups[traitKey] = group
+				end
+				table.insert(group.uids, pet.uid)
+				if #group.uids == required then
+					return group.uids
+				end
+			end
+		end
+	end
+	return nil
+end
+
 function FusionMath.applyFusion(data, evaluation)
 	if type(data) ~= "table" or type(data.pets) ~= "table" or type(evaluation) ~= "table" or evaluation.ok ~= true then
 		return false
