@@ -93,29 +93,36 @@ function FormationMathSpec.run(FormationMath, GameConfig)
 
 	function tests.socketPetScaleFitsEveryTierAndSpecies()
 		local socketScale = GameConfig.Slots.SocketPetVisualScale
+		local previousScale = 0.12 * GameConfig.Slots.VisualScale
 		local podiumDiameter = 1.64 * GameConfig.Slots.VisualScale
 		local ringDiameter = 2 * (0.64 + 0.10 / 2) * GameConfig.Slots.VisualScale
-		assertNear(socketScale, 0.33)
+		assertNear(socketScale, 0.495)
+		assertNear(socketScale, previousScale * 1.5)
 		assertNear(podiumDiameter, 4.51)
 		assertNear(ringDiameter, 3.795)
 		assertNear(FormationMath.getPetTargetMaximum(1), 1.6)
 		assertNear(FormationMath.getPetTargetMaximum(8), 2.86)
-		assertNear(FormationMath.getPetFinalMaximum(1, socketScale), 0.528)
-		assertNear(FormationMath.getPetFinalMaximum(8, socketScale), 0.9438)
-		assert(FormationMath.getPetFinalMaximum(8, socketScale) < ringDiameter * 0.25)
+		assertNear(FormationMath.getPetFinalMaximum(1, socketScale), 0.792)
+		assertNear(FormationMath.getPetFinalMaximum(8, socketScale), 1.4157)
+		assertNear(FormationMath.getPetFinalMaximum(1, socketScale), FormationMath.getPetFinalMaximum(1, previousScale) * 1.5)
+		assertNear(FormationMath.getPetFinalMaximum(8, socketScale), FormationMath.getPetFinalMaximum(8, previousScale) * 1.5)
+		assert(FormationMath.getPetFinalMaximum(8, socketScale) < ringDiameter * 0.40)
 		assert(FormationMath.getPetFinalMaximum(8, socketScale) > FormationMath.getPetFinalMaximum(1, socketScale))
 		assertNear(GameConfig.Slots.PetVisualScale, 2.3375)
 		local species = {
-			{ nativeMaximum = 2.6279056, nativeHeight = 2.0407372, minTier = 1, expectedHeight = 0.4100258554 },
-			{ nativeMaximum = 3.8763392, nativeHeight = 3.8763392, minTier = 1, expectedHeight = 0.528 },
-			{ nativeMaximum = 4.0089555, nativeHeight = 2.832407, minTier = 2, expectedHeight = 0.4150098129 },
-			{ nativeMaximum = 14.107196, nativeHeight = 8.618572, minTier = 8, expectedHeight = 0.5765999319 },
+			{ nativeMaximum = 2.6279056, nativeHeight = 2.0407372, minTier = 1, expectedHeight = 0.6150387831 },
+			{ nativeMaximum = 1.7839555, nativeHeight = 1.7839555, minTier = 1, expectedHeight = 0.792 },
+			{ nativeMaximum = 3.8763392, nativeHeight = 3.8763392, minTier = 1, expectedHeight = 0.792 },
+			{ nativeMaximum = 4.0089555, nativeHeight = 2.832407, minTier = 2, expectedHeight = 0.6225147193 },
+			{ nativeMaximum = 14.107196, nativeHeight = 8.618572, minTier = 8, expectedHeight = 0.8648998979 },
 		}
 		for _, sample in ipairs(species) do
 			local importedScale = FormationMath.getImportedPetScale(sample.nativeMaximum, sample.minTier, socketScale)
+			local previousImportedScale = FormationMath.getImportedPetScale(sample.nativeMaximum, sample.minTier, previousScale)
 			local finalMaximum = importedScale * sample.nativeMaximum
 			assertNear(finalMaximum, FormationMath.getPetFinalMaximum(sample.minTier, socketScale))
-			assert(finalMaximum < ringDiameter * 0.25)
+			assertNear(finalMaximum, previousImportedScale * sample.nativeMaximum * 1.5)
+			assert(finalMaximum < ringDiameter * 0.40)
 			assertNear(sample.nativeHeight * importedScale, sample.expectedHeight)
 		end
 	end
@@ -147,11 +154,11 @@ function FormationMathSpec.run(FormationMath, GameConfig)
 		local anchorY = 0.45 * GameConfig.Slots.VisualScale
 		local centerY = anchorY + offset
 		local socketLift = GameConfig.Slots.SocketPetLift * GameConfig.Slots.VisualScale
-		assertNear(primaryHeight, 0.4100258554)
+		assertNear(primaryHeight, 0.6150387831)
 		assertNear(socketLift, 0.4125)
 		assertNear(offset - primaryHeight / 2, socketLift)
 		assertNear(centerY - primaryHeight / 2, 1.65)
-		assertNear(centerY + primaryHeight / 2, 2.0600258554)
+		assertNear(centerY + primaryHeight / 2, 2.2650387831)
 		local vfxCenterY = anchorY + FormationMath.getPetCenterOffset(4.5331197 * importedScale, GameConfig.Slots)
 		assert(centerY < vfxCenterY)
 		local legacyOffset = FormationMath.getPetCenterOffset(primaryHeight, {

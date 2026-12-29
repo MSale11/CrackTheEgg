@@ -23,7 +23,7 @@ function SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, Gam
 
   function tests.everyCatalogVariantFitsSocketAndUsesVisibleMeshHeight()
     local socketScale = GameConfig.Slots.SocketPetVisualScale
-    local previousScale = 0.34 * GameConfig.Slots.VisualScale
+    local previousScale = 0.12 * GameConfig.Slots.VisualScale
     local ringDiameter = 2 * (0.64 + 0.10 / 2) * GameConfig.Slots.VisualScale
     local anchorY = 0.45 * GameConfig.Slots.VisualScale
     local expectedBottom = anchorY + GameConfig.Slots.SocketPetLift * GameConfig.Slots.VisualScale
@@ -49,10 +49,14 @@ function SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, Gam
               FormationMath.getPetFinalMaximum(definition.MinTier, socketScale),
               label .. " maximum"
             )
-            assertTrue(finalMaximum < ringDiameter * 0.25, label .. " exceeds socket ring")
+            assertTrue(finalMaximum < ringDiameter * 0.40, label .. " exceeds socket ring")
             local previousImportedScale =
               FormationMath.getImportedPetScale(nativeMaximum, definition.MinTier, previousScale)
-            assertTrue(finalMaximum < nativeMaximum * previousImportedScale * 0.36, label .. " reduction")
+            assertNear(
+              finalMaximum,
+              nativeMaximum * previousImportedScale * 1.5,
+              label .. " 1.5x increase"
+            )
 
             local primaryHeight = size[2] * importedScale
             assertTrue(primaryHeight > 0 and primaryHeight <= finalMaximum + 0.0001, label .. " height")
