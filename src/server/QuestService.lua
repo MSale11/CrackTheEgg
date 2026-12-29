@@ -5,6 +5,7 @@ local QuestConfig = require(Shared.QuestConfig)
 local QuestMath = require(Shared.QuestMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 
 local QuestService = {}
@@ -21,7 +22,7 @@ local function getSnapshot(player)
 end
 
 local function requestSnapshot(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("RequestQuests")) then
+  if not RemoteValidation.validate(player, "RequestQuests", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   local ok, result = pcall(getSnapshot, player)
@@ -33,7 +34,7 @@ local function requestSnapshot(player, payload)
 end
 
 local function claimReward(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("ClaimQuestReward")) then
+  if not RemoteValidation.validate(player, "ClaimQuestReward", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   local userId = player.UserId

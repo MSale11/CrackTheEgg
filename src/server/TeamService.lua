@@ -15,6 +15,7 @@ local TraitConfig = require(Shared.TraitConfig)
 local PetItemMath = require(Shared.PetItemMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local AssetFactory = require(script.Parent.AssetFactory)
 local TelemetryService = require(script.Parent.TelemetryService)
 local MonetizationService = require(script.Parent.MonetizationService)
@@ -1074,9 +1075,6 @@ function TeamService.init()
   remotes.Notice = Remotes.get("Notice")
 
   local function invoke(player, payload, name, callback)
-    if not Remotes.validate(payload, Remotes.getDefinition(name)) then
-      return { ok = false, reason = "InvalidPayload" }
-    end
     local ok, result = pcall(callback, player, payload)
     if ok then
       return result
@@ -1086,18 +1084,33 @@ function TeamService.init()
   end
 
   remotes.ToggleTurretSeat.OnServerInvoke = function(player, payload)
+    if not RemoteValidation.validate(player, "ToggleTurretSeat", payload) then
+      return { ok = false, reason = "InvalidPayload" }
+    end
     return invoke(player, payload, "ToggleTurretSeat", TeamService.toggleSeat)
   end
   remotes.EquipPet.OnServerInvoke = function(player, payload)
+    if not RemoteValidation.validate(player, "EquipPet", payload) then
+      return { ok = false, reason = "InvalidPayload" }
+    end
     return invoke(player, payload, "EquipPet", TeamService.equipPet)
   end
   remotes.UnequipPet.OnServerInvoke = function(player, payload)
+    if not RemoteValidation.validate(player, "UnequipPet", payload) then
+      return { ok = false, reason = "InvalidPayload" }
+    end
     return invoke(player, payload, "UnequipPet", TeamService.unequipPet)
   end
   remotes.UnlockSlot.OnServerInvoke = function(player, payload)
+    if not RemoteValidation.validate(player, "UnlockSlot", payload) then
+      return { ok = false, reason = "InvalidPayload" }
+    end
     return invoke(player, payload, "UnlockSlot", TeamService.unlockSlot)
   end
   remotes.RequestInventory.OnServerInvoke = function(player, payload)
+    if not RemoteValidation.validate(player, "RequestInventory", payload) then
+      return { ok = false, reason = "InvalidPayload" }
+    end
     return invoke(player, payload, "RequestInventory", function(requestingPlayer)
       return { ok = true, inventory = getInventorySnapshot(requestingPlayer) }
     end)

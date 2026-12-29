@@ -17,6 +17,7 @@ local QuestConfig = require(Shared.QuestConfig)
 local QuestMath = require(Shared.QuestMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 local PetIndexService = require(script.Parent.PetIndexService)
 local LeaderboardService = require(script.Parent.LeaderboardService)
@@ -735,14 +736,14 @@ function HatchPoolService.startCycle()
 end
 
 function HatchPoolService.autoEquipBest(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("AutoEquipBest")) then
+  if not RemoteValidation.validate(player, "AutoEquipBest", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   return TeamService.autoEquipBest(player, getTargetInfo())
 end
 
 function HatchPoolService.submitEgg(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("SubmitEgg")) then
+  if not RemoteValidation.validate(player, "SubmitEgg", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   local egg = EggTiers.getEgg(payload.eggId)
@@ -865,7 +866,10 @@ function HatchPoolService.init()
     warn("[HatchPool] Submit rejected: " .. tostring(result))
     return { ok = false, reason = "Unavailable" }
   end
-  remotes.RequestState.OnServerInvoke = function(player)
+  remotes.RequestState.OnServerInvoke = function(player, payload)
+    if not RemoteValidation.validate(player, "RequestState", payload) then
+      return { ok = false, reason = "InvalidPayload" }
+    end
     local ok, result = pcall(getStateForPlayer, player)
     if ok then
       return result

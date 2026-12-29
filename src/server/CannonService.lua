@@ -8,6 +8,7 @@ local CannonConfig = require(Shared.CannonConfig)
 local BossMath = require(Shared.BossMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
 local AssetFactory = require(script.Parent.AssetFactory)
@@ -78,7 +79,7 @@ local function fire(player, payload, automatic)
       remotes.Notice:FireClient(player, { code = code, message = message })
     end
   end
-  if not Remotes.validate(payload, Remotes.getDefinition("FireCannon")) then
+  if not RemoteValidation.validate(player, "FireCannon", payload) then
     reject("InvalidPayload", "Ungültige Schussanfrage")
     return
   end
@@ -151,7 +152,7 @@ local function fire(player, payload, automatic)
 end
 
 local function upgrade(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("UpgradeCannon")) then
+  if not RemoteValidation.validate(player, "UpgradeCannon", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   local key = upgradeKeys[payload.upgrade]

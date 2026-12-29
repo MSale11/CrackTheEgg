@@ -9,6 +9,7 @@ local MonetizationMath = require(Shared.MonetizationMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 
 local MonetizationService = {
   Changed = Instance.new("BindableEvent"),
@@ -200,7 +201,7 @@ local function refreshPlayer(player, force, bypassThrottle)
 end
 
 local function promptPurchase(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("PromptMonetizationPurchase")) then
+  if not RemoteValidation.validate(player, "PromptMonetizationPurchase", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   local userId = player.UserId
@@ -243,14 +244,14 @@ local function promptPurchase(player, payload)
 end
 
 local function requestCatalog(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("RequestMonetizationCatalog")) then
+  if not RemoteValidation.validate(player, "RequestMonetizationCatalog", payload) then
     return { ok = false, reason = "InvalidPayload", offers = {} }
   end
   return getCatalog(player)
 end
 
 local function refreshCatalog(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("RefreshMonetization")) then
+  if not RemoteValidation.validate(player, "RefreshMonetization", payload) then
     return { ok = false, reason = "InvalidPayload", offers = {} }
   end
   refreshPlayer(player, true)

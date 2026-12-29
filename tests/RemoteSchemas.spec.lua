@@ -328,6 +328,14 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
     )
   end
 
+  function tests.guardManifestCoversEveryIncomingRemote()
+    assertSet(
+      WiringManifest.Guards,
+      namesForDirection(RemoteSchemas, RemoteSchemas.Direction.ClientToServer),
+      "validation guards"
+    )
+  end
+
   return tests
 end
 

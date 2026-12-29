@@ -6,6 +6,7 @@ local GameConfig = require(Shared.GameConfig)
 local LeaderboardMath = require(Shared.LeaderboardMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 
 local LeaderboardService = {}
@@ -82,7 +83,7 @@ local function broadcast()
 end
 
 local function requestSnapshot(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("RequestLeaderboards")) then
+  if not RemoteValidation.validate(player, "RequestLeaderboards", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   local ok, result = pcall(LeaderboardService.getSnapshot)

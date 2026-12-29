@@ -8,6 +8,7 @@ local PetItemMath = require(Shared.PetItemMath)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 
 local PetItemService = {}
@@ -22,10 +23,7 @@ local function isNearStation(player)
     and (root.Position - promptPart.Position).Magnitude <= GameConfig.FusionStation.PromptDistance
 end
 
-local function execute(player, remoteName, payload, operation)
-  if not Remotes.validate(payload, Remotes.getDefinition(remoteName)) then
-    return { ok = false, reason = "InvalidPayload" }
-  end
+local function execute(player, operation)
   if not isNearStation(player) then
     return { ok = false, reason = "TooFar" }
   end
@@ -51,7 +49,10 @@ local function execute(player, remoteName, payload, operation)
 end
 
 local function extractTrait(player, payload)
-  return execute(player, "ExtractTrait", payload, function(data)
+  if not RemoteValidation.validate(player, "ExtractTrait", payload) then
+    return { ok = false, reason = "InvalidPayload" }
+  end
+  return execute(player, function(data)
     local evaluation = PetItemMath.evaluateExtract(data, payload.petUid, PetItemConfig, TraitConfig)
     if not evaluation.ok then
       return evaluation
@@ -61,7 +62,10 @@ local function extractTrait(player, payload)
 end
 
 local function applyTrait(player, payload)
-  return execute(player, "ApplyTrait", payload, function(data)
+  if not RemoteValidation.validate(player, "ApplyTrait", payload) then
+    return { ok = false, reason = "InvalidPayload" }
+  end
+  return execute(player, function(data)
     local evaluation = PetItemMath.evaluateApply(data, payload.petUid, payload.traitId, PetItemConfig, TraitConfig)
     if not evaluation.ok then
       return evaluation
@@ -71,7 +75,10 @@ local function applyTrait(player, payload)
 end
 
 local function upgradeRarity(player, payload)
-  return execute(player, "UpgradeRarity", payload, function(data)
+  if not RemoteValidation.validate(player, "UpgradeRarity", payload) then
+    return { ok = false, reason = "InvalidPayload" }
+  end
+  return execute(player, function(data)
     local evaluation = PetItemMath.evaluateUpgrade(data, payload.petUid, EggTiers, PetItemConfig)
     if not evaluation.ok then
       return evaluation

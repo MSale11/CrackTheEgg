@@ -1,6 +1,8 @@
 # Remotes und DataStore-Schema v5
 
-Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload-Schlüssel werden zentral in `src/shared/Remotes.lua` definiert. Unbekannte oder falsch typisierte Payloads werden serverseitig verworfen.
+Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. `src/shared/RemoteSchemas.lua` ist die autoritative, Roblox-unabhängige Datenquelle für Name, Kind, Direction, Arguments und Returns aller 41 Remotes; `src/shared/Remotes.lua` erzeugt daraus die Remote-Instanzen. `src/shared/SchemaValidate.lua` validiert number, string, boolean, table, nil und Vector3 sowie feste Wertelisten, optionale Felder, verschachtelte Fields, Arrays und Maps. Zahlen müssen endlich sein; Integer-, Min-/Max- und Items-Grenzen werden ebenfalls geprüft. `Default` ist deklarative Metainformation für den jeweiligen Handler und wird vom reinen Validator nicht in die Payload geschrieben. Unbekannte Felder und falsch typisierte Payloads werden abgelehnt.
+
+Jeder der 25 Client→Server-Handler ruft vor seiner Spiellogik `RemoteValidation.validate` auf. Bei ungültigen Payloads protokolliert `src/server/RemoteValidation.lua` Spieler, Remote-Namen und die vollständige Fehlerliste und verwirft den Call ohne Kick oder Exception. RemoteFunctions liefern dabei ihre kontrollierte `InvalidPayload`-Antwort. Vector3 wird produktiv strikt als endlicher Roblox-Vector3 geprüft; nur die Standalone-Tests injizieren einen reinen Adapter für vektorähnliche Testdaten. `scripts/validate_remote_wiring.py` und `tests/RemoteSchemas.spec.lua` prüfen Schemas, Client-Referenzen, eingehende Handler, ausgehende Events und Guard-Abdeckung bidirektional gegen das generierte `tests/RemoteWiringManifest.lua`.
 
 ## Modale Client-Eingaben
 
@@ -418,6 +420,7 @@ Liefert höchstens acht öffentlich sichtbare Rankings pro Kategorie. `sessionDa
     weakspotPosition = Vector3?,
     coins = number,
     shards = number,
+    gems = number,
     pity = number,
     totalHatches = number,
     rebirths = number,
@@ -445,7 +448,7 @@ State-Snapshots enthalten keine vollständigen Inventare und keine sicherheitsre
 -- Keine Payload
 ```
 
-Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Marktplatz-Menü mit ausschließlich den Tabs **TURRET** und **PET-SOCKEL** und lädt Coins, Kanonen-Level, Fortschritt, `unlockedSlots` und `availableSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; alle Sockel 2–10 verwenden `UnlockSlot` einschließlich der Hatch-/Rebirth-Alternative für Sockel 4–6. Der separate **SHOP**-Button lädt den Katalog über `RequestMonetizationCatalog`; Store-Prompts und Ownership bleiben in den unten definierten Monetarisierungs-Remotes gekapselt. Level, Kosten, Reihenfolge, Fortschritt, Kontext und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` und `MonetizationChanged` aktualisieren die offenen Anzeigen. Das Öffnen verwendet den zentralen `MenuInputClient`-Snapshot mit Classic/Custom, freiem Cursor und suspendierter Turret-Korrektur. **E**, **Esc**, Gamepad **B** oder der X-Button schließen das Menü und stellen den Snapshot wieder her.
+Wird von `CannonService` bei `MarketplacePrompt.Triggered` ausschließlich an den auslösenden Spieler gesendet. `MarketplaceClient` öffnet daraufhin das Marktplatz-Menü mit den Tabs **TURRET**, **PET-SOCKEL** und **RECYCLE** und lädt Coins, Kanonen-Level, Fortschritt, `unlockedSlots` und `availableSlots` frisch über `RequestState`. Das Event enthält keine Kauf- oder Coin-Daten. Turret-Buttons verwenden `UpgradeCannon`; alle Sockel 2–10 verwenden `UnlockSlot` einschließlich der Hatch-/Rebirth-Alternative für Sockel 4–6. Der separate **SHOP**-Button lädt den Katalog über `RequestMonetizationCatalog`; Store-Prompts und Ownership bleiben in den unten definierten Monetarisierungs-Remotes gekapselt. Level, Kosten, Reihenfolge, Fortschritt, Kontext und Coin-Abzug werden serverseitig geprüft. `InventoryChanged` und `MonetizationChanged` aktualisieren die offenen Anzeigen. Das Öffnen verwendet den zentralen `MenuInputClient`-Snapshot mit Classic/Custom, freiem Cursor und suspendierter Turret-Korrektur. **E**, **Esc**, Gamepad **B** oder der X-Button schließen das Menü und stellen den Snapshot wieder her.
 
 ### `FusionStationOpened` — RemoteEvent
 
@@ -522,6 +525,24 @@ Jeder eigene `Slot_01` bis `Slot_10` besitzt einen `PetSlotPrompt` an seiner sic
     equippedCount = number,
     inventoryCount = number,
     coins = number,
+    shards = number,
+    gems = number,
+    traitItems = {
+        {
+            traitId = string,
+            displayName = string,
+            description = string,
+            count = number,
+        },
+    },
+    rarityShards = {
+        Common = number,
+        Rare = number,
+        Epic = number,
+        Legendary = number,
+        Mythic = number,
+        Godly = number,
+    },
     eggs = {
         {
             eggId = string,
@@ -536,7 +557,7 @@ Jeder eigene `Slot_01` bis `Slot_10` besitzt einen `PetSlotPrompt` an seiner sic
 }
 ```
 
-Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung, erfolgreicher Fusion, Rebirth und Monetarisierungs-Refresh gesendet. `damage` ist der Schaden pro Projektil vor Rebirth-, DoubleDamage-, Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock. `availableSlots` enthält die tatsächliche normale plus verifizierte Pass-Verfügbarkeit, während `unlockedSlots` ausschließlich den gratis Fortschritt bezeichnet. `eggs` enthält alle acht aktiven Egg-Tiers mit nichtnegativem ganzzahligem `count` und kennzeichnet über `submitted` den aktuell eingereichten Egg. Das Feld dient der Bag-Anzeige. `coins`, `shards` und `gems` sind ebenfalls enthalten und werden unter anderem für Quest-Belohnungen verwendet; Items fehlen weiterhin in diesem Snapshot.
+Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung, erfolgreicher Fusion, Trait-Extraktion/-Anwendung, Rarity-Upgrades, Recycling, Rebirth und Monetarisierungs-Refresh gesendet. `damage` ist der Schaden pro Projektil vor Rebirth-, DoubleDamage-, Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock. `availableSlots` enthält die tatsächliche normale plus verifizierte Pass-Verfügbarkeit, während `unlockedSlots` ausschließlich den gratis Fortschritt bezeichnet. `eggs` enthält alle acht aktiven Egg-Tiers mit nichtnegativem ganzzahligem `count` und kennzeichnet über `submitted` den aktuell eingereichten Egg. Das Feld dient der Bag-Anzeige. `coins`, `shards`, `gems`, `traitItems` und `rarityShards` sind ebenfalls enthalten und werden unter anderem für Quest-Belohnungen, Trait-Items und Rarity-Upgrades verwendet.
 
 ### `LayerBroken` — RemoteEvent
 
@@ -623,6 +644,33 @@ PromptMonetizationPurchase -- RemoteFunction
 
 RefreshMonetization -- RemoteFunction
 { }
+```
+
+```lua
+RequestMonetizationCatalog / RefreshMonetization -- Response
+{
+    ok = boolean,
+    reason = string?,
+    offers = {
+        {
+            id = string,
+            kind = "Product" | "Pass",
+            name = string,
+            description = string,
+            priceRobux = number?,
+            configured = boolean,
+            owned = boolean,
+            visible = boolean,
+            available = boolean,
+            reason = string?,
+            context = string?,
+            count = number?,
+        },
+    },
+    context = table?,
+    serverLuckRemaining = number?,
+    starterLuckRemaining = number?,
+}
 ```
 
 `PromptMonetizationPurchase` akzeptiert ausschließlich eine Offer-ID, niemals eine Client-Store-ID, einen Preis, Ownership oder einen Receipt. Der separate **SHOP** kann diesen Prompt ortsunabhängig auslösen. Der Server prüft Schema, 1-Sekunden-Cooldown, In-Flight-Sperre, Offer, konfigurierte Store-ID, Kontext und Ownership; eine Marktplatz-Distanz wird nicht mehr verlangt. `StoreId = 0` wird mit `NotConfigured` abgelehnt. Die Antwort `{ ok = true, prompted = true, offerId = string, kind = string }` bestätigt nur den dispatchten Dialog, keinen Kauf.

@@ -8,6 +8,7 @@ local QuestConfig = require(Shared.QuestConfig)
 local QuestMath = require(Shared.QuestMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
 local PetIndexService = require(script.Parent.PetIndexService)
@@ -33,7 +34,7 @@ local function isNearStation(player)
 end
 
 local function requestStatus(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("RequestRebirthStatus")) then
+  if not RemoteValidation.validate(player, "RequestRebirthStatus", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   local ok, result = pcall(getStatus, player)
@@ -45,7 +46,7 @@ local function requestStatus(player, payload)
 end
 
 local function requestRebirth(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("Rebirth")) then
+  if not RemoteValidation.validate(player, "Rebirth", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   if not isNearStation(player) then

@@ -8,6 +8,7 @@ local PetItemMath = require(Shared.PetItemMath)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 
 local RecycleService = {}
@@ -25,7 +26,7 @@ local function isNearStation(player)
 end
 
 local function recyclePet(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("RecyclePet")) then
+  if not RemoteValidation.validate(player, "RecyclePet", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   if not isNearStation(player) then

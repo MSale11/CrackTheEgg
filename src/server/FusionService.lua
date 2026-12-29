@@ -10,6 +10,7 @@ local QuestMath = require(Shared.QuestMath)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
+local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 
 local FusionService = {}
@@ -25,7 +26,7 @@ local function isNearStation(player)
 end
 
 local function fusePets(player, payload)
-  if not Remotes.validate(payload, Remotes.getDefinition("FusePets")) then
+  if not RemoteValidation.validate(player, "FusePets", payload) then
     return { ok = false, reason = "InvalidPayload" }
   end
   if not isNearStation(player) then
