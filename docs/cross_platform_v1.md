@@ -78,3 +78,8 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 - Die Service-Stationen liegen auf einem 60-Studs-Ring um Z = 25; die orientierte Prüfung einschließlich Natur und Index-Konsole besteht mit 6,20 Studs minimalem Service-/Spieler-Abstand.
 - Aktueller Follow-up: **96 kompilierte Luau-Dateien**, **168 Standalone-Tests**, Analyzer Exit `0`, **333 Requires ohne fehlende Referenz** und Rojo-Build mit **2.266.595 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates und keine `ToolToolbar`-/`ToolSlot_`-Instanzen.
 - Die visuelle Icon-, Natur-, Prompt-, Geräte- und FPS-Abnahme bleibt offen; Details stehen in `docs/ui_shell_v1.md`, `docs/nature_decor_v1.md` und `tasks/ui-shell.md`.
+
+## Studio-Kompatibilitätsfix – Nature-RBXMX
+
+- Der Generator entfernt die leeren Legacy-`SolidMeshHolder`-`NetAssetRef` aus 26 Templates und 36 Platzierungen und kopiert alle fünf noch referenzierten SharedString-Definitionen in die Deko-Ausgabe. Die 62 tatsächlichen Union-`Content`-Asset-URIs bleiben unverändert.
+- Aktueller Stand: Rojo-Build mit **2.262.445 Bytes**, **323 SharedString-Referenzen**, **0 fehlende Definitionen** und **0 `NetAssetRef`**. Das Öffnen der neu erzeugten Place und die visuelle Union-Prüfung in Roblox Studio bleiben als echte Abnahme offen.

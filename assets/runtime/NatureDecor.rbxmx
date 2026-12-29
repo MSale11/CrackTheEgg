@@ -243,7 +243,6 @@
               <Z>8.16</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -779,7 +778,6 @@
               <Z>12.24</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -1431,7 +1429,6 @@
               <Z>8.84</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -1967,7 +1964,6 @@
               <Z>2.04</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -2520,7 +2516,6 @@
               <Z>11.56</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -3056,7 +3051,6 @@
               <Z>8.5</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -3807,7 +3801,6 @@
               <Z>6.72</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -4343,7 +4336,6 @@
               <Z>10.08</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -4995,7 +4987,6 @@
               <Z>9.36</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -5531,7 +5522,6 @@
               <Z>2.16</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -6084,7 +6074,6 @@
               <Z>10.88</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -6620,7 +6609,6 @@
               <Z>8</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -7371,7 +7359,6 @@
               <Z>8.84</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -7907,7 +7894,6 @@
               <Z>2.04</Z>
             </Vector3>
             <float name="SmoothingAngle">0</float>
-            <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
             <int64 name="SourceAssetId">-1</int64>
             <float name="TopParamA">-0.5</float>
             <float name="TopParamB">0.5</float>
@@ -8444,7 +8430,6 @@
             <Z>6.4</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -8980,7 +8965,6 @@
             <Z>2.283787575</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -9121,7 +9105,6 @@
             <Z>4.5</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -9657,7 +9640,6 @@
             <Z>5.1</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -10193,7 +10175,6 @@
             <Z>4</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -10712,7 +10693,6 @@
             <Z>3.4148056</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -10870,7 +10850,6 @@
             <Z>4.4</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -11389,7 +11368,6 @@
             <Z>3.43571767</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -11547,7 +11525,6 @@
             <Z>2.408687435</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -11688,7 +11665,6 @@
             <Z>4.4</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -12224,7 +12200,6 @@
             <Z>3.9</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -12760,7 +12735,6 @@
             <Z>4</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -13296,7 +13270,6 @@
             <Z>3</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -13832,7 +13805,6 @@
             <Z>3</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -14368,7 +14340,6 @@
             <Z>1.97639955</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -14526,7 +14497,6 @@
             <Z>1.03622961</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -14684,7 +14654,6 @@
             <Z>1.243244655</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -14842,7 +14811,6 @@
             <Z>1.35939795</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -15000,7 +14968,6 @@
             <Z>1.03622961</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -15158,7 +15125,6 @@
             <Z>2.5622151</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -15316,7 +15282,6 @@
             <Z>2.4924516</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -15474,7 +15439,6 @@
             <Z>2.4924516</Z>
           </Vector3>
           <float name="SmoothingAngle">0</float>
-          <NetAssetRef name="SolidMeshHolder">rxNJufX5oaagQE3qNtzJSQ==</NetAssetRef>
           <int64 name="SourceAssetId">-1</int64>
           <float name="TopParamA">-0.5</float>
           <float name="TopParamB">0.5</float>
@@ -15508,4 +15472,11 @@
       </Item>
     </Item>
   </Item>
+  <SharedStrings>
+    <SharedString md5="LOCjN1uz40vF/mUfrcOE4w==">Q1NHUEhTCAAAAAEAKLUv/WBoAIUEABKFEBuwJekMxU4KwcoFDveDK5drDRLlcQEMASgY2ClVx3nVicd7drKemro2zwEFQXIEjDIoBLOvvp2vPfs9ZAak+ImfAiOgsbm6sNX6HXCKUJUdAsHr9f17ez06xKTskFwIv6TdmU/yezJabdeyZhL+2vTJL3R78XLTh9x2Bnyyz0AsnORd+zS0YmDCh9d4fw==</SharedString>
+    <SharedString md5="OihJIQ7nAUmoX2r4/wNkEQ==">Q1NHUEhTCAAAAAEAKLUv/WAcAJ0DAKQDAQAAABIAAAAgPwjYwAAAgL8AAMC/QAAAgD8AAMA/VC4oFG/rZXu/wIC/gD/AvwAAwD8AQL8/AD8APxug0Ni1awfALpBiB3vzskm+q2KE88lPBIRjuWZadpn0kJkyx5k27Lj9u27OjywBlMMBBA3TyDs=</SharedString>
+    <SharedString md5="WtsxxsOeW2MCaukRAdPXyw==">Q1NHUEhTCAAAAAEAKLUv/WDYAIUFABLGEx6gJ+ng4p+L/6zppEQjT2+8eW4srbUW0MUA8T62lgK/x7tXt4fVleErGlksX4lhS1+A4zGILIZEAdE4KJBFQfV0nppvfc+3SRiBBeEX/EkzqKFRXqb9DmCQUBE9MA5NieysAfDe8HO7ye8OZHeyH0juTZIrfwrfHYr9q3xXPD8v5XsO9N8+Zxl04RNrbh60OoS6HRZlyByfSjjR5btsiAVq3On3P8U1gWgtkq4G</SharedString>
+    <SharedString md5="jMO+3ujG8WZbCV+FbCLE5Q==">Q1NHUEhTAAAAAEJMT0NL</SharedString>
+    <SharedString md5="rxNJufX5oaagQE3qNtzJSQ==" />
+  </SharedStrings>
 </roblox>

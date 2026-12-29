@@ -10,6 +10,7 @@ Das owner-bereitgestellte [Stud Nature Starter Pack](https://create.roblox.com/s
 - Die eingebettete Pack-Doku nennt **SYLINKTEN Studios**, Version `1.0.0-rc.1`, und erlaubt die Nutzung in eigenen Experiences einschließlich kommerzieller Experiences. Ein erneutes Hochladen oder Verkaufen des Packs selbst ist nicht erlaubt.
 - `assets/runtime/NatureTemplates.rbxmx` enthält nur die **19 tatsächlich verwendeten Originalmodelle**. Das Showcase-Layout, `Trees/Alternatives`, `Editable_PartVersions`, Props/Fantasy und sämtliche Skripte sind nicht Bestandteil der Laufzeit.
 - Die optionalen Wind-Skripte werden nicht integriert. In der statischen Deko werden veraltete Wind-/Mesh-Cache-Metadaten entfernt; Meshes, Unions, Texturen und ihre vorhandenen Asset-Referenzen bleiben erhalten.
+- Für die Studio-Kompatibilität entfernt der Generator **26 leere Legacy-`SolidMeshHolder`-`NetAssetRef`** aus den Templates und dieselben leeren Referenzen aus den platzierten Kopien. Die tatsächliche Union-Geometrie wird über die unverändert erhaltenen `Content`-Asset-URIs geladen; es werden keine Mesh-IDs erfunden oder Pack-IDs als Mesh-IDs verwendet.
 
 ## Statische World und Runtime-Fallback
 
@@ -60,7 +61,7 @@ Die aus der RBXMX gemessenen unskalierten Width-/Height-/Depth-Werte stehen dire
 python3 assets/blender/create_nature_decor.py
 ```
 
-Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft die Config gegen die gemessenen Template-Bounds, vergibt eindeutige Referents, skaliert `Size`/`size`/`InitialSize`, transformiert CFrame und PivotOffset, setzt PrimaryParts und Kollisionsflags und verwirft Skripte. Anschließend schreibt er RBXMX und Manifest. Die aktuelle Ausgabe umfasst **25 Platzierungen, 43 BaseParts und 7 Baum-Collider**.
+Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft die Config gegen die gemessenen Template-Bounds, vergibt eindeutige Referents, skaliert `Size`/`size`/`InitialSize`, transformiert CFrame und PivotOffset, setzt PrimaryParts und Kollisionsflags und verwirft Skripte. Außerdem entfernt er leere Legacy-`NetAssetRef`, kopiert jede noch referenzierte SharedString-Definition in die Ausgabe und bricht bei unaufgelösten Referenzen oder verbliebenen leeren `NetAssetRef` ab. Anschließend schreibt er RBXMX und Manifest. Die aktuelle Ausgabe umfasst **25 Platzierungen, 43 BaseParts, 7 Baum-Collider und 5 SharedString-Definitionen**.
 
 ## Stationslayout und Abstände
 
@@ -85,14 +86,16 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 ## Verifikation
 
 - **168 Standalone-Tests**, davon sieben `StationLayoutMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
-- Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7`; ein erneuter Export aus dem Original-RBXM ist bytegleich mit `NatureTemplates.rbxmx`.
-- Rojo 7.8.1: Build erfolgreich mit **2.266.595 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
+- Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`; ein erneuter Export aus dem Original-RBXM ist nach dem Entfernen derselben 26 leeren Legacy-Referenzen bytegleich mit `NatureTemplates.rbxmx`.
+- Rojo 7.8.1: Build erfolgreich mit **2.262.445 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
+- Studio-Kompatibilitätsprüfung der erzeugten XML: **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und alle **62 Union-`Content`-URIs** aus Templates und Platzierungen weiterhin vorhanden. Das tatsächliche Öffnen in Roblox Studio bleibt ein separater Abnahmenpunkt.
 - Require-Auflösung: **333 Referenzen**, davon 187 relativ und 146 Shared, **0 fehlend**.
 
 ## Offene Abnahme
 
-1. Visuelle Prüfung aller Bäume, Unions, Texturen, Skalierungen und PrimaryParts in Roblox Studio vor und während Play.
-2. Kontrolle, dass keine Deko Spawn, CannonPads, Pet-Formationen, Prompts, Kameras oder die Ei-Sichtachse blockiert.
-3. Desktop-/Mobile-/Gamepad-Lauf mit 1/2/4/8 Spielern sowie Speicher-, Instance-Count- und FPS-Messung.
-4. Fallback testen, indem `NatureDecor` in einer lokalen Studio-Kopie entfernt wird; dabei dürfen keine Core-Fehler entstehen.
-5. Die Pack-Rechte bei einer etwaigen öffentlichen Verteilung der Originaldateien gesondert prüfen; dieser Task integriert nur die owner-bereitgestellten Modelle in das Spiel.
+1. Die neu erzeugte Place in Roblox Studio öffnen und bestätigen, dass der frühere Fehler `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
+2. Visuelle Prüfung aller Bäume, Unions, Texturen, Skalierungen und PrimaryParts in Roblox Studio vor und während Play.
+3. Kontrolle, dass keine Deko Spawn, CannonPads, Pet-Formationen, Prompts, Kameras oder die Ei-Sichtachse blockiert.
+4. Desktop-/Mobile-/Gamepad-Lauf mit 1/2/4/8 Spielern sowie Speicher-, Instance-Count- und FPS-Messung.
+5. Fallback testen, indem `NatureDecor` in einer lokalen Studio-Kopie entfernt wird; dabei dürfen keine Core-Fehler entstehen.
+6. Die Pack-Rechte bei einer etwaigen öffentlichen Verteilung der Originaldateien gesondert prüfen; dieser Task integriert nur die owner-bereitgestellten Modelle in das Spiel.

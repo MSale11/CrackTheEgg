@@ -1,3 +1,4 @@
+import base64
 import copy
 import hashlib
 import json
@@ -75,6 +76,76 @@ def remove_properties(item):
     for child in list(container):
         if child.get("name") in STRIP_PROPERTIES:
             container.remove(child)
+
+
+def decode_shared_string(element):
+    return base64.b64decode("".join((element.text or "").split()))
+
+
+def shared_string_definitions(root):
+    container = root.find("SharedStrings")
+    if container is None:
+        return {}
+    return {element.get("md5"): element for element in container.findall("SharedString")}
+
+
+def validate_shared_strings(root):
+    definitions = shared_string_definitions(root)
+    references = 0
+    for element in root.iter():
+        if element.get("name") is None or element.tag not in {"SharedString", "NetAssetRef"}:
+            continue
+        reference = (element.text or "").strip()
+        definition = definitions.get(reference)
+        if definition is None:
+            raise RuntimeError(f"Unresolved SharedString {reference} in {element.get('name')}")
+        if element.tag == "NetAssetRef" and not decode_shared_string(definition):
+            raise RuntimeError(f"Empty NetAssetRef in {element.get('name')}")
+        references += 1
+    return len(definitions), references
+
+
+def sanitize_empty_net_asset_refs(path):
+    text = path.read_bytes().decode("utf-8")
+    root = ET.fromstring(text)
+    empty_hashes = {
+        md5
+        for md5, element in shared_string_definitions(root).items()
+        if not decode_shared_string(element)
+    }
+    pattern = re.compile(r"^[ \t]*<NetAssetRef\b[^>]*>([^<]+)</NetAssetRef>[ \t]*(?:\r?\n|$)", re.MULTILINE)
+    removed = 0
+
+    def replace(match):
+        nonlocal removed
+        if match.group(1).strip() in empty_hashes:
+            removed += 1
+            return ""
+        return match.group(0)
+
+    sanitized = pattern.sub(replace, text)
+    if sanitized != text:
+        path.write_bytes(sanitized.encode("utf-8"))
+    return removed
+
+
+def copy_referenced_shared_strings(template_root, output_root, output_item):
+    definitions = shared_string_definitions(template_root)
+    used = {
+        (element.text or "").strip()
+        for element in output_item.iter()
+        if element.get("name") is not None and element.tag in {"SharedString", "NetAssetRef"}
+    }
+    missing = used - set(definitions)
+    if missing:
+        raise RuntimeError(f"Missing SharedString definitions: {sorted(missing)}")
+    if used:
+        container = ET.SubElement(output_root, "SharedStrings")
+        source_container = template_root.find("SharedStrings")
+        for element in source_container.findall("SharedString"):
+            if element.get("md5") in used:
+                container.append(copy.deepcopy(element))
+    return len(used)
 
 
 def read_vector(element):
@@ -358,8 +429,10 @@ def validate_output(root_item, placements):
 
 
 def main():
+    sanitize_empty_net_asset_refs(TEMPLATE_PATH)
     scalars, placements = load_config()
     template_tree, template_root, templates = load_templates()
+    validate_shared_strings(template_tree.getroot())
     output_root = ET.Element("roblox", {"version": "4"})
     output_item = ET.SubElement(output_root, "Item", {"class": "Folder", "referent": "0"})
     ET.SubElement(ET.SubElement(output_item, "Properties"), "string", {"name": "Name"}).text = "NatureDecor"
@@ -378,6 +451,8 @@ def main():
         output_item.append(clone)
         manifest_entries.append(manifest)
     base_parts, colliders = validate_output(output_item, placements)
+    shared_string_count = copy_referenced_shared_strings(template_tree.getroot(), output_root, output_item)
+    validate_shared_strings(output_root)
     output_tree = ET.ElementTree(output_root)
     ET.indent(output_tree, space="  ")
     output_tree.write(OUTPUT_PATH, encoding="utf-8", xml_declaration=False)
@@ -395,7 +470,7 @@ def main():
         "Placements": manifest_entries,
     }
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"NATURE_DECOR_OK templates={len(templates)} placements={len(placements)} base_parts={base_parts} tree_colliders={colliders}")
+    print(f"NATURE_DECOR_OK templates={len(templates)} placements={len(placements)} base_parts={base_parts} tree_colliders={colliders} shared_strings={shared_string_count} empty_net_asset_refs=0")
 
 
 if __name__ == "__main__":

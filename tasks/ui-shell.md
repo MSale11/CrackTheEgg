@@ -44,8 +44,16 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Static World: fünf Stationen, 53 Sockets/Anchors, fünf PrimaryParts, vier Prompts, IndexWall 1024×256 mit 48/36 px und allen neuen Positionen.
 - [x] UI: acht Icon-IDs in Config und Tests, Taste 1 frei, I/Y und Hotkeys 2–5 erhalten, keine ToolToolbar/ToolSlot-Instanzen, Icon-Labels nicht interaktiv.
 
+### Studio-Kompatibilitätsfix – Nature-RBXMX
+
+- [x] 26 leere Legacy-`NetAssetRef` aus den Templates und 36 aus den Platzierungen entfernt; alle 62 tatsächlichen Union-`Content`-Asset-URIs bleiben erhalten.
+- [x] Generator ergänzt fünf referenzierte SharedString-Definitionen und validiert Vorlage, Ausgabe und Rojo-Place gegen fehlende Referenzen und leere `NetAssetRef`.
+- [x] Doppelter Generatorlauf deterministisch; **168 Standalone-Tests** bestanden; struktureller Nature-Diff ohne unerwartete Änderungen.
+- [x] Rojo 7.8.1: **2.262.445 Bytes**; **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und 62 Union-`Content`-URIs in der gebauten Place.
+
 ## Offene Abnahme
 
+- [ ] Roblox Studio: neu erzeugte Place öffnen und bestätigen, dass `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
 - [ ] Roblox Studio: alle acht Ei-Zeilen, Pets, Collection-Tabs, Quests, Shop, Options, Icons, Kontraste und Toasts visuell prüfen.
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
 - [ ] Roblox Studio: alle 25 Nature-Platzierungen, Unions, Texturen, Skalierungen, PrimaryParts und Baum-Collider visuell prüfen; Fallback durch Entfernen von `NatureDecor` in einer lokalen Kopie testen.
