@@ -63,3 +63,8 @@ InitGuard.runOptional("JoinIntroClient", function()
   local JoinIntroClient = require(script.JoinIntroClient)
   JoinIntroClient.init()
 end, warn)
+
+InitGuard.runOptional("TempCoinClient", function()
+  local TempCoinClient = require(script.TempCoinClient)
+  TempCoinClient.init()
+end, warn)

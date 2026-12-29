@@ -365,6 +365,21 @@ local RemoteSchemas = {
       Returns = basicResponse,
     },
     {
+      Name = "TempGrantCoins",
+      Kind = "RemoteFunction",
+      Direction = "ClientToServer",
+      Arguments = emptyPayload,
+      Returns = {
+        Type = "table",
+        Fields = {
+          ok = booleanField,
+          reason = optionalString,
+          granted = optionalNumber,
+          coins = optionalNumber,
+        },
+      },
+    },
+    {
       Name = "UpgradeCannon",
       Kind = "RemoteFunction",
       Direction = "ClientToServer",

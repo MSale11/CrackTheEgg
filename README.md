@@ -133,9 +133,11 @@ Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Fa
 
 `SliceDebugClient` ist standardmäßig ausgeblendet, lässt sich mit **F3** ein- und ausblenden und besitzt zusätzlich ein **X** zum Schließen. Es behält die optionalen Buttons für Sitz, **Submit Commun Egg**, **Upgrade Caliber** und **Refresh**. Der Client darf weder Schaden noch Cooldowns, Freischaltungen oder Belohnungen festlegen. Ziel, Distanz, Sichtlinie, Cooldown, Pet-Stats, Slot-Rechte, Schaden und Hatch-Ergebnis werden auf dem Server geprüft bzw. berechnet.
 
+**Temporärer Test-Button:** Rechts unten neben **OPTIONS** erscheint für die Owner-Freischaltung ein kleiner **+1000 COINS**-Button. Außerhalb von Studio ist ausschließlich `player.UserId == game.CreatorId` berechtigt; in Studio werden zusätzlich negative ganzzahlige Test-UserIds für Play Solo akzeptiert. Jeder akzeptierte Klick schreibt serverseitig genau **1000 Coins**, ohne einen Betrag aus dem Client zu übernehmen. Die Funktion ist nur für Tests vorgesehen: `GameConfig.TempCoinGrant.Enabled = false` deaktiviert sie sofort; die vollständigen Entfernungsschritte stehen in `contracts/remotes_and_schemas.md`.
+
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die Specs für `EggTiers`, `AnimalCatalog`, `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath`, `PetAnimationMath`, `FusionMath`, `PetItemMath`, `TraitMath`, `MenuInputMath`, `InterfaceShellMath`, `InventoryMath`, `FormationMath`, `StationLayoutMath`, `RebirthMath`, `PetIndexMath`, `LeaderboardMath`, `JuiceMath`, `JoinIntroMath`, `CrossPlatformMath`, `EffectPoolMath`, `TelemetryMath`, `MonetizationMath`, `UIAssetConfig` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 223 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die Specs für `EggTiers`, `AnimalCatalog`, `HatchMath`, `BossMath`, `CannonConfig`, `TurretMath`, `PetCombatMath`, `PetAnimationMath`, `FusionMath`, `PetItemMath`, `TraitMath`, `MenuInputMath`, `InterfaceShellMath`, `InventoryMath`, `FormationMath`, `StationLayoutMath`, `RebirthMath`, `PetIndexMath`, `LeaderboardMath`, `JuiceMath`, `JoinIntroMath`, `CrossPlatformMath`, `EffectPoolMath`, `TelemetryMath`, `MonetizationMath`, `TempCoinMath`, `UIAssetConfig` und `InitGuard` automatisch; Ergebnisse erscheinen im Output. Der aktuelle Stand umfasst 227 Standalone-Tests. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua
@@ -143,7 +145,7 @@ luau scripts/standalone-tests.lua
 
 ### Startrobustheit
 
-Der Core initialisiert auf Server und Client vor den optionalen Fusions-, Pet-Item- und Recycling-Systemen. `InitGuard.runOptional` kapselt deren Require- und Init-Aufrufe mit `pcall`; ein Fehler wird mit Modulname und Originalfehler über `warn` protokolliert, ohne HatchPool, Cannon, PetCombat, Main-HUD oder Turret zu blockieren. `TeamService.ensureWorld` erzeugt die Fusionsstation nicht mehr mit, sondern erst `ensureFusionStation` bei der Fusions-Initialisierung. `RebirthClient`, `PetIndexClient`, `LeaderboardClient`, `JuiceClient` und `JoinIntroClient` verwenden denselben optionalen Client-Guard. Die zwei `InitGuard`-Tests sichern Erfolgsfall, Fehlerisolierung und anschließende Core-Initialisierung ab; das ersetzt keinen Studio-Laufzeittest.
+Der Core initialisiert auf Server und Client vor den optionalen Fusions-, Pet-Item- und Recycling-Systemen. `InitGuard.runOptional` kapselt deren Require- und Init-Aufrufe mit `pcall`; ein Fehler wird mit Modulname und Originalfehler über `warn` protokolliert, ohne HatchPool, Cannon, PetCombat, Main-HUD oder Turret zu blockieren. `TeamService.ensureWorld` erzeugt die Fusionsstation nicht mehr mit, sondern erst `ensureFusionStation` bei der Fusions-Initialisierung. `RebirthClient`, `PetIndexClient`, `LeaderboardClient`, `JuiceClient`, `JoinIntroClient` und `TempCoinClient` verwenden denselben optionalen Client-Guard. Die zwei `InitGuard`-Tests sichern Erfolgsfall, Fehlerisolierung und anschließende Core-Initialisierung ab; das ersetzt keinen Studio-Laufzeittest.
 
 ### GitHub Actions
 
