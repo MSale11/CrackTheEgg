@@ -331,6 +331,8 @@ local function getInventorySnapshot(player)
 		equippedCount = equippedCount,
 		inventoryCount = #pets - equippedCount,
 		coins = data.coins,
+		shards = data.shards,
+		gems = data.gems,
 		eggs = InventoryMath.getEggSnapshot(data, EggTiers, GameConfig.Coop.MaxTier),
 		totalHatches = data.totalHatches,
 		rebirths = data.rebirths,

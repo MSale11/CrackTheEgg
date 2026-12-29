@@ -4,6 +4,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local RebirthConfig = require(Shared.RebirthConfig)
 local RebirthMath = require(Shared.RebirthMath)
+local QuestConfig = require(Shared.QuestConfig)
+local QuestMath = require(Shared.QuestMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -58,6 +60,9 @@ local function requestRebirth(player, payload)
 	local ok, err = pcall(function()
 		DataManager.updatePlayer(player, function(data)
 			response = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, HatchPoolService.isCycleInProgress())
+			if response.ok then
+				QuestMath.addProgress(data, "rebirth", 1, QuestConfig, os.time())
+			end
 		end)
 	end)
 	inFlight[userId] = nil

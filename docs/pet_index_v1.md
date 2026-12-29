@@ -38,7 +38,7 @@ Ablehnungsgründe sind `InvalidPayload`, `InvalidData`, `InvalidReward`, `Unavai
 
 ## Persistenz
 
-`petIndex` ist eine abwärtskompatible optionale Erweiterung des DataStore-Schemas v2; ältere v1-Daten werden beim Laden migriert:
+`petIndex` wurde als abwärtskompatible optionale Erweiterung in Schema v2 eingeführt und ist jetzt Bestandteil von **v3**; ältere v1-/v2-Daten werden beim Laden migriert:
 
 ```lua
 petIndex = {

@@ -6,7 +6,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um die für CH-022 ausdrücklich freigege
 
 - Jeder berechtigte Hatch-Roll hat serverseitig **10 % Chance** auf genau einen Trait.
 - Bei einem erfolgreichen Wurf wird gleichverteilt einer der fünf Traits gewählt: **Splitter, Shatter, Volt, Greed, Overclock** (jeweils 2 % Gesamtchance pro Hatch).
-- Ein Pet besitzt höchstens einen Trait. Das optionale Feld `pets[].trait` ist ein String oder fehlt bei keinem Trait; Schema v2 bleibt durch die Trait-Erweiterung unverändert und ältere Pets bleiben durch die v1→v2-Migration gültig.
+- Ein Pet besitzt höchstens einen Trait. Das optionale Feld `pets[].trait` ist ein String oder fehlt bei keinem Trait; die Trait-Erweiterung erforderte zunächst Schema v2, das aktuelle Schema ist durch Quests **v3**, und ältere Pets bleiben durch die v1→v2→v3-Migration gültig.
 - Hatch-Roll, Reward und Speicherung erfolgen ausschließlich auf dem Server. Auch Offline-Rewards in `pendingRewards` übernehmen das Feld.
 - Es gibt in diesem Slice keinen Trait-Kauf, kein gezieltes Rollen und keine separate Entfernungsfunktion.
 

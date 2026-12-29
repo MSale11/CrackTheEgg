@@ -5,6 +5,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local FusionMath = require(Shared.FusionMath)
+local QuestConfig = require(Shared.QuestConfig)
+local QuestMath = require(Shared.QuestMath)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
@@ -47,6 +49,7 @@ local function fusePets(player, payload)
 				response = { ok = false, reason = "InvalidData" }
 				return
 			end
+			QuestMath.addProgress(data, "fusion", 1, QuestConfig, os.time())
 			response = { ok = true, result = evaluation.result }
 		end)
 	end)

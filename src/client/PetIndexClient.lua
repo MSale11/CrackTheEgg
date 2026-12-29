@@ -524,7 +524,7 @@ local function createInterface()
 	local sizeConstraint = Instance.new("UISizeConstraint")
 	sizeConstraint.MaxSize = Vector2.new(850, 650)
 	sizeConstraint.Parent = panel
-	local title = createTextLabel(panel, "Title", "COLLECTION", UDim2.new(0, 18, 0, 12), UDim2.new(1, -90, 0, 34), 24, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
+	local title = createTextLabel(panel, "Title", "INDEX", UDim2.new(0, 18, 0, 12), UDim2.new(1, -90, 0, 34), 24, Enum.Font.GothamBold, Color3.fromRGB(39, 229, 242))
 	title.TextYAlignment = Enum.TextYAlignment.Center
 	closeButton = Instance.new("TextButton")
 	closeButton.Name = "Close"

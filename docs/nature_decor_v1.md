@@ -89,11 +89,11 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 ## Verifikation
 
-- **176 Standalone-Tests**, davon neun `StationLayoutMath`-, vier `FormationMath`- und drei `UIAssetConfig`-Tests; **96 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
+- **187 Standalone-Tests**, davon zehn `QuestMath`-, neun `StationLayoutMath`-, vier `FormationMath`- und drei `UIAssetConfig`-Tests; **101 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`; ein erneuter Export aus dem Original-RBXM ist nach dem Entfernen derselben 26 leeren Legacy-Referenzen bytegleich mit `NatureTemplates.rbxmx`. Alle zehn Runtime-Dateien bleiben über zwei Generatorläufe byte-identisch.
-- Rojo 7.8.1: Build erfolgreich mit **2.283.006 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
+- Rojo 7.8.1: Build erfolgreich mit **2.317.753 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
 - Studio-Kompatibilitätsprüfung der erzeugten XML: **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und alle **62 Union-`Content`-URIs** aus Templates und Platzierungen weiterhin vorhanden. Das tatsächliche Öffnen in Roblox Studio bleibt ein separater Abnahmenpunkt.
-- Require-Auflösung: **335 Referenzen**, davon 187 relativ und 148 Shared, **0 fehlend**.
+- Require-Auflösung: **361 Referenzen**, davon 196 relativ und 165 Shared, **0 fehlend**.
 
 ## Offene Abnahme
 

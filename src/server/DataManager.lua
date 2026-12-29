@@ -9,6 +9,8 @@ local EggTiers = require(Shared.EggTiers)
 local PetCombatMath = require(Shared.PetCombatMath)
 local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
+local QuestConfig = require(Shared.QuestConfig)
+local QuestMath = require(Shared.QuestMath)
 
 local DataManager = {}
 local sessions = {}
@@ -68,6 +70,7 @@ local function defaultData()
 			progress = {},
 			claimed = {},
 		},
+		quests = {},
 		pendingRewards = {},
 	}
 end
@@ -109,6 +112,7 @@ local function migrateData(oldData)
 	end
 	PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
 	PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
+	QuestMath.ensureData(data, QuestConfig, os.time())
 	data.version = GameConfig.Version
 	return data
 end
@@ -231,7 +235,7 @@ function DataManager.loadPlayer(player)
 	end
 
 	local sessionId = HttpService:GenerateGUID(false)
-	local data = defaultData()
+	local data = migrateData(nil)
 	local readOnly = false
 
 	if store then

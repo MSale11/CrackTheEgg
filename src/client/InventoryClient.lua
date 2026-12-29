@@ -658,7 +658,7 @@ local function createInterface()
 	title.TextSize = 20
 	title.TextColor3 = Color3.fromRGB(39, 229, 242)
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Text = "BACKPACK"
+	title.Text = "BAG"
 	title.Parent = panel
 
 	closeButton = Instance.new("TextButton")

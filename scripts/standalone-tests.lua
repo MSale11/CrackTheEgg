@@ -11,6 +11,8 @@ local TraitConfig = require("../src/shared/TraitConfig")
 local TraitMath = require("../src/shared/TraitMath")
 local MenuInputMath = require("../src/shared/MenuInputMath")
 local InterfaceShellMath = require("../src/shared/InterfaceShellMath")
+local QuestConfig = require("../src/shared/QuestConfig")
+local QuestMath = require("../src/shared/QuestMath")
 local UIAssetConfig = require("../src/shared/UIAssetConfig")
 local InventoryMath = require("../src/shared/InventoryMath")
 local FormationMath = require("../src/shared/FormationMath")
@@ -42,6 +44,7 @@ local InitGuardSpec = require("../tests/InitGuard.spec")
 local TraitMathSpec = require("../tests/TraitMath.spec")
 local MenuInputMathSpec = require("../tests/MenuInputMath.spec")
 local InterfaceShellMathSpec = require("../tests/InterfaceShellMath.spec")
+local QuestMathSpec = require("../tests/QuestMath.spec")
 local UIAssetConfigSpec = require("../tests/UIAssetConfig.spec")
 local InventoryMathSpec = require("../tests/InventoryMath.spec")
 local FormationMathSpec = require("../tests/FormationMath.spec")
@@ -69,6 +72,7 @@ local suites = {
 	{ name = "TraitMath", tests = TraitMathSpec.run(TraitMath, TraitConfig, PetCombatMath, GameConfig, EggTiers) },
 	{ name = "MenuInputMath", tests = MenuInputMathSpec.run(MenuInputMath) },
 	{ name = "InterfaceShellMath", tests = InterfaceShellMathSpec.run(InterfaceShellMath) },
+	{ name = "QuestMath", tests = QuestMathSpec.run(QuestMath, QuestConfig) },
 	{ name = "UIAssetConfig", tests = UIAssetConfigSpec.run(UIAssetConfig) },
 	{ name = "InventoryMath", tests = InventoryMathSpec.run(InventoryMath, EggTiers, GameConfig) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath) },

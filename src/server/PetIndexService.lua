@@ -5,6 +5,8 @@ local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
+local QuestConfig = require(Shared.QuestConfig)
+local QuestMath = require(Shared.QuestMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -31,6 +33,12 @@ function PetIndexService.recordHatch(player, reward)
 		data.totalHatches += 1
 		data.highestEggTier = math.max(data.highestEggTier, reward.tier)
 		result = PetIndexMath.recordHatch(data, reward.petId, reward.acquiredAt, EggTiers, PetIndexConfig)
+		if result.ok then
+			QuestMath.addProgress(data, "hatch", 1, QuestConfig, os.time())
+			if result.newCollectionEntry then
+				QuestMath.addProgress(data, "discovery", 1, QuestConfig, os.time())
+			end
+		end
 	end)
 	return result
 end

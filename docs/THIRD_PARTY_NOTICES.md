@@ -12,7 +12,7 @@
 
 `src/client/GameHudClient.lua` und `src/client/HudShellClient.lua` sind **eigenständige Luau-Umsetzungen**, die von der öffentlichen Produktbeschreibung und allgemeinen HUD-/Navigationsideen inspiriert sind. Es wurden **keine Originaldateien, Modelle, Texturen oder Skripte des Kits kopiert oder importiert**. Die sieben im Asset genannten Skripte, `HUDConfig`, Produkt-/Game-Pass-IDs und die fremde automatische Datenspeicherung werden nicht verwendet.
 
-Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, linke Navigation, Toolbar, Shop-Darstellung, Einstellungen, Animationen und Toasts. Vorteilskarten sind nicht Bestandteil der Standardansicht. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung; die neuen Quest-Tabs sind ausdrücklich deaktivierte Platzhalter und keine Übernahme fremder Reward-Systeme.
+Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, linke Navigation, Toolbar, Shop-Darstellung, Einstellungen, Animationen und Toasts. Vorteilskarten sind nicht Bestandteil der Standardansicht. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung; die Quest-Tabs und ihre neun Quests sind eine eigenständige Implementierung dieses Repositories und keine Übernahme fremder Reward-Systeme.
 
 Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhandenen server-autoritären Remotes und DataManager-Logik dieses Repositories abgesichert.
 
@@ -27,9 +27,9 @@ Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhan
 
 ### Abgrenzung und Verwendung
 
-Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: kräftige Cartoon-Farben, dunkle Konturen, farbige Verläufe, große Icons, Tabs und Karten-Raster. Die Umsetzungen in `src/client/GameHudClient.lua`, `src/client/HudShellClient.lua`, `src/client/InventoryClient.lua`, `src/client/PetIndexClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette und eigene Roblox-UI-Instanzen. Echte Image-IDs werden ausschließlich aus dem separaten, owner-bereitgestellten Berry Basic UI Pack unterhalb verwendet; aus diesem Simulator-GUI-Pack werden weiterhin keine Icons oder Runtime-IDs übernommen.
+Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: kräftige Cartoon-Farben, dunkle Konturen, farbige Verläufe, große Icons, Tabs und Karten-Raster. Die Umsetzungen in `src/client/GameHudClient.lua`, `src/client/HudShellClient.lua`, `src/client/InventoryClient.lua`, `src/client/PetIndexClient.lua`, `src/client/QuestClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette und eigene Roblox-UI-Instanzen. Echte Image-IDs werden ausschließlich aus dem separaten, owner-bereitgestellten Berry Basic UI Pack unterhalb verwendet; aus diesem Simulator-GUI-Pack werden weiterhin keine Icons oder Runtime-IDs übernommen.
 
-Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Collection, Quests, Tooltips, Turret-HUD und F3-Debug verwenden denselben eigenständigen Stil; keine Pack-Dateien oder Runtime-Asset-IDs werden dafür geladen.
+Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Index, Quests, Tooltips, Turret-HUD und F3-Debug verwenden denselben eigenständigen Stil; keine Pack-Dateien oder Runtime-Asset-IDs werden dafür geladen.
 
 **Credit:** Simulator GUI Pack by **Vexyron_PluginDev** als Stilreferenz; die Implementierung in diesem Repository ist eigenständig.
 
@@ -46,8 +46,8 @@ Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso 
 
 Die acht verwendeten Image-IDs wurden direkt aus `Basic_UI_Pack/Templates/ImageLabels` und zusätzlich aus `AssetIds` gelesen, nicht aus der Store-Seiten-ID abgeleitet oder erfunden:
 
-- `Inventory` → Backpack, `Leaderboard` → Collection, `Quests` → Quests, `Shop` → Shop.
-- `Settings` → Options, `Coins` → Coins, `Gems` → deaktivierter Quest-Währungsplatzhalter, `Close` → zentrale Schließen-Buttons.
+- `Inventory` → Bag, `Leaderboard` → Index, `Quests` → Quests, `Shop` → Shop.
+- `Settings` → Options, `Coins` → Coins, `Gems` → echte Gems-Anzeige, `Close` → zentrale Schließen-Buttons.
 
 `src/shared/UIAssetConfig.lua` enthält ausschließlich diese acht individuellen Image-IDs. `UIAssetClient` erzeugt eigene, nicht interaktive `ImageLabel`; die Pack-DemoGallery, ImageButtons, StringValues und Skripte werden nicht in die Laufzeit geladen. Die vorherigen Textbuchstaben bleiben nur als Fallback bei fehlender Config erhalten. Die vollständige Zuordnung steht in `docs/ui_shell_v1.md`.
 

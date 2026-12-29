@@ -93,3 +93,9 @@ Die Handler verwenden dieselben Nähe-Funktionen wie die Hotkeys und keine neuen
 
 - Jeder Turret besitzt einen lokalen Frame zum Ei und zehn Podeste auf einer Ellipse mit **30 × 10 Studs Radius**, fünf links und fünf rechts. Die HatchConsole ist **3×** skaliert und steht **16 Studs** auf derselben Achse vor dem Turret. Turret und Marketplace bleiben 2×; die Turret-Reihen verwenden Spaltenabstände **120/120/180/120**.
 - Aktueller Stand: **176 Standalone-Tests**, **96 kompilierte Luau-Dateien**, **335 Requires ohne fehlende Referenz** und Rojo-Build mit **2.283.006 Bytes**. Die 96 Einzel-Footprints ergeben **1,832533 Studs** minimalen Eigenabstand, **8,417349 Studs** zwischen Spielern, **5,266229 Studs** Service-/Spielerabstand, **2,60875 Studs** Naturabstand und **167,768994 Studs** maximalen Radius. Visuelle Geräte- und echte Mehrspieler-Abnahme bleiben offen.
+
+## Owner-Follow-up – Quests und kompakte Navigation
+
+- Die sichtbaren Buttons heißen **BAG / INDEX / QUESTS / SHOP** und die Navigation ist von 196 auf **156 Pixel** reduziert. Inventar und Pet-Index verwenden dieselben kurzen Titel. Die Anzeige unter Coins heißt **GEMS** und zeigt den echten Serverwert.
+- `QuestClient` bietet aktive Daily-/Weekly-/Normal-Tabs mit Fortschrittsbalken und Claims über `MenuInputClient`. Neun serverseitige Quests belohnen vorhandene Coins, Shards und Gems; Daily resetet täglich um 00:00 UTC, Weekly montags, Normal bleibt persistent.
+- Aktueller Stand: **187 Standalone-Tests**, **101 kompilierte Luau-Dateien**, **361 Requires ohne fehlende Referenz** und Rojo-Build mit **2.317.753 Bytes**. DataStore v3, fünf autoritative Fortschritts-Hooks und atomare Claims sind durch Unit- und statische Prüfungen abgedeckt. Visuelle Geräte-, echte DataStore- und Mehrspieler-Abnahme bleiben offen. Details stehen in `docs/quests_v1.md`.

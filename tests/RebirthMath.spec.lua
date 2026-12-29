@@ -44,6 +44,9 @@ local function makeData()
 			progress = { StarterPup = true },
 			claimed = { Discover1 = true },
 		},
+		quests = {
+			Normal = { progress = { hatch = 25 }, claimed = { NormalHatch25 = true } },
+		},
 	}
 end
 
@@ -129,6 +132,8 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.petIndex.discovered.StarterPup.hatchCount, 2)
 		assertEqual(data.petIndex.progress.StarterPup, nil)
 		assertEqual(data.petIndex.claimed.Discover1, nil)
+		assertEqual(data.quests.Normal.progress.hatch, 25)
+		assertEqual(data.quests.Normal.claimed.NormalHatch25, true)
 		assertNear(result.damageMultiplier, 1.10)
 		assertNear(result.coinMultiplier, 1.05)
 	end

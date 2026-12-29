@@ -5,9 +5,22 @@ local InterfaceShellMath = {
 		{ Id = "Items", Label = "ITEMS · BALD", Enabled = false },
 	},
 	QuestTabs = {
-		{ Id = "Daily", Label = "DAILY · BALD", Enabled = false },
-		{ Id = "Weekly", Label = "WEEKLY · BALD", Enabled = false },
-		{ Id = "Normal", Label = "NORMAL · BALD", Enabled = false },
+		{ Id = "Daily", Label = "DAILY", Enabled = true },
+		{ Id = "Weekly", Label = "WEEKLY", Enabled = true },
+		{ Id = "Normal", Label = "NORMAL", Enabled = true },
+	},
+	Navigation = {
+		Width = 156,
+		ButtonHeight = 48,
+		Padding = 8,
+		IconSize = 34,
+		LabelTextSize = 13,
+		Labels = {
+			Backpack = "BAG",
+			Collection = "INDEX",
+			Quests = "QUESTS",
+			Shop = "SHOP",
+		},
 	},
 }
 

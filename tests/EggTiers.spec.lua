@@ -37,7 +37,7 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		assertEqual(countKeys(EggTiers.Eggs), 8)
 		assertEqual(countKeys(EggTiers.Tiers), 8)
 		assertEqual(GameConfig.Coop.MaxTier, 8)
-		assertEqual(GameConfig.Version, 2)
+		assertEqual(GameConfig.Version, 3)
 		assertEqual(GameConfig.StarterEggId, "BasicEgg")
 		assertEqual(GameConfig.FreeFallbackEggId, "BasicEgg")
 		local firstLayerScale = GameConfig.Boss.BaseLayerScale * GameConfig.Boss.VisualMultiplier

@@ -13,6 +13,8 @@ local TraitConfig = require(Shared.TraitConfig)
 local TraitMath = require(Shared.TraitMath)
 local RebirthConfig = require(Shared.RebirthConfig)
 local RebirthMath = require(Shared.RebirthMath)
+local QuestConfig = require(Shared.QuestConfig)
+local QuestMath = require(Shared.QuestMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -274,6 +276,7 @@ local function getStateForPlayer(player)
 		weakspotPosition = target and target.weakspotPosition or nil,
 		coins = data.coins,
 		shards = data.shards,
+		gems = data.gems,
 		pity = data.pity,
 		totalHatches = data.totalHatches,
 		rebirths = data.rebirths,
@@ -470,6 +473,7 @@ local function handleLayerBreak(player)
 		)
 		data.coins += coinsAwarded
 		data.shards += tierConfig.LayerShardReward
+		QuestMath.addProgress(data, "layer", 1, QuestConfig, os.time())
 	end)
 	local layerModel = boss.layerModels[brokenLayer]
 	if layerModel then

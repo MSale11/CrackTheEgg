@@ -1,4 +1,4 @@
-# Remotes und DataStore-Schema v2
+# Remotes und DataStore-Schema v3
 
 Alle Remotes liegen unter `ReplicatedStorage.ColossusRemotes`. Namen und Payload-Schlüssel werden zentral in `src/shared/Remotes.lua` definiert. Unbekannte oder falsch typisierte Payloads werden serverseitig verworfen.
 
@@ -140,7 +140,7 @@ Das Ergebnis erbt den gemeinsamen `trait` und erhält das höchste `tier` sowie 
 { ok = boolean, inventory = InventorySnapshot?, reason = string? }
 ```
 
-Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich abgeleiteter Kampfwerte und des read-only `eggs`-Arrays für den Backpack-Tab. Die Ei-Zeilen werden serverseitig aus `DataManager` und `EggTiers` in Tier-Reihenfolge abgeleitet; der Request verändert keine Bestände oder Auswahl und das DataStore-Schema bleibt unverändert.
+Liefert ausschließlich das Inventar des anfragenden Spielers einschließlich abgeleiteter Kampfwerte und des read-only `eggs`-Arrays für den Bag-Tab. Die Ei-Zeilen werden serverseitig aus `DataManager` und `EggTiers` in Tier-Reihenfolge abgeleitet; der Request verändert keine Bestände, Auswahl oder Questdaten.
 
 ### `RequestState` — RemoteFunction
 
@@ -257,6 +257,75 @@ Liefert ausschließlich den eigenen Index. `collectionCount` beschreibt die pers
 ```
 
 Der Server prüft Payload, Nähe zum `PetIndexPrompt` und eine In-Flight-Sperre. `PetIndexMath.claimReward` validiert Meilenstein, Unique-Fortschritt und bisherigen Claim erneut innerhalb von `DataManager.updatePlayer`; Claim-Markierung und alle Belohnungen werden atomar geschrieben. Erfolg löst über `TeamService.notifyCurrencyChanged` zusätzlich `StateChanged` und `InventoryChanged` sowie `PetIndexChanged`, eine Notice und den Save-Prozess aus. Gründe sind `InvalidPayload`, `InvalidData`, `InvalidReward`, `Unavailable`, `UnknownMilestone`, `AlreadyClaimed`, `MilestoneLocked`, `TooFar` und `ClaimInFlight`.
+
+### `RequestQuests` — RemoteFunction
+
+```lua
+-- Request: {}
+-- Response
+{
+    ok = true,
+    serverTime = number,
+    dailyResetAt = number,
+    weeklyResetAt = number,
+    periods = { Daily = string, Weekly = string },
+    currencies = { coins = number, shards = number, gems = number },
+    groupOrder = { "Daily", "Weekly", "Normal" },
+    groups = {
+        [groupId] = {
+            id = string,
+            label = string,
+            resetLabel = string,
+            quests = {
+                {
+                    id = string,
+                    name = string,
+                    description = string,
+                    metric = string,
+                    target = number,
+                    progress = number,
+                    rawProgress = number,
+                    completed = boolean,
+                    claimed = boolean,
+                    claimable = boolean,
+                    rewards = { [currency] = number },
+                    rewardText = string,
+                },
+            },
+        },
+    },
+}
+```
+
+Liefert ausschließlich den eigenen Queststand. Daily verwendet das UTC-Datum, Weekly den UTC-Montag der aktuellen Woche. `progress` ist für die Anzeige auf das Ziel begrenzt, `rawProgress` enthält den tatsächlichen Zähler. Der Request akzeptiert keine Client-Fortschritte.
+
+### `ClaimQuestReward` — RemoteFunction
+
+```lua
+-- Request
+{ questId = string }
+-- Erfolg
+{
+    ok = true,
+    questId = string,
+    group = string,
+    name = string,
+    rewards = { [currency] = number },
+    rewardText = string,
+    currencies = { coins = number, shards = number, gems = number },
+    snapshot = QuestSnapshot,
+}
+-- Ablehnung
+{ ok = false, reason = string, progress = number?, target = number? }
+```
+
+`QuestService` prüft Payload und In-Flight-Sperre. `QuestMath.claim` validiert Quest, aktuelle Periode, Fortschritt und bisherigen Claim erneut innerhalb von `DataManager.updatePlayer`; Claim-Markierung und Coins-/Shards-/Gems-Gutschrift werden atomar geschrieben. Erfolg sendet `QuestChanged`, aktualisiert über `TeamService.notifyCurrencyChanged` State und Inventory, zeigt eine Notice und startet den Save-Prozess. Gründe sind `InvalidPayload`, `InvalidData`, `Unavailable`, `UnknownQuest`, `AlreadyClaimed`, `Incomplete`, `InvalidRewards` und `ClaimInFlight`.
+
+### `QuestChanged` — RemoteEvent
+
+-- Payload: QuestSnapshot wie bei `RequestQuests`
+
+Wird nach einem erfolgreichen Claim an den jeweiligen Spieler gesendet. Der Client aktualisiert offene Quests außerdem über die vorhandenen Hatch-, Layer-, Inventory-, State- und PetIndex-Events; diese Events enthalten keine Client-Autorität für Questfortschritt.
 
 ### `RequestLeaderboards` — RemoteFunction
 
@@ -421,7 +490,7 @@ Jeder eigene `Slot_01` bis `Slot_10` besitzt einen `PetSlotPrompt` an seiner sic
 }
 ```
 
-Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung, erfolgreicher Fusion, Rebirth und Monetarisierungs-Refresh gesendet. `damage` ist der Schaden pro Projektil vor Rebirth-, DoubleDamage-, Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock. `availableSlots` enthält die tatsächliche normale plus verifizierte Pass-Verfügbarkeit, während `unlockedSlots` ausschließlich den gratis Fortschritt bezeichnet. `eggs` enthält alle acht aktiven Egg-Tiers mit nichtnegativem ganzzahligem `count` und kennzeichnet über `submitted` den aktuell eingereichten Egg. Das Feld dient ausschließlich der Backpack-Anzeige; es gibt weiterhin keine Quest-Währung oder Items in diesem Snapshot.
+Wird nur an den jeweiligen Eigentümer nach Hatch, Equip, Unequip, Slot-Freischaltung, erfolgreicher Fusion, Rebirth und Monetarisierungs-Refresh gesendet. `damage` ist der Schaden pro Projektil vor Rebirth-, DoubleDamage-, Element-, Armor-Crack-, Team-Mark-, Splitter-/Volt- und Shatter-Multiplikatoren; `dps` und `attackInterval` enthalten Overclock. `availableSlots` enthält die tatsächliche normale plus verifizierte Pass-Verfügbarkeit, während `unlockedSlots` ausschließlich den gratis Fortschritt bezeichnet. `eggs` enthält alle acht aktiven Egg-Tiers mit nichtnegativem ganzzahligem `count` und kennzeichnet über `submitted` den aktuell eingereichten Egg. Das Feld dient der Bag-Anzeige. `coins`, `shards` und `gems` sind ebenfalls enthalten und werden unter anderem für Quest-Belohnungen verwendet; Items fehlen weiterhin in diesem Snapshot.
 
 ### `LayerBroken` — RemoteEvent
 
@@ -536,13 +605,13 @@ Details zu Effekten, Cache-/Cooldown-Werten, Kontextangeboten und offenen Trial-
 
 `ReceiptHandler` nutzt ausschließlich `MarketplaceService.ProcessReceipt`. `receiptId` wird zusammen mit der Mutation in `processedReceipts` persisted. Bei unbekannter `productId`, fehlendem Spieler oder bereits verarbeitetem Receipt wird keine doppelte Belohnung vergeben. Die Product-ID wird ausschließlich über `MonetizationConfig.getProductByStoreId` aufgelöst; IDs 0 sind nicht auflösbar. Vor der Mutation werden Receipt, Spieler, Product und bei Instant Core-Crack der aktive Tier-Warning-Kontext geprüft. Save-Fehler rollen Receipt-Markierung und erfasste Produktfelder zurück und liefern `NotProcessedYet`/`SaveFailed`; bereits persistierte Receipts liefern `PurchaseGranted`/`AlreadyProcessed` ohne erneuten Grant. Receipt-IDs werden nicht protokolliert.
 
-## DataStore v2
+## DataStore v3
 
 Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConfig.DataStore`.
 
 ```lua
 {
-    version = 2,
+    version = 3,
     coins = number,
     shards = number,
     gems = number,
@@ -591,6 +660,23 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
         progress = { [petId] = true },
         claimed = { [milestoneId] = true },
     },
+    quests = {
+        version = 1,
+        Daily = {
+            period = string,
+            progress = { [metric] = number },
+            claimed = { [questId] = true },
+        },
+        Weekly = {
+            period = string,
+            progress = { [metric] = number },
+            claimed = { [questId] = true },
+        },
+        Normal = {
+            progress = { [metric] = number },
+            claimed = { [questId] = true },
+        },
+    },
     pendingRewards = { HatchResult },
     session = {
         id = string,
@@ -599,13 +685,13 @@ Key: `Player_<userId>`; DataStore-Name und Retry-/Lock-Werte stehen in `GameConf
 }
 ```
 
-Das Inventar, das optionale `petIndex` und die Monetarisierungsfelder benötigen über das bereits erhöhte Schema v2 hinaus keine weitere Schema-Erhöhung: Nicht ausgerüstete Pets sind Einträge in `pets` ohne Zuordnungen in `slots.equipped`; fehlende Index- und Monetarisierungsfelder werden beim Laden ergänzt. Das optionale `trait` wird als String persisted; bei keinem Trait fehlt das Feld, weshalb bestehende v1-Daten kompatibel bleiben. DPS, Projektilschaden, Angriffsintervall, Pass-Effekte und die Rebirth-Multiplikatoren werden aus den Shared-Config-/Math-Modulen abgeleitet und nicht als Client-Autorität persistent gespeichert. `monetization.passes` wird nur zusammen mit der jeweils geprüften `passStoreIds`-ID verwendet. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Rebirth-, Hatch-Index-, Claim- und Receipt-Änderungen verwenden denselben Save-Prozess wie Hatch-Rewards. Ein Rebirth verändert nur die vorhandenen Felder gemäß `docs/rebirth_v1.md` und `docs/pet_index_v1.md`; `rebirths` bleibt die persistente Grundlage der permanenten Boni, `petIndex.discovered` bleibt erhalten und `progress`/`claimed` werden geleert. `starterPackClaimed`, `starterLuckUntil`, `monetization`, `tierShield`, `pityCharm`, `serverLuckUntil` und `processedReceipts` bleiben beim Rebirth erhalten. Eine Fusion entfernt genau die validierten Eingangs-UIDs aus `pets`, erfasst keinen Index-Eintrag und verändert Coins oder `slots.equipped` nicht. Beim Laden normalisiert `PetCombatMath.normalizeEquipment` Slot-Schlüssel gegen `availableSlots`, migriert fehlende Monetarisierungs-Subtabellen und `PetIndexMath.ensureData` unbekannte oder verwaiste Index-Einträge, ohne Inventar-Pets zu löschen.
+Das Inventar, `petIndex`, die Monetarisierungsfelder und `quests` verwenden das aktuelle Schema v3. Fehlende Felder werden beim Laden additiv ergänzt; der In-Memory-Fallback durchläuft mit `migrateData(nil)` dieselbe Migration. Beim ersten Anlegen der Normal-Questgruppe werden vorhandene `totalHatches`, `petIndex.discovered` und `rebirths` als Startfortschritt übernommen. Historische Layer- und Fusionswerte sind nicht rekonstruierbar und starten bei null. Daily und Weekly starten ohne rückwirkende Periode bei null und resetten ihre `progress`-/`claimed`-Tabellen beim UTC-Periodenwechsel. DPS, Projektilschaden, Angriffsintervall, Pass-Effekte, Rebirth-Multiplikatoren und Questfortschritte werden aus Shared-Config-/Math-Modulen und autoritativen Mutationen abgeleitet, niemals vom Client persistent vorgegeben. Equip-, Unequip-, AutoEquipBest-, Unlock-, Fusions-, Rebirth-, Hatch-Index-, Quest-/Index-Claim- und Receipt-Änderungen verwenden denselben Save-Prozess. Ein Rebirth verändert nur die freigegebenen Felder; `quests` bleibt einschließlich normaler Claims und noch gültiger Daily-/Weekly-Perioden erhalten. `starterPackClaimed`, `starterLuckUntil`, `monetization`, `tierShield`, `pityCharm`, `serverLuckUntil` und `processedReceipts` bleiben ebenfalls erhalten. Beim Laden normalisieren `PetCombatMath.normalizeEquipment`, `PetIndexMath.ensureData` und `QuestMath.ensureData` ihre jeweiligen Subtabellen, ohne Inventar-Pets zu löschen.
 
 Beim Laden migriert `EggTiers.migrateSaveData` idempotent `CommonEgg → BasicEgg`, `RareEgg → WaterEgg`, `EpicEgg → IceEgg`, `LegendaryEgg → FireEgg` und `MythicEgg → MagmaEgg`. Alte und neue Bestände werden addiert, `submittedEggId` folgt demselben Mapping und unbekannte Werte fallen auf `BasicEgg` zurück. Die stabilen IDs zeigen jetzt Commun/Rare/Glace/Epique/Lave/Legendaire/Mythique/Galaxie an; deshalb ist keine weitere Schema-Erhöhung nötig.
 
 Neue Hatches verwenden 42 Animal-`petId`-Werte aus disjunkten, größenbasierten Egg-Pools. Die elf alten Pup-IDs bleiben als `Legacy = true` in `EggTiers.Pets` gültig, damit vorhandene Inventare und Equipments lesbar bleiben, droppen aber nicht mehr. `rarity`, `tier` und `variant` bleiben die einzigen persistenten Pet-Klassifikationen. Die Optikvariante Base/Gold/Diamond/Rainbow wird aus `rarity` abgeleitet und nicht zusätzlich gespeichert. Details stehen in `docs/egg_tiers_v1.md` und `docs/animal_catalog_v1.md`.
 
-`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v2. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
+`session` ist ein Lock-/Heartbeat-Feld und kein Client-Snapshot. Beim Laden migriert `DataManager` fehlende Felder auf v3. Ein fremder, noch gültiger Session-Lock wird nicht überschrieben. Nach Timeout darf die neue Session übernehmen; beim Speichern wird die eigene Session-ID erneut geprüft.
 
 ## Fail-Safe und Rejoin
 

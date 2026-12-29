@@ -17,14 +17,27 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		assertEqual(InterfaceShellMath.isBackpackTabEnabled("Unknown"), false)
 	end
 
-	function tests.questTabsAreVisibleButDisabled()
+	function tests.questTabsAreEnabledWithoutPlaceholderLabels()
 		assertEqual(#InterfaceShellMath.QuestTabs, 3)
 		assertEqual(InterfaceShellMath.QuestTabs[1].Id, "Daily")
 		assertEqual(InterfaceShellMath.QuestTabs[2].Id, "Weekly")
 		assertEqual(InterfaceShellMath.QuestTabs[3].Id, "Normal")
 		for _, tab in ipairs(InterfaceShellMath.QuestTabs) do
-			assertEqual(tab.Enabled, false)
+			assertEqual(tab.Enabled, true)
+			assertEqual(string.find(tab.Label, "BALD", 1, true), nil)
 		end
+	end
+
+	function tests.navigationUsesShortLabelsAndReducedWidth()
+		local navigation = InterfaceShellMath.Navigation
+		assertEqual(navigation.Labels.Backpack, "BAG")
+		assertEqual(navigation.Labels.Collection, "INDEX")
+		assertEqual(navigation.Labels.Quests, "QUESTS")
+		assertEqual(navigation.Labels.Shop, "SHOP")
+		assertEqual(navigation.Width, 156)
+		assert(navigation.Width < 196)
+		assertEqual(navigation.ButtonHeight, 48)
+		assertEqual(navigation.Padding, 8)
 	end
 
 	function tests.toolHotbarRemainsRemovedFromShellConfig()

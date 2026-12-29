@@ -29,9 +29,9 @@ Alle exportierten Eier haben nahezu dieselbe native Größe von rund **2,56 × 3
 
 `BasicEgg` bleibt der technische Starter- und Free-Fallback und zeigt jetzt **Commun** an. Der effektive Co-op-Tier bestimmt Lootpool, `boss.eggId`, Boss-Optik und HUD-Namen.
 
-## DataStore v2 und Migration
+## Egg-Migration im DataStore v3
 
-`GameConfig.Version` bleibt **2**, weil sich die persistenten Egg-IDs nicht geändert haben. `DataManager` ruft weiterhin `EggTiers.migrateSaveData` beim Laden auf:
+Die persistenten Egg-IDs bleiben unverändert. `GameConfig.Version` ist durch das spätere Questsystem jetzt **3**; `DataManager` ruft weiterhin `EggTiers.migrateSaveData` und anschließend die additive `QuestMath.ensureData`-Migration beim Laden auf:
 
 | Alter ID | Stabile aktuelle ID | Angezeigter Name |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Alle exportierten Eier haben nahezu dieselbe native Größe von rund **2,56 × 3
 - Alte und bereits neue Bestände werden addiert; negative oder ungültige Anzahlen werden auf 0 normalisiert.
 - `submittedEggId` folgt demselben Mapping; unbekannt oder fehlend fällt auf `BasicEgg` zurück.
 - Die Migration ist idempotent.
-- Pets, Slots, Coins, Cannon-Upgrades, Receipts und übrige Save-Felder werden nicht verändert.
+- Pets, Slots, Coins, Cannon-Upgrades, Receipts und übrige Save-Felder werden durch die Egg-Migration nicht verändert. Quests werden separat durch `QuestMath.ensureData` migriert.
 - Die 42 Animal-IDs benötigen kein neues Save-Feld. Die elf alten Pup-Pets bleiben als `Legacy = true` in `EggTiers.Pets` lesbar und spielbar, sind aber in keinem aktiven Drop-Pool mehr enthalten.
 - Die Optikvariante Base/Gold/Diamond/Rainbow wird aus der bereits persistierten Rarity abgeleitet und nicht zusätzlich gespeichert.
 

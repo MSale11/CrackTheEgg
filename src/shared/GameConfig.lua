@@ -1,5 +1,5 @@
 local GameConfig = {
-	Version = 2,
+	Version = 3,
 	MaxPlayers = 8,
 	World = {
 		MainPlatformRadius = 180,

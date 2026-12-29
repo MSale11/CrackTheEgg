@@ -353,6 +353,7 @@ local function applyState(state)
 	end
 	latestState = state
 	updateCash(state.coins)
+	HudShellClient.setGemBalance(state.gems)
 	updateBoss(state)
 	updateOffers(state)
 	applyActionVisibility()
@@ -455,7 +456,7 @@ local function createSettingsInterface()
 	end)
 	local info = makeLabel(settingsPanel, "CameraInfo", "KAMERA / MAUS\nDein Zustand vor dem Turret wird beim Absteigen wiederhergestellt.", UDim2.new(0, 20, 0, 224), UDim2.new(1, -40, 0, 48), 12, Enum.Font.Gotham, C.Muted)
 	info.TextYAlignment = Enum.TextYAlignment.Top
-	local help = makeLabel(settingsPanel, "Help", "STEUERUNG\nI Backpack · 2 Shop · 3 Fusion · 4 Rebirth · 5 Index\n1 ist frei · E interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug\nQuest-Währung ist ein deaktivierter Platzhalter.", UDim2.new(0, 20, 0, 278), UDim2.new(1, -40, 0, 68), 11, Enum.Font.Gotham, C.Text)
+	local help = makeLabel(settingsPanel, "Help", "STEUERUNG\nI Bag · 2 Shop · 3 Fusion · 4 Rebirth · 5 Index\n1 ist frei · E interagieren · LMB/F/R2 feuern · Esc/B schließen · F3 Debug\nQuests: Daily/Weekly/Normal · Belohnungen in Coins/Shards/Gems.", UDim2.new(0, 20, 0, 278), UDim2.new(1, -40, 0, 68), 11, Enum.Font.Gotham, C.Text)
 	help.TextYAlignment = Enum.TextYAlignment.Top
 	local credit = makeLabel(settingsPanel, "Credit", "UIverse Main HUD Kit (Free) by BeePlayz000 · Simulator GUI Pack by Vexyron_PluginDev (nur Stilreferenz).\nEigene Luau-Umsetzung · keine Original-Skripte, Decals oder Asset-Dateien.", UDim2.new(0, 20, 0, 356), UDim2.new(1, -40, 0, 58), 11, Enum.Font.Gotham, C.Gold)
 	credit.TextYAlignment = Enum.TextYAlignment.Top
@@ -525,8 +526,13 @@ function GameHudClient.init()
 	end)
 	Remotes.waitFor("StateChanged").OnClientEvent:Connect(applyState)
 	Remotes.waitFor("InventoryChanged").OnClientEvent:Connect(function(inventory)
-		if type(inventory) == "table" and inventory.coins ~= nil then
-			updateCash(inventory.coins)
+		if type(inventory) == "table" then
+			if inventory.coins ~= nil then
+				updateCash(inventory.coins)
+			end
+			if inventory.gems ~= nil then
+				HudShellClient.setGemBalance(inventory.gems)
+			end
 		end
 	end)
 	Remotes.waitFor("Notice").OnClientEvent:Connect(function(notice)

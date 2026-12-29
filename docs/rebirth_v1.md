@@ -1,6 +1,6 @@
 # Rebirth v1 — owner-freigegebener Slice-Stand
 
-Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist **v2**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere v1-Daten werden migriert.
+Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v3**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere v1-/v2-Daten werden migriert.
 
 ## Voraussetzung und Kosten
 
@@ -42,6 +42,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - `monetization.passes` und `monetization.passStoreIds` sowie `tierShield` und `pityCharm`.
 - `processedReceipts`.
 - Die persistente Pet-Index-Sammlung `petIndex.discovered` einschließlich `firstAcquiredAt` und `hatchCount`.
+- `quests` einschließlich normaler Fortschritte/Claims und noch gültiger Daily-/Weekly-Perioden; der erfolgreiche Rebirth wird anschließend als Questfortschritt gezählt.
 
 Details zur wiederholbaren Index-Progression stehen in `docs/pet_index_v1.md`.
 
@@ -85,6 +86,6 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebir
 
 ## Verifikation und offener Playtest
 
-`tests/RebirthMath.spec.lua` deckt Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen und ungültige Daten ab. Ein zusätzlicher Slot-Test sichert beide Freischaltwege für Slots 4–6. Statische Prüfungen kontrollieren Server-Verdrahtung, Bonus-Ausnahmen, Zyklus-Schutz, Station, UI und Layout.
+`tests/RebirthMath.spec.lua` deckt Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen und ungültige Daten ab. Ein zusätzlicher Slot-Test sichert beide Freischaltwege für Slots 4–6; der Reset-Test bestätigt außerdem erhaltene Questdaten. Statische Prüfungen kontrollieren Server-Verdrahtung, Bonus-Ausnahmen, Zyklus-Schutz, Station, UI und Layout.
 
 Offen bleiben der echte Roblox-Studio-Test für Prompt, Zwei-Klick-Bestätigung, Maus/Kamera/WASD, Gamepad/Touch, den kurzen Zwischenzyklus, Sichtbarkeit der Reset-Folgen und Persistenz nach Rejoin sowie ein echter DataStore-/Co-op-Test.

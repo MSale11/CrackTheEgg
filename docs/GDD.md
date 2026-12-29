@@ -198,5 +198,19 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 3. **Performance und Asset-Abnahme:** Instance Count, Speicher und FPS sind mit 1/2/4/8 Spielern zu messen. Echte Ei-/Animal-Darstellung, Rig-Animationen und der Audio-Mix bleiben separate Abnahme- beziehungsweise Owner-Entscheidungen und werden nicht stillschweigend als abgeschlossen angenommen.
 4. **Co-op-Abnahme:** Die lokalen Ringe sind rechnerisch für acht Spieler ohne Footprint-Überlappung ausgelegt. Offen bleiben echte 1/2/4/8-Spieler-Läufe sowie die visuelle Prüfung von Ringoptik, HatchConsole, Sitz, Absteigen, Kamera, Prompts, Sichtlinien, Schussbahnen und Performance.
 
+## 13. Sprint-Update – Quests und kompakte Navigation
+
+### 13.1 Owner-Follow-up
+
+1. **Sichtbare Namen und Breite:** Die linke Navigation heißt jetzt **BAG / INDEX / QUESTS / SHOP** und ist von 196 auf **156 Pixel** reduziert. Die Inventar- und Pet-Index-Titel heißen ebenfalls **BAG** und **INDEX**. Interne Remote- und Instanznamen bleiben kompatibel.
+2. **Echte Quests:** `QuestConfig` enthält je drei Daily-, Weekly- und Normal-Quests für Hatches, Layer, Discoveries, Fusionen und Rebirths. Belohnungen verwenden ausschließlich vorhandene Coins, Shards und Gems. Daily resetet täglich um 00:00 UTC, Weekly montags um 00:00 UTC; Normal bleibt persistent. Damit ersetzt dieses Update die zuvor deaktivierten Quest-Platzhalter aus Sprint 11.
+3. **Server-Autorität:** Hatch, Discovery, Layer, Fusion und Rebirth schreiben über `QuestMath.addProgress` in denselben `DataManager.updatePlayer`-Mutationen wie die Spielaktion. `RequestQuests` liefert Snapshots; `ClaimQuestReward` prüft Periode, Ziel und Claim erneut innerhalb der Mutation. `QuestChanged`, Währungs-Refresh, Notice und Save folgen erst nach erfolgreicher Gutschrift.
+4. **DataStore v3:** `quests` wird additiv migriert. Normal übernimmt vorhandene Hatches, Discoveries und Rebirths; nicht rekonstruierbare Layer-/Fusionswerte starten bei null. Daily/Weekly starten ohne rückwirkende Periode bei null. Auch der In-Memory-Fallback wird migriert, und Rebirth erhält Questdaten.
+5. **Quest-UI und Gems:** `QuestClient` zeigt aktive Tabs, Beschreibungen, Fortschrittsbalken, Belohnungstexte und Claim-Zustände über `MenuInputClient`. Die Anzeige unter Coins heißt **GEMS** und zeigt den echten Serverwert statt eines Platzhalters.
+
+### 13.2 Verifikation und offene Abnahme
+
+Aktuell bestehen **187 Standalone-Tests**, **101 kompilierte Luau-Dateien**, Analyzer Exit `0`, **361 Requires ohne fehlende Referenz**, die statische Quest- und bestehende Layout-/Nature-/UI-Validierung sowie ein Rojo-Build mit **2.317.753 Bytes**. Offen bleiben die visuelle Studio-/Geräteabnahme, echte DataStore-Tests für v2 → v3 und UTC-Reset, Rejoin, Doppelclaims/Remote-Spam sowie echte 1/2/4/8-Spieler-Läufe für Co-op-Fortschritte, Performance und Speicher. Details stehen in `docs/quests_v1.md` und `tasks/quests.md`.
+
 COLOSSUS HATCH – Master GDD v1.0
 Page 1 of 1
