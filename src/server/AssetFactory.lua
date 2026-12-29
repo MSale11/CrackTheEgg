@@ -6,6 +6,7 @@ local EggTiers = require(Shared.EggTiers)
 local AnimalVariants = require(Shared.AnimalVariants)
 local FormationMath = require(Shared.FormationMath)
 local BossMath = require(Shared.BossMath)
+local GameConfig = require(Shared.GameConfig)
 
 local AssetFactory = {}
 local meshPartCache = {}
@@ -613,11 +614,16 @@ local function createWeakspot(model, shell, index, direction)
   visual.CanQuery = true
   visual:SetAttribute("BaseCanQuery", true)
   visual:SetAttribute("WeakspotIndex", index)
-  createWeakspotGui(visual)
+  visual:SetAttribute("WeakspotDirectionIndex", index)
+  visual:SetAttribute("WeakspotActive", true)
+  local gui = createWeakspotGui(visual)
+  gui.Enabled = true
   weldToShell(shell, visual)
   local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
   local weakspotAnchor = anchor(model, anchorName, surfacePosition)
   weakspotAnchor:SetAttribute("WeakspotIndex", index)
+  weakspotAnchor:SetAttribute("WeakspotDirectionIndex", index)
+  weakspotAnchor:SetAttribute("WeakspotActive", true)
   weldToShell(shell, weakspotAnchor)
   return weakspotAnchor
 end
@@ -636,13 +642,65 @@ local function createArmorPlate(model, shell, index, direction)
     0,
     false
   )
+  local active = index <= GameConfig.Boss.ArmorBaseCount
   plate.CanTouch = false
-  plate.CanQuery = true
+  plate.CanQuery = active
+  plate.Transparency = if active then 0 else 1
   plate:SetAttribute("BaseCanQuery", true)
   plate:SetAttribute("ArmorPlate", true)
-  createArmorGui(plate)
+  plate:SetAttribute("ArmorIndex", index)
+  plate:SetAttribute("ArmorActive", active)
+  local gui = createArmorGui(plate)
+  gui.Enabled = active
   weldToShell(shell, plate)
   return plate
+end
+
+function AssetFactory.relocateWeakspot(layerModel, index, directionIndex)
+  local shell = layerModel and layerModel.PrimaryPart
+  local direction = GameConfig.Boss.WeakspotDirections[directionIndex]
+  if not shell or not direction then
+    return false
+  end
+  local visual = layerModel:FindFirstChild("WeakspotVisual_" .. tostring(index), true)
+  local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
+  local weakspotAnchor = layerModel:FindFirstChild(anchorName, true)
+  if not visual or not weakspotAnchor then
+    return false
+  end
+  local scale = layerModel:GetScale()
+  if scale <= 0 then
+    return false
+  end
+  local surface = assert(BossMath.getEllipsoidSurface(direction, shell.Size / scale), "Invalid egg surface direction")
+  local nativePosition = Vector3.new(surface.Position.X, surface.Position.Y, surface.Position.Z)
+  local nativeNormal = Vector3.new(surface.Normal.X, surface.Normal.Y, surface.Normal.Z)
+  local thickness = 0.004
+  local surfaceLift = 0.02
+  local nativeAnchor = nativePosition + nativeNormal * surfaceLift
+  local nativeCenter = nativeAnchor - nativeNormal * (thickness * 0.25)
+  local worldAnchor = shell.CFrame * (nativeAnchor * scale)
+  local worldCenter = shell.CFrame * (nativeCenter * scale)
+  local worldNormal = shell.CFrame:VectorToWorldSpace(nativeNormal).Unit
+  visual.CFrame = CFrame.lookAt(worldCenter, worldCenter + worldNormal)
+  weakspotAnchor.CFrame = CFrame.new(worldAnchor)
+  for _, instance in ipairs({ visual, weakspotAnchor }) do
+    for _, child in ipairs(instance:GetChildren()) do
+      if child:IsA("WeldConstraint") then
+        child:Destroy()
+      end
+    end
+    weldToShell(shell, instance)
+    instance:SetAttribute("WeakspotDirectionIndex", directionIndex)
+    instance:SetAttribute("WeakspotActive", true)
+  end
+  visual.CanTouch = false
+  visual.CanQuery = true
+  local gui = visual:FindFirstChild("WeakspotGui")
+  if gui then
+    gui.Enabled = true
+  end
+  return true
 end
 
 local function createSpeedRing(model)
@@ -765,13 +823,16 @@ function AssetFactory.createEggShell(layer, scale, egg)
       )
     end
   end
-  createWeakspot(model, shell, 1, Vector3.new(0, 0.25, 1))
-  createWeakspot(model, shell, 2, Vector3.new(-0.85, -0.35, -0.55))
-  createWeakspot(model, shell, 3, Vector3.new(0.85, 0.35, -0.55))
-  createArmorPlate(model, shell, 1, Vector3.new(-1, 0.55, 0.15))
-  createArmorPlate(model, shell, 2, Vector3.new(0.35, -1, -0.25))
+  for index = 1, GameConfig.Boss.WeakspotCount do
+    createWeakspot(model, shell, index, GameConfig.Boss.WeakspotDirections[index])
+  end
+  for index = 1, GameConfig.Boss.ArmorMaxCount do
+    createArmorPlate(model, shell, index, GameConfig.Boss.ArmorDirections[index])
+  end
   createSpeedRing(model)
   model:SetAttribute("WeakspotNativeRadius", 0.275)
+  model:SetAttribute("WeakspotCount", GameConfig.Boss.WeakspotCount)
+  model:SetAttribute("ArmorMaxCount", GameConfig.Boss.ArmorMaxCount)
   if egg then
     model:SetAttribute("EggId", egg.Id)
     model:SetAttribute("EggTier", egg.Tier)

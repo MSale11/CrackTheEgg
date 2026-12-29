@@ -41,7 +41,8 @@ REQUIRED = {
         "RunService.Heartbeat:Connect(rotateBoss)",
     ],
     "src/server/CannonService.lua": [
-        "local isWeakspot = not automatic and not armorHit and weakspotDistance <= weakspotRadius",
+        "local isWeakspot = weakspotIndex ~= nil",
+        "HatchPoolService.getWeakspotHit",
         "payload.aimPosition, automatic",
     ],
     "src/server/PetCombatService.lua": [

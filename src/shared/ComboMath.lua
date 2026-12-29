@@ -82,6 +82,12 @@ function ComboMath.getDamageMultiplier(combo, config)
   return math.clamp(1 + ComboMath.normalizeCombo(combo) * step, 1, maxMultiplier(config))
 end
 
+function ComboMath.getArmorPlateCount(combo, config)
+  local base = math.max(0, math.floor(finiteNumber(config.ArmorBaseCount) or 3))
+  local maximum = math.max(base, math.floor(finiteNumber(config.ArmorMaxCount) or 8))
+  return math.clamp(base + ComboMath.normalizeCombo(combo), base, maximum)
+end
+
 function ComboMath.smoothMultiplier(current, target, deltaTime, config)
   local safeCurrent = finiteNumber(current) or 1
   local safeTarget = finiteNumber(target) or 1

@@ -114,6 +114,15 @@ function ComboMathSpec.run(ComboMath, GameConfig)
 		assertNear(ComboMath.getPlaybackSpeed(0, config), 1)
 	end
 
+	function tests.armorPlateCountScalesFromThreeToEightWithLobbyCombo()
+		assertEqual(ComboMath.getArmorPlateCount(0, GameConfig.Boss), 3)
+		assertEqual(ComboMath.getArmorPlateCount(1, GameConfig.Boss), 4)
+		assertEqual(ComboMath.getArmorPlateCount(4, GameConfig.Boss), 7)
+		assertEqual(ComboMath.getArmorPlateCount(5, GameConfig.Boss), 8)
+		assertEqual(ComboMath.getArmorPlateCount(99, GameConfig.Boss), 8)
+		assertEqual(ComboMath.getArmorPlateCount(-2, GameConfig.Boss), 3)
+	end
+
 	function tests.comboTextMatchesHudContract()
 		assertEqual(
 			ComboMath.formatComboText(14, 2.75, 2.12),

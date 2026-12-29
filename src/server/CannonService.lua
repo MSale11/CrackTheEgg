@@ -141,14 +141,10 @@ local function fire(player, payload, automatic)
     reject("InvalidAim", "Invalid target position")
     return
   end
-  local weakspotDistance = (payload.aimPosition - target.weakspotPosition).Magnitude
-  if target.weakspotPositions then
-    weakspotDistance = math.huge
-    for _, position in ipairs(target.weakspotPositions) do
-      weakspotDistance = math.min(weakspotDistance, (payload.aimPosition - position).Magnitude)
-    end
-  end
   local armorHit = BossMath.getArmorHit(payload.aimPosition, target.armorPlates, GameConfig.Boss.ArmorAimTolerance)
+  local weakspotIndex = if not automatic and not armorHit
+    then HatchPoolService.getWeakspotHit(payload.aimPosition, target)
+    else nil
   if
     not armorHit
     and not BossMath.isAimOnLayer(
@@ -174,8 +170,7 @@ local function fire(player, payload, automatic)
   end
 
   shotHistory[player.UserId] = now
-  local weakspotRadius = target.weakspotRadius or GameConfig.Boss.WeakspotRadius
-  local isWeakspot = not automatic and not armorHit and weakspotDistance <= weakspotRadius
+  local isWeakspot = weakspotIndex ~= nil
   local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
   local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
   local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)

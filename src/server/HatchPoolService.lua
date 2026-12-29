@@ -11,6 +11,7 @@ local HatchRewardMath = require(Shared.HatchRewardMath)
 local HatchMath = require(Shared.HatchMath)
 local BossMath = require(Shared.BossMath)
 local ComboMath = require(Shared.ComboMath)
+local WeakspotMath = require(Shared.WeakspotMath)
 local BossEggConfig = require(Shared.BossEggConfig)
 local BossEggMath = require(Shared.BossEggMath)
 local PetCombatMath = require(Shared.PetCombatMath)
@@ -141,14 +142,30 @@ local function updateComboSpeedTrails()
   end
 end
 
+local function isTargetActive(instance)
+  if not instance then
+    return true
+  end
+  local weakspotActive = instance:GetAttribute("WeakspotActive")
+  if weakspotActive ~= nil then
+    return weakspotActive == true
+  end
+  local armorActive = instance:GetAttribute("ArmorActive")
+  if armorActive ~= nil then
+    return armorActive == true
+  end
+  return true
+end
+
 local function setLayerVisible(layerModel, visible)
   if not layerModel then
     return
   end
   for _, descendant in ipairs(layerModel:GetDescendants()) do
     if descendant:IsA("BasePart") then
-      descendant.Transparency = if visible then descendant:GetAttribute("BaseTransparency") or 0 else 1
-      if visible then
+      local shown = visible and isTargetActive(descendant)
+      descendant.Transparency = if shown then descendant:GetAttribute("BaseTransparency") or 0 else 1
+      if shown then
         local baseCanQuery = descendant:GetAttribute("BaseCanQuery")
         descendant.CanQuery = if baseCanQuery == nil then true else baseCanQuery
       else
@@ -156,7 +173,22 @@ local function setLayerVisible(layerModel, visible)
       end
     end
     if descendant:IsA("SurfaceGui") then
-      descendant.Enabled = visible
+      descendant.Enabled = visible and isTargetActive(descendant.Parent)
+    end
+  end
+end
+
+local function setArmorPlateCount(layerModel, count)
+  if not layerModel then
+    return
+  end
+  local base = GameConfig.Boss.ArmorBaseCount
+  local maximum = GameConfig.Boss.ArmorMaxCount
+  local normalized = math.clamp(math.floor(tonumber(count) or base), base, maximum)
+  for _, descendant in ipairs(layerModel:GetDescendants()) do
+    if descendant:IsA("BasePart") and descendant:GetAttribute("ArmorPlate") == true then
+      local index = descendant:GetAttribute("ArmorIndex") or 0
+      descendant:SetAttribute("ArmorActive", index <= normalized)
     end
   end
 end
@@ -165,7 +197,9 @@ local function updateWeakspotAnchor()
   if not boss then
     return
   end
+  local armorCount = boss.armorPlateCount or GameConfig.Boss.ArmorBaseCount
   for index, layerModel in pairs(boss.layerModels) do
+    setArmorPlateCount(layerModel, armorCount)
     setLayerVisible(layerModel, index == boss.currentLayer)
   end
   updateComboSpeedTrails()
@@ -190,6 +224,8 @@ local function createBossVisual()
   end
   boss.layerModels = {}
   boss.speedSegments = {}
+  boss.weakspotStates = {}
+  boss.armorPlateCount = GameConfig.Boss.ArmorBaseCount
   local center = bossPosition()
   for index in ipairs(boss.layers) do
     local baseScale = BossMath.getLayerScale(index, #boss.layers, GameConfig.Boss)
@@ -211,6 +247,8 @@ local function createBossVisual()
     end
     boss.speedSegments[index] = speedSegments
     boss.layerModels[index] = layerModel
+    boss.weakspotStates[index] =
+      WeakspotMath.createStates(GameConfig.Boss.WeakspotDirections, GameConfig.Boss.WeakspotCount)
   end
   local firstLayer = boss.layerModels[1]
   model:SetAttribute("AssetStatus", firstLayer and firstLayer:GetAttribute("AssetStatus") or "ProceduralPlaceholder")
@@ -273,21 +311,27 @@ local function getTargetInfo()
   local layerModel = boss.layerModels[boss.currentLayer]
   local layerPart = layerModel and layerModel.PrimaryPart
   local weakspotPositions = {}
+  local weakspotTargets = {}
   if layerModel then
-    for index = 1, 3 do
+    for index = 1, GameConfig.Boss.WeakspotCount do
       local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
       local weakspot = layerModel:FindFirstChild(anchorName, true)
-      if weakspot then
+      if weakspot and weakspot:GetAttribute("WeakspotActive") ~= false then
         table.insert(weakspotPositions, weakspot.Position)
+        table.insert(weakspotTargets, { Index = index, Position = weakspot.Position })
       end
     end
   end
-  if not model or not layerPart or #weakspotPositions == 0 then
+  if not model or not layerPart then
     return nil
   end
   local armorPlates = {}
   for _, descendant in ipairs(layerModel:GetDescendants()) do
-    if descendant:IsA("BasePart") and descendant:GetAttribute("ArmorPlate") == true then
+    if
+      descendant:IsA("BasePart")
+      and descendant:GetAttribute("ArmorPlate") == true
+      and descendant:GetAttribute("ArmorActive") ~= false
+    then
       table.insert(armorPlates, {
         Position = descendant.Position,
         Size = descendant.Size,
@@ -305,7 +349,8 @@ local function getTargetInfo()
     layerCFrame = layerPart.CFrame,
     element = layer.element or "Neutral",
     weakspotPosition = weakspotPositions[1],
-    weakspotPositions = if #weakspotPositions == 3 then weakspotPositions else nil,
+    weakspotPositions = weakspotPositions,
+    weakspotTargets = weakspotTargets,
     weakspotRadius = layerModel:GetAttribute("WeakspotRadius") or GameConfig.Boss.WeakspotRadius,
     armorPlates = armorPlates,
   }
@@ -313,6 +358,27 @@ end
 
 function HatchPoolService.getTargetInfo()
   return getTargetInfo()
+end
+
+function HatchPoolService.getWeakspotHit(hitPosition, target)
+  local currentTarget = target or getTargetInfo()
+  if not currentTarget or not BossMath.isFiniteVector(hitPosition) then
+    return nil, math.huge
+  end
+  local nearestIndex = nil
+  local nearestDistance = math.huge
+  for _, weakspot in ipairs(currentTarget.weakspotTargets or {}) do
+    local distance = (hitPosition - weakspot.Position).Magnitude
+    if distance < nearestDistance then
+      nearestDistance = distance
+      nearestIndex = weakspot.Index
+    end
+  end
+  local radius = currentTarget.weakspotRadius or GameConfig.Boss.WeakspotRadius
+  if nearestIndex ~= nil and nearestDistance <= radius then
+    return nearestIndex, nearestDistance
+  end
+  return nil, nearestDistance
 end
 
 function HatchPoolService.isCycleInProgress()
@@ -674,6 +740,94 @@ function HatchPoolService.recordArmorBlock(player, hitPosition)
   return true, 0
 end
 
+local function setWeakspotActive(layerIndex, index, active)
+  local layerModel = boss and boss.layerModels and boss.layerModels[layerIndex]
+  if not layerModel then
+    return
+  end
+  local visual = layerModel:FindFirstChild("WeakspotVisual_" .. tostring(index), true)
+  local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
+  local weakspotAnchor = layerModel:FindFirstChild(anchorName, true)
+  if visual then
+    visual:SetAttribute("WeakspotActive", active)
+  end
+  if weakspotAnchor then
+    weakspotAnchor:SetAttribute("WeakspotActive", active)
+  end
+  setLayerVisible(layerModel, boss.currentLayer == layerIndex)
+end
+
+local function respawnWeakspot(cycleId, layerIndex, index, attempt)
+  local attemptNumber = (tonumber(attempt) or 0) + 1
+  task.delay(GameConfig.Boss.WeakspotRespawnDelay, function()
+    if not boss or not boss.active or boss.cycleId ~= cycleId or boss.currentLayer ~= layerIndex then
+      return
+    end
+    local states = boss.weakspotStates and boss.weakspotStates[layerIndex]
+    local state = states and states[index]
+    local layerModel = boss.layerModels and boss.layerModels[layerIndex]
+    if not state or state.active ~= false or not layerModel or not layerModel.PrimaryPart then
+      return
+    end
+    local armorDirections = {}
+    local armorCount = boss.armorPlateCount or GameConfig.Boss.ArmorBaseCount
+    for armorIndex = 1, armorCount do
+      table.insert(armorDirections, GameConfig.Boss.ArmorDirections[armorIndex])
+    end
+    local scale = layerModel:GetScale()
+    local directionIndex = nil
+    if scale > 0 then
+      directionIndex = WeakspotMath.chooseRespawnDirection(
+        states,
+        index,
+        GameConfig.Boss.WeakspotDirections,
+        armorDirections,
+        layerModel.PrimaryPart.Size / scale,
+        BossMath.getEllipsoidSurface
+      )
+    end
+    local movedOk, moved = false, false
+    if directionIndex then
+      movedOk, moved = pcall(AssetFactory.relocateWeakspot, layerModel, index, directionIndex)
+    end
+    if not directionIndex or not movedOk or not moved then
+      if attemptNumber < 3 then
+        respawnWeakspot(cycleId, layerIndex, index, attemptNumber)
+      else
+        warn("[HatchPool] Weakspot respawn failed; reactivating current position")
+        state.hits = 0
+        state.active = true
+        setWeakspotActive(layerIndex, index, true)
+        broadcastState()
+      end
+      return
+    end
+    state.directionIndex = directionIndex
+    state.hits = 0
+    state.active = true
+    setWeakspotActive(layerIndex, index, true)
+    broadcastState()
+  end)
+end
+
+local function registerWeakspotHit(index, now)
+  local layerIndex = boss.currentLayer
+  local states = boss.weakspotStates and boss.weakspotStates[layerIndex]
+  local state = states and states[index]
+  if not state or state.active == false then
+    return false
+  end
+  local hits, shouldRespawn = WeakspotMath.recordHit(state, GameConfig.Boss.WeakspotHitsToRespawn)
+  state.hits = hits
+  if shouldRespawn then
+    state.active = false
+    state.respawnAt = now + GameConfig.Boss.WeakspotRespawnDelay
+    setWeakspotActive(layerIndex, index, false)
+    respawnWeakspot(boss.cycleId, layerIndex, index)
+  end
+  return true
+end
+
 function HatchPoolService.recordShot(
   player,
   baseDamage,
@@ -695,9 +849,17 @@ function HatchPoolService.recordShot(
   local damagePosition = hitPosition or target and target.layerPosition or bossPosition()
   local now = os.clock()
   local comboConfig = GameConfig.Boss.Combo
+  local weakspotIndex = nil
+  if isWeakspot then
+    weakspotIndex = HatchPoolService.getWeakspotHit(hitPosition, target)
+    isWeakspot = weakspotIndex ~= nil
+  end
   boss.combos = boss.combos or {}
   if ComboMath.canBuildCombo(automatic, isWeakspot, applyTeamTraits) then
     boss.combos[player.UserId] = ComboMath.recordHit(boss.combos[player.UserId], now, comboConfig)
+  end
+  if weakspotIndex then
+    registerWeakspotHit(weakspotIndex, now)
   end
   local activeCombo = ComboMath.getActiveCombo(boss.combos[player.UserId], now, comboConfig)
   local damage = baseDamage * shellBreakerMultiplier
@@ -845,6 +1007,13 @@ local function rotateBoss(deltaTime)
   local now = os.clock()
   local comboConfig = GameConfig.Boss.Combo
   local highestCombo = ComboMath.getHighestActiveCombo(boss.combos, now, comboConfig)
+  local armorCount = ComboMath.getArmorPlateCount(highestCombo, GameConfig.Boss)
+  if armorCount ~= boss.armorPlateCount then
+    boss.armorPlateCount = armorCount
+    local layerModel = boss.layerModels and boss.layerModels[boss.currentLayer]
+    setArmorPlateCount(layerModel, armorCount)
+    setLayerVisible(layerModel, true)
+  end
   local targetMultiplier = ComboMath.getSpinMultiplier(highestCombo, comboConfig)
   local safeDelta = math.clamp(tonumber(deltaTime) or 0, 0, 0.25)
   boss.spinMultiplier = ComboMath.smoothMultiplier(boss.spinMultiplier or 1, targetMultiplier, safeDelta, comboConfig)

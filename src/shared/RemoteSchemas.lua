@@ -8,8 +8,8 @@ local optionalVector3 = { Type = "Vector3", Optional = true }
 local optionalVector3Array = {
   Type = "table",
   Items = { Type = "Vector3" },
-  MinItems = 3,
-  MaxItems = 3,
+  MinItems = 0,
+  MaxItems = 5,
   Optional = true,
 }
 local emptyPayload = { Type = "table", Fields = {} }

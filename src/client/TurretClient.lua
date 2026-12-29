@@ -242,12 +242,7 @@ updateComboPanelVisibility = function()
     return
   end
   local state = latestState
-  local combo = tonumber(state and state.combo) or 0
-  local visible = state ~= nil
-    and state.seated == true
-    and state.active == true
-    and combo > 0
-    and not interfaceProtectionSuspended
+  local visible = state ~= nil and state.seated == true and state.active == true and not interfaceProtectionSuspended
   if comboBevel then
     comboBevel.Visible = visible
   end
@@ -410,10 +405,15 @@ local function dismountTurret()
 end
 
 local function getTouchWeakspotAssist(camera)
-  if not UserInputService.TouchEnabled or not latestState or not latestState.weakspotPosition then
+  if
+    not UserInputService.TouchEnabled
+    or not latestState
+    or (not latestState.weakspotPositions and not latestState.weakspotPosition)
+  then
     return nil
   end
-  local positions = latestState.weakspotPositions or { latestState.weakspotPosition }
+  local positions = latestState.weakspotPositions
+    or if latestState.weakspotPosition then { latestState.weakspotPosition } else {}
   local viewportSize = camera.ViewportSize
   local center = Vector2.new(viewportSize.X / 2, viewportSize.Y / 2)
   local bestPosition = nil

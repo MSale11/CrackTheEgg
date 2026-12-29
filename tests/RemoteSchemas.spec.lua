@@ -331,17 +331,32 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
       assertTrue(schema.Fields[name] ~= nil, "Missing State field " .. name)
     end
     local payload = makeValid(schema)
-    payload.weakspotPositions = {
-      { X = 1, Y = 2, Z = 3 },
-      { X = 4, Y = 5, Z = 6 },
-    }
-    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload.weakspotPositions = {}
+    assertTrue(SchemaValidate.validate(schema, payload, vectorAdapters))
     payload.weakspotPositions = {
       { X = 1, Y = 2, Z = 3 },
       { X = 4, Y = 5, Z = 6 },
       { X = 7, Y = 8, Z = 9 },
+      { X = 10, Y = 11, Z = 12 },
     }
     assertTrue(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload.weakspotPositions = {
+      { X = 1, Y = 2, Z = 3 },
+      { X = 4, Y = 5, Z = 6 },
+      { X = 7, Y = 8, Z = 9 },
+      { X = 10, Y = 11, Z = 12 },
+      { X = 13, Y = 14, Z = 15 },
+    }
+    assertTrue(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload.weakspotPositions = {
+      { X = 1, Y = 2, Z = 3 },
+      { X = 4, Y = 5, Z = 6 },
+      { X = 7, Y = 8, Z = 9 },
+      { X = 10, Y = 11, Z = 12 },
+      { X = 13, Y = 14, Z = 15 },
+      { X = 16, Y = 17, Z = 18 },
+    }
+    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
     payload = makeValid(schema)
     payload.combo = -1
     assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))

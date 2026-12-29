@@ -11,9 +11,15 @@ REQUIRED = {
         "HighSpeedThreshold = 2",
         "ArmorAimTolerance = 2",
         "WeakspotRadius = 2.5",
+        "WeakspotCount = 5",
+        "WeakspotHitsToRespawn = 2",
+        "WeakspotRespawnDelay = 0.65",
+        "ArmorBaseCount = 3",
+        "ArmorMaxCount = 8",
     ],
     "src/shared/ComboMath.lua": [
         "function ComboMath.isTrailSpeed",
+        "function ComboMath.getArmorPlateCount",
         "⚡ %.1fx SPIN",
     ],
     "src/shared/BossMath.lua": [
@@ -24,8 +30,8 @@ REQUIRED = {
     ],
     "src/shared/RemoteSchemas.lua": [
         "weakspotPositions = optionalVector3Array",
-        "MinItems = 3",
-        "MaxItems = 3",
+        "MinItems = 0",
+        "MaxItems = 5",
     ],
     "src/server/AssetFactory.lua": [
         "local function createWeakspotGui",
@@ -36,11 +42,13 @@ REQUIRED = {
         "local surfaceLift = 0.02",
         "surfaceFrame(shell, direction, thickness, surfaceLift)",
         "local frame = surfaceFrame(shell, direction, thickness)",
-        "createWeakspot(model, shell, 1, Vector3.new(0, 0.25, 1))",
-        "createWeakspot(model, shell, 2, Vector3.new(-0.85, -0.35, -0.55))",
-        "createWeakspot(model, shell, 3, Vector3.new(0.85, 0.35, -0.55))",
-        "createArmorPlate(model, shell, 1, Vector3.new(-1, 0.55, 0.15))",
-        "createArmorPlate(model, shell, 2, Vector3.new(0.35, -1, -0.25))",
+        "for index = 1, GameConfig.Boss.WeakspotCount do",
+        "createWeakspot(model, shell, index, GameConfig.Boss.WeakspotDirections[index])",
+        "for index = 1, GameConfig.Boss.ArmorMaxCount do",
+        "createArmorPlate(model, shell, index, GameConfig.Boss.ArmorDirections[index])",
+        "function AssetFactory.relocateWeakspot",
+        "instance:SetAttribute(\"WeakspotActive\", true)",
+        "plate:SetAttribute(\"ArmorActive\", active)",
         "Vector3.new(0.45, 0.45, thickness)",
         "Vector3.new(0.36, 0.475, thickness)",
         "local thickness = 0.004",
@@ -54,19 +62,26 @@ REQUIRED = {
         "for index = 0, 23 do",
     ],
     "src/server/HatchPoolService.lua": [
-        "weakspotPositions = if #weakspotPositions == 3",
+        "weakspotTargets = weakspotTargets",
+        "function HatchPoolService.getWeakspotHit",
+        "local function registerWeakspotHit",
+        "local function respawnWeakspot",
+        "WeakspotMath.recordHit",
+        "AssetFactory.relocateWeakspot",
+        "if attemptNumber < 3 then",
+        "ComboMath.getArmorPlateCount",
         "function HatchPoolService.recordArmorBlock",
         "boss.combos[player.UserId] = nil",
         "ComboMath.isTrailSpeed",
         "boss.speedSegments",
-        "descendant.Enabled = visible",
+        "descendant.Enabled = visible and isTargetActive(descendant.Parent)",
         "BossMath.getWeakspotRadius(nativeWeakspotRadius, scale)",
     ],
     "src/server/CannonService.lua": [
         "BossMath.getArmorHit",
         "HatchPoolService.recordArmorBlock",
         "not armorHit",
-        "target.weakspotRadius",
+        "HatchPoolService.getWeakspotHit",
         "local shotAccepted = false",
     ],
     "src/server/JuiceService.lua": [
@@ -88,7 +103,7 @@ REQUIRED = {
         "outerStroke.Thickness = 2.5",
         "comboLabel.Font = Enum.Font.FredokaOne",
         '"ComboTimerSegment_"',
-        "and combo > 0",
+        "and state.active == true",
         "TweenService:Create",
         "updateWeakspotTimerFraction",
     ],
@@ -96,14 +111,16 @@ REQUIRED = {
         'makeButton(questCurrencyPanel, "BuyGems", "+", UDim2.new(1, -40, 0.5, 0), UDim2.new(0, 32, 0, 32), C.Green)',
     ],
     "contracts/remotes_and_schemas.md": [
-        "weakspotPositions = Vector3[3]?",
+        "weakspotPositions = Vector3[0..5]?",
         "Layer-skaliert",
     ],
     "contracts/asset_anchors.md": [
         "Boss_WeakspotAnchor_2",
         "Boss_WeakspotAnchor_3",
+        "Boss_WeakspotAnchor_4",
+        "Boss_WeakspotAnchor_5",
         "ArmorPlate_1",
-        "ArmorPlate_2",
+        "ArmorPlate_8",
         "ComboSpeedSegment",
     ],
     "tests/BossMath.spec.lua": [
@@ -117,6 +134,16 @@ REQUIRED = {
     "tests/ComboMath.spec.lua": [
         "ComboMath.isTrailSpeed(1.21, config)",
         "⚡ 2.1x SPIN",
+        "function tests.armorPlateCountScalesFromThreeToEightWithLobbyCombo()",
+    ],
+    "src/shared/WeakspotMath.lua": [
+        "function WeakspotMath.createStates",
+        "function WeakspotMath.recordHit",
+        "function WeakspotMath.chooseRespawnDirection",
+    ],
+    "tests/WeakspotMath.spec.lua": [
+        "function tests.secondHitRequestsRespawnOnlyForActiveWeakspot()",
+        "function tests.respawnChoosesDifferentFreeDirectionAwayFromArmor()",
     ],
 }
 
@@ -129,45 +156,58 @@ def check_text(relative: str) -> list[str]:
     return [f"{relative}: missing {snippet!r}" for snippet in REQUIRED.get(relative, []) if snippet not in text]
 
 
-def check_surface_distribution(factory: str) -> list[str]:
+def check_surface_distribution() -> list[str]:
     errors = []
+    config = (ROOT / "src/shared/GameConfig.lua").read_text()
 
-    def directions(name: str, count: int) -> list[tuple[float, float, float]]:
-        matches = re.findall(
-            rf"{name}\(model, shell, [0-9]+, Vector3.new\(([^)]+)\)\)",
-            factory,
-        )
-        if len(matches) != count:
-            errors.append(f"expected {count} {name} surface directions, found {len(matches)}")
-        return [tuple(float(value.strip()) for value in match.split(",")) for match in matches]
+    def directions(name: str) -> list[tuple[float, float, float]]:
+        match = re.search(rf"    {name} = \{{\n(.*?)\n    \}},", config, re.S)
+        if not match:
+            return []
+        return [
+            tuple(float(value) for value in values)
+            for values in re.findall(
+                r"\{ X = ([-0-9.]+), Y = ([-0-9.]+), Z = ([-0-9.]+) \}",
+                match.group(1),
+            )
+        ]
 
-    weakspots = directions("createWeakspot", 3)
-    armor = directions("createArmorPlate", 2)
-    if len(weakspots) == 3:
-        angles = sorted(math.degrees(math.atan2(direction[0], direction[2])) % 360 for direction in weakspots)
-        gaps = [(angles[(index + 1) % 3] - angles[index]) % 360 for index in range(3)]
-        if min(gaps) < 100 or max(gaps) > 140:
-            errors.append(f"weakspots must be distributed around the rotation axis, gaps={gaps}")
-        if not any(direction[2] > 0 for direction in weakspots) or not any(
-            direction[2] < 0 for direction in weakspots
-        ):
-            errors.append("weakspots must occupy both front and back hemispheres")
-    if len(armor) == 2 and not (any(direction[1] > 0.5 for direction in armor) and any(
-        direction[1] < -0.5 for direction in armor
-    )):
-        errors.append("armor plates must be distributed across upper and lower shell regions")
+    weakspots = directions("WeakspotDirections")
+    armor = directions("ArmorDirections")
+    if len(weakspots) != 12:
+        errors.append(f"expected 12 weakspot respawn directions, found {len(weakspots)}")
+    if len(armor) != 8:
+        errors.append(f"expected 8 armor directions, found {len(armor)}")
+    if len(weakspots) < 5 or len(armor) < 8:
+        return errors
 
     radii = (2.5559523 / 2, 3.2999997 / 2, 2.5559518 / 2)
-    points = []
-    for direction in weakspots + armor:
+
+    def point(direction: tuple[float, float, float]) -> tuple[float, float, float]:
         length = math.sqrt(sum(component * component for component in direction))
         unit = tuple(component / length for component in direction)
         distance = 1 / math.sqrt(sum((unit[index] / radii[index]) ** 2 for index in range(3)))
-        points.append(tuple(unit[index] * distance for index in range(3)))
-    for first in range(len(points)):
-        for second in range(first + 1, len(points)):
-            if math.dist(points[first], points[second]) < 0.8:
-                errors.append(f"boss targets {first + 1} and {second + 1} overlap on the shell")
+        return tuple(unit[index] * distance for index in range(3))
+
+    weakspot_points = [point(direction) for direction in weakspots]
+    armor_points = [point(direction) for direction in armor]
+    initial = weakspots[:5]
+    for axis, label in ((0, "left/right"), (1, "upper/lower"), (2, "front/back")):
+        if not any(direction[axis] < 0 for direction in initial) or not any(
+            direction[axis] > 0 for direction in initial
+        ):
+            errors.append(f"initial weakspots must cover {label} shell regions")
+    for first, second in ((0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)):
+        if math.dist(weakspot_points[first], weakspot_points[second]) < 0.8:
+            errors.append(f"initial weakspots {first + 1} and {second + 1} overlap")
+    for first in range(8):
+        for second in range(first + 1, 8):
+            if math.dist(armor_points[first], armor_points[second]) < 0.8:
+                errors.append(f"armor plates {first + 1} and {second + 1} overlap")
+    for weakspot in range(5):
+        for armor_index in range(8):
+            if math.dist(weakspot_points[weakspot], armor_points[armor_index]) < 0.8:
+                errors.append(f"initial weakspot {weakspot + 1} overlaps armor plate {armor_index + 1}")
     return errors
 
 
@@ -192,18 +232,12 @@ def check_visual_contracts() -> list[str]:
         weakspot = factory[weakspot_start:weakspot_end]
         if "Enum.Material.Neon" in weakspot or "    1,\n    false\n  )" not in weakspot:
             errors.append("weakspot carrier must be fully transparent so only the flat GUI remains visible")
-    errors.extend(check_surface_distribution(factory))
+    errors.extend(check_surface_distribution())
     if factory.count("gui.AlwaysOnTop = false") < 2:
         errors.append("Weakspot and Armor SurfaceGuis must both disable AlwaysOnTop")
-    for index in (1, 2, 3):
-        if factory.count(f"createWeakspot(model, shell, {index},") != 1:
-            errors.append(f"expected exactly one weakspot call for index {index}")
-    for index in (1, 2):
-        if factory.count(f"createArmorPlate(model, shell, {index},") != 1:
-            errors.append(f"expected exactly one armor call for index {index}")
     service = (ROOT / "src/server/HatchPoolService.lua").read_text()
     start = service.find("function HatchPoolService.recordArmorBlock")
-    end = service.find("function HatchPoolService.recordShot", start)
+    end = service.find("local function setWeakspotActive", start)
     if start < 0 or end < 0:
         errors.append("armor block function boundary missing")
     else:
@@ -214,9 +248,19 @@ def check_visual_contracts() -> list[str]:
             errors.append("armor block must revalidate the plate on the server")
         if "return true, 0" not in block:
             errors.append("armor block must return accepted with zero damage")
+    if "WeakspotMath.recordHit" not in service or "AssetFactory.relocateWeakspot" not in service:
+        errors.append("two-hit weakspot relocation must be wired on the server")
+    if "ComboMath.getArmorPlateCount(highestCombo, GameConfig.Boss)" not in service:
+        errors.append("armor visibility must follow the highest active lobby combo")
+    if 'descendant:GetAttribute("ArmorActive") ~= false' not in service:
+        errors.append("inactive armor plates must be excluded from server hit targets")
     client = (ROOT / "src/client/TurretClient.lua").read_text()
-    if "comboPanel.Visible = state.seated" in client:
-        errors.append("combo panel must not be visible solely from seat/active state")
+    start = client.find("updateComboPanelVisibility = function()")
+    end = client.find("local function updateComboTimer", start)
+    if start < 0 or end < 0:
+        errors.append("combo panel visibility boundary missing")
+    elif "combo > 0" in client[start:end]:
+        errors.append("combo panel must remain visible at combo zero")
     return errors
 
 
@@ -244,6 +288,9 @@ def main() -> int:
                 "ARMOR • BLOCKED",
                 '"Boss_WeakspotAnchor_"',
                 '"WeakspotVisual_"',
+                "relocateWeakspot",
+                "getArmorPlateCount",
+                "chooseRespawnDirection",
             ):
                 if snippet not in place:
                     errors.append(f"built place missing {snippet!r}")
@@ -253,7 +300,8 @@ def main() -> int:
             print(f"BOSS_VISUALS_ERROR {error}")
         return 1
     print(
-        "BOSS_VISUALS_OK weakspots=3 armor_plates=2 distributed=true half_size=true flat=true weakspot_lift=0.02 trail_threshold=1.2 "
+        "BOSS_VISUALS_OK weakspots=5 armor_plates=3-8 respawn_hits=2 combo_zero_visible=true "
+        "distributed=true half_size=true flat=true weakspot_lift=0.02 trail_threshold=1.2 "
         "audio_threshold=2 combo_bottom=true crit=true blocked=true "
         f"built={str(built).lower()}"
     )
