@@ -280,3 +280,14 @@ Der Screenshot eines Goldfischs in Sockel 1 zeigte eine deutlich überdimensioni
 Aktuell bestehen **208 Standalone-Tests**, **111 kompilierte Luau-Dateien**, Analyzer Exit `0` und **411 Requires ohne fehlende Referenz** (`216 script-relative`, `195 shared`, `18 client-init`). `tests/FormationMath.spec.lua` sichert Tier-Maxima, Goldfisch-Skalierung, PrimaryPart-Positionierung und ungültige Eingaben. Der Socket-Scale-Validator bestätigt Config, unveränderte Reveal-Größe, Goldfisch-Template-Werte und Built-Code; der Rojo-Build ist mit **7.877.659 Bytes** erfolgreich.
 
 Offen bleiben die erneute visuelle Abnahme in Roblox Studio und auf realen Geräten: Goldfisch in Sockel 1, kleine und große Tierarten aller Varianten, VFX-Überstände, Idle-Bewegung, Kameraabstand und Projektile-Startpositionen. Die Linux-Sandbox und die rechnerischen Tests ersetzen diese Sichtprüfung nicht.
+
+### 17.4 Nachkorrektur für alle Sockel-Pets
+
+Das erneute Owner-Feedback hat gezeigt, dass die vorherige Reduktion nicht nur den Goldfisch, sondern die gemeinsame Darstellung **aller Sockel-Pets** betreffen muss. Die aktuelle Korrektur ersetzt die Werte aus 17.2:
+
+- `SocketPetVisualScale = 0.12 × 2.75 = 0.33` reduziert jede importierte Tier-Variante auf weniger als **36 % ihrer vorherigen Größe**. Die größte Mesh-Achse beträgt **0,528 Studs bei Tier 1** und **0,9438 Studs bei Tier 8**; bei einem äußeren Ringdurchmesser von **3,795 Studs** bleibt selbst Tier 8 unter **25 %** des Ringbudgets.
+- `SocketPetLift = 0.15` entkoppelt die Sockelposition vom bisherigen `PetLift = 0.60`. Die Formel lautet `primaryHeight / 2 + SocketPetLift × VisualScale`, die sichtbare Mesh-Unterkante liegt bei **1,65 Studs**. Hatch-Reveal und die übrigen `PetLift`-Verwendungen bleiben unverändert.
+- Leere Sockel behalten ihr Hologramm mit Transparenz **0,35**. Besetzte Sockel setzen Transparenz und `BaseTransparency` über `FormationMath.getSocketHologramTransparency` auf **1**.
+- Der Goldfisch hat jetzt **0,41003 Studs Mesh-Höhe**, Zentrum **1,85501** und Oberkante **2,06003 Studs**.
+
+**Verifikation:** **221 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Analyzer Exit `0`, Selene **0 Errors** und **435 Requires ohne fehlende Referenz** (`236 script-relative`, `199 shared`, `18 client-init`). `tests/SocketScaleCatalog.spec.lua` rechnet **42 Tiere mit 167 Varianten** gegen Ringbudget, Previous-Scale-Reduktion und sichtbare Mesh-Unterkante. Der Socket-Scale-V2-Validator und der Rojo-Build mit **7.969.081 Bytes** sind erfolgreich. Die visuelle Abnahme aller Tierarten, VFX und Hologramm-Zustände in Studio und auf realen Geräten bleibt offen.

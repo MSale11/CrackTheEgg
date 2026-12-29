@@ -64,6 +64,7 @@ local QuestMathSpec = require(script:WaitForChild("QuestMath.spec"))
 local UIAssetConfigSpec = require(script:WaitForChild("UIAssetConfig.spec"))
 local InventoryMathSpec = require(script:WaitForChild("InventoryMath.spec"))
 local FormationMathSpec = require(script:WaitForChild("FormationMath.spec"))
+local SocketScaleCatalogSpec = require(script:WaitForChild("SocketScaleCatalog.spec"))
 local StationLayoutMathSpec = require(script:WaitForChild("StationLayoutMath.spec"))
 local RebirthMathSpec = require(script:WaitForChild("RebirthMath.spec"))
 local PetIndexMathSpec = require(script:WaitForChild("PetIndexMath.spec"))
@@ -96,6 +97,7 @@ local suites = {
 	{ name = "UIAssetConfig", tests = UIAssetConfigSpec.run(UIAssetConfig) },
 	{ name = "InventoryMath", tests = InventoryMathSpec.run(InventoryMath, EggTiers, GameConfig) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath, GameConfig) },
+	{ name = "SocketScaleCatalog", tests = SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, GameConfig) },
 	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath) },
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },

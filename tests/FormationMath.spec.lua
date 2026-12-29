@@ -91,24 +91,36 @@ function FormationMathSpec.run(FormationMath, GameConfig)
 		assertEqual(FormationMath.getRowWidth({ MaxSlots = 10, FormationRadiusX = -1, FormationRadiusZ = 10 }), 0)
 	end
 
-	function tests.socketPetScaleFitsPodiumAndPreservesTierCurve()
+	function tests.socketPetScaleFitsEveryTierAndSpecies()
 		local socketScale = GameConfig.Slots.SocketPetVisualScale
 		local podiumDiameter = 1.64 * GameConfig.Slots.VisualScale
-		assertNear(socketScale, 0.935)
+		local ringDiameter = 2 * (0.64 + 0.10 / 2) * GameConfig.Slots.VisualScale
+		assertNear(socketScale, 0.33)
+		assertNear(podiumDiameter, 4.51)
+		assertNear(ringDiameter, 3.795)
 		assertNear(FormationMath.getPetTargetMaximum(1), 1.6)
 		assertNear(FormationMath.getPetTargetMaximum(8), 2.86)
-		assertNear(FormationMath.getPetFinalMaximum(1, socketScale), 1.496)
-		assertNear(FormationMath.getPetFinalMaximum(8, socketScale), 2.6741)
-		assert(FormationMath.getPetFinalMaximum(1, socketScale) < podiumDiameter * 0.35)
-		assert(FormationMath.getPetFinalMaximum(8, socketScale) < podiumDiameter * 0.60)
+		assertNear(FormationMath.getPetFinalMaximum(1, socketScale), 0.528)
+		assertNear(FormationMath.getPetFinalMaximum(8, socketScale), 0.9438)
+		assert(FormationMath.getPetFinalMaximum(8, socketScale) < ringDiameter * 0.25)
 		assert(FormationMath.getPetFinalMaximum(8, socketScale) > FormationMath.getPetFinalMaximum(1, socketScale))
-		local goldfishMaximum = 2.6279056
-		local importedScale = FormationMath.getImportedPetScale(goldfishMaximum, 1, socketScale)
-		assertNear(importedScale * goldfishMaximum, 1.496)
 		assertNear(GameConfig.Slots.PetVisualScale, 2.3375)
+		local species = {
+			{ nativeMaximum = 2.6279056, nativeHeight = 2.0407372, minTier = 1, expectedHeight = 0.4100258554 },
+			{ nativeMaximum = 3.8763392, nativeHeight = 3.8763392, minTier = 1, expectedHeight = 0.528 },
+			{ nativeMaximum = 4.0089555, nativeHeight = 2.832407, minTier = 2, expectedHeight = 0.4150098129 },
+			{ nativeMaximum = 14.107196, nativeHeight = 8.618572, minTier = 8, expectedHeight = 0.5765999319 },
+		}
+		for _, sample in ipairs(species) do
+			local importedScale = FormationMath.getImportedPetScale(sample.nativeMaximum, sample.minTier, socketScale)
+			local finalMaximum = importedScale * sample.nativeMaximum
+			assertNear(finalMaximum, FormationMath.getPetFinalMaximum(sample.minTier, socketScale))
+			assert(finalMaximum < ringDiameter * 0.25)
+			assertNear(sample.nativeHeight * importedScale, sample.expectedHeight)
+		end
 	end
 
-	function tests.socketPetCenterOffsetUsesVisibleMeshInsteadOfVfxBounds()
+	function tests.socketPetCenterOffsetUsesVisibleMeshAndSocketLift()
 		local socketScale = GameConfig.Slots.SocketPetVisualScale
 		local nativeMaximum = 2.6279056
 		local nativeHeight = 2.0407372
@@ -117,14 +129,29 @@ function FormationMathSpec.run(FormationMath, GameConfig)
 		local offset = FormationMath.getPetCenterOffset(primaryHeight, GameConfig.Slots)
 		local anchorY = 0.45 * GameConfig.Slots.VisualScale
 		local centerY = anchorY + offset
-		assertNear(primaryHeight, 1.1617399237)
-		assertNear(offset - primaryHeight / 2, 2.3375)
-		assertNear(centerY - primaryHeight / 2, 3.575)
-		assertNear(centerY + primaryHeight / 2, 4.7367399237)
+		local socketLift = GameConfig.Slots.SocketPetLift * GameConfig.Slots.VisualScale
+		assertNear(primaryHeight, 0.4100258554)
+		assertNear(socketLift, 0.4125)
+		assertNear(offset - primaryHeight / 2, socketLift)
+		assertNear(centerY - primaryHeight / 2, 1.65)
+		assertNear(centerY + primaryHeight / 2, 2.0600258554)
 		local vfxCenterY = anchorY + FormationMath.getPetCenterOffset(4.5331197 * importedScale, GameConfig.Slots)
 		assert(centerY < vfxCenterY)
+		local legacyOffset = FormationMath.getPetCenterOffset(primaryHeight, {
+			VisualScale = GameConfig.Slots.VisualScale,
+			PetLift = GameConfig.Slots.PetLift,
+		})
+		assertNear(legacyOffset - primaryHeight / 2, 2.3375)
+		assertNear(GameConfig.Slots.PetLift, 0.60)
 		assertEqual(FormationMath.getPetCenterOffset(-1, GameConfig.Slots), nil)
 		assertEqual(FormationMath.getPetCenterOffset(1, nil), nil)
+		assertEqual(FormationMath.getPetCenterOffset(1, { VisualScale = 2.75, SocketPetLift = -1 }), nil)
+		assertEqual(FormationMath.getPetCenterOffset(1, { VisualScale = 2.75, SocketPetLift = "bad" }), nil)
+	end
+
+	function tests.socketHologramOnlyAppearsWhenSlotIsEmpty()
+		assertNear(FormationMath.getSocketHologramTransparency(nil), 0.35)
+		assertNear(FormationMath.getSocketHologramTransparency("pet-uid"), 1)
 	end
 
 	function tests.petScaleRejectsInvalidInputs()

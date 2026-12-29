@@ -420,9 +420,15 @@ local function updateSlotAttributes(player, station)
       then "Team-Slots-Pass aktiv"
       else PetCombatMath.getSlotUnlockText(slotIndex, GameConfig)
     slotModel:SetAttribute("UnlockText", unlockText)
+    local equippedUid = data.slots.equipped[slotIndex] or data.slots.equipped[tostring(slotIndex)]
+    local hologram = slotModel:FindFirstChild("SlotHologram", true)
+    if hologram then
+      local transparency = FormationMath.getSocketHologramTransparency(equippedUid)
+      hologram.Transparency = transparency
+      hologram:SetAttribute("BaseTransparency", transparency)
+    end
     local prompt = slotModel:FindFirstChild("PetSlotPrompt", true)
     if prompt then
-      local equippedUid = data.slots.equipped[slotIndex] or data.slots.equipped[tostring(slotIndex)]
       prompt.ActionText = if equippedUid
         then "Pet verwalten"
         elseif isUnlocked then "Pet einsetzen"

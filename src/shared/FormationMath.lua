@@ -94,11 +94,25 @@ function FormationMath.getPetCenterOffset(primaryHeight, slotsConfig)
     return nil
   end
   local visualScale = finiteNumber(slotsConfig.VisualScale) or 1
+  if visualScale < 0 then
+    return nil
+  end
+  local socketLift = finiteNumber(slotsConfig.SocketPetLift)
+  if slotsConfig.SocketPetLift ~= nil then
+    if not socketLift or socketLift < 0 then
+      return nil
+    end
+    return height / 2 + socketLift * visualScale
+  end
   local lift = finiteNumber(slotsConfig.PetLift) or 0
-  if visualScale < 0 or lift < 0 then
+  if lift < 0 then
     return nil
   end
   return height / 2 + (0.25 + lift) * visualScale
+end
+
+function FormationMath.getSocketHologramTransparency(equippedUid)
+  return if equippedUid == nil then 0.35 else 1
 end
 
 function FormationMath.getStationGap(stationConfig, slotsConfig)
