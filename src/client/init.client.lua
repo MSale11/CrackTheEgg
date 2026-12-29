@@ -22,6 +22,11 @@ MarketplaceClient.init()
 GameHudClient.init()
 SliceDebugClient.init()
 
+InitGuard.runOptional("WeakspotVisualClient", function()
+  local WeakspotVisualClient = require(script.WeakspotVisualClient)
+  WeakspotVisualClient.init()
+end, warn)
+
 InitGuard.runOptional("MusicClient", function()
   local MusicClient = require(script.MusicClient)
   MusicClient.init()

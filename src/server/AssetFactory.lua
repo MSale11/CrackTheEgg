@@ -1,5 +1,6 @@
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EggTiers = require(Shared.EggTiers)
@@ -11,6 +12,7 @@ local GameConfig = require(Shared.GameConfig)
 local AssetFactory = {}
 local meshPartCache = {}
 local surfaceAppearanceCache = {}
+local weakspotTweens = {}
 
 local function meshPartFromAsset(assetId)
   local cached = meshPartCache[assetId]
@@ -498,6 +500,8 @@ local function guiStroke(frame, color, thickness, transparency)
 end
 
 local function createWeakspotGui(parent)
+  local glowColor = Color3.fromRGB(255, 235, 110)
+  local goldColor = Color3.fromRGB(255, 215, 65)
   local gui = Instance.new("SurfaceGui")
   gui.Name = "WeakspotGui"
   gui.Face = Enum.NormalId.Front
@@ -507,34 +511,89 @@ local function createWeakspotGui(parent)
   gui.ZOffset = 0
   gui.Parent = parent
   local root = guiFrame(gui, "Root", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(1, 0, 1, 0), C.White, 1)
-  local timerRing =
-    guiFrame(root, "WeakspotTimerRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.98, 0, 0.98, 0), C.Gold, 1)
-  timerRing.Visible = false
-  guiCorner(timerRing, UDim.new(0.5, 0))
-  guiStroke(timerRing, C.Gold, 3, 0.2)
-  local timerScale = Instance.new("UIScale")
-  timerScale.Parent = timerRing
-  local outerRing =
-    guiFrame(root, "WeakspotOuterRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.82, 0, 0.82, 0), C.Gold, 1)
-  guiCorner(outerRing, UDim.new(0.5, 0))
-  guiStroke(outerRing, C.Gold, 5, 0.05)
-  local innerRing =
-    guiFrame(root, "WeakspotInnerRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.46, 0, 0.46, 0), C.Gold, 1)
-  guiCorner(innerRing, UDim.new(0.5, 0))
-  guiStroke(innerRing, C.Gold, 4, 0.05)
-  local core = guiFrame(root, "WeakspotCore", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.24, 0, 0.24, 0), C.Green, 0.15)
-  guiCorner(core, UDim.new(0.5, 0))
-  guiStroke(core, C.Gold, 3, 0.05)
-  for _, line in ipairs({
-    { "Top", UDim2.new(0.5, 0, 0.08, 0), UDim2.new(0.05, 0, 0.22, 0) },
-    { "Bottom", UDim2.new(0.5, 0, 0.92, 0), UDim2.new(0.05, 0, 0.22, 0) },
-    { "Left", UDim2.new(0.08, 0, 0.5, 0), UDim2.new(0.22, 0, 0.05, 0) },
-    { "Right", UDim2.new(0.92, 0, 0.5, 0), UDim2.new(0.22, 0, 0.05, 0) },
-    { "Horizontal", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.58, 0, 0.035, 0) },
-    { "Vertical", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.035, 0, 0.58, 0) },
+  local pulseScale = Instance.new("UIScale")
+  pulseScale.Name = "WeakspotPulseScale"
+  pulseScale.Parent = root
+  for _, layer in ipairs({
+    { "WeakspotGlowOuter", 1, 0.86 },
+    { "WeakspotGlowMiddle", 0.92, 0.76 },
+    { "WeakspotGlowInner", 0.84, 0.64 },
   }) do
-    guiFrame(root, "WeakspotCross_" .. line[1], line[2], line[3], C.Gold, 0)
+    local glow =
+      guiFrame(root, layer[1], UDim2.new(0.5, 0, 0.5, 0), UDim2.new(layer[2], 0, layer[2], 0), glowColor, layer[3])
+    glow.ZIndex = 0
+    guiCorner(glow, UDim.new(0.5, 0))
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = 45
+    gradient.Color = ColorSequence.new({
+      ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 220)),
+      ColorSequenceKeypoint.new(1, glowColor),
+    })
+    gradient.Parent = glow
   end
+  local fill = guiFrame(root, "WeakspotFill", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.78, 0, 0.78, 0), goldColor, 0.65)
+  fill.ZIndex = 1
+  guiCorner(fill, UDim.new(0.5, 0))
+  local timerRing =
+    guiFrame(root, "WeakspotTimerRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.98, 0, 0.98, 0), glowColor, 1)
+  timerRing.Visible = false
+  timerRing.ZIndex = 4
+  guiCorner(timerRing, UDim.new(0.5, 0))
+  guiStroke(timerRing, glowColor, 5, 0.1)
+  local timerScale = Instance.new("UIScale")
+  timerScale.Name = "WeakspotComboTimerScale"
+  timerScale.Parent = timerRing
+  local lifetimeRing =
+    guiFrame(root, "WeakspotLifetimeRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.62, 0, 0.62, 0), glowColor, 1)
+  lifetimeRing.Visible = false
+  lifetimeRing.ZIndex = 4
+  lifetimeRing:SetAttribute("WeakspotIndex", parent:GetAttribute("WeakspotIndex") or 0)
+  guiCorner(lifetimeRing, UDim.new(0.5, 0))
+  guiStroke(lifetimeRing, glowColor, 5, 0.05)
+  local lifetimeScale = Instance.new("UIScale")
+  lifetimeScale.Name = "WeakspotLifetimeScale"
+  lifetimeScale.Parent = lifetimeRing
+  local outerRing =
+    guiFrame(root, "WeakspotOuterRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.82, 0, 0.82, 0), glowColor, 1)
+  outerRing.ZIndex = 2
+  guiCorner(outerRing, UDim.new(0.5, 0))
+  guiStroke(outerRing, glowColor, 6, 0.05)
+  local innerRing =
+    guiFrame(root, "WeakspotInnerRing", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.46, 0, 0.46, 0), glowColor, 1)
+  innerRing.ZIndex = 2
+  guiCorner(innerRing, UDim.new(0.5, 0))
+  guiStroke(innerRing, glowColor, 5, 0.05)
+  local coreGlow =
+    guiFrame(root, "WeakspotCoreGlow", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.36, 0, 0.36, 0), glowColor, 0.45)
+  coreGlow.ZIndex = 1
+  guiCorner(coreGlow, UDim.new(0.5, 0))
+  local core = guiFrame(
+    root,
+    "WeakspotCore",
+    UDim2.new(0.5, 0, 0.5, 0),
+    UDim2.new(0.22, 0, 0.22, 0),
+    Color3.fromRGB(255, 255, 220),
+    0.25
+  )
+  core.ZIndex = 2
+  guiCorner(core, UDim.new(0.5, 0))
+  guiStroke(core, glowColor, 4, 0.05)
+  local crossThickness = 5 / 128
+  for _, line in ipairs({
+    { "Top", UDim2.new(0.5, 0, 0.08, 0), UDim2.new(crossThickness, 0, 0.22, 0) },
+    { "Bottom", UDim2.new(0.5, 0, 0.92, 0), UDim2.new(crossThickness, 0, 0.22, 0) },
+    { "Left", UDim2.new(0.08, 0, 0.5, 0), UDim2.new(0.22, 0, crossThickness, 0) },
+    { "Right", UDim2.new(0.92, 0, 0.5, 0), UDim2.new(0.22, 0, crossThickness, 0) },
+    { "Horizontal", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.58, 0, crossThickness, 0) },
+    { "Vertical", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(crossThickness, 0, 0.58, 0) },
+  }) do
+    local cross = guiFrame(root, "WeakspotCross_" .. line[1], line[2], line[3], glowColor, 0)
+    cross.ZIndex = 3
+  end
+  local hitFlash =
+    guiFrame(root, "WeakspotHitFlash", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.98, 0, 0.98, 0), C.White, 1)
+  hitFlash.ZIndex = 10
+  guiCorner(hitFlash, UDim.new(0.5, 0))
   return gui
 end
 
@@ -598,16 +657,190 @@ local function weldToShell(shell, instance)
   return weld
 end
 
+local function cancelWeakspotTweens(visual)
+  local tweens = weakspotTweens[visual]
+  if not tweens then
+    return
+  end
+  weakspotTweens[visual] = nil
+  for _, tween in ipairs(tweens) do
+    tween:Cancel()
+  end
+end
+
+local function bumpWeakspotGeneration(visual)
+  local generation = (tonumber(visual:GetAttribute("WeakspotAnimationGeneration")) or 0) + 1
+  visual:SetAttribute("WeakspotAnimationGeneration", generation)
+  return generation
+end
+
+local function trackWeakspotTween(visual, tween)
+  local tweens = weakspotTweens[visual]
+  if not tweens then
+    tweens = {}
+    weakspotTweens[visual] = tweens
+  end
+  table.insert(tweens, tween)
+  tween:Play()
+  return tween
+end
+
+function AssetFactory.playWeakspotSpawnAnimation(visual)
+  if not visual or visual:GetAttribute("WeakspotPopPending") ~= true then
+    return
+  end
+  bumpWeakspotGeneration(visual)
+  cancelWeakspotTweens(visual)
+  visual:SetAttribute("WeakspotPopPending", false)
+  visual:SetAttribute("WeakspotHitAnimating", false)
+  visual:SetAttribute("BaseCanQuery", true)
+  visual.CanQuery = true
+  local baseSize = visual:GetAttribute("WeakspotBaseSize") or visual.Size
+  visual.Size = baseSize * 0.05
+  local gui = visual:FindFirstChild("WeakspotGui")
+  local flash = gui and gui:FindFirstChild("WeakspotHitFlash", true)
+  if flash then
+    flash.BackgroundTransparency = 1
+  end
+  trackWeakspotTween(
+    visual,
+    TweenService:Create(
+      visual,
+      TweenInfo.new(GameConfig.Boss.WeakspotPopDuration, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+      { Size = baseSize }
+    )
+  )
+end
+
+function AssetFactory.playWeakspotHitAnimation(visual, willRespawn)
+  if not visual then
+    return
+  end
+  local generation = bumpWeakspotGeneration(visual)
+  cancelWeakspotTweens(visual)
+  local baseSize = visual:GetAttribute("WeakspotBaseSize") or visual.Size
+  visual:SetAttribute("WeakspotHitAnimating", true)
+  visual:SetAttribute("WeakspotPopPending", false)
+  visual:SetAttribute("BaseCanQuery", false)
+  visual.CanQuery = false
+  local gui = visual:FindFirstChild("WeakspotGui")
+  local flash = gui and gui:FindFirstChild("WeakspotHitFlash", true)
+  if flash then
+    flash.BackgroundTransparency = 0.05
+    trackWeakspotTween(
+      visual,
+      TweenService:Create(
+        flash,
+        TweenInfo.new(GameConfig.Boss.WeakspotHitDuration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        { BackgroundTransparency = 1 }
+      )
+    )
+  end
+  local sizeTween = TweenService:Create(
+    visual,
+    TweenInfo.new(GameConfig.Boss.WeakspotHitDuration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+    { Size = baseSize * GameConfig.Boss.WeakspotHitScale }
+  )
+  sizeTween.Completed:Connect(function()
+    if not visual.Parent or visual:GetAttribute("WeakspotAnimationGeneration") ~= generation then
+      return
+    end
+    if willRespawn or visual:GetAttribute("WeakspotActive") == false then
+      task.delay(0.03, function()
+        if not visual.Parent or visual:GetAttribute("WeakspotAnimationGeneration") ~= generation then
+          return
+        end
+        visual:SetAttribute("WeakspotHitAnimating", false)
+        visual.Transparency = 1
+        visual.CanQuery = false
+        if gui then
+          gui.Enabled = false
+        end
+      end)
+      return
+    end
+    trackWeakspotTween(
+      visual,
+      TweenService:Create(
+        visual,
+        TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        { Size = baseSize }
+      )
+    )
+    task.delay(0.22, function()
+      if not visual.Parent or visual:GetAttribute("WeakspotAnimationGeneration") ~= generation then
+        return
+      end
+      visual.Size = baseSize
+      visual:SetAttribute("WeakspotHitAnimating", false)
+      if visual:GetAttribute("WeakspotActive") == false then
+        visual:SetAttribute("BaseCanQuery", false)
+        visual.Transparency = 1
+        visual.CanQuery = false
+        if gui then
+          gui.Enabled = false
+        end
+        return
+      end
+      visual:SetAttribute("BaseCanQuery", true)
+      visual.CanQuery = true
+    end)
+  end)
+  trackWeakspotTween(visual, sizeTween)
+end
+
+local function raycastWeakspotSurface(shell, direction)
+  if not shell or type(direction) ~= "table" then
+    return nil
+  end
+  local localDirection = Vector3.new(tonumber(direction.X) or 0, tonumber(direction.Y) or 0, tonumber(direction.Z) or 0)
+  if localDirection.Magnitude <= 0.0001 then
+    return nil
+  end
+  local worldDirection = shell.CFrame:VectorToWorldSpace(localDirection).Unit
+  local rayDistance = math.max(shell.Size.X, shell.Size.Y, shell.Size.Z) * 2
+  local origin = shell.Position + worldDirection * rayDistance
+  local params = RaycastParams.new()
+  params.FilterType = Enum.RaycastFilterType.Include
+  params.FilterDescendantsInstances = { shell }
+  params.IgnoreWater = true
+  local hit = workspace:Raycast(origin, shell.Position - origin, params)
+  if not hit or hit.Instance ~= shell or hit.Normal.Magnitude <= 0.0001 then
+    return nil
+  end
+  local localHit = shell.CFrame:PointToObjectSpace(hit.Position)
+  local outsideEquator = BossMath.isOutsideWeakspotEquator(
+    { X = localHit.X, Y = localHit.Y, Z = localHit.Z },
+    { X = shell.Size.X, Y = shell.Size.Y, Z = shell.Size.Z },
+    GameConfig.Boss.WeakspotEquatorHalfBandFraction
+  )
+  if outsideEquator then
+    return nil
+  end
+  local normal = hit.Normal.Unit
+  local anchorPosition = hit.Position + normal * GameConfig.Boss.WeakspotSurfaceLift
+  return {
+    Position = hit.Position,
+    Normal = normal,
+    AnchorPosition = anchorPosition,
+    Frame = CFrame.lookAt(anchorPosition, hit.Position + normal),
+  }
+end
+
 local function createWeakspot(model, shell, index, direction)
-  local thickness = 0.004
-  local surfaceLift = 0.02
-  local frame, surfacePosition = surfaceFrame(shell, direction, thickness, surfaceLift)
+  local surface = raycastWeakspotSurface(shell, direction)
+  local scale = tonumber(model:GetAttribute("RuntimeScale")) or model:GetScale()
+  if not surface or scale <= 0 then
+    return nil
+  end
+  local diameter = 0.45 * GameConfig.Boss.WeakspotVisualScale * scale
+  local baseSize = Vector3.new(diameter, diameter, 0.004 * scale)
   local visual = part(
     model,
     "WeakspotVisual_" .. tostring(index),
     Enum.PartType.Block,
-    Vector3.new(0.45, 0.45, thickness),
-    frame,
+    baseSize,
+    surface.Frame,
     C.Gold,
     Enum.Material.SmoothPlastic,
     1,
@@ -616,14 +849,24 @@ local function createWeakspot(model, shell, index, direction)
   visual.CanTouch = false
   visual.CanQuery = true
   visual:SetAttribute("BaseCanQuery", true)
+  visual:SetAttribute("WeakspotVisual", true)
+  visual:SetAttribute("WeakspotBaseSize", baseSize)
+  visual:SetAttribute("WeakspotPopPending", true)
+  visual:SetAttribute("WeakspotHitAnimating", false)
+  visual:SetAttribute("WeakspotAnimationGeneration", 0)
+  visual:SetAttribute("WeakspotSurfaceSource", "Raycast")
+  visual:SetAttribute("WeakspotLayerIndex", model:GetAttribute("LayerIndex") or 0)
   visual:SetAttribute("WeakspotIndex", index)
   visual:SetAttribute("WeakspotDirectionIndex", index)
   visual:SetAttribute("WeakspotActive", true)
+  visual.Destroying:Connect(function()
+    cancelWeakspotTweens(visual)
+  end)
   local gui = createWeakspotGui(visual)
   gui.Enabled = true
   weldToShell(shell, visual)
   local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
-  local weakspotAnchor = anchor(model, anchorName, surfacePosition)
+  local weakspotAnchor = anchor(model, anchorName, surface.AnchorPosition)
   weakspotAnchor:SetAttribute("WeakspotIndex", index)
   weakspotAnchor:SetAttribute("WeakspotDirectionIndex", index)
   weakspotAnchor:SetAttribute("WeakspotActive", true)
@@ -659,6 +902,23 @@ local function createArmorPlate(model, shell, index, direction)
   return plate
 end
 
+function AssetFactory.spawnWeakspots(layerModel)
+  local shell = layerModel and layerModel.PrimaryPart
+  if not shell then
+    return 0
+  end
+  local spawned = 0
+  for index = 1, GameConfig.Boss.WeakspotCount do
+    local weakspotAnchor = createWeakspot(layerModel, shell, index, GameConfig.Boss.WeakspotDirections[index])
+    if weakspotAnchor then
+      spawned += 1
+    else
+      warn("[AssetFactory] Weakspot raycast spawn failed for index " .. tostring(index))
+    end
+  end
+  return spawned
+end
+
 function AssetFactory.relocateWeakspot(layerModel, index, directionIndex)
   local shell = layerModel and layerModel.PrimaryPart
   local direction = GameConfig.Boss.WeakspotDirections[directionIndex]
@@ -671,25 +931,16 @@ function AssetFactory.relocateWeakspot(layerModel, index, directionIndex)
   if not visual or not weakspotAnchor then
     return false
   end
-  local scale = layerModel:GetScale()
-  if scale <= 0 then
-    return false
-  end
-  local surface = BossMath.getSpawnSurface(direction, shell.Size / scale, GameConfig.Boss.SpawnCapExclusionFraction)
+  local surface = raycastWeakspotSurface(shell, direction)
   if not surface then
     return false
   end
-  local nativePosition = Vector3.new(surface.Position.X, surface.Position.Y, surface.Position.Z)
-  local nativeNormal = Vector3.new(surface.Normal.X, surface.Normal.Y, surface.Normal.Z)
-  local thickness = 0.004
-  local surfaceLift = 0.02
-  local nativeAnchor = nativePosition + nativeNormal * surfaceLift
-  local nativeCenter = nativeAnchor - nativeNormal * (thickness * 0.25)
-  local worldAnchor = shell.CFrame * (nativeAnchor * scale)
-  local worldCenter = shell.CFrame * (nativeCenter * scale)
-  local worldNormal = shell.CFrame:VectorToWorldSpace(nativeNormal).Unit
-  visual.CFrame = CFrame.lookAt(worldCenter, worldCenter + worldNormal)
-  weakspotAnchor.CFrame = CFrame.new(worldAnchor)
+  bumpWeakspotGeneration(visual)
+  cancelWeakspotTweens(visual)
+  local baseSize = visual:GetAttribute("WeakspotBaseSize") or visual.Size
+  visual.Size = baseSize
+  visual.CFrame = surface.Frame
+  weakspotAnchor.CFrame = CFrame.new(surface.AnchorPosition)
   for _, instance in ipairs({ visual, weakspotAnchor }) do
     for _, child in ipairs(instance:GetChildren()) do
       if child:IsA("WeldConstraint") then
@@ -700,9 +951,18 @@ function AssetFactory.relocateWeakspot(layerModel, index, directionIndex)
     instance:SetAttribute("WeakspotDirectionIndex", directionIndex)
     instance:SetAttribute("WeakspotActive", true)
   end
+  visual:SetAttribute("WeakspotHitAnimating", false)
+  visual:SetAttribute("WeakspotPopPending", true)
+  visual:SetAttribute("WeakspotSurfaceSource", "Raycast")
+  visual:SetAttribute("BaseCanQuery", true)
+  visual.Transparency = visual:GetAttribute("BaseTransparency") or 1
   visual.CanTouch = false
   visual.CanQuery = true
   local gui = visual:FindFirstChild("WeakspotGui")
+  local flash = gui and gui:FindFirstChild("WeakspotHitFlash", true)
+  if flash then
+    flash.BackgroundTransparency = 1
+  end
   if gui then
     gui.Enabled = true
   end
@@ -766,6 +1026,7 @@ end
 function AssetFactory.createEggShell(layer, scale, egg)
   local model = Instance.new("Model")
   model.Name = "ShellLayer_" .. tostring(layer) .. "_Model"
+  model:SetAttribute("LayerIndex", layer)
   local style = egg and eggStyles[egg.Style] or nil
   local shellColor = if style
     then (if layer == 1 then style.Shell elseif layer == 2 then style.Accent else style.Core)
@@ -829,14 +1090,11 @@ function AssetFactory.createEggShell(layer, scale, egg)
       )
     end
   end
-  for index = 1, GameConfig.Boss.WeakspotCount do
-    createWeakspot(model, shell, index, GameConfig.Boss.WeakspotDirections[index])
-  end
   for index = 1, GameConfig.Boss.ArmorMaxCount do
     createArmorPlate(model, shell, index, GameConfig.Boss.ArmorDirections[index])
   end
   createSpeedRing(model)
-  model:SetAttribute("WeakspotNativeRadius", 0.275)
+  model:SetAttribute("WeakspotNativeRadius", GameConfig.Boss.WeakspotNativeRadius)
   model:SetAttribute("WeakspotCount", GameConfig.Boss.WeakspotCount)
   model:SetAttribute("ArmorMaxCount", GameConfig.Boss.ArmorMaxCount)
   if egg then
@@ -850,6 +1108,7 @@ function AssetFactory.createEggShell(layer, scale, egg)
   model:SetAttribute("ShellHeight", if imported then egg.ShellSize[2] else 4.1)
   model.PrimaryPart = shell
   model:ScaleTo(scale or 3)
+  model:SetAttribute("RuntimeScale", scale or 3)
   return model
 end
 

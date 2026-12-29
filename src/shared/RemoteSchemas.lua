@@ -12,6 +12,13 @@ local optionalVector3Array = {
   MaxItems = 5,
   Optional = true,
 }
+local optionalWeakspotTimeArray = {
+  Type = "table",
+  Items = { Type = "number", Min = 0, Max = 8 },
+  MinItems = 5,
+  MaxItems = 5,
+  Optional = true,
+}
 local emptyPayload = { Type = "table", Fields = {} }
 local noReturn = { Type = "nil" }
 local stringArray = { Type = "table", Items = stringField }
@@ -265,6 +272,7 @@ local stateSnapshot = {
     layerSize = optionalVector3,
     weakspotPosition = optionalVector3,
     weakspotPositions = optionalVector3Array,
+    weakspotTimesRemaining = optionalWeakspotTimeArray,
     coins = numberField,
     shards = numberField,
     gems = numberField,

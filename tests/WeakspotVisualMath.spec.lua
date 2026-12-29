@@ -1,0 +1,33 @@
+local WeakspotVisualMathSpec = {}
+
+local function assertNear(actual, expected)
+	if math.abs(actual - expected) > 0.0001 then
+		error("Expected " .. tostring(expected) .. ", got " .. tostring(actual), 2)
+	end
+end
+
+function WeakspotVisualMathSpec.run(WeakspotVisualMath, GameConfig)
+	local tests = {}
+
+	function tests.lifetimeFractionTracksEightSecondCountdown()
+		assertNear(WeakspotVisualMath.getLifetimeFraction(8, 8), 1)
+		assertNear(WeakspotVisualMath.getLifetimeFraction(4, 8), 0.5)
+		assertNear(WeakspotVisualMath.getLifetimeFraction(0, 8), 0)
+		assertNear(WeakspotVisualMath.getLifetimeFraction(-1, 8), 0)
+		assertNear(WeakspotVisualMath.getLifetimeFraction(99, 8), 1)
+		assertNear(WeakspotVisualMath.getLifetimeFraction(4, 0), 0)
+		assertNear(GameConfig.Boss.WeakspotLifetime, 8)
+	end
+
+	function tests.pulseIsBoundedAndDeterministic()
+		assertNear(WeakspotVisualMath.getPulseScale(0, 0, 0.035, 3), 1)
+		assertNear(WeakspotVisualMath.getPulseScale(0, math.pi / 2, 0.035, 1), 1.035)
+		assertNear(WeakspotVisualMath.getPulseScale(0, 0, 0, 3), 1)
+		assertNear(WeakspotVisualMath.getPulseScale(nil, 0, 0.035, 3), 1)
+		assertNear(GameConfig.Boss.WeakspotPulseAmplitude, 0.035)
+	end
+
+	return tests
+end
+
+return WeakspotVisualMathSpec

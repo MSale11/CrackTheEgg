@@ -72,9 +72,9 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.weakspotRadiusScalesWithEveryLayer()
-		assertNear(BossMath.getWeakspotRadius(0.275, 60), 16.5)
-		assertNear(BossMath.getWeakspotRadius(0.275, 16), 4.4)
-		assertNear(BossMath.getWeakspotRadius(nil, nil), 0.275)
+		assertNear(BossMath.getWeakspotRadius(0.4, 60), 24)
+		assertNear(BossMath.getWeakspotRadius(GameConfig.Boss.WeakspotNativeRadius, 60), 24)
+		assertNear(BossMath.getWeakspotRadius(nil, nil), 0.4)
 		assertNear(BossMath.getWeakspotRadius(-2, -3), 0.0001)
 	end
 
@@ -112,24 +112,41 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assert(BossMath.getSpawnSurface({ X = 0, Y = 1, Z = 0 }, size, 0) ~= nil)
 	end
 
-	function tests.configuredSpawnDirectionsAvoidCapsForEveryEggGeometry()
+	function tests.weakspotEquatorAllowsOnlyMiddleHalf()
+		local size = { X = 2, Y = 10, Z = 2 }
+		assertEqual(BossMath.isOutsideWeakspotEquator({ X = 0, Y = 2.5, Z = 0 }, size, 0.25), false)
+		assertEqual(BossMath.isOutsideWeakspotEquator({ X = 0, Y = 2.501, Z = 0 }, size, 0.25), true)
+		assertEqual(BossMath.isOutsideWeakspotEquator({ X = 0, Y = -2.5, Z = 0 }, size, 0.25), false)
+		assertEqual(BossMath.isOutsideWeakspotEquator({ X = 0, Y = -2.501, Z = 0 }, size, 0.25), true)
+		assertEqual(BossMath.isOutsideWeakspotEquator({ X = 0, Y = 0, Z = 0 }, size, 0.25), false)
+		assertEqual(BossMath.getWeakspotSpawnSurface({ X = 0, Y = 1, Z = 0 }, size, 0.25), nil)
+		assert(BossMath.getWeakspotSpawnSurface({ X = 1, Y = 0, Z = 0 }, size, 0.25) ~= nil)
+	end
+
+	function tests.configuredSpawnDirectionsStayInHeightBands()
 		local sizes = {
 			{ X = 2.5559523, Y = 3.2999997, Z = 2.5559518 },
 			{ X = 2.5, Y = 4.1, Z = 2.5 },
 		}
-		local directionGroups = {
-			GameConfig.Boss.WeakspotDirections,
-			GameConfig.Boss.ArmorDirections,
-		}
-		assertEqual(#directionGroups[1], 12)
-		assertEqual(#directionGroups[2], 8)
+		assertEqual(#GameConfig.Boss.WeakspotDirections, 12)
+		assertEqual(#GameConfig.Boss.ArmorDirections, 8)
 		for _, size in ipairs(sizes) do
-			for _, directions in ipairs(directionGroups) do
-				for index, direction in ipairs(directions) do
-					local surface = BossMath.getSpawnSurface(direction, size, GameConfig.Boss.SpawnCapExclusionFraction)
-					assertEqual(surface ~= nil, true, "cap-excluded direction " .. tostring(index))
-					assertEqual(BossMath.isInSpawnCap(surface.Position, size, GameConfig.Boss.SpawnCapExclusionFraction), false)
-				end
+			for index, direction in ipairs(GameConfig.Boss.WeakspotDirections) do
+				local surface = BossMath.getWeakspotSpawnSurface(
+					direction,
+					size,
+					GameConfig.Boss.WeakspotEquatorHalfBandFraction
+				)
+				assertEqual(surface ~= nil, true, "equator-excluded weakspot direction " .. tostring(index))
+				assertEqual(
+					BossMath.isOutsideWeakspotEquator(surface.Position, size, GameConfig.Boss.WeakspotEquatorHalfBandFraction),
+					false
+				)
+			end
+			for index, direction in ipairs(GameConfig.Boss.ArmorDirections) do
+				local surface = BossMath.getSpawnSurface(direction, size, GameConfig.Boss.SpawnCapExclusionFraction)
+				assertEqual(surface ~= nil, true, "cap-excluded armor direction " .. tostring(index))
+				assertEqual(BossMath.isInSpawnCap(surface.Position, size, GameConfig.Boss.SpawnCapExclusionFraction), false)
 			end
 		end
 	end

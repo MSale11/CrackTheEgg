@@ -66,7 +66,7 @@ function WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig)
 		assertEqual(WeakspotMath.chooseRespawnDirection({}, 1, directions, {}, shellSize, BossMath.getEllipsoidSurface), nil)
 	end
 
-	function tests.respawnSkipsTopAndBottomCapDirections()
+	function tests.respawnSkipsOutsideEquatorDirections()
 		local directions = {
 			{ X = 1, Y = 0, Z = 0 },
 			{ X = -1, Y = 0, Z = 0 },
@@ -81,7 +81,7 @@ function WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig)
 		}
 		local shellSize = { X = 2, Y = 2, Z = 2 }
 		local function spawnProjector(direction, size)
-			return BossMath.getSpawnSurface(direction, size, GameConfig.Boss.SpawnCapExclusionFraction)
+			return BossMath.getWeakspotSpawnSurface(direction, size, GameConfig.Boss.WeakspotEquatorHalfBandFraction)
 		end
 		local chosen = WeakspotMath.chooseRespawnDirection(
 			states,
@@ -98,6 +98,24 @@ function WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig)
 			WeakspotMath.chooseRespawnDirection(capOnlyStates, 1, capOnlyDirections, {}, shellSize, spawnProjector),
 			nil
 		)
+	end
+
+	function tests.eightSecondExpirationAndRestartAreDeterministic()
+		local states = WeakspotMath.createStates(GameConfig.Boss.WeakspotDirections, 2, 100, 8)
+		local state = states[1]
+		assertEqual(state.expiresAt, 108)
+		assertEqual(WeakspotMath.getTimeRemaining(state, 100), 8)
+		assertEqual(WeakspotMath.getTimeRemaining(state, 104), 4)
+		assertEqual(WeakspotMath.getTimeRemaining(state, 108), 0)
+		assertEqual(WeakspotMath.getTimeRemaining(state, 109), 0)
+		assertEqual(WeakspotMath.isExpired(state, 107.999), false)
+		assertEqual(WeakspotMath.isExpired(state, 108), true)
+		assertEqual(WeakspotMath.restartExpiration(state, 200, 8), 208)
+		assertEqual(WeakspotMath.getTimeRemaining(state, 204), 4)
+		state.active = false
+		assertEqual(WeakspotMath.getTimeRemaining(state, 204), 0)
+		assertEqual(WeakspotMath.isExpired(state, 209), false)
+		assertEqual(WeakspotMath.restartExpiration(state, nil, 8), nil)
 	end
 
 	return tests

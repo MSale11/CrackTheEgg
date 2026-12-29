@@ -327,6 +327,7 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
       "comboSpinMultiplier",
       "comboTimeRemaining",
       "weakspotPositions",
+      "weakspotTimesRemaining",
     }) do
       assertTrue(schema.Fields[name] ~= nil, "Missing State field " .. name)
     end
@@ -356,6 +357,17 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
       { X = 13, Y = 14, Z = 15 },
       { X = 16, Y = 17, Z = 18 },
     }
+    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload = makeValid(schema)
+    payload.weakspotTimesRemaining = { 8, 7, 6, 5, 4 }
+    assertTrue(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload.weakspotTimesRemaining = { 8, 7, 6, 5 }
+    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload.weakspotTimesRemaining = { 8, 7, 6, 5, 4, 3 }
+    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload.weakspotTimesRemaining = { 8, 7, 6, 5, 9 }
+    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload.weakspotTimesRemaining = { 8, 7, 6, 5, -1 }
     assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
     payload = makeValid(schema)
     payload.combo = -1

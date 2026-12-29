@@ -30,6 +30,8 @@ REQUIRED = {
         "function BossMath.getEllipsoidSurface",
         "function BossMath.isInSpawnCap",
         "function BossMath.getSpawnSurface",
+        "function BossMath.isOutsideWeakspotEquator",
+        "function BossMath.getWeakspotSpawnSurface",
     ],
     "src/shared/RemoteSchemas.lua": [
         "weakspotPositions = optionalVector3Array",
@@ -42,25 +44,22 @@ REQUIRED = {
         "local function createSpeedRing",
         "local function surfaceFrame(shell, direction, thickness, lift)",
         "BossMath.getSpawnSurface(direction, shell.Size, GameConfig.Boss.SpawnCapExclusionFraction)",
-        "local surfaceLift = 0.02",
-        "surfaceFrame(shell, direction, thickness, surfaceLift)",
         "local frame = surfaceFrame(shell, direction, thickness)",
-        "for index = 1, GameConfig.Boss.WeakspotCount do",
-        "createWeakspot(model, shell, index, GameConfig.Boss.WeakspotDirections[index])",
         "for index = 1, GameConfig.Boss.ArmorMaxCount do",
         "createArmorPlate(model, shell, index, GameConfig.Boss.ArmorDirections[index])",
+        "function AssetFactory.spawnWeakspots",
         "function AssetFactory.relocateWeakspot",
+        "function AssetFactory.playWeakspotSpawnAnimation",
+        "function AssetFactory.playWeakspotHitAnimation",
         "instance:SetAttribute(\"WeakspotActive\", true)",
         "plate:SetAttribute(\"ArmorActive\", active)",
-        "Vector3.new(0.45, 0.45, thickness)",
         "Vector3.new(0.36, 0.475, thickness)",
-        "local thickness = 0.004",
         "local thickness = 0.008",
         "gui.ZOffset = 0",
         'ringModel.Name = "ComboSpeedRing"',
         '"ComboSpeedSegment"',
         'Instance.new("WeldConstraint")',
-        'model:SetAttribute("WeakspotNativeRadius", 0.275)',
+        'model:SetAttribute("WeakspotNativeRadius", GameConfig.Boss.WeakspotNativeRadius)',
         "shell.Reflectance = 0",
         "for index = 0, 23 do",
     ],
@@ -71,8 +70,8 @@ REQUIRED = {
         "local function respawnWeakspot",
         "WeakspotMath.recordHit",
         "AssetFactory.relocateWeakspot",
-        "BossMath.getSpawnSurface",
-        "keeping cap-excluded or invalid position inactive",
+        "BossMath.getWeakspotSpawnSurface",
+        "keeping equator-excluded or invalid position inactive",
         "if attemptNumber < 3 then",
         "ComboMath.getArmorPlateCount",
         "function HatchPoolService.recordArmorBlock",
@@ -127,14 +126,15 @@ REQUIRED = {
         "ArmorPlate_1",
         "ArmorPlate_8",
         "ComboSpeedSegment",
-        "10 % der lokalen Ei-Höhe",
+        "25–75 % der lokalen Ei-Höhe",
+        "10-%-Kappe",
     ],
     "tests/BossMath.spec.lua": [
         "function tests.armorBoxesUseOrientedBoundsAndFirstHit()",
         "function tests.weakspotRadiusScalesWithEveryLayer()",
         "function tests.ellipsoidSurfacePointsSitOnShellAndFaceOutward()",
         "function tests.spawnCapsExcludeTopAndBottomTenPercent()",
-        "function tests.configuredSpawnDirectionsAvoidCapsForEveryEggGeometry()",
+        "function tests.configuredSpawnDirectionsStayInHeightBands()",
     ],
     "tests/JuiceMath.spec.lua": [
         "function tests.damageTextFormatsCritsAndThousands()",
@@ -152,7 +152,7 @@ REQUIRED = {
     "tests/WeakspotMath.spec.lua": [
         "function tests.secondHitRequestsRespawnOnlyForActiveWeakspot()",
         "function tests.respawnChoosesDifferentFreeDirectionAwayFromArmor()",
-        "function tests.respawnSkipsTopAndBottomCapDirections()",
+        "function tests.respawnSkipsOutsideEquatorDirections()",
     ],
 }
 
@@ -335,7 +335,7 @@ def main() -> int:
         return 1
     print(
         "BOSS_VISUALS_OK weakspots=5 armor_plates=3-8 respawn_hits=2 combo_zero_visible=true "
-        "distributed=true half_size=true flat=true weakspot_lift=0.02 trail_threshold=1.2 "
+        "distributed=true weakspot_scale=1.45 flat=true weakspot_lift=0.05 trail_threshold=1.2 "
         "audio_threshold=2 combo_bottom=true crit=true blocked=true cap_exclusion=0.1 "
         f"built={str(built).lower()}"
     )

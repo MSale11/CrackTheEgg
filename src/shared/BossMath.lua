@@ -30,7 +30,7 @@ function BossMath.getLayerScale(index, layerCount, config)
 end
 
 function BossMath.getWeakspotRadius(nativeRadius, scale)
-  local native = math.max(0.01, tonumber(nativeRadius) or 0.275)
+  local native = math.max(0.01, tonumber(nativeRadius) or 0.4)
   local factor = math.max(0.01, tonumber(scale) or 1)
   return native * factor
 end
@@ -131,6 +131,28 @@ end
 function BossMath.getSpawnSurface(direction, shellSize, capFraction)
   local surface = BossMath.getEllipsoidSurface(direction, shellSize)
   if not surface or BossMath.isInSpawnCap(surface.Position, shellSize, capFraction) then
+    return nil
+  end
+  return surface
+end
+
+function BossMath.isOutsideWeakspotEquator(position, shellSize, halfBandFraction)
+  if not BossMath.isFiniteVector(position) or not BossMath.isFiniteVector(shellSize) then
+    return true
+  end
+  local height = math.abs(tonumber(shellSize.Y) or 0)
+  local vertical = math.abs(tonumber(position.Y) or 0)
+  local fraction = tonumber(halfBandFraction) or 0.25
+  if height <= 0 or not isFiniteNumber(fraction) then
+    return true
+  end
+  fraction = math.clamp(fraction, 0, 0.5)
+  return vertical > height * fraction
+end
+
+function BossMath.getWeakspotSpawnSurface(direction, shellSize, halfBandFraction)
+  local surface = BossMath.getEllipsoidSurface(direction, shellSize)
+  if not surface or BossMath.isOutsideWeakspotEquator(surface.Position, shellSize, halfBandFraction) then
     return nil
   end
   return surface

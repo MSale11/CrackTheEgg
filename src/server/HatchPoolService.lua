@@ -41,6 +41,7 @@ local random = Random.new()
 local remotes = {}
 local rewardClaims = {}
 local bossRotation = 0
+local activateWeakspotLayer = nil
 
 local function getWorld()
   return TeamService.getWorld()
@@ -146,6 +147,9 @@ local function isTargetActive(instance)
   if not instance then
     return true
   end
+  if instance:GetAttribute("WeakspotHitAnimating") == true then
+    return true
+  end
   local weakspotActive = instance:GetAttribute("WeakspotActive")
   if weakspotActive ~= nil then
     return weakspotActive == true
@@ -168,6 +172,14 @@ local function setLayerVisible(layerModel, visible)
       if shown then
         local baseCanQuery = descendant:GetAttribute("BaseCanQuery")
         descendant.CanQuery = if baseCanQuery == nil then true else baseCanQuery
+        if
+          descendant:GetAttribute("WeakspotVisual") == true and descendant:GetAttribute("WeakspotPopPending") == true
+        then
+          local popOk, popErr = pcall(AssetFactory.playWeakspotSpawnAnimation, descendant)
+          if not popOk then
+            warn("[HatchPool] Weakspot pop animation failed: " .. tostring(popErr))
+          end
+        end
       else
         descendant.CanQuery = false
       end
@@ -233,7 +245,7 @@ local function createBossVisual()
     local layerModel = AssetFactory.createEggShell(index, scale, egg)
     layerModel.Parent = model
     local shellHeight = layerModel:GetAttribute("ShellHeight") or 4.1
-    local nativeWeakspotRadius = layerModel:GetAttribute("WeakspotNativeRadius") or 0.275
+    local nativeWeakspotRadius = layerModel:GetAttribute("WeakspotNativeRadius") or GameConfig.Boss.WeakspotNativeRadius
     layerModel:SetAttribute("WeakspotRadius", BossMath.getWeakspotRadius(nativeWeakspotRadius, scale))
     local layerCenter =
       Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + shellHeight / 2 * scale, center.Z)
@@ -262,6 +274,10 @@ local function createBossVisual()
   core.CanQuery = false
   core.Parent = model
   model.Parent = getWorld()
+  for _, layerModel in pairs(boss.layerModels) do
+    AssetFactory.spawnWeakspots(layerModel)
+  end
+  activateWeakspotLayer(boss.currentLayer, os.clock())
   boss.basePivot = model:GetPivot()
   updateWeakspotAnchor()
 end
@@ -312,8 +328,13 @@ local function getTargetInfo()
   local layerPart = layerModel and layerModel.PrimaryPart
   local weakspotPositions = {}
   local weakspotTargets = {}
+  local weakspotTimesRemaining = {}
+  local states = boss.weakspotStates and boss.weakspotStates[boss.currentLayer] or nil
+  local now = os.clock()
   if layerModel then
     for index = 1, GameConfig.Boss.WeakspotCount do
+      local state = states and states[index] or nil
+      weakspotTimesRemaining[index] = WeakspotMath.getTimeRemaining(state, now) or 0
       local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
       local weakspot = layerModel:FindFirstChild(anchorName, true)
       if weakspot and weakspot:GetAttribute("WeakspotActive") ~= false then
@@ -350,6 +371,7 @@ local function getTargetInfo()
     element = layer.element or "Neutral",
     weakspotPosition = weakspotPositions[1],
     weakspotPositions = weakspotPositions,
+    weakspotTimesRemaining = weakspotTimesRemaining,
     weakspotTargets = weakspotTargets,
     weakspotRadius = layerModel:GetAttribute("WeakspotRadius") or GameConfig.Boss.WeakspotRadius,
     armorPlates = armorPlates,
@@ -456,6 +478,7 @@ local function getStateForPlayer(player)
     layerSize = target and target.layerSize or nil,
     weakspotPosition = target and target.weakspotPosition or nil,
     weakspotPositions = target and target.weakspotPositions or nil,
+    weakspotTimesRemaining = target and target.weakspotTimesRemaining or nil,
     coins = data.coins,
     shards = data.shards,
     gems = data.gems,
@@ -701,6 +724,7 @@ local function handleLayerBreak(player)
 
   boss.currentLayer += 1
   boss.armorCrackUntil = os.clock() + GameConfig.Boss.ArmorCrackDuration
+  activateWeakspotLayer(boss.currentLayer, os.clock())
   presentLayerElement(boss.layers[boss.currentLayer].element or "Neutral")
   updateWeakspotAnchor()
   broadcastState()
@@ -757,6 +781,27 @@ local function setWeakspotActive(layerIndex, index, active)
   setLayerVisible(layerModel, boss.currentLayer == layerIndex)
 end
 
+activateWeakspotLayer = function(layerIndex, now)
+  local states = boss.weakspotStates and boss.weakspotStates[layerIndex] or nil
+  local layerModel = boss.layerModels and boss.layerModels[layerIndex] or nil
+  for index, state in pairs(states or {}) do
+    local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
+    local weakspotAnchor = layerModel and layerModel:FindFirstChild(anchorName, true) or nil
+    local visual = layerModel and layerModel:FindFirstChild("WeakspotVisual_" .. tostring(index), true) or nil
+    state.hits = 0
+    state.active = weakspotAnchor ~= nil
+    state.respawnAt = nil
+    state.expiresAt = nil
+    if state.active then
+      WeakspotMath.restartExpiration(state, now, GameConfig.Boss.WeakspotLifetime)
+    end
+    if visual then
+      visual:SetAttribute("WeakspotPopPending", true)
+    end
+    setWeakspotActive(layerIndex, index, state.active)
+  end
+end
+
 local function respawnWeakspot(cycleId, layerIndex, index, attempt)
   local attemptNumber = (tonumber(attempt) or 0) + 1
   task.delay(GameConfig.Boss.WeakspotRespawnDelay, function()
@@ -774,7 +819,7 @@ local function respawnWeakspot(cycleId, layerIndex, index, attempt)
     for armorIndex = 1, armorCount do
       table.insert(armorDirections, GameConfig.Boss.ArmorDirections[armorIndex])
     end
-    local scale = layerModel:GetScale()
+    local scale = tonumber(layerModel:GetAttribute("RuntimeScale")) or layerModel:GetScale()
     local directionIndex = nil
     if scale > 0 then
       directionIndex = WeakspotMath.chooseRespawnDirection(
@@ -784,7 +829,7 @@ local function respawnWeakspot(cycleId, layerIndex, index, attempt)
         armorDirections,
         layerModel.PrimaryPart.Size / scale,
         function(direction, shellSize)
-          return BossMath.getSpawnSurface(direction, shellSize, GameConfig.Boss.SpawnCapExclusionFraction)
+          return BossMath.getWeakspotSpawnSurface(direction, shellSize, GameConfig.Boss.WeakspotEquatorHalfBandFraction)
         end
       )
     end
@@ -797,21 +842,20 @@ local function respawnWeakspot(cycleId, layerIndex, index, attempt)
         respawnWeakspot(cycleId, layerIndex, index, attemptNumber)
       else
         local currentDirection = GameConfig.Boss.WeakspotDirections[state.directionIndex]
-        local currentSurface = if scale > 0 and currentDirection
-          then BossMath.getSpawnSurface(
-            currentDirection,
-            layerModel.PrimaryPart.Size / scale,
-            GameConfig.Boss.SpawnCapExclusionFraction
-          )
-          else nil
-        if currentSurface then
-          warn("[HatchPool] Weakspot respawn failed; reactivating valid current position")
+        local currentOk, currentMoved = false, false
+        if currentDirection then
+          currentOk, currentMoved = pcall(AssetFactory.relocateWeakspot, layerModel, index, state.directionIndex)
+        end
+        if currentOk and currentMoved then
+          warn("[HatchPool] Weakspot respawn failed; reactivating raycast-valid current position")
           state.hits = 0
           state.active = true
+          WeakspotMath.restartExpiration(state, os.clock(), GameConfig.Boss.WeakspotLifetime)
           setWeakspotActive(layerIndex, index, true)
           broadcastState()
         else
-          warn("[HatchPool] Weakspot respawn failed; keeping cap-excluded or invalid position inactive")
+          state.expiresAt = nil
+          warn("[HatchPool] Weakspot respawn failed; keeping equator-excluded or invalid position inactive")
         end
       end
       return
@@ -819,9 +863,24 @@ local function respawnWeakspot(cycleId, layerIndex, index, attempt)
     state.directionIndex = directionIndex
     state.hits = 0
     state.active = true
+    WeakspotMath.restartExpiration(state, os.clock(), GameConfig.Boss.WeakspotLifetime)
     setWeakspotActive(layerIndex, index, true)
     broadcastState()
   end)
+end
+
+local function hideWeakspotForRespawn(layerIndex, index, now)
+  local states = boss.weakspotStates and boss.weakspotStates[layerIndex]
+  local state = states and states[index]
+  if not state or state.active == false then
+    return false
+  end
+  state.active = false
+  state.expiresAt = nil
+  state.respawnAt = now + GameConfig.Boss.WeakspotRespawnDelay
+  setWeakspotActive(layerIndex, index, false)
+  respawnWeakspot(boss.cycleId, layerIndex, index)
+  return true
 end
 
 local function registerWeakspotHit(index, now)
@@ -833,11 +892,21 @@ local function registerWeakspotHit(index, now)
   end
   local hits, shouldRespawn = WeakspotMath.recordHit(state, GameConfig.Boss.WeakspotHitsToRespawn)
   state.hits = hits
+  local layerModel = boss.layerModels and boss.layerModels[layerIndex] or nil
+  local visual = layerModel and layerModel:FindFirstChild("WeakspotVisual_" .. tostring(index), true) or nil
+  if visual then
+    local animationOk, animationErr = pcall(AssetFactory.playWeakspotHitAnimation, visual, shouldRespawn)
+    if not animationOk then
+      warn("[HatchPool] Weakspot hit animation failed: " .. tostring(animationErr))
+      visual:SetAttribute("WeakspotHitAnimating", false)
+      if not shouldRespawn then
+        visual:SetAttribute("BaseCanQuery", true)
+        visual.CanQuery = true
+      end
+    end
+  end
   if shouldRespawn then
-    state.active = false
-    state.respawnAt = now + GameConfig.Boss.WeakspotRespawnDelay
-    setWeakspotActive(layerIndex, index, false)
-    respawnWeakspot(boss.cycleId, layerIndex, index)
+    hideWeakspotForRespawn(layerIndex, index, now)
   end
   return true
 end
@@ -1019,6 +1088,13 @@ local function rotateBoss(deltaTime)
     return
   end
   local now = os.clock()
+  local layerIndex = boss.currentLayer
+  local states = boss.weakspotStates and boss.weakspotStates[layerIndex] or nil
+  for index, state in pairs(states or {}) do
+    if WeakspotMath.isExpired(state, now) then
+      hideWeakspotForRespawn(layerIndex, index, now)
+    end
+  end
   local comboConfig = GameConfig.Boss.Combo
   local highestCombo = ComboMath.getHighestActiveCombo(boss.combos, now, comboConfig)
   local armorCount = ComboMath.getArmorPlateCount(highestCombo, GameConfig.Boss)
