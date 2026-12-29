@@ -31,7 +31,7 @@ Jedes zentrale Fenster, jede Karte und jeder Button erhält über den gemeinsame
 3. **Doppelter Rahmen:** außen 3 Pixel Navy beziehungsweise 3,5 Pixel SteelBlue bei Fenstern; innen 2 Pixel Weiß mit `Transparency = 0.25` und `ApplyStrokeMode = Border`.
 4. **TopHighlight:** weißer Frame mit 92 % Breite, 22 % Höhe und `Transparency = 0.78`.
 
-Titel und Button-Labels verwenden **FredokaOne**, Zahlen und Stats **GothamBlack**, Fließtext weiterhin Gotham. Text erhält eine dunkle Kontur über `TextStroke` und einen kontextuellen `UIStroke`: 2 Pixel bei Titeln, 1,5 Pixel bei übrigen Texten. Die äußere Button-Stroke wird vor der Text-Stroke erzeugt, damit bestehende Fokus- und Statuslogik weiterhin den Button-Rahmen adressiert. `MenuInputClient` nutzt ausdrücklich `ReferenceOuterStroke` und erhält den Cyan-Gamepad-Fokus.
+Titel und Button-Labels verwenden **FredokaOne**, Zahlen und Stats **GothamBlack**, Fließtext weiterhin Gotham. Text erhält eine dunkle Kontur über `TextStroke` und einen kontextuellen `UIStroke`: 2 Pixel bei Titeln, 1,5 Pixel bei übrigen Texten und nur 1,25 Pixel bei Buttons. Tabs verwenden ausdrücklich weiße Schrift, `TextScaled`, 9–14 Pixel und eine 1-Pixel-Kontur; inaktive Marketplace-Tabs nutzen helles IceBlue statt dunklem Grau. So überdeckt die Outline kleine Labels nicht mehr. Die äußere Button-Stroke wird vor der Text-Stroke erzeugt, damit bestehende Fokus- und Statuslogik weiterhin den Button-Rahmen adressiert. `MenuInputClient` nutzt ausdrücklich `ReferenceOuterStroke` und erhält den Cyan-Gamepad-Fokus.
 
 Dynamische Buttons und Frames speichern ihren letzten Hintergrund. Bei Änderungen zwischen LockedGrey, ActionGreen, ActionGold, ActionRed oder Selection wird auch der Gradient aktualisiert; ein alter `UIGradient` überdeckt keine neue Zustandsfarbe mehr. Vorhandene individuelle Karten-Gradienten bleiben beim ersten Styling erhalten.
 
@@ -49,11 +49,17 @@ Dynamische Buttons und Frames speichern ihren letzten Hintergrund. Bei Änderung
 
 ## Prozedurale Icons und Fallbacks
 
-[`src/client/UIAssetClient.lua`](../src/client/UIAssetClient.lua) erzeugt **28 Icons mit 128 × 128 Pixeln** zur Laufzeit über `AssetService:CreateEditableImage`, `DrawCircle`, `DrawRectangle`, `DrawLine`, `DrawTriangle` und `Content.fromObject`. Die offizielle API-Verwendung ist in der Roblox-Dokumentation für [AssetService](https://create.roblox.com/docs/reference/engine/classes/AssetService) und [EditableImage](https://create.roblox.com/docs/reference/engine/classes/EditableImage) beschrieben.
+[`src/client/UIAssetClient.lua`](../src/client/UIAssetClient.lua) erzeugt **28 Icons mit 128 × 128 Pixeln** zur Laufzeit über `AssetService:CreateEditableImage`, `DrawCircle`, `DrawRectangle`, `DrawTriangle` und `Content.fromObject`. Die offizielle API-Verwendung ist in der Roblox-Dokumentation für [AssetService](https://create.roblox.com/docs/reference/engine/classes/AssetService) und [EditableImage](https://create.roblox.com/docs/reference/engine/classes/EditableImage) beschrieben.
 
 Enthalten sind Backpack, Collection, Quests, Shop, Options, Coins, Gems, Close, Fusion, Rebirth, Recycle, Cannon, FireRate, ShellBreaker, AutoTurret, PetSlots, CombatBundle, CoinBoost, DamageBoost, TeamSlot, Luck, Warning, Check, Lock, Star, Pet, Trait und Rarity. Aliase wie `Caliber → Cannon`, `AutoFire → AutoTurret` und die Luck-/TeamSlot-Offers werden in `UIAssetConfig` aufgelöst. `scripts/validate_reference_ui.py` vergleicht die Config-Liste vollständig mit den vorhandenen Drawern.
 
-Die acht verifizierten Berry-Pack-IDs bleiben ausschließlich als **PackFallback** erhalten, wenn die EditableImage-Erzeugung oder -Zuweisung fehlschlägt. Es werden keine neuen Asset-IDs erfunden und keine Uploads durchgeführt. Der Icon-Typ wird am ImageLabel als `IconSource = ProceduralEditableImage`, `PackFallback` oder `Unavailable` diagnostiziert.
+Roblox dokumentiert unter **Enabling for Published Experiences**, dass `EditableImage` in veröffentlichten Spielen standardmäßig fehlschlägt, solange **Allow Mesh / Image APIs** nicht aktiviert ist. Die UI ist deshalb nicht auf diese Experience-Einstellung angewiesen:
+
+1. Funktioniert die API, wird `ProceduralEditableImage` verwendet. Die Zuweisung erfolgt ausschließlich über `ImageContent`; ein nachfolgendes Leeren von `Image` überschreibt den Content nicht mehr.
+2. Bei acht Navigations-/Währungs-Icons steht anschließend eine verifizierte Berry-ID als **PackFallback** bereit.
+3. Für **alle 28 kanonischen Icons** enthält `UIAssetConfig.FallbackGlyphs` eine sichtbare Glyphe. Fehlt sowohl EditableImage als auch ein Pack-Fallback, erscheint diese als **GlyphFallback**. Close verwendet bei blockierter API direkt **×**, damit der Schließen-Button nicht leer bleibt.
+
+Es werden keine neuen Asset-IDs erfunden und keine Uploads durchgeführt. `IconSource` diagnostiziert `ProceduralEditableImage`, `PackFallback` oder `GlyphFallback`. Der Validator vergleicht Drawer und Glyphen jeweils vollständig mit den 28 Config-Einträgen. Für die vollständigen prozeduralen Zeichnungen kann der Owner optional **Experience Settings → Security → Allow Mesh / Image APIs** aktivieren; für die sichtbare Fallback-Darstellung ist das nicht erforderlich.
 
 ## Animal-Portraits
 
@@ -65,14 +71,14 @@ Particles und PointLights werden **nur in den kleinen UI-Portraits** deaktiviert
 
 Aktuell lokal verifiziert:
 
-- **254 Standalone-Tests**, davon fünf neue `UIThemeConfig`-Tests und ein erweiterter `UIAssetConfig`-Test.
+- **255 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests und erweiterte `UIAssetConfig`-Tests für 28 Icons, Aliase und vollständige Glyph-Fallbacks.
 - **125 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, StyLua grün.
-- Selene **0 Errors** bei 2.680 erlaubten Warnungen.
+- Selene **0 Errors** bei 2.685 erlaubten Warnungen.
 - **467 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
 - `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true`.
-- Rojo-Build mit **11.205.290 Bytes**; English-, Leaderboard-, Boss-Egg- und GDD-Completion-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
+- Rojo-Build mit **11.208.681 Bytes**; English-, Leaderboard-, Boss-Egg- und GDD-Completion-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
 
-CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus.
+CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, die Tab-Schriftregeln und die helle Marketplace-Textfarbe.
 
 ## Offene Abnahme
 

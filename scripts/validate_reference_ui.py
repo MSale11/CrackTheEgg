@@ -97,6 +97,9 @@ def check_style(errors):
             "Enum.ApplyStrokeMode.Contextual",
             "function UIStyleClient.stylePill",
             "function UIStyleClient.getRarityColor",
+            "ensureTextStroke(instance, title, button)",
+            'local tab = string.match(instance.Name, "^Tab_") ~= nil',
+            "constraint.MaxTextSize = 14",
             "buttonBackgrounds[button] ~= current",
             "frameBackgrounds[frame]",
             "local previous = frameBackgrounds[frame]",
@@ -117,6 +120,10 @@ def check_icons(errors):
     actual = set(re.findall(r"^  ([A-Za-z0-9]+) =", drawer_block, re.M))
     if expected != actual:
         errors.append(f"UIAssetClient: drawer mismatch missing={sorted(expected - actual)} extra={sorted(actual - expected)}")
+    glyph_block = config.split("FallbackGlyphs = {", 1)[1].split("\n  },", 1)[0]
+    glyphs = set(re.findall(r"^    ([A-Za-z0-9]+) =", glyph_block, re.M))
+    if glyphs != expected:
+        errors.append(f"UIAssetConfig: glyph mismatch missing={sorted(expected - glyphs)} extra={sorted(glyphs - expected)}")
     require(
         errors,
         "src/client/UIAssetClient.lua",
@@ -127,6 +134,9 @@ def check_icons(errors):
             "icon.ImageContent = Content.none",
             '"ProceduralEditableImage"',
             '"PackFallback"',
+            '"GlyphFallback"',
+            "UIAssetConfig.FallbackGlyphs[canonical]",
+            "showGlyphFallback(icon, canonical)",
             "Enum.AntiAliasing.Enabled",
             "function UIAssetClient.styleCloseButton",
         ],
@@ -232,6 +242,7 @@ def check_integrations(errors):
             "layoutRowWithIcon",
             '"UPGRADE MARKET"',
             '"SHOP · ROBUX & PASSES"',
+            "button.TextColor3 = if selected then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted",
         ],
     )
     require(
@@ -272,6 +283,7 @@ def check_built(errors, place):
         "ReferenceBottomBevel",
         "ReferenceFloatingHeader",
         "CreateEditableImage",
+        "GlyphFallback",
         "PetViewport",
         "ShopTools",
         "LayerPill",

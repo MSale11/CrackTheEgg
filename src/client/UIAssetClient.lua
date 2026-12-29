@@ -519,6 +519,56 @@ local function getProcedural(name)
   return nil
 end
 
+local function hideGlyphFallback(icon)
+  local glyph = icon:FindFirstChild("GlyphFallback")
+  if glyph then
+    glyph.Visible = false
+  end
+end
+
+local function showGlyphFallback(icon, requested)
+  local canonical = canonicalName(requested)
+  local glyph = icon:FindFirstChild("GlyphFallback")
+  if not glyph then
+    glyph = Instance.new("TextLabel")
+    glyph.Name = "GlyphFallback"
+    glyph.BackgroundTransparency = 1
+    glyph.BorderSizePixel = 0
+    glyph.Position = UDim2.new()
+    glyph.Size = UDim2.new(1, 0, 1, 0)
+    glyph.Font = Enum.Font.GothamBlack
+    glyph.TextColor3 = C.White
+    glyph.TextStrokeColor3 = C.Dark
+    glyph.TextStrokeTransparency = 0.1
+    glyph.TextScaled = true
+    glyph.TextWrapped = false
+    glyph.TextXAlignment = Enum.TextXAlignment.Center
+    glyph.TextYAlignment = Enum.TextYAlignment.Center
+    glyph.Active = false
+    glyph.Selectable = false
+    glyph.Parent = icon
+    local constraint = Instance.new("UITextSizeConstraint")
+    constraint.MinTextSize = 10
+    constraint.MaxTextSize = 64
+    constraint.Parent = glyph
+    icon:GetPropertyChangedSignal("ZIndex"):Connect(function()
+      if glyph.Parent then
+        glyph.ZIndex = icon.ZIndex + 1
+      end
+    end)
+  end
+  glyph.Text = UIAssetConfig.FallbackGlyphs[canonical] or "?"
+  glyph.ZIndex = icon.ZIndex + 1
+  glyph.Visible = true
+  pcall(function()
+    icon.ImageContent = Content.none
+  end)
+  icon.Image = ""
+  icon.Visible = true
+  icon:SetAttribute("IconSource", "GlyphFallback")
+  return icon
+end
+
 function UIAssetClient.createIcon(parent, name, iconId, position, size, proceduralName)
   local icon = parent:FindFirstChild(name)
   if icon and not icon:IsA("ImageLabel") then
@@ -544,19 +594,23 @@ function UIAssetClient.createIcon(parent, name, iconId, position, size, procedur
   end
 
   local requested = proceduralName or fallbackNameById[iconId] or iconId
+  local canonical = requested and canonicalName(requested) or nil
   local entry = requested and getProcedural(requested) or nil
   local contentAssigned = false
   if entry then
     contentAssigned = pcall(function()
       icon.ImageContent = entry.Content
-      icon.Image = ""
     end)
   end
   local fallbackId = iconId or UIAssetConfig.Icons[requested]
   if contentAssigned then
+    hideGlyphFallback(icon)
     icon:SetAttribute("IconSource", "ProceduralEditableImage")
     icon.Visible = true
+  elseif canonical == "Close" then
+    showGlyphFallback(icon, canonical)
   elseif fallbackId and fallbackId ~= "" then
+    hideGlyphFallback(icon)
     pcall(function()
       icon.ImageContent = Content.none
     end)
@@ -564,9 +618,7 @@ function UIAssetClient.createIcon(parent, name, iconId, position, size, procedur
     icon:SetAttribute("IconSource", "PackFallback")
     icon.Visible = true
   else
-    icon.Image = ""
-    icon:SetAttribute("IconSource", "Unavailable")
-    icon.Visible = false
+    showGlyphFallback(icon, canonical)
   end
   return icon
 end

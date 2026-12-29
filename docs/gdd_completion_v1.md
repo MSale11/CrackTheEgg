@@ -1,6 +1,6 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **254 Standalone-Tests** und der owner-freigegebenen Reference-UI.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **255 Standalone-Tests** und der owner-freigegebenen Reference-UI.
 
 ## Automatische Boss-Runde und Rewards
 
@@ -59,7 +59,7 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 
 - `UIThemeConfig` und `UIStyleClient` setzen die exakten Owner-Farbwerte, BottomBevel, doppelten Rahmen, TopHighlights, FredokaOne/GothamBlack, Floating-Header und runden Close-Buttons um. Dynamische Gradienten folgen Auswahl- und Statusänderungen.
 - Die Navigation umfasst vier **76 × 76 Pixel** Buttons mit 10 Pixeln Abstand und 16 Pixeln Außenabstand. Coins/Gems verwenden Pills; der Boss nutzt eine Layer-Pill und pinken HP-Verlauf.
-- `UIAssetClient` erzeugt **28 prozedurale 128×128-EditableImage-Icons**. Die acht Berry-IDs bleiben nur Fallback; es gibt keine neuen Asset-IDs oder kopierten Referenzpixel.
+- `UIAssetClient` erzeugt **28 prozedurale 128×128-EditableImage-Icons**. Weil Roblox diese APIs in veröffentlichten Spielen standardmäßig blockiert, gibt es acht Berry-`PackFallbacks` und für alle 28 Namen sichtbare `GlyphFallbacks`; Close nutzt bei Blockierung direkt `×`. Tabs verwenden helle Schrift und reduzierte Konturen. Es gibt keine neuen Asset-IDs oder kopierten Referenzpixel.
 - `UIPetCardClient` liefert Rarity-Karten und Animal-Viewports für Bag, Fusion, Pet-Items, Recycling und Index. Der Shop nutzt ein zweispaltiges Grid. Spielmechanik, DataStore v7, Remotes und Server-Guards bleiben unverändert.
 - `scripts/validate_reference_ui.py` prüft Source und Built-Place und läuft in CI vor und nach dem Rojo-Build. Echte EditableImage-Darstellung, Layouts, Viewport-Kameras und Performance bleiben Studio-/Geräte-QA; Details stehen in [`reference_ui_v1.md`](reference_ui_v1.md).
 
@@ -102,4 +102,4 @@ python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_animal_scaling.py --place /tmp/ColossusHatch.rbxlx
 ```
 
-Aktuell gemessen: **254 Tests**, **125 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.680 erlaubten Warnungen, StyLua grün, **467 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.205.290 Bytes**. `REFERENCE_UI_OK ... icons=28 navigation=76x76 ... built=true`, `ENGLISH_GAME_TEXT_OK ... built=true`, `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true`, `ANIMAL_SCALING_OK` akzeptiert denselben Built-Place und `GDD_COMPLETION_OK ... built=true` bestätigt ihn ebenfalls. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe, die visuelle Reference-UI-/EditableImage-Abnahme sowie 1/2/4/8-Spieler-Läufe.
+Aktuell gemessen: **255 Tests**, **125 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.685 erlaubten Warnungen, StyLua grün, **467 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.208.681 Bytes**. `REFERENCE_UI_OK ... icons=28 navigation=76x76 ... built=true`, `ENGLISH_GAME_TEXT_OK ... built=true`, `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true`, `ANIMAL_SCALING_OK` akzeptiert denselben Built-Place und `GDD_COMPLETION_OK ... built=true` bestätigt ihn ebenfalls. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe, die visuelle Reference-UI-/EditableImage-Abnahme sowie 1/2/4/8-Spieler-Läufe.

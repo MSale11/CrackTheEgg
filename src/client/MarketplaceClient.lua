@@ -644,7 +644,7 @@ local function updateTabButtons()
   for tab, button in pairs(tabButtons) do
     local selected = tab == activeTab
     button.BackgroundColor3 = if selected then Color3.fromRGB(29, 78, 216) else Color3.fromRGB(30, 41, 59)
-    button.TextColor3 = if selected then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(148, 163, 184)
+    button.TextColor3 = if selected then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted
     local stroke = button:FindFirstChildOfClass("UIStroke")
     if stroke then
       stroke.Color = if selected then Color3.fromRGB(39, 229, 242) else Color3.fromRGB(100, 116, 139)
@@ -683,7 +683,7 @@ local function createTabButton(parent, tab, text, position)
   button.Font = Enum.Font.GothamBold
   button.TextSize = 13
   button.Text = text
-  button.TextColor3 = Color3.fromRGB(148, 163, 184)
+  button.TextColor3 = UIStyleClient.Colors.Muted
   button.Parent = parent
   local corner = Instance.new("UICorner")
   corner.CornerRadius = UDim.new(0, 8)

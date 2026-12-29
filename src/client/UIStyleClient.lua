@@ -140,7 +140,7 @@ local function ensureGlossStroke(instance)
   return stroke
 end
 
-local function ensureTextStroke(instance, title)
+local function ensureTextStroke(instance, title, button)
   local stroke = instance:FindFirstChild("ReferenceTextStroke")
   if not stroke then
     stroke = Instance.new("UIStroke")
@@ -148,8 +148,8 @@ local function ensureTextStroke(instance, title)
     stroke.Parent = instance
   end
   stroke.Color = rgb(UIThemeConfig.Colors.TextOutline)
-  stroke.Thickness = if title then 2 else 1.5
-  stroke.Transparency = 0
+  stroke.Thickness = if title then 2 elseif button then 1.25 else 1.5
+  stroke.Transparency = if button then 0.15 else 0
   stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
   stroke.Enabled = true
   return stroke
@@ -259,6 +259,7 @@ local function styleText(instance, button)
     return
   end
   local title = instance.Name == "Title" or instance.Name == "Header" or string.match(instance.Name, "^Section") ~= nil
+  local tab = string.match(instance.Name, "^Tab_") ~= nil
   if button or title then
     instance.Font = Enum.Font.FredokaOne
   elseif
@@ -270,13 +271,30 @@ local function styleText(instance, button)
     instance.Font = Enum.Font.GothamBlack
   end
   instance.TextStrokeColor3 = rgb(UIThemeConfig.Colors.TextOutline)
-  instance.TextStrokeTransparency = 0
-  if instance.TextColor3 == Color3.new(0, 0, 0) then
+  instance.TextStrokeTransparency = if button then 0.15 else 0
+  if tab then
+    instance.TextColor3 = C.Text
+    instance.TextScaled = true
+    instance.TextWrapped = false
+    instance.TextStrokeTransparency = 0.1
+  elseif instance.TextColor3 == Color3.new(0, 0, 0) then
     instance.TextColor3 = C.Text
   end
-  ensureTextStroke(instance, title or button)
+  local stroke = ensureTextStroke(instance, title, button)
+  if tab then
+    stroke.Thickness = 1
+    stroke.Transparency = 0.1
+    local constraint = instance:FindFirstChildOfClass("UITextSizeConstraint")
+    if not constraint then
+      constraint = Instance.new("UITextSizeConstraint")
+      constraint.Parent = instance
+    end
+    constraint.MinTextSize = 9
+    constraint.MaxTextSize = 14
+  end
   if instance.Parent and instance.Parent:IsA("GuiObject") then
-    instance.ZIndex = math.max(instance.ZIndex, instance.Parent.ZIndex + 2)
+    local extraZIndex = if tab then 3 else 2
+    instance.ZIndex = math.max(instance.ZIndex, instance.Parent.ZIndex + extraZIndex)
   end
 end
 

@@ -52,6 +52,20 @@ function UIAssetConfigSpec.run(UIAssetConfig)
 		end
 	end
 
+	function tests.fallbackGlyphsCoverEveryProceduralIcon()
+		local count = 0
+		for name, glyph in pairs(UIAssetConfig.FallbackGlyphs) do
+			count += 1
+			assertEqual(type(glyph), "string", name)
+			assert(#glyph > 0, "Empty glyph for " .. name)
+		end
+		assertEqual(count, 28)
+		for _, name in ipairs(UIAssetConfig.ProceduralIcons) do
+			assertEqual(type(UIAssetConfig.FallbackGlyphs[name]), "string", "Missing glyph for " .. name)
+		end
+		assertEqual(UIAssetConfig.FallbackGlyphs.Close, "×")
+	end
+
 	return tests
 end
 
