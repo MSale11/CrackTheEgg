@@ -584,11 +584,13 @@ end
 
 local function scaleImportedPet(model, mesh, definition, scale)
   model.PrimaryPart = mesh
-  model:SetAttribute("NativeSize", mesh.Size)
-  local nativeMaximum = math.max(mesh.Size.X, mesh.Size.Y, mesh.Size.Z)
+  local nativeSize = mesh.Size
+  model:SetAttribute("NativeSize", nativeSize)
+  local nativeMaximum = math.max(nativeSize.X, nativeSize.Y, nativeSize.Z)
   local importedScale =
     assert(FormationMath.getImportedPetScale(nativeMaximum, definition.MinTier, scale), "Invalid imported pet scale")
   model:ScaleTo(importedScale)
+  mesh.Size = nativeSize * importedScale
   return model
 end
 

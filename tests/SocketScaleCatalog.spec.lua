@@ -72,6 +72,31 @@ function SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, Gam
     assertNear(GameConfig.Slots.PetLift, 0.60)
   end
 
+  function tests.hamsterChainKeepsDiamondNativeSizeAtEveryVariant()
+    local diamond = AnimalVariants.get("Hamster", "Diamond")
+    assertTrue(diamond ~= nil, "Hamster Diamond template")
+    for _, variant in ipairs({ "Base", "Gold", "Diamond", "Rainbow" }) do
+      local asset = AnimalVariants.get("Hamster", variant)
+      assertTrue(asset ~= nil, "Hamster " .. variant)
+      for axis = 1, 3 do
+        assertNear(asset.Size[axis], diamond.Size[axis], "Hamster " .. variant .. " native axis")
+      end
+      local nativeMaximum = math.max(asset.Size[1], asset.Size[2], asset.Size[3])
+      local importedScale = FormationMath.getImportedPetScale(
+        nativeMaximum,
+        EggTiers.Pets.Hamster.MinTier,
+        GameConfig.Slots.SocketPetVisualScale
+      )
+      assertTrue(importedScale ~= nil, "Hamster " .. variant .. " imported scale")
+      local finalMaximum = nativeMaximum * importedScale
+      assertNear(
+        finalMaximum,
+        FormationMath.getPetFinalMaximum(EggTiers.Pets.Hamster.MinTier, GameConfig.Slots.SocketPetVisualScale),
+        "Hamster " .. variant .. " final maximum"
+      )
+    end
+  end
+
   return tests
 end
 

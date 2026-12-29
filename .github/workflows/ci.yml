@@ -78,6 +78,9 @@ jobs:
       - name: Check remote wiring
         run: python3 scripts/validate_remote_wiring.py
 
+      - name: Check animal template scaling
+        run: python3 scripts/validate_animal_scaling.py
+
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
 

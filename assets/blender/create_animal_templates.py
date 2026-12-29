@@ -33,7 +33,6 @@ STRIP_PROPERTIES = {
     "AttributesSerialize",
     "Capabilities",
     "DefinesCapabilities",
-    "InitialSize",
     "ModelMeshCFrame",
     "ModelMeshData",
     "ModelMeshSize",
@@ -88,6 +87,19 @@ def set_property(item, name, tag, value):
     element.tag = tag
     element.set("name", name)
     element.text = value
+
+
+def normalize_mesh_initial_size(mesh):
+    size = property_element(mesh, "size")
+    if size is None:
+        raise RuntimeError(f"Missing mesh size for {property_text(mesh, 'Name')}")
+    initial_size = copy.deepcopy(size)
+    initial_size.set("name", "InitialSize")
+    container = properties(mesh)
+    previous = property_element(mesh, "InitialSize")
+    if previous is not None:
+        container.remove(previous)
+    container.insert(list(container).index(size) + 1, initial_size)
 
 
 def content_uri(item, name):
@@ -300,6 +312,7 @@ def main():
             model = copy.deepcopy(source_model)
             sanitize_item(model, is_mesh=False)
             mesh = model.find(".//Item[@class='MeshPart']")
+            normalize_mesh_initial_size(mesh)
             set_property(model, "ScaleFactor", "float", "1")
             set_property(model, "PrimaryPart", "Ref", mesh.get("referent"))
             output_folder.append(model)
@@ -346,6 +359,10 @@ def main():
         meshes = [item for item in model.iter("Item") if item.get("class") == "MeshPart"]
         if len(meshes) != 1 or property_text(model, "PrimaryPart") != meshes[0].get("referent"):
             raise RuntimeError(f"Invalid PrimaryPart in {property_text(model, 'Name')}")
+        if property_text(model, "ScaleFactor") != "1":
+            raise RuntimeError(f"Unnormalized ScaleFactor in {property_text(model, 'Name')}")
+        if vector(meshes[0], "InitialSize") != vector(meshes[0], "size"):
+            raise RuntimeError(f"Unnormalized InitialSize in {property_text(model, 'Name')}")
     ET.indent(output_root, space="  ")
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_bytes(ET.tostring(output_root, encoding="utf-8", xml_declaration=True) + b"\n")

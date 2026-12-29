@@ -113,6 +113,11 @@
               <Y>3.5655773</Y>
               <Z>3.9418511</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.0686224</X>
+              <Y>3.5655773</Y>
+              <Z>3.9418511</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -272,6 +277,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7485346</X>
+              <Y>3.8763392</Y>
+              <Z>3.1504364</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7485346</X>
               <Y>3.8763392</Y>
               <Z>3.1504364</Z>
@@ -439,6 +449,11 @@
               <Y>6.711714</Y>
               <Z>12.094498</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>7.800802</X>
+              <Y>6.711714</Y>
+              <Z>12.094498</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -598,6 +613,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>5.462195</X>
+              <Y>7.28354</Y>
+              <Z>9.285426</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>5.462195</X>
               <Y>7.28354</Y>
               <Z>9.285426</Z>
@@ -765,6 +785,11 @@
               <Y>1.7839555</Y>
               <Z>1.7243762</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4270767</X>
+              <Y>1.7839555</Y>
+              <Z>1.7243762</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -924,6 +949,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>8.093517</X>
+              <Y>7.047903</Y>
+              <Z>11.634096</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>8.093517</X>
               <Y>7.047903</Y>
               <Z>11.634096</Z>
@@ -1091,6 +1121,11 @@
               <Y>5.178195</Y>
               <Z>6.836143</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.8995657</X>
+              <Y>5.178195</Y>
+              <Z>6.836143</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -1250,6 +1285,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.233337</X>
+              <Y>5.323456</Y>
+              <Z>6.9311633</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.233337</X>
               <Y>5.323456</Y>
               <Z>6.9311633</Z>
@@ -1417,6 +1457,11 @@
               <Y>5.450374</Y>
               <Z>9.166338</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.4017189</X>
+              <Y>5.450374</Y>
+              <Z>9.166338</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -1575,6 +1620,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>7.729202</X>
+              <Y>8.618572</Y>
+              <Z>14.107196</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>7.729202</X>
               <Y>8.618572</Y>
               <Z>14.107196</Z>
@@ -2602,6 +2652,11 @@
               <Y>5.3691382</Y>
               <Z>8.897242</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.797324</X>
+              <Y>5.3691382</Y>
+              <Z>8.897242</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -2761,6 +2816,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>5.430046</X>
+              <Y>7.2406664</Y>
+              <Z>9.230769</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>5.430046</X>
               <Y>7.2406664</Y>
               <Z>9.230769</Z>
@@ -2928,6 +2988,11 @@
               <Y>3.199848</Y>
               <Z>3.743799</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.4660068</X>
+              <Y>3.199848</Y>
+              <Z>3.743799</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -3087,6 +3152,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.8155332</X>
+              <Y>4.021944</Y>
+              <Z>5.4370933</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.8155332</X>
               <Y>4.021944</Y>
               <Z>5.4370933</Z>
@@ -3254,6 +3324,11 @@
               <Y>3.1284242</Y>
               <Z>2.3314617</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.8422098</X>
+              <Y>3.1284242</Y>
+              <Z>2.3314617</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -3417,6 +3492,11 @@
               <Y>13.095866</Y>
               <Z>5.7126637</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>4.3233304</X>
+              <Y>13.095866</Y>
+              <Z>5.7126637</Z>
+            </Vector3>
             <Content name="TextureContent">
               <uri>rbxassetid://107344047225522</uri>
             </Content>
@@ -3575,6 +3655,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.8564894</X>
+              <Y>4.203905</Y>
+              <Z>5.6119385</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.8564894</X>
               <Y>4.203905</Y>
               <Z>5.6119385</Z>
@@ -3742,6 +3827,11 @@
               <Y>2.656269</Y>
               <Z>2.736885</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.8621842</X>
+              <Y>2.656269</Y>
+              <Z>2.736885</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -3905,6 +3995,11 @@
               <Y>3.1891391</Y>
               <Z>4.195216</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4339962</X>
+              <Y>3.1891391</Y>
+              <Z>4.195216</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -4064,6 +4159,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.871402</X>
+              <Y>5.07232</Y>
+              <Z>1.959202</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.871402</X>
               <Y>5.07232</Y>
               <Z>1.959202</Z>
@@ -5237,6 +5337,11 @@
               <Y>3.96015</Y>
               <Z>5.785483</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.9838521</X>
+              <Y>3.96015</Y>
+              <Z>5.785483</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -5396,6 +5501,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.4228425</X>
+              <Y>2.832407</Y>
+              <Z>4.0089555</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.4228425</X>
               <Y>2.832407</Y>
               <Z>4.0089555</Z>
@@ -5563,6 +5673,11 @@
               <Y>2.3131566</Y>
               <Z>3.3510535</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.1869545</X>
+              <Y>2.3131566</Y>
+              <Z>3.3510535</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -5722,6 +5837,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.991727</X>
+              <Y>5.7466893</Y>
+              <Z>8.276974</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.991727</X>
               <Y>5.7466893</Y>
               <Z>8.276974</Z>
@@ -5889,6 +6009,11 @@
               <Y>2.4268188</Y>
               <Z>3.7786195</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4929478</X>
+              <Y>2.4268188</Y>
+              <Z>3.7786195</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -6048,6 +6173,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.2038658</X>
+              <Y>5.2187176</Y>
+              <Z>6.492911</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.2038658</X>
               <Y>5.2187176</Y>
               <Z>6.492911</Z>
@@ -6215,6 +6345,11 @@
               <Y>6.193378</Y>
               <Z>10.16805</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>4.9861226</X>
+              <Y>6.193378</Y>
+              <Z>10.16805</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -6374,6 +6509,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7773596</X>
+              <Y>5.446876</Y>
+              <Z>5.285385</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7773596</X>
               <Y>5.446876</Y>
               <Z>5.285385</Z>
@@ -6541,6 +6681,11 @@
               <Y>5.7366924</Y>
               <Z>5.552371</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.3910568</X>
+              <Y>5.7366924</Y>
+              <Z>5.552371</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -6704,6 +6849,11 @@
               <Y>3.2826028</Y>
               <Z>13.12438</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.5380933</X>
+              <Y>3.2826028</Y>
+              <Z>13.12438</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -6863,6 +7013,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.2545805</X>
+              <Y>5.901594</Y>
+              <Z>6.8041024</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.2545805</X>
               <Y>5.901594</Y>
               <Z>6.8041024</Z>
@@ -7525,6 +7680,11 @@
               <Y>3.2328656</Y>
               <Z>1.2181541</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>4.746448</X>
+              <Y>3.2328656</Y>
+              <Z>1.2181541</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -7684,6 +7844,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.435346</X>
+              <Y>6.5315685</Y>
+              <Z>7.3496113</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.435346</X>
               <Y>6.5315685</Y>
               <Z>7.3496113</Z>
@@ -7851,6 +8016,11 @@
               <Y>7.294623</Y>
               <Z>10.8481245</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>7.1149306</X>
+              <Y>7.294623</Y>
+              <Z>10.8481245</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -8010,6 +8180,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7490716</X>
+              <Y>2.7831633</Y>
+              <Z>4.3400335</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7490716</X>
               <Y>2.7831633</Y>
               <Z>4.3400335</Z>
@@ -8177,6 +8352,11 @@
               <Y>4.5694613</Y>
               <Z>3.406859</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.7952302</X>
+              <Y>4.5694613</Y>
+              <Z>3.406859</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -8336,6 +8516,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>3.947227</X>
+              <Y>2.8946795</Y>
+              <Z>8.815202</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>3.947227</X>
               <Y>2.8946795</Y>
               <Z>8.815202</Z>
@@ -9359,6 +9544,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.728426</X>
+              <Y>2.7680607</Y>
+              <Z>1.6242106</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.728426</X>
               <Y>2.7680607</Y>
               <Z>1.6242106</Z>
@@ -10532,6 +10722,11 @@
               <Y>7.0799556</Y>
               <Z>8.107555</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.328172</X>
+              <Y>7.0799556</Y>
+              <Z>8.107555</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -10691,6 +10886,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.0359275</X>
+              <Y>2.0407372</Y>
+              <Z>2.6279056</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.0359275</X>
               <Y>2.0407372</Y>
               <Z>2.6279056</Z>
@@ -10859,6 +11059,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.233337</X>
+              <Y>5.323456</Y>
+              <Z>6.9311633</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.233337</X>
               <Y>5.323456</Y>
               <Z>6.9311633</Z>
@@ -11042,6 +11247,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.2545805</X>
+              <Y>5.901594</Y>
+              <Z>6.8041024</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.2545805</X>
               <Y>5.901594</Y>
               <Z>6.8041024</Z>
@@ -12166,6 +12376,11 @@
               <Y>1.7839555</Y>
               <Z>1.7243762</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4270767</X>
+              <Y>1.7839555</Y>
+              <Z>1.7243762</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -12791,6 +13006,11 @@
               <Y>2.8946795</Y>
               <Z>8.815202</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.947227</X>
+              <Y>2.8946795</Y>
+              <Z>8.815202</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -12970,6 +13190,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.8155332</X>
+              <Y>4.021944</Y>
+              <Z>5.4370933</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.8155332</X>
               <Y>4.021944</Y>
               <Z>5.4370933</Z>
@@ -13595,6 +13820,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.871402</X>
+              <Y>5.07232</Y>
+              <Z>1.959202</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.871402</X>
               <Y>5.07232</Y>
               <Z>1.959202</Z>
@@ -15230,6 +15460,11 @@
               <Y>6.711714</Y>
               <Z>12.094498</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>7.800802</X>
+              <Y>6.711714</Y>
+              <Z>12.094498</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -15855,6 +16090,11 @@
               <Y>2.4268188</Y>
               <Z>3.7786195</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4929478</X>
+              <Y>2.4268188</Y>
+              <Z>3.7786195</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -16034,6 +16274,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.2038658</X>
+              <Y>5.2187176</Y>
+              <Z>6.492911</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.2038658</X>
               <Y>5.2187176</Y>
               <Z>6.492911</Z>
@@ -16663,6 +16908,11 @@
               <Y>7.2406664</Y>
               <Z>9.230769</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.430046</X>
+              <Y>7.2406664</Y>
+              <Z>9.230769</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -16842,6 +17092,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.8995657</X>
+              <Y>5.178195</Y>
+              <Z>6.836143</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.8995657</X>
               <Y>5.178195</Y>
               <Z>6.836143</Z>
@@ -17471,6 +17726,11 @@
               <Y>4.5694613</Y>
               <Z>3.406859</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.7952302</X>
+              <Y>4.5694613</Y>
+              <Z>3.406859</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -17650,6 +17910,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.8564894</X>
+              <Y>4.203905</Y>
+              <Z>5.6119385</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.8564894</X>
               <Y>4.203905</Y>
               <Z>5.6119385</Z>
@@ -18279,6 +18544,11 @@
               <Y>3.8763392</Y>
               <Z>3.1504364</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.7485346</X>
+              <Y>3.8763392</Y>
+              <Z>3.1504364</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -18900,6 +19170,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>7.729202</X>
+              <Y>8.618572</Y>
+              <Z>14.107196</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>7.729202</X>
               <Y>8.618572</Y>
               <Z>14.107196</Z>
@@ -20389,6 +20664,11 @@
               <Y>6.5315685</Y>
               <Z>7.3496113</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.435346</X>
+              <Y>6.5315685</Y>
+              <Z>7.3496113</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -21014,6 +21294,11 @@
               <Y>3.199848</Y>
               <Z>3.743799</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.4660068</X>
+              <Y>3.199848</Y>
+              <Z>3.743799</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -21193,6 +21478,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>5.328172</X>
+              <Y>7.0799556</Y>
+              <Z>8.107555</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>5.328172</X>
               <Y>7.0799556</Y>
               <Z>8.107555</Z>
@@ -21822,6 +22112,11 @@
               <Y>3.1284242</Y>
               <Z>2.3314617</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.8422098</X>
+              <Y>3.1284242</Y>
+              <Z>2.3314617</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -22443,6 +22738,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7773596</X>
+              <Y>5.446876</Y>
+              <Z>5.285385</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7773596</X>
               <Y>5.446876</Y>
               <Z>5.285385</Z>
@@ -23072,6 +23372,11 @@
               <Y>2.656269</Y>
               <Z>2.736885</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.8621842</X>
+              <Y>2.656269</Y>
+              <Z>2.736885</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -23693,6 +23998,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>7.1149306</X>
+              <Y>7.294623</Y>
+              <Z>10.8481245</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>7.1149306</X>
               <Y>7.294623</Y>
               <Z>10.8481245</Z>
@@ -24322,6 +24632,11 @@
               <Y>3.2826028</Y>
               <Z>13.12438</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.5380933</X>
+              <Y>3.2826028</Y>
+              <Z>13.12438</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -24943,6 +25258,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>4.746448</X>
+              <Y>3.2328656</Y>
+              <Z>1.2181541</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>4.746448</X>
               <Y>3.2328656</Y>
               <Z>1.2181541</Z>
@@ -25572,6 +25892,11 @@
               <Y>3.96015</Y>
               <Z>5.785483</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.9838521</X>
+              <Y>3.96015</Y>
+              <Z>5.785483</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -26197,6 +26522,11 @@
               <Y>5.7466893</Y>
               <Z>8.276974</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.991727</X>
+              <Y>5.7466893</Y>
+              <Z>8.276974</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -26818,6 +27148,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.728426</X>
+              <Y>2.7680607</Y>
+              <Z>1.6242106</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.728426</X>
               <Y>2.7680607</Y>
               <Z>1.6242106</Z>
@@ -28453,6 +28788,11 @@
               <Y>6.193378</Y>
               <Z>10.16805</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>4.9861226</X>
+              <Y>6.193378</Y>
+              <Z>10.16805</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -29078,6 +29418,11 @@
               <Y>5.3691382</Y>
               <Z>8.897242</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.797324</X>
+              <Y>5.3691382</Y>
+              <Z>8.897242</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -29257,6 +29602,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.0686224</X>
+              <Y>3.5655773</Y>
+              <Z>3.9418511</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.0686224</X>
               <Y>3.5655773</Y>
               <Z>3.9418511</Z>
@@ -29886,6 +30236,11 @@
               <Y>7.28354</Y>
               <Z>9.285426</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.462195</X>
+              <Y>7.28354</Y>
+              <Z>9.285426</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -30507,6 +30862,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7490716</X>
+              <Y>2.7831633</Y>
+              <Z>4.3400335</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7490716</X>
               <Y>2.7831633</Y>
               <Z>4.3400335</Z>
@@ -31136,6 +31496,11 @@
               <Y>13.095866</Y>
               <Z>5.7126637</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>4.3233304</X>
+              <Y>13.095866</Y>
+              <Z>5.7126637</Z>
+            </Vector3>
             <Content name="TextureContent">
               <uri>rbxassetid://107344047225522</uri>
             </Content>
@@ -31756,6 +32121,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>3.3910568</X>
+              <Y>5.7366924</Y>
+              <Z>5.552371</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>3.3910568</X>
               <Y>5.7366924</Y>
               <Z>5.552371</Z>
@@ -32385,6 +32755,11 @@
               <Y>2.832407</Y>
               <Z>4.0089555</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4228425</X>
+              <Y>2.832407</Y>
+              <Z>4.0089555</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -32564,6 +32939,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.0359275</X>
+              <Y>2.0407372</Y>
+              <Z>2.6279056</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.0359275</X>
               <Y>2.0407372</Y>
               <Z>2.6279056</Z>
@@ -33193,6 +33573,11 @@
               <Y>7.047903</Y>
               <Z>11.634096</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>8.093517</X>
+              <Y>7.047903</Y>
+              <Z>11.634096</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -33818,6 +34203,11 @@
               <Y>5.450374</Y>
               <Z>9.166338</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.4017189</X>
+              <Y>5.450374</Y>
+              <Z>9.166338</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -33996,6 +34386,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.4339962</X>
+              <Y>3.1891391</Y>
+              <Z>4.195216</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.4339962</X>
               <Y>3.1891391</Y>
               <Z>4.195216</Z>
@@ -34621,6 +35016,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.1869545</X>
+              <Y>2.3131566</Y>
+              <Z>3.3510535</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.1869545</X>
               <Y>2.3131566</Y>
               <Z>3.3510535</Z>
@@ -35255,6 +35655,11 @@
               <Y>3.1284242</Y>
               <Z>2.3314617</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.8422098</X>
+              <Y>3.1284242</Y>
+              <Z>2.3314617</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -35876,6 +36281,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.2545805</X>
+              <Y>5.901594</Y>
+              <Z>6.8041024</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.2545805</X>
               <Y>5.901594</Y>
               <Z>6.8041024</Z>
@@ -36996,6 +37406,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.728426</X>
+              <Y>2.7680607</Y>
+              <Z>1.6242106</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.728426</X>
               <Y>2.7680607</Y>
               <Z>1.6242106</Z>
@@ -38631,6 +39046,11 @@
               <Y>3.199848</Y>
               <Z>3.743799</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.4660068</X>
+              <Y>3.199848</Y>
+              <Z>3.743799</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -38810,6 +39230,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>5.462195</X>
+              <Y>7.28354</Y>
+              <Z>9.285426</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>5.462195</X>
               <Y>7.28354</Y>
               <Z>9.285426</Z>
@@ -39439,6 +39864,11 @@
               <Y>2.0407372</Y>
               <Z>2.6279056</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.0359275</X>
+              <Y>2.0407372</Y>
+              <Z>2.6279056</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -40064,6 +40494,11 @@
               <Y>5.323456</Y>
               <Z>6.9311633</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.233337</X>
+              <Y>5.323456</Y>
+              <Z>6.9311633</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -40243,6 +40678,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7485346</X>
+              <Y>3.8763392</Y>
+              <Z>3.1504364</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7485346</X>
               <Y>3.8763392</Y>
               <Z>3.1504364</Z>
@@ -40868,6 +41308,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.871402</X>
+              <Y>5.07232</Y>
+              <Z>1.959202</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.871402</X>
               <Y>5.07232</Y>
               <Z>1.959202</Z>
@@ -42503,6 +42948,11 @@
               <Y>6.193378</Y>
               <Z>10.16805</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>4.9861226</X>
+              <Y>6.193378</Y>
+              <Z>10.16805</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -43124,6 +43574,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.8621842</X>
+              <Y>2.656269</Y>
+              <Z>2.736885</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.8621842</X>
               <Y>2.656269</Y>
               <Z>2.736885</Z>
@@ -43753,6 +44208,11 @@
               <Y>6.711714</Y>
               <Z>12.094498</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>7.800802</X>
+              <Y>6.711714</Y>
+              <Z>12.094498</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -44374,6 +44834,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>3.947227</X>
+              <Y>2.8946795</Y>
+              <Z>8.815202</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>3.947227</X>
               <Y>2.8946795</Y>
               <Z>8.815202</Z>
@@ -45863,6 +46328,11 @@
               <Y>1.7839555</Y>
               <Z>1.7243762</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4270767</X>
+              <Y>1.7839555</Y>
+              <Z>1.7243762</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -46484,6 +46954,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>7.1149306</X>
+              <Y>7.294623</Y>
+              <Z>10.8481245</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>7.1149306</X>
               <Y>7.294623</Y>
               <Z>10.8481245</Z>
@@ -47113,6 +47588,11 @@
               <Y>7.047903</Y>
               <Z>11.634096</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>8.093517</X>
+              <Y>7.047903</Y>
+              <Z>11.634096</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -47734,6 +48214,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7773596</X>
+              <Y>5.446876</Y>
+              <Z>5.285385</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7773596</X>
               <Y>5.446876</Y>
               <Z>5.285385</Z>
@@ -48363,6 +48848,11 @@
               <Y>5.3691382</Y>
               <Z>8.897242</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.797324</X>
+              <Y>5.3691382</Y>
+              <Z>8.897242</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -48542,6 +49032,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.8564894</X>
+              <Y>4.203905</Y>
+              <Z>5.6119385</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.8564894</X>
               <Y>4.203905</Y>
               <Z>5.6119385</Z>
@@ -49171,6 +49666,11 @@
               <Y>5.178195</Y>
               <Z>6.836143</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.8995657</X>
+              <Y>5.178195</Y>
+              <Z>6.836143</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -49792,6 +50292,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.2038658</X>
+              <Y>5.2187176</Y>
+              <Z>6.492911</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.2038658</X>
               <Y>5.2187176</Y>
               <Z>6.492911</Z>
@@ -50421,6 +50926,11 @@
               <Y>3.2826028</Y>
               <Z>13.12438</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.5380933</X>
+              <Y>3.2826028</Y>
+              <Z>13.12438</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -51046,6 +51556,11 @@
               <Y>2.832407</Y>
               <Z>4.0089555</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4228425</X>
+              <Y>2.832407</Y>
+              <Z>4.0089555</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -51225,6 +51740,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>4.746448</X>
+              <Y>3.2328656</Y>
+              <Z>1.2181541</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>4.746448</X>
               <Y>3.2328656</Y>
               <Z>1.2181541</Z>
@@ -51854,6 +52374,11 @@
               <Y>5.7366924</Y>
               <Z>5.552371</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.3910568</X>
+              <Y>5.7366924</Y>
+              <Z>5.552371</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -52475,6 +53000,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7490716</X>
+              <Y>2.7831633</Y>
+              <Z>4.3400335</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7490716</X>
               <Y>2.7831633</Y>
               <Z>4.3400335</Z>
@@ -53104,6 +53634,11 @@
               <Y>7.0799556</Y>
               <Z>8.107555</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.328172</X>
+              <Y>7.0799556</Y>
+              <Z>8.107555</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -53725,6 +54260,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.4339962</X>
+              <Y>3.1891391</Y>
+              <Z>4.195216</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.4339962</X>
               <Y>3.1891391</Y>
               <Z>4.195216</Z>
@@ -54354,6 +54894,11 @@
               <Y>2.4268188</Y>
               <Z>3.7786195</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4929478</X>
+              <Y>2.4268188</Y>
+              <Z>3.7786195</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -54537,6 +55082,11 @@
               <Y>5.450374</Y>
               <Z>9.166338</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.4017189</X>
+              <Y>5.450374</Y>
+              <Z>9.166338</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -54715,6 +55265,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>4.3233304</X>
+              <Y>13.095866</Y>
+              <Z>5.7126637</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>4.3233304</X>
               <Y>13.095866</Y>
               <Z>5.7126637</Z>
@@ -55339,6 +55894,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>7.729202</X>
+              <Y>8.618572</Y>
+              <Z>14.107196</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>7.729202</X>
               <Y>8.618572</Y>
               <Z>14.107196</Z>
@@ -56828,6 +57388,11 @@
               <Y>3.96015</Y>
               <Z>5.785483</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.9838521</X>
+              <Y>3.96015</Y>
+              <Z>5.785483</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -57449,6 +58014,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.1869545</X>
+              <Y>2.3131566</Y>
+              <Z>3.3510535</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.1869545</X>
               <Y>2.3131566</Y>
               <Z>3.3510535</Z>
@@ -58078,6 +58648,11 @@
               <Y>7.2406664</Y>
               <Z>9.230769</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.430046</X>
+              <Y>7.2406664</Y>
+              <Z>9.230769</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -58257,6 +58832,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.0686224</X>
+              <Y>3.5655773</Y>
+              <Z>3.9418511</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.0686224</X>
               <Y>3.5655773</Y>
               <Z>3.9418511</Z>
@@ -58886,6 +59466,11 @@
               <Y>4.021944</Y>
               <Z>5.4370933</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.8155332</X>
+              <Y>4.021944</Y>
+              <Z>5.4370933</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -59507,6 +60092,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.991727</X>
+              <Y>5.7466893</Y>
+              <Z>8.276974</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.991727</X>
               <Y>5.7466893</Y>
               <Z>8.276974</Z>
@@ -60136,6 +60726,11 @@
               <Y>2.1219053</Y>
               <Z>1.2328722</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.3542255</X>
+              <Y>2.1219053</Y>
+              <Z>1.2328722</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -60757,6 +61352,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.435346</X>
+              <Y>6.5315685</Y>
+              <Z>7.3496113</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.435346</X>
               <Y>6.5315685</Y>
               <Z>7.3496113</Z>
@@ -61386,6 +61986,11 @@
               <Y>4.5694613</Y>
               <Z>3.406859</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.7952302</X>
+              <Y>4.5694613</Y>
+              <Z>3.406859</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -61565,6 +62170,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.9271393</X>
+              <Y>1.3561797</Y>
+              <Z>2.5331836</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.9271393</X>
               <Y>1.3561797</Y>
               <Z>2.5331836</Z>
@@ -62694,6 +63304,11 @@
               <Y>3.8763392</Y>
               <Z>3.1504364</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.7485346</X>
+              <Y>3.8763392</Y>
+              <Z>3.1504364</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -63733,6 +64348,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.8155332</X>
+              <Y>4.021944</Y>
+              <Z>5.4370933</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.8155332</X>
               <Y>4.021944</Y>
               <Z>5.4370933</Z>
@@ -64780,6 +65400,11 @@
               <Y>1.7839555</Y>
               <Z>1.7243762</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4270767</X>
+              <Y>1.7839555</Y>
+              <Z>1.7243762</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -65819,6 +66444,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.4339962</X>
+              <Y>3.1891391</Y>
+              <Z>4.195216</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.4339962</X>
               <Y>3.1891391</Y>
               <Z>4.195216</Z>
@@ -66866,6 +67496,11 @@
               <Y>7.0799556</Y>
               <Z>8.107555</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.328172</X>
+              <Y>7.0799556</Y>
+              <Z>8.107555</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -67905,6 +68540,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.8564894</X>
+              <Y>4.203905</Y>
+              <Z>5.6119385</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.8564894</X>
               <Y>4.203905</Y>
               <Z>5.6119385</Z>
@@ -68952,6 +69592,11 @@
               <Y>5.323456</Y>
               <Z>6.9311633</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.233337</X>
+              <Y>5.323456</Y>
+              <Z>6.9311633</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -69115,6 +69760,11 @@
               <Y>7.2406664</Y>
               <Z>9.230769</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.430046</X>
+              <Y>7.2406664</Y>
+              <Z>9.230769</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -69274,6 +69924,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>4.746448</X>
+              <Y>3.2328656</Y>
+              <Z>1.2181541</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>4.746448</X>
               <Y>3.2328656</Y>
               <Z>1.2181541</Z>
@@ -70317,6 +70972,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>3.947227</X>
+              <Y>2.8946795</Y>
+              <Z>8.815202</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>3.947227</X>
               <Y>2.8946795</Y>
               <Z>8.815202</Z>
@@ -72224,6 +72884,11 @@
               <Y>7.294623</Y>
               <Z>10.8481245</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>7.1149306</X>
+              <Y>7.294623</Y>
+              <Z>10.8481245</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -73263,6 +73928,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7490716</X>
+              <Y>2.7831633</Y>
+              <Z>4.3400335</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7490716</X>
               <Y>2.7831633</Y>
               <Z>4.3400335</Z>
@@ -74310,6 +74980,11 @@
               <Y>6.5315685</Y>
               <Z>7.3496113</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.435346</X>
+              <Y>6.5315685</Y>
+              <Z>7.3496113</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -75353,6 +76028,11 @@
               <Y>5.450374</Y>
               <Z>9.166338</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.4017189</X>
+              <Y>5.450374</Y>
+              <Z>9.166338</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -75511,6 +76191,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.2038658</X>
+              <Y>5.2187176</Y>
+              <Z>6.492911</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.2038658</X>
               <Y>5.2187176</Y>
               <Z>6.492911</Z>
@@ -76558,6 +77243,11 @@
               <Y>2.3131566</Y>
               <Z>3.3510535</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.1869545</X>
+              <Y>2.3131566</Y>
+              <Z>3.3510535</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -77601,6 +78291,11 @@
               <Y>3.5655773</Y>
               <Z>3.9418511</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.0686224</X>
+              <Y>3.5655773</Y>
+              <Z>3.9418511</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -78640,6 +79335,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.2545805</X>
+              <Y>5.901594</Y>
+              <Z>6.8041024</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.2545805</X>
               <Y>5.901594</Y>
               <Z>6.8041024</Z>
@@ -80182,6 +80882,11 @@
               <Y>3.1284242</Y>
               <Z>2.3314617</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.8422098</X>
+              <Y>3.1284242</Y>
+              <Z>2.3314617</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -81221,6 +81926,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.0359275</X>
+              <Y>2.0407372</Y>
+              <Z>2.6279056</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.0359275</X>
               <Y>2.0407372</Y>
               <Z>2.6279056</Z>
@@ -82268,6 +82978,11 @@
               <Y>3.96015</Y>
               <Z>5.785483</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.9838521</X>
+              <Y>3.96015</Y>
+              <Z>5.785483</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -83307,6 +84022,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>2.8995657</X>
+              <Y>5.178195</Y>
+              <Z>6.836143</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>2.8995657</X>
               <Y>5.178195</Y>
               <Z>6.836143</Z>
@@ -84354,6 +85074,11 @@
               <Y>5.3691382</Y>
               <Z>8.897242</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>5.797324</X>
+              <Y>5.3691382</Y>
+              <Z>8.897242</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -84513,6 +85238,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>7.729202</X>
+              <Y>8.618572</Y>
+              <Z>14.107196</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>7.729202</X>
               <Y>8.618572</Y>
               <Z>14.107196</Z>
@@ -86420,6 +87150,11 @@
               <Y>13.095866</Y>
               <Z>5.7126637</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>4.3233304</X>
+              <Y>13.095866</Y>
+              <Z>5.7126637</Z>
+            </Vector3>
             <Content name="TextureContent">
               <uri>rbxassetid://107344047225522</uri>
             </Content>
@@ -87462,6 +88197,11 @@
               <Y>4.5694613</Y>
               <Z>3.406859</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.7952302</X>
+              <Y>4.5694613</Y>
+              <Z>3.406859</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -87625,6 +88365,11 @@
               <Y>2.4268188</Y>
               <Z>3.7786195</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.4929478</X>
+              <Y>2.4268188</Y>
+              <Z>3.7786195</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -87784,6 +88529,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.7773596</X>
+              <Y>5.446876</Y>
+              <Z>5.285385</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.7773596</X>
               <Y>5.446876</Y>
               <Z>5.285385</Z>
@@ -88831,6 +89581,11 @@
               <Y>5.7466893</Y>
               <Z>8.276974</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.991727</X>
+              <Y>5.7466893</Y>
+              <Z>8.276974</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -89870,6 +90625,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>4.9861226</X>
+              <Y>6.193378</Y>
+              <Z>10.16805</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>4.9861226</X>
               <Y>6.193378</Y>
               <Z>10.16805</Z>
@@ -90917,6 +91677,11 @@
               <Y>5.7366924</Y>
               <Z>5.552371</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.3910568</X>
+              <Y>5.7366924</Y>
+              <Z>5.552371</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -91960,6 +92725,11 @@
               <Y>2.656269</Y>
               <Z>2.736885</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.8621842</X>
+              <Y>2.656269</Y>
+              <Z>2.736885</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -92999,6 +93769,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>1.728426</X>
+              <Y>2.7680607</Y>
+              <Z>1.6242106</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>1.728426</X>
               <Y>2.7680607</Y>
               <Z>1.6242106</Z>
@@ -95052,6 +95827,11 @@
               <Y>5.07232</Y>
               <Z>1.959202</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>1.871402</X>
+              <Y>5.07232</Y>
+              <Z>1.959202</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -97101,6 +97881,11 @@
               <Y>3.199848</Y>
               <Z>3.743799</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>2.4660068</X>
+              <Y>3.199848</Y>
+              <Z>3.743799</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -97260,6 +98045,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>5.462195</X>
+              <Y>7.28354</Y>
+              <Z>9.285426</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>5.462195</X>
               <Y>7.28354</Y>
               <Z>9.285426</Z>
@@ -98307,6 +99097,11 @@
               <Y>3.2826028</Y>
               <Z>13.12438</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>3.5380933</X>
+              <Y>3.2826028</Y>
+              <Z>13.12438</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -99350,6 +100145,11 @@
               <Y>6.711714</Y>
               <Z>12.094498</Z>
             </Vector3>
+            <Vector3 name="InitialSize">
+              <X>7.800802</X>
+              <Y>6.711714</Y>
+              <Z>12.094498</Z>
+            </Vector3>
             <Content name="TextureContent">
               <null>
                   </null>
@@ -100389,6 +101189,11 @@
               <Z>0</Z>
             </Vector3>
             <Vector3 name="size">
+              <X>8.093517</X>
+              <Y>7.047903</Y>
+              <Z>11.634096</Z>
+            </Vector3>
+            <Vector3 name="InitialSize">
               <X>8.093517</X>
               <Y>7.047903</Y>
               <Z>11.634096</Z>

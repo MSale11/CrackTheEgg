@@ -291,3 +291,14 @@ Das erneute Owner-Feedback hat gezeigt, dass die vorherige Reduktion nicht nur d
 - Der Goldfisch hat jetzt **0,41003 Studs Mesh-Höhe**, Zentrum **1,85501** und Oberkante **2,06003 Studs**.
 
 **Verifikation:** **221 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Analyzer Exit `0`, Selene **0 Errors** und **435 Requires ohne fehlende Referenz** (`236 script-relative`, `199 shared`, `18 client-init`). `tests/SocketScaleCatalog.spec.lua` rechnet **42 Tiere mit 167 Varianten** gegen Ringbudget, Previous-Scale-Reduktion und sichtbare Mesh-Unterkante. Der Socket-Scale-V2-Validator und der Rojo-Build mit **7.969.081 Bytes** sind erfolgreich. Die visuelle Abnahme aller Tierarten, VFX und Hologramm-Zustände in Studio und auf realen Geräten bleibt offen.
+
+### 17.5 Korrektur der importierten Scale-Metadaten
+
+Die weiße Struktur wurde vom Owner als Hamster-Pet im Sockel identifiziert, nicht als Slot-Hologramm. Die weitere Inspektion zeigte, dass die rechnerische Verkleinerung allein die Runtime-Größe nicht sicherstellte: Bei allen 161 Original-Meshes gilt `size = InitialSize × ScaleFactor`; der Hamster hat beispielsweise `InitialSize.Y = 426.09485`, `size.Y = 2.1219053` und `ScaleFactor = 0.00497989`. Der bisherige Template-Generator entfernte `InitialSize`, setzte aber `ScaleFactor = 1`.
+
+- Der Generator erhält `InitialSize` jetzt und normalisiert es bei `ScaleFactor = 1` auf denselben Vektor wie `size`. Alle 161 Paare werden beim Generieren validiert.
+- `AssetFactory.scaleImportedPet` erfasst `nativeSize` vor `ScaleTo` und setzt `AnimalMesh.Size` danach ausdrücklich auf `nativeSize × importedScale`. Das gilt für Template- und AssetService-Fallback-Pfade, ohne eine zweite Skalierung einzuführen.
+- `scripts/validate_animal_scaling.py` prüft Template-Metadaten, Manifest-Hash, die Reihenfolge der Runtime-Korrektur und die unveränderte unabhängige Hatch-Reveal-Skalierung. Der Validator ist in `.github/workflows/ci.yml` eingebunden.
+- `tests/SocketScaleCatalog.spec.lua` prüft zusätzlich Base/Gold/Diamond/Rainbow des Hamsters gegen dieselbe native Diamond-Größe und das Sockel-Zielmaximum. Die bisherigen 42-Tiere-/167-Varianten-Prüfungen bleiben erhalten.
+
+**Aktuelle Verifikation:** **222 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Luau-LSP-Analyzer Exit `0`, Selene **0 Errors**, StyLua und Remote-Wiring grün sowie **435 Requires ohne fehlende Referenz**. `ANIMAL_SCALING_OK models=161 normalized=161 final_size_guard=true reveal_independent=true`; der Rojo-Build ist mit **7.998.577 Bytes** erfolgreich und enthält alle 161 normalisierten `InitialSize`-Werte. Die tatsächliche sichtbare Größe, VFX-Ausrichtung und Performance müssen weiterhin in Roblox Studio und auf realen Geräten abgenommen werden; die Linux-Sandbox kann diese Runtime-Prüfung nicht ersetzen.
