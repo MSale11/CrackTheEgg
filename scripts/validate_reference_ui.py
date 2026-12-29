@@ -75,6 +75,8 @@ def check_theme(errors):
             "Padding = 10",
             "IconHeightRatio = 0.7",
             "LabelHeightRatio = 0.3",
+            "function InterfaceShellMath.getContrastingTextRole",
+            '{ Id = "Rebirth", Label = "REBIRTH", Enabled = true }',
         ],
     )
 
@@ -104,7 +106,11 @@ def check_style(errors):
             'local tab = string.match(instance.Name, "^Tab_") ~= nil',
             'local claim = string.match(instance.Name, "^Claim_") ~= nil',
             "instance.TextTransparency = 0",
+            "constraint.MinTextSize = if tab then 11 else 10",
             "constraint.MaxTextSize = if tab then 18 else 14",
+            "local function applyButtonTextContrast",
+            "InterfaceShellMath.getContrastingTextRole(luminance)",
+            "button.TextStrokeTransparency = if tab or claim then 1 else 0.35",
             "function UIStyleClient.refreshTextContrast",
             "buttonBackgrounds[button] ~= current",
             "frameBackgrounds[frame]",
@@ -281,9 +287,22 @@ def check_integrations(errors):
         errors,
         "src/client/PetIndexClient.lua",
         [
-            "progressBar.Name = \"ProgressBar\"",
+            "list.Name = \"PetIndexList\"",
             "UIPetCardClient.createPetViewport",
             '"PET INDEX"',
+            "Rebirth Milestones: Quests",
+        ],
+    )
+    require(
+        errors,
+        "src/client/QuestClient.lua",
+        [
+            "local function renderRebirthMilestones()",
+            "Remotes.waitFor(\"RequestPetIndex\")",
+            "Remotes.waitFor(\"ClaimPetIndexReward\")",
+            "Remotes.waitFor(\"PetIndexChanged\")",
+            "local tabCount = #InterfaceShellMath.QuestTabs",
+            "UDim2.new(1 / tabCount, -8, 1, 0)",
         ],
     )
 
@@ -309,8 +328,11 @@ def check_viewport_stability(errors):
             'panel:FindFirstAncestorOfClass("ScreenGui")',
             "screen.AbsoluteSize",
             'screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)',
+            'panel:GetPropertyChangedSignal("Visible")',
+            "task.defer(fit)",
             "InterfaceShellMath.getVisibleViewportDimension",
-            "panel.AnchorPoint = Vector2.new(0.5, 0.5)",
+            "local anchorPoint = Vector2.new(0.5, 0.5)",
+            "panel.AnchorPoint = anchorPoint",
         ],
     )
     require(
@@ -335,7 +357,7 @@ def check_viewport_stability(errors):
         ],
     )
     fits = {
-        "src/client/PetIndexClient.lua": "UIStyleClient.fitPanelToViewport(panel, 850, 650, 0.94, 0.92)",
+        "src/client/PetIndexClient.lua": "UIStyleClient.fitPanelToViewport(panel, 850, 620, 0.94, 0.88)",
         "src/client/QuestClient.lua": "UIStyleClient.fitPanelToViewport(panel, 760, 540, 0.92, 0.86)",
         "src/client/MarketplaceClient.lua": "UIStyleClient.fitPanelToViewport(panel, 720, 520, 0.9, 0.84)",
         "src/client/FusionClient.lua": "UIStyleClient.fitPanelToViewport(panel, 850, 650, 0.92, 0.86)",
@@ -351,6 +373,24 @@ def check_viewport_stability(errors):
         "src/client/QuestClient.lua",
     ]:
         require(errors, relative, ["UIStyleClient.refreshTextContrast(button)"])
+    require(
+        errors,
+        "tests/InterfaceShellMath.spec.lua",
+        [
+            "function tests.textContrastUsesDarkTextOnlyOnBrightBackgrounds()",
+            "function tests.collectionTabIsFollowedDirectlyByRebirthHistory()",
+            "InterfaceShellMath.getPanelSize(866, 672, 850, 620, 0.94, 0.88)",
+        ],
+    )
+    pet_index = read("src/client/PetIndexClient.lua")
+    for forbidden in (
+        'button.Text = "REBIRTH"',
+        "local function renderMilestones",
+        "ClaimPetIndexReward",
+        "RebirthConfig.MaxRebirths + 2",
+    ):
+        if forbidden in pet_index:
+            errors.append(f"PetIndexClient: current Rebirth Milestones must move to Quests: {forbidden}")
     quest_client = read("src/client/QuestClient.lua")
     if "StateChanged" in quest_client or 'for _, eventName in ipairs({ "HatchResult"' in quest_client:
         errors.append("QuestClient: generic state polling must not rebuild quest rows")
@@ -361,6 +401,117 @@ def check_viewport_stability(errors):
         "src/server/RebirthService.lua",
     ]:
         require(errors, relative, ["QuestService.notifyChanged(player)"])
+
+
+def check_menu_wide_layout(errors):
+    style = read("src/client/UIStyleClient.lua")
+    require(
+        errors,
+        "src/client/UIStyleClient.lua",
+        [
+            "local function buttonGradientColors",
+            "gradient.Color.Keypoints",
+            "RunService.RenderStepped:Connect(fit)",
+            "current.renderConnection:Disconnect()",
+            "if panel.Size ~= size then",
+            "if panel.Position ~= position then",
+            "instance:IsA(\"TextLabel\") and instance.Parent and instance.Parent:IsA(\"GuiObject\")",
+        ],
+    )
+    style_text = style.split("local function styleText", 1)[1].split("local function colorLuminance", 1)[0]
+    if "if instance.Parent and instance.Parent:IsA(\"GuiObject\") then" in style_text:
+        errors.append("UIStyleClient: TextButtons must not be raised above their own child content")
+    if not re.search(r"else\n\s+instance\.TextStrokeTransparency = 1\n\s+end\n\s+if tab or claim then", style_text):
+        errors.append("UIStyleClient: labels must use one UIStroke instead of duplicate native and UI strokes")
+    shell = read("src/shared/InterfaceShellMath.lua")
+    panel_size = shell.split("function InterfaceShellMath.getPanelSize", 1)[1].split(
+        "function InterfaceShellMath.getNavigationWidth", 1
+    )[0]
+    if not re.search(r"if not width or not height then\n\s+return 0, 0", panel_size):
+        errors.append("InterfaceShellMath: invalid viewports must never fall back to an oversized panel")
+
+    require(
+        errors,
+        "src/client/UIPetCardClient.lua",
+        [
+            "card.ZIndex = parent.ZIndex + 1",
+            "header.ZIndex = card.ZIndex + 1",
+            "info.ZIndex = card.ZIndex + 1",
+            "variantBadge.ZIndex = card.ZIndex + 2",
+            "traitBadge.ZIndex = card.ZIndex + 2",
+            "equipped.ZIndex = card.ZIndex + 2",
+            "model:GetBoundingBox()",
+            "viewport:SetAttribute(\"PortraitBounds\", boundingSize)",
+            "constraint.MinTextSize = 9",
+        ],
+    )
+
+    inventory = read("src/client/InventoryClient.lua")
+    require(
+        errors,
+        "src/client/InventoryClient.lua",
+        [
+            "autoEquipButton.Size = UDim2.new(1, -32, 0, 32)",
+            "unlockButton.Size = UDim2.new(1, -32, 0, 32)",
+        ],
+    )
+
+    def offset(pattern):
+        match = re.search(pattern, inventory)
+        return abs(float(match.group(1))) if match else None
+
+    list_top = offset(r"list\.Position = UDim2\.new\(0, 16, 0, ([-0-9.]+)\)")
+    list_bottom = offset(r"list\.Size = UDim2\.new\(1, -32, 1, ([-0-9.]+)\)")
+    auto_bottom = offset(r"autoEquipButton\.Position = UDim2\.new\(0, 16, 1, ([-0-9.]+)\)")
+    unlock_bottom = offset(r"unlockButton\.Position = UDim2\.new\(0, 16, 1, ([-0-9.]+)\)")
+    footer_bottom = offset(r"footer\.Position = UDim2\.new\(0, 16, 1, ([-0-9.]+)\)")
+    footer_height = offset(r"footer\.Size = UDim2\.new\(1, -32, 0, ([-0-9.]+)\)")
+    values = (list_top, list_bottom, auto_bottom, unlock_bottom, footer_bottom, footer_height)
+    if any(value is None for value in values):
+        errors.append("InventoryClient: bottom layout offsets are incomplete")
+    else:
+        list_reserve = list_bottom - list_top
+        auto_top = auto_bottom + 32
+        unlock_top = unlock_bottom + 32
+        footer_top = footer_bottom + footer_height
+        if list_reserve - auto_top < 8:
+            errors.append("InventoryClient: list and AUTO-EQUIP need at least 8 px separation")
+        if auto_bottom - unlock_top < 14:
+            errors.append("InventoryClient: AUTO-EQUIP and Unlock need at least 14 px separation")
+        if unlock_bottom - footer_top < 38:
+            errors.append("InventoryClient: Unlock and Footer need at least 38 px separation")
+        if footer_bottom < 6:
+            errors.append("InventoryClient: Footer needs a 6 px bottom inset")
+
+    menus = (
+        "src/client/InventoryClient.lua",
+        "src/client/PetIndexClient.lua",
+        "src/client/QuestClient.lua",
+        "src/client/MarketplaceClient.lua",
+        "src/client/FusionClient.lua",
+        "src/client/PetItemClient.lua",
+        "src/client/RebirthClient.lua",
+        "src/client/GameHudClient.lua",
+    )
+    for relative in menus:
+        text = read(relative)
+        if "fitPanelToViewport" not in text:
+            errors.append(f"{relative}: central menu has no viewport fit")
+        if "UIStyleClient.styleScreen" not in text and "UIStyleClient.styleRenderedTree" not in text:
+            errors.append(f"{relative}: central menu is outside the shared style/contrast pipeline")
+    for relative in menus[:6]:
+        text = read(relative)
+        if "UIStyleClient.refreshTextContrast" not in text and "UIStyleClient.styleRenderedTree" not in text:
+            errors.append(f"{relative}: tabs are outside the shared contrast refresh")
+    require(
+        errors,
+        "src/client/PetItemClient.lua",
+        [
+            "panel = createPanel(",
+            "recyclePanel = createPanel(",
+            "UIStyleClient.fitPanelToViewport(root, 850, 650, 0.92, 0.86)",
+        ],
+    )
 
 
 def check_built(errors, place):
@@ -376,6 +527,13 @@ def check_built(errors, place):
         "getVisibleViewportDimension",
         "fitPanelToViewport",
         "refreshTextContrast",
+        "applyButtonTextContrast",
+        "getContrastingTextRole",
+        "renderRebirthMilestones",
+        "buttonGradientColors",
+        "RenderStepped:Connect(fit)",
+        "PortraitBounds",
+        "card.ZIndex = parent.ZIndex + 1",
         "ColorMapContent",
         "PortraitMaterial",
         "PetViewport",
@@ -398,6 +556,7 @@ def main():
     icon_count = check_icons(errors)
     check_integrations(errors)
     check_viewport_stability(errors)
+    check_menu_wide_layout(errors)
     built = args.place is not None
     if built:
         check_built(errors, args.place)
@@ -407,8 +566,9 @@ def main():
             print(f"- {error}", file=sys.stderr)
         return 1
     print(
-        f"REFERENCE_UI_OK version=1 colors=exact icons={icon_count} navigation=76x76 "
-        f"grids=inventory,fusion,shop,recycle headers=floating built={str(built).lower()}"
+        f"REFERENCE_UI_OK version=2 colors=exact icons={icon_count} navigation=76x76 "
+        f"grids=inventory,fusion,shop,recycle headers=floating quest_tabs=4 contrast=dynamic refit=true "
+        f"menu_coverage=8 card_layers=true inventory_bottom=true built={str(built).lower()}"
     )
     return 0
 

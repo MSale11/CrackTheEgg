@@ -1,5 +1,6 @@
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local InterfaceShellMath = require(Shared.InterfaceShellMath)
@@ -280,13 +281,13 @@ local function styleText(instance, button)
     instance.TextTransparency = 0
     instance.TextStrokeTransparency = 0.1
   else
-    instance.TextStrokeTransparency = 0
+    instance.TextStrokeTransparency = 1
   end
   if tab or claim then
     instance.TextColor3 = C.Text
     instance.TextScaled = true
     instance.TextWrapped = false
-    instance.TextStrokeTransparency = 0.05
+    instance.TextStrokeTransparency = 1
   elseif not button and instance.TextColor3 == Color3.new(0, 0, 0) then
     instance.TextColor3 = C.Text
   end
@@ -297,13 +298,41 @@ local function styleText(instance, button)
       constraint = Instance.new("UITextSizeConstraint")
       constraint.Parent = instance
     end
-    constraint.MinTextSize = 9
+    constraint.MinTextSize = if tab then 11 else 10
     constraint.MaxTextSize = if tab then 18 else 14
   end
-  if instance.Parent and instance.Parent:IsA("GuiObject") then
+  if instance:IsA("TextLabel") and instance.Parent and instance.Parent:IsA("GuiObject") then
     local extraZIndex = if tab or claim then 4 else 2
     instance.ZIndex = math.max(instance.ZIndex, instance.Parent.ZIndex + extraZIndex)
   end
+end
+
+local function colorLuminance(color)
+  return color.R * 0.299 + color.G * 0.587 + color.B * 0.114
+end
+
+local function buttonGradientColors(button)
+  local gradient = button:FindFirstChildOfClass("UIGradient")
+  if gradient then
+    local keypoints = gradient.Color.Keypoints
+    if #keypoints > 0 then
+      return keypoints[1].Value, keypoints[#keypoints].Value
+    end
+  end
+  return gradientForBackground(button.BackgroundColor3, roleForButton(button))
+end
+
+local function applyButtonTextContrast(button)
+  local top, bottom = buttonGradientColors(button)
+  local luminance = (colorLuminance(top) + colorLuminance(bottom)) / 2
+  local role = InterfaceShellMath.getContrastingTextRole(luminance)
+  local darkText = role == "Dark"
+  local tab = string.match(button.Name, "^Tab_") ~= nil
+  local claim = string.match(button.Name, "^Claim_") ~= nil
+  button.TextColor3 = if darkText then C.Outline else C.Text
+  button.TextTransparency = 0
+  button.TextStrokeColor3 = if darkText then C.Text else C.Outline
+  button.TextStrokeTransparency = if tab or claim then 1 else 0.35
 end
 
 local function styleButton(button, normalizeColors)
@@ -337,6 +366,7 @@ local function styleButton(button, normalizeColors)
       bevel.BackgroundColor3 = rgb(UIThemeConfig.Colors.ActionGreenBevel)
     end
   end
+  applyButtonTextContrast(button)
   styledButtons[button] = true
 end
 
@@ -561,10 +591,12 @@ function UIStyleClient.refreshTextContrast(root)
   end
   if root:IsA("TextButton") then
     styleText(root, true)
+    applyButtonTextContrast(root)
   end
   for _, descendant in ipairs(root:GetDescendants()) do
     if descendant:IsA("TextButton") then
       styleText(descendant, true)
+      applyButtonTextContrast(descendant)
     end
   end
 end
@@ -604,15 +636,46 @@ function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale
       current.widthScale,
       current.heightScale
     )
-    panel.AnchorPoint = Vector2.new(0.5, 0.5)
-    panel.Size = UDim2.new(0, width, 0, height)
-    panel.Position = UDim2.new(0.5, 0, 0.5, InterfaceShellMath.PanelViewport.CenterOffsetY)
+    local anchorPoint = Vector2.new(0.5, 0.5)
+    local size = UDim2.new(0, width, 0, height)
+    local position = UDim2.new(0.5, 0, 0.5, InterfaceShellMath.PanelViewport.CenterOffsetY)
+    if panel.AnchorPoint ~= anchorPoint then
+      panel.AnchorPoint = anchorPoint
+    end
+    if panel.Size ~= size then
+      panel.Size = size
+    end
+    if panel.Position ~= position then
+      panel.Position = position
+    end
   end
   fit()
+  task.defer(fit)
   if layout.connected then
     return
   end
   layout.connected = true
+  panel:GetPropertyChangedSignal("Visible"):Connect(function()
+    local current = fittedPanels[panel]
+    if not current then
+      return
+    end
+    if current.renderConnection then
+      current.renderConnection:Disconnect()
+      current.renderConnection = nil
+    end
+    if panel.Visible then
+      fit()
+      current.renderConnection = RunService.RenderStepped:Connect(fit)
+    end
+  end)
+  panel.Destroying:Connect(function()
+    local current = fittedPanels[panel]
+    if current and current.renderConnection then
+      current.renderConnection:Disconnect()
+      current.renderConnection = nil
+    end
+  end)
   local camera = workspace.CurrentCamera
   if camera then
     camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
@@ -620,6 +683,9 @@ function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale
   local screen = panel:FindFirstAncestorOfClass("ScreenGui")
   if screen then
     screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+  end
+  if panel.Visible and not layout.renderConnection then
+    layout.renderConnection = RunService.RenderStepped:Connect(fit)
   end
 end
 

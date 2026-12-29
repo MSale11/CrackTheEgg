@@ -54,7 +54,7 @@ local function makeLabel(parent, name, text, position, size, textSize, font, col
   label.Text = text
   label.Parent = parent
   local constraint = Instance.new("UITextSizeConstraint")
-  constraint.MinTextSize = 8
+  constraint.MinTextSize = 9
   constraint.MaxTextSize = textSize
   constraint.Parent = label
   return label
@@ -98,28 +98,35 @@ local function framePortrait(viewport, model, definition)
   model:PivotTo(CFrame.new())
   for _, descendant in ipairs(model:GetDescendants()) do
     if descendant:IsA("ParticleEmitter") or descendant:IsA("PointLight") then
-      descendant.Enabled = false
+      descendant:Destroy()
     elseif descendant:IsA("BasePart") then
-      descendant.Anchored = true
-      descendant.CanCollide = false
-      descendant.CanQuery = false
-      descendant.CanTouch = false
-      descendant.CastShadow = false
       if descendant ~= mesh then
-        descendant.Transparency = 1
+        descendant:Destroy()
+      else
+        descendant.Anchored = true
+        descendant.CanCollide = false
+        descendant.CanQuery = false
+        descendant.CanTouch = false
+        descendant.CastShadow = false
       end
     end
+  end
+  local bounds, boundingSize = model:GetBoundingBox()
+  local maximumAxis = math.max(boundingSize.X, boundingSize.Y, boundingSize.Z)
+  if maximumAxis <= 0 then
+    return false
   end
   local camera = Instance.new("Camera")
   camera.Name = "PortraitCamera"
   camera.FieldOfView = 32
   camera.Parent = viewport
   viewport.CurrentCamera = camera
-  local target = mesh.CFrame.Position
-  local maximumAxis = math.max(mesh.Size.X, mesh.Size.Y, mesh.Size.Z)
-  local distance = math.max(2, maximumAxis * 2.25)
+  local target = bounds.Position
+  local distance = math.max(2, maximumAxis * 3)
   local direction = Vector3.new(0.85, 0.35, 1).Unit
   camera.CFrame = CFrame.lookAt(target + direction * distance, target)
+  viewport:SetAttribute("PortraitBounds", boundingSize)
+  viewport:SetAttribute("PortraitDistance", distance)
   return true
 end
 
@@ -234,6 +241,7 @@ function UIPetCardClient.createCard(parent, pet, options)
   card.AutoButtonColor = false
   card.Text = ""
   card.Parent = parent
+  card.ZIndex = parent.ZIndex + 1
   card:SetAttribute("PetUid", pet.uid)
   card:SetAttribute("PetId", pet.petId)
   card:SetAttribute("PetRarity", rarity)
@@ -251,6 +259,7 @@ function UIPetCardClient.createCard(parent, pet, options)
   header.BackgroundColor3 = rarityColor
   header.BorderSizePixel = 0
   header.Parent = card
+  header.ZIndex = card.ZIndex + 1
   addCorner(header, 8)
   addStroke(header, C.Text, 2, 0.25)
   addGradient(header, rarityColor, rarityColor:Lerp(C.Outline, 0.45))
@@ -279,6 +288,7 @@ function UIPetCardClient.createCard(parent, pet, options)
     variantBadge.TextScaled = true
     variantBadge.Text = string.upper(tostring(pet.variant))
     variantBadge.Parent = card
+    variantBadge.ZIndex = card.ZIndex + 2
     addCorner(variantBadge, 6)
   end
   if pet.trait then
@@ -294,6 +304,7 @@ function UIPetCardClient.createCard(parent, pet, options)
     traitBadge.TextScaled = true
     traitBadge.Text = "TRAIT · " .. string.upper(tostring(pet.trait))
     traitBadge.Parent = card
+    traitBadge.ZIndex = card.ZIndex + 2
     addCorner(traitBadge, 6)
   end
   local info = Instance.new("Frame")
@@ -304,6 +315,7 @@ function UIPetCardClient.createCard(parent, pet, options)
   info.BackgroundTransparency = 0.05
   info.BorderSizePixel = 0
   info.Parent = card
+  info.ZIndex = card.ZIndex + 1
   addCorner(info, 8)
   addStroke(info, C.Outline, 2)
   makeLabel(
@@ -345,6 +357,7 @@ function UIPetCardClient.createCard(parent, pet, options)
     equipped.TextScaled = true
     equipped.Text = "EQUIPPED"
     equipped.Parent = card
+    equipped.ZIndex = card.ZIndex + 2
     addCorner(equipped, 8)
     addStroke(equipped, C.Text, 1.5, 0.25)
   end

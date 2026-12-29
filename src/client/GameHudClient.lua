@@ -593,7 +593,7 @@ local function createSettingsInterface()
   local help = makeLabel(
     settingsPanel,
     "Help",
-    "CONTROLS\nI Bag · 2 Market · 3 Fusion · 4 Rebirth · 5 Index\n1 is free · E interact · LMB/F/R2 fire · Esc/B close · F3 Debug\nQuests: Daily/Weekly/Normal · Rewards in Coins/Shards/Gems.",
+    "CONTROLS\nI Bag · 2 Market · 3 Fusion · 4 Rebirth · 5 Index\n1 is free · E interact · LMB/F/R2 fire · Esc/B close · F3 Debug\nQuests: Daily/Weekly/Normal/Rebirth · Rewards in Coins/Shards/Gems.",
     UDim2.new(0, 20, 0, 278),
     UDim2.new(1, -40, 0, 68),
     11,

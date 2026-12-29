@@ -670,3 +670,22 @@ Dieser Abschnitt ergänzt Abschnitt 31 nach dem Owner-Screenshot einer abstehend
 Lokal verifiziert sind **300 Standalone-Tests**, **135 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.985 erlaubten Warnungen und 0 Parse Errors, StyLua, **500 Requires ohne fehlende Referenz**, unverändertes Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.330.382 Bytes**. Alle elf Built-Place-Validatoren einschließlich `BOSS_VISUALS_OK ... armor_surface_raycast=true built=true` und `ARMOR_PRESENTATION_OK ... surface_raycast=true fail_safe=true built=true` sind grün.
 
 Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Die tatsächliche flache Anlage ohne abstehende Kante, die Treffer jeder konfigurierten Richtung auf jedem importierten Ei-Mesh, Okklusion, Mitrotation, Treffergefühl und Performance müssen weiterhin visuell und interaktiv abgenommen werden. Statische Tests und Rojo beweisen diese reale Mesh-Darstellung nicht.
+
+## 33. Sprint-Update – Einheitliche Menü-Lesbarkeit und Rebirth-Tab in Quests
+
+### 33.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt für die aktuelle UI die älteren Tab- und Kontrastbeschreibungen. Spielmechanik, DataStore v7, Remote-Schemas und Server-Guards bleiben unverändert.
+
+1. **Funktionale Tab-Verschiebung:** **QUESTS** führt **DAILY / WEEKLY / NORMAL / REBIRTH**. Der vierte Tab rendert die aktuellen Rebirth-Meilensteine mit Fortschritt und Claims über `RequestPetIndex`, `PetIndexChanged` und `ClaimPetIndexReward`. **PET INDEX** führt nur noch **PETS / R1–R10**; die Archive beginnen mit R1 bei Tab 2 über `rebirth = index - 1`. Die IndexWall-Näheprüfung für Claims bleibt bestehen.
+2. **Gemeinsamer Textkontrast:** `UIStyleClient` liest die tatsächlichen `UIGradient`-Keypoints und wählt über `InterfaceShellMath.getContrastingTextRole` bei mittlere Leuchtdichte ab **0,55** dunklen Text, sonst hellen Text. Tabs verwenden **11–18 Pixel**, Claims **10–14 Pixel**. Normale Labels erhalten genau einen UIStroke statt nativer und zusätzlicher UI-Kontur. Alle sechs Tab-Clientfamilien und acht zentralen Menü-Clients verwenden denselben Style-/Contrast-Pfad.
+3. **Sichtbare Pet-Karten:** TextButtons werden nicht mehr über ihren eigenen Inhalt gehoben. Karten besitzen explizite ZIndex-Ebenen für Hintergrund, Header, Viewport, Badges und Info-Bar. UI-Portrait-Klone entfernen VFX-Hilfsgeometrie und berechnen die Kamera aus `model:GetBoundingBox()` mit Faktor **3**; `PortraitBounds` und `PortraitDistance` dienen der Studio-Diagnose. Die minimale Kartenschrift beträgt **9 Pixel**.
+4. **Viewport und Bottom-Layout:** Sichtbare zentrale Fenster werden über Signale, `task.defer` und `RunService.RenderStepped` nachgemessen. Ungültige Viewports liefern **0 × 0** statt übergroßer Maximalmaße. BAG trennt Liste, AUTO-EQUIP, Unlock und Footer mit **8 / 14 / 38 Pixeln** und behält **6 Pixel** unteren Footer-Abstand.
+
+### 33.2 Regressionen und offene Abnahme
+
+`tests/InterfaceShellMath.spec.lua` sichert die vier Quest-Tabs, die neu indizierten R1–R10-Archive, Hell-/Dunkel-Schwellen und Viewport-Grenzfälle. `scripts/validate_reference_ui.py` prüft acht Menü-Clients, alle Tab-Familien, echte Gradient-Nutzung, einfache Konturen, Karten-Layer, Bounding-Box-Kamera, RenderStep-Fit und die BAG-Abstandsgeometrie in Source und Built-Place. `scripts/validate_english_game_text.py` und `scripts/validate_gdd_completion.py` sichern die neue funktionale Remote-/Tab-Verdrahtung.
+
+Lokal verifiziert sind **301 Standalone-Tests**, **135 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.962 erlaubten Warnungen und 0 Parse Errors, StyLua, **499 Requires ohne fehlende Referenz**, unverändertes Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.335.460 Bytes**. Alle elf Built-Place-Validatoren sind grün, einschließlich `REFERENCE_UI_OK version=2 ... quest_tabs=4 contrast=dynamic refit=true menu_coverage=8 card_layers=true inventory_bottom=true built=true` und `ENGLISH_GAME_TEXT_OK ... tabs=DAILY,WEEKLY,NORMAL,REBIRTH|PETS,R1-R10 built=true`.
+
+Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Die tatsächliche Lesbarkeit aller aktiven/inaktiven/gesperrten Tabs und Buttons, vollständige Pet-Portraits mit Name/Stats, untere Fenster- und Footer-Grenzen sowie Scroll- und Gamepad-Verhalten müssen für **BAG, INDEX, QUESTS, SHOP, FUSION, PET-ITEMS, RECYCLING, REBIRTH und OPTIONS** visuell abgenommen werden. Statische Tests und Rojo beweisen diese finale visuelle Qualität nicht.

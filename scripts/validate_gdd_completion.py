@@ -120,12 +120,18 @@ REQUIRED = {
         "PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)",
     ],
     "src/client/PetIndexClient.lua": [
-        "local function renderMilestones()",
         "local function renderRebirthHistory()",
         "latestHistoryLookup[history.rebirth] = history",
-        "for tabIndex = 1, RebirthConfig.MaxRebirths + 2 do",
-        "REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH",
+        "for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do",
         "NOT RECORDED",
+        "Rebirth Milestones: Quests",
+    ],
+    "src/client/QuestClient.lua": [
+        "local function renderRebirthMilestones()",
+        "Remotes.waitFor(\"RequestPetIndex\")",
+        "Remotes.waitFor(\"ClaimPetIndexReward\")",
+        "REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH",
+        "local tabCount = #InterfaceShellMath.QuestTabs",
     ],
     "scripts/standalone-tests.lua": [
         "HatchRewardMathSpec.run(HatchRewardMath)",
@@ -176,6 +182,10 @@ FORBIDDEN = {
         "NICHT AUFGEZEICHNET",
         "REBIRTH-MEILENSTEINE",
         "Sammlung %d / %d",
+        "local function renderMilestones()",
+        "ClaimPetIndexReward",
+        "button.Text = \"REBIRTH\"",
+        "RebirthConfig.MaxRebirths + 2",
     ],
     "src/server/HatchPoolService.lua": [
         "data.pendingRewards = {}",
@@ -226,9 +236,10 @@ def main() -> int:
             place = args.place.read_text(errors="replace")
             for snippet in (
                 "HatchRewardMath",
-                "renderMilestones",
+                "renderRebirthMilestones",
                 "renderRebirthHistory",
-                "MaxRebirths + 2",
+                "MaxRebirths + 1",
+                "ClaimPetIndexReward",
                 "totalLayerBreaks",
                 "basePivot",
                 "ComboSpeedMult",
@@ -248,6 +259,8 @@ def main() -> int:
                 "MARKTPLATZ · RECYCLING",
                 "MarketplaceDistance = 16",
                 "GroupId = 0",
+                "RebirthConfig.MaxRebirths + 2",
+                "local function renderMilestones()",
             ):
                 if snippet in place:
                     errors.append(f"built place contains forbidden {snippet!r}")

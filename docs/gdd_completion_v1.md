@@ -1,6 +1,6 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **300 Standalone-Tests**, der owner-freigegebenen Reference-UI, der Combo-Rotation und der raycast-ausgerichteten Armor-Oberfläche.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **301 Standalone-Tests**, der owner-freigegebenen Reference-UI, der Combo-Rotation, der raycast-ausgerichteten Armor-Oberfläche und der einheitlichen Menü-Lesbarkeit.
 
 ## Automatische Boss-Runde und Rewards
 
@@ -61,9 +61,10 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 
 - `UIThemeConfig` und `UIStyleClient` setzen die exakten Owner-Farbwerte, BottomBevel, doppelten Rahmen, TopHighlights, FredokaOne/GothamBlack, Floating-Header und runden Close-Buttons um. Dynamische Gradienten folgen Auswahl- und Statusänderungen.
 - Die Navigation umfasst vier **76 × 76 Pixel** Buttons mit 10 Pixeln Abstand und 16 Pixeln Außenabstand. Coins/Gems verwenden Pills; der Boss nutzt eine Layer-Pill und pinken HP-Verlauf.
-- Zentrale Fenster werden über `InterfaceShellMath.getPanelSize` und `UIStyleClient.fitPanelToViewport` auf 16 Pixel seitliche sowie 30/12 Pixel obere/untere Reserve begrenzt. TextButton-Overlays sind reduziert und der Gamepad-Fokus nutzt einen eigenen Stroke. Quests erhalten Fortschritte über serverseitige `QuestChanged`-Pushes statt generischem `StateChanged`-Polling.
-- `UIAssetClient` erzeugt **28 prozedurale 128×128-EditableImage-Icons**. Weil Roblox diese APIs in veröffentlichten Spielen standardmäßig blockiert, gibt es acht Berry-`PackFallbacks` und für alle 28 Namen sichtbare `GlyphFallbacks`; Close nutzt bei Blockierung direkt `×`. Tabs verwenden helle Schrift und reduzierte Konturen. Es gibt keine neuen Asset-IDs oder kopierten Referenzpixel.
-- `UIPetCardClient` liefert Rarity-Karten und Animal-Viewports für Bag, Fusion, Pet-Items, Recycling und Index. Der Shop nutzt ein zweispaltiges Grid. Spielmechanik, DataStore v7, Remotes und Server-Guards bleiben unverändert.
+- Zentrale Fenster werden über `InterfaceShellMath.getPanelSize` und `UIStyleClient.fitPanelToViewport` auf 16 Pixel seitliche sowie 40/20 Pixel obere/untere Reserve begrenzt. Sichtbare Fenster werden zusätzlich pro `RenderStepped` nachgemessen; ungültige Viewports fallen auf 0 statt auf Übergröße zurück. BAG trennt Liste, AUTO-EQUIP, Unlock und Footer mit 8/14/38 Pixeln. Der Gamepad-Fokus nutzt einen eigenen Stroke. Quests erhalten Fortschritte über serverseitige `QuestChanged`-Pushes statt generischem `StateChanged`-Polling.
+- `UIAssetClient` erzeugt **28 prozedurale 128×128-EditableImage-Icons**. Weil Roblox diese APIs in veröffentlichten Spielen standardmäßig blockiert, gibt es acht Berry-`PackFallbacks` und für alle 28 Namen sichtbare `GlyphFallbacks`; Close nutzt bei Blockierung direkt `×`. Tabs und Claims verwenden dynamischen Hell-/Dunkel-Text aus dem tatsächlichen Gradienten und genau eine Kontur. Es gibt keine neuen Asset-IDs oder kopierten Referenzpixel.
+- `UIPetCardClient` liefert Rarity-Karten und Animal-Viewports für Bag, Fusion, Pet-Items, Recycling und Index. Explizite ZIndex-Ebenen halten Header, Viewport, Badges und Info-Bar über dem Kartenhintergrund; die Portrait-Kamera nutzt die reale Bounding-Box. Der Shop nutzt ein zweispaltiges Grid. Spielmechanik, DataStore v7, Remotes und Server-Guards bleiben unverändert.
+- **QUESTS** führt **DAILY / WEEKLY / NORMAL / REBIRTH**; der vierte Tab enthält die aktuellen Meilensteine und Claims über die vorhandenen PetIndex-Remotes und Guards. **PET INDEX** führt nur noch **PETS / R1–R10** mit Archiven ab Tab 2.
 - `scripts/validate_reference_ui.py` prüft Source und Built-Place und läuft in CI vor und nach dem Rojo-Build. Echte EditableImage-Darstellung, Layouts, Viewport-Kameras und Performance bleiben Studio-/Geräte-QA; Details stehen in [`reference_ui_v1.md`](reference_ui_v1.md).
 
 ## Gesamtabdeckung der GDD

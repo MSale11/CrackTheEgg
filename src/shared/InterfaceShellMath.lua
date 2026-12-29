@@ -7,6 +7,7 @@ local InterfaceShellMath = {
     { Id = "Daily", Label = "DAILY", Enabled = true },
     { Id = "Weekly", Label = "WEEKLY", Enabled = true },
     { Id = "Normal", Label = "NORMAL", Enabled = true },
+    { Id = "Rebirth", Label = "REBIRTH", Enabled = true },
   },
   MarketplaceTabs = {
     { Id = "Turret", Label = "TURRET" },
@@ -79,7 +80,7 @@ function InterfaceShellMath.getPanelSize(viewportWidth, viewportHeight, maxWidth
   local width = finiteNonnegative(viewportWidth)
   local height = finiteNonnegative(viewportHeight)
   if not width or not height then
-    return maximumWidth, maximumHeight
+    return 0, 0
   end
   local horizontalScale = finiteNonnegative(widthScale) or 1
   local verticalScale = finiteNonnegative(heightScale) or 1
@@ -123,10 +124,7 @@ function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirth
   if index == 1 then
     return { State = "Collection", Unlocked = true, HasData = true, Rebirth = 0, RequiredRebirths = 0 }
   end
-  if index == 2 then
-    return { State = "Milestones", Unlocked = true, HasData = true, Rebirth = 0, RequiredRebirths = 0 }
-  end
-  local rebirth = index - 2
+  local rebirth = index - 1
   if rebirth > maximum then
     return { State = "Invalid", Unlocked = false, HasData = false, Rebirth = rebirth, RequiredRebirths = rebirth }
   end
@@ -146,6 +144,14 @@ function InterfaceShellMath.getCollectionTabState(tabIndex, rebirths, maxRebirth
     Rebirth = rebirth,
     RequiredRebirths = rebirth,
   }
+end
+
+function InterfaceShellMath.getContrastingTextRole(luminance)
+  local value = tonumber(luminance)
+  if not value or value ~= value or value == math.huge or value == -math.huge then
+    return "Light"
+  end
+  return if value >= 0.55 then "Dark" else "Light"
 end
 
 return InterfaceShellMath

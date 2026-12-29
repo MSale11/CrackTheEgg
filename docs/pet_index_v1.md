@@ -63,7 +63,8 @@ petIndex = {
 - Native `IndexWall` bei `GameConfig.PetIndexStation.Position = { X = -42.43, Y = 0, Z = -17.43 }`; der Sektor zum Ei bleibt frei.
 - `PetIndexPrompt` an `IndexWallConsole` unterstützt **E**, **Gamepad X** und Touch mit 8 Studs Reichweite.
 - 53 native `IndexPetSocket`-Einträge besitzen `PetId`-Attribute. Jeder Client aktualisiert aus seinem eigenen Server-Snapshot lokal die Sockelfarben und `IndexWallProgress`.
-- `PetIndexUI` verwendet **DisplayOrder 57** und den zentralen `MenuInputClient`. Die verbindliche Reihenfolge ist **PETS → REBIRTH → R1–R10**: **PETS** rendert ausschließlich die aktuelle Sammlung, **REBIRTH** ausschließlich die aktuellen und nach jedem Rebirth erneut abholbaren Meilensteine. Erst ab Tab 3 rendern **R1–R10** archivierte Runden lesend oder ausdrücklich fehlende alte Aufzeichnungen als **NOT RECORDED**.
+- `PetIndexUI` verwendet **DisplayOrder 57** und den zentralen `MenuInputClient`. Die verbindliche Reihenfolge ist **PETS → R1–R10**: **PETS** rendert ausschließlich die aktuelle Sammlung. Ab Tab 2 rendern **R1–R10** archivierte Runden lesend oder ausdrücklich fehlende alte Aufzeichnungen als **NOT RECORDED**.
+- Die aktuellen und nach jedem Rebirth erneut abholbaren Meilensteine liegen im vierten Tab **REBIRTH** des `ColossusHatchQuests`-Fensters. `QuestClient` verwendet dort denselben Snapshot und denselben Claim-Remote wie zuvor; die IndexWall-Näheprüfung bleibt serverseitig unverändert.
 - `RequestPetIndex` und `PetIndexChanged` verwenden dasselbe typisierte Snapshot-Schema einschließlich `roundHatches` und `history`; es gibt keinen separaten Historie-Remote.
 - **E**, **Esc**, Gamepad **B** und X schließen das Fenster und stellen den vorherigen Maus-/Kamera-Zustand wieder her.
 

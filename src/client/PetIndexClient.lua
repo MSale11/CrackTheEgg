@@ -10,7 +10,6 @@ local RebirthConfig = require(Shared.RebirthConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
-local UIAssetClient = require(script.Parent.UIAssetClient)
 local UIPetCardClient = require(script.Parent.UIPetCardClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
@@ -24,7 +23,6 @@ local closeButton = nil
 local latestSnapshot = nil
 local latestPetLookup = {}
 local latestHistoryLookup = {}
-local claimInFlight = false
 local initialized = false
 local render = nil
 local applySnapshot = nil
@@ -35,13 +33,7 @@ local tabList = nil
 local reasonMessages = {
   InvalidData = "Index data is currently unavailable.",
   InvalidPayload = "Invalid Index request.",
-  InvalidReward = "This sample Reward is configured incorrectly.",
   Unavailable = "The Pet Index is currently unavailable.",
-  UnknownMilestone = "Unknown Milestone.",
-  AlreadyClaimed = "This Reward was already claimed in the current Rebirth round.",
-  MilestoneLocked = "This Milestone requires more different active Pets in the current Rebirth round.",
-  TooFar = "Move closer to the Index Wall Console.",
-  ClaimInFlight = "A Reward is already being processed.",
 }
 
 local function createTextLabel(parent, name, text, position, size, textSize, font, color)
@@ -114,26 +106,6 @@ local function createRow(parent, name, height, layoutOrder, accent)
   return row
 end
 
-local function createRowIcon(row, iconName, accent)
-  local badge = Instance.new("Frame")
-  badge.Name = "IconBadge"
-  badge.AnchorPoint = Vector2.new(0, 0.5)
-  badge.Position = UDim2.new(0, 12, 0.5, 0)
-  badge.Size = UDim2.new(0, 48, 0, 48)
-  badge.BackgroundColor3 = accent
-  badge.BorderSizePixel = 0
-  badge.Parent = row
-  local corner = Instance.new("UICorner")
-  corner.CornerRadius = UDim.new(0, 12)
-  corner.Parent = badge
-  local stroke = Instance.new("UIStroke")
-  stroke.Color = Color3.fromRGB(255, 255, 255)
-  stroke.Thickness = 2
-  stroke.Transparency = 0.25
-  stroke.Parent = badge
-  UIAssetClient.createIcon(badge, "Icon", nil, UDim2.new(0.08, 0, 0.08, 0), UDim2.new(0.84, 0, 0.84, 0), iconName)
-end
-
 local function createSection(parent, text, layoutOrder)
   local label = createTextLabel(
     parent,
@@ -148,125 +120,8 @@ local function createSection(parent, text, layoutOrder)
   label.LayoutOrder = layoutOrder
 end
 
-local function claimReward(milestoneId)
-  if claimInFlight then
-    return
-  end
-  claimInFlight = true
-  setStatus("The Server is verifying the Reward ...")
-  render()
-  task.spawn(function()
-    local ok, response = pcall(function()
-      return Remotes.waitFor("ClaimPetIndexReward"):InvokeServer({ milestoneId = milestoneId })
-    end)
-    claimInFlight = false
-    if ok and response and response.ok then
-      if response.snapshot then
-        applySnapshot(response.snapshot)
-      end
-      setStatus("Claimed: " .. tostring(response.rewardText or "Reward"))
-    elseif ok and response then
-      setStatus(reasonMessages[response.reason] or tostring(response.reason or "Unavailable"))
-    else
-      setStatus("Connection error: " .. tostring(response))
-    end
-    render()
-  end)
-end
-
-local function createMilestoneRow(parent, milestone, index)
-  local accent = if milestone.claimed
-    then Color3.fromRGB(52, 211, 153)
-    elseif milestone.canClaim then Color3.fromRGB(247, 200, 67)
-    else Color3.fromRGB(100, 116, 139)
-  local row = createRow(parent, "Milestone_" .. milestone.id, 92, 1000 + index, accent)
-  createRowIcon(row, if milestone.claimed then "Check" elseif milestone.canClaim then "Star" else "Lock", accent)
-  createTextLabel(
-    row,
-    "Name",
-    string.format("%s · %d different active Pets", milestone.name, milestone.requiredUnique),
-    UDim2.new(0, 72, 0, 7),
-    UDim2.new(1, -224, 0, 24),
-    15,
-    Enum.Font.GothamBold,
-    Color3.fromRGB(255, 255, 255)
-  )
-  createTextLabel(
-    row,
-    "Reward",
-    milestone.rewardText,
-    UDim2.new(0, 72, 0, 34),
-    UDim2.new(1, -224, 0, 22),
-    13,
-    Enum.Font.GothamBold,
-    Color3.fromRGB(39, 229, 242)
-  )
-  local progress = math.min(latestSnapshot.progressCount, milestone.requiredUnique)
-  local progressBar = Instance.new("Frame")
-  progressBar.Name = "ProgressBar"
-  progressBar.Position = UDim2.new(0, 72, 0, 64)
-  progressBar.Size = UDim2.new(1, -224, 0, 18)
-  progressBar.BackgroundColor3 = UIStyleClient.Colors.InnerDark
-  progressBar.BorderSizePixel = 0
-  progressBar.Parent = row
-  local progressCorner = Instance.new("UICorner")
-  progressCorner.CornerRadius = UDim.new(0.5, 0)
-  progressCorner.Parent = progressBar
-  local progressStroke = Instance.new("UIStroke")
-  progressStroke.Color = UIStyleClient.Colors.Outline
-  progressStroke.Thickness = 1.5
-  progressStroke.Parent = progressBar
-  local progressFill = Instance.new("Frame")
-  progressFill.Name = "ProgressFill"
-  progressFill.Size =
-    UDim2.new(if milestone.requiredUnique > 0 then progress / milestone.requiredUnique else 0, 0, 1, 0)
-  progressFill.BackgroundColor3 = accent
-  progressFill.BorderSizePixel = 0
-  progressFill.Parent = progressBar
-  local fillCorner = Instance.new("UICorner")
-  fillCorner.CornerRadius = UDim.new(0.5, 0)
-  fillCorner.Parent = progressFill
-  local progressLabel = createTextLabel(
-    progressBar,
-    "Progress",
-    string.format("%d / %d", progress, milestone.requiredUnique),
-    UDim2.new(0, 6, 0, 0),
-    UDim2.new(1, -12, 1, 0),
-    11,
-    Enum.Font.GothamBlack,
-    Color3.fromRGB(255, 255, 255)
-  )
-  progressLabel.TextXAlignment = Enum.TextXAlignment.Center
-  progressLabel.TextYAlignment = Enum.TextYAlignment.Center
-  progressLabel.TextWrapped = false
-  local button = Instance.new("TextButton")
-  button.Name = "Claim_" .. milestone.id
-  button.AnchorPoint = Vector2.new(1, 0.5)
-  button.Position = UDim2.new(1, -12, 0.5, 0)
-  button.Size = UDim2.new(0, 128, 0, 40)
-  button.BackgroundColor3 = if milestone.canClaim and not claimInFlight
-    then Color3.fromRGB(21, 128, 61)
-    else Color3.fromRGB(71, 85, 105)
-  button.TextColor3 = Color3.fromRGB(255, 255, 255)
-  button.Font = Enum.Font.GothamBold
-  button.TextSize = 13
-  button.Text = if milestone.claimed then "CLAIMED" elseif milestone.canClaim then "CLAIM" else "LOCKED"
-  button.Active = milestone.canClaim and not claimInFlight
-  button.Selectable = button.Active
-  button.AutoButtonColor = button.Active
-  button.Parent = row
-  local corner = Instance.new("UICorner")
-  corner.CornerRadius = UDim.new(0, 8)
-  corner.Parent = button
-  button.Activated:Connect(function()
-    if button.Active then
-      claimReward(milestone.id)
-    end
-  end)
-end
-
 local function getCollectionTabState(tabIndex)
-  local rebirth = math.max(0, tabIndex - 2)
+  local rebirth = math.max(0, tabIndex - 1)
   return InterfaceShellMath.getCollectionTabState(
     tabIndex,
     latestSnapshot and latestSnapshot.rebirths or 0,
@@ -276,15 +131,13 @@ local function getCollectionTabState(tabIndex)
 end
 
 local function updateTabButtons()
-  for tabIndex = 1, RebirthConfig.MaxRebirths + 2 do
+  for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do
     local button = tabButtons[tabIndex]
     if button then
       local state = getCollectionTabState(tabIndex)
       local selected = activeTab == tabIndex
       if tabIndex == 1 then
         button.Text = "PETS"
-      elseif tabIndex == 2 then
-        button.Text = "REBIRTH"
       elseif state.State == "Locked" then
         button.Text = string.format("R%d · OFF", state.Rebirth)
       elseif state.HasData then
@@ -323,8 +176,6 @@ local function setActiveTab(tabIndex)
   end
   if tabIndex == 1 then
     setStatus("The Collection is kept through Rebirth; Progress and Claims start over.")
-  elseif tabIndex == 2 then
-    setStatus("Current Rebirth Milestones · Progress and Claims reset after Rebirth.")
   elseif state.HasData then
     setStatus(string.format("Rebirth %d · archived Collection snapshot.", state.Rebirth))
   else
@@ -479,19 +330,6 @@ local function renderRebirthHistory()
   end
 end
 
-local function renderMilestones()
-  summaryLabel.Text = string.format(
-    "REBIRTH MILESTONES · Progress %d / %d (%d %%)",
-    latestSnapshot.progressCount,
-    latestSnapshot.progressTotal,
-    latestSnapshot.progressPercent
-  )
-  createSection(list, "REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH", 0)
-  for index, milestone in ipairs(latestSnapshot.milestones) do
-    createMilestoneRow(list, milestone, index)
-  end
-end
-
 local function renderContent()
   if not list or not latestSnapshot then
     return
@@ -503,12 +341,8 @@ local function renderContent()
   layout.Padding = UDim.new(0, 7)
   layout.SortOrder = Enum.SortOrder.LayoutOrder
   layout.Parent = list
-  if activeTab >= 3 then
+  if activeTab >= 2 then
     renderRebirthHistory()
-    return
-  end
-  if activeTab == 2 then
-    renderMilestones()
     return
   end
   summaryLabel.Text = string.format(
@@ -649,8 +483,6 @@ local function setOpen(open)
     render()
     if activeTab == 1 then
       setStatus("The Collection is kept through Rebirth; Progress and Claims start over.")
-    elseif activeTab == 2 then
-      setStatus("Current Rebirth Milestones · Progress and Claims reset after Rebirth.")
     else
       local state = getCollectionTabState(activeTab)
       if state.HasData then
@@ -751,7 +583,7 @@ local function createInterface()
   createTextLabel(
     panel,
     "Rules",
-    "5/E/Esc/B: close · Pets: current Collection · Rebirth: current Milestones · R1–R10: Archives",
+    "5/E/Esc/B: close · Pets: current Collection · R1–R10: Archives · Rebirth Milestones: Quests",
     UDim2.new(0, 18, 0, 80),
     UDim2.new(1, -36, 0, 22),
     11,
@@ -784,7 +616,7 @@ local function createInterface()
   tabLayout.Padding = UDim.new(0, 6)
   tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
   tabLayout.Parent = tabList
-  for tabIndex = 1, RebirthConfig.MaxRebirths + 2 do
+  for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do
     createTabButton(tabList, tabIndex)
   end
   updateTabButtons()
@@ -799,7 +631,7 @@ local function createInterface()
   list.AutomaticCanvasSize = Enum.AutomaticSize.Y
   list.CanvasSize = UDim2.new()
   list.Parent = panel
-  UIStyleClient.fitPanelToViewport(panel, 850, 650, 0.94, 0.92)
+  UIStyleClient.fitPanelToViewport(panel, 850, 620, 0.94, 0.88)
   UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
 

@@ -233,6 +233,7 @@ GERMAN_PATTERN = re.compile(
 REQUIRED = {
     "src/shared/InterfaceShellMath.lua": [
         '{ Id = "PetSlots", Label = "PET SLOTS" }',
+        '{ Id = "Rebirth", Label = "REBIRTH", Enabled = true }',
     ],
     "src/shared/PetItemConfig.lua": [
         '{ Id = "Extract", Label = "EXTRACT TRAIT" }',
@@ -248,15 +249,20 @@ REQUIRED = {
         'DisplayName = "Galaxy"',
     ],
     "src/client/PetIndexClient.lua": [
-        "for tabIndex = 1, RebirthConfig.MaxRebirths + 2 do",
+        "for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do",
         'button.Text = "PETS"',
-        'button.Text = "REBIRTH"',
-        "if activeTab >= 3 then",
+        "if activeTab >= 2 then",
         "renderRebirthHistory()",
-        "if activeTab == 2 then",
-        "renderMilestones()",
-        '"REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH"',
         '"REBIRTH %d · NOT RECORDED"',
+        "Rebirth Milestones: Quests",
+    ],
+    "src/client/QuestClient.lua": [
+        "local function renderRebirthMilestones()",
+        "Remotes.waitFor(\"RequestPetIndex\")",
+        "Remotes.waitFor(\"ClaimPetIndexReward\")",
+        "Remotes.waitFor(\"PetIndexChanged\")",
+        '"REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH"',
+        "local tabCount = #InterfaceShellMath.QuestTabs",
     ],
     "assets/blender/create_static_stations.py": [
         '"MARKETPLACE"',
@@ -351,7 +357,13 @@ def check_built(errors: list[str], place: Path) -> int:
         if not any(snippet in value for value in values):
             errors.append(f"built place: missing visible English text {snippet!r}")
     raw = place.read_text(errors="replace")
-    for snippet in ("renderMilestones", "renderRebirthHistory", "MaxRebirths + 2"):
+    for snippet in (
+        "renderRebirthMilestones",
+        "renderRebirthHistory",
+        "MaxRebirths + 1",
+        "RequestPetIndex",
+        "ClaimPetIndexReward",
+    ):
         if snippet not in raw:
             errors.append(f"built place: missing tab wiring {snippet!r}")
     return len(values)
@@ -382,7 +394,8 @@ def main() -> int:
     print(
         "ENGLISH_GAME_TEXT_OK "
         f"lua_strings={lua_count} generator_strings={python_count} runtime_strings={runtime_count} "
-        f"tabs=PETS,REBIRTH,R1-R10 built_strings={built_count} built={str(args.place is not None).lower()}"
+        f"tabs=DAILY,WEEKLY,NORMAL,REBIRTH|PETS,R1-R10 built_strings={built_count} "
+        f"built={str(args.place is not None).lower()}"
     )
     return 0
 

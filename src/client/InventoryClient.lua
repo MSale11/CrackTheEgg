@@ -632,7 +632,7 @@ local function createInterface()
   list = Instance.new("ScrollingFrame")
   list.Name = "PetList"
   list.Position = UDim2.new(0, 16, 0, 152)
-  list.Size = UDim2.new(1, -32, 1, -272)
+  list.Size = UDim2.new(1, -32, 1, -300)
   list.BackgroundColor3 = Color3.fromRGB(2, 6, 23)
   list.BackgroundTransparency = 0.25
   list.BorderSizePixel = 0
@@ -648,7 +648,7 @@ local function createInterface()
   autoEquipButton = Instance.new("TextButton")
   autoEquipButton.Name = "AutoEquipBest"
   autoEquipButton.AnchorPoint = Vector2.new(0, 1)
-  autoEquipButton.Position = UDim2.new(0, 16, 1, -84)
+  autoEquipButton.Position = UDim2.new(0, 16, 1, -108)
   autoEquipButton.Size = UDim2.new(1, -32, 0, 32)
   autoEquipButton.BackgroundColor3 = Color3.fromRGB(79, 70, 229)
   autoEquipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -676,7 +676,7 @@ local function createInterface()
   unlockButton = Instance.new("TextButton")
   unlockButton.Name = "UnlockSlot"
   unlockButton.AnchorPoint = Vector2.new(0, 1)
-  unlockButton.Position = UDim2.new(0, 16, 1, -44)
+  unlockButton.Position = UDim2.new(0, 16, 1, -62)
   unlockButton.Size = UDim2.new(1, -32, 0, 32)
   unlockButton.BackgroundColor3 = Color3.fromRGB(180, 83, 9)
   unlockButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -700,8 +700,8 @@ local function createInterface()
   local footer = Instance.new("TextLabel")
   footer.BackgroundTransparency = 1
   footer.AnchorPoint = Vector2.new(0, 1)
-  footer.Position = UDim2.new(0, 16, 1, -12)
-  footer.Size = UDim2.new(1, -32, 0, 24)
+  footer.Position = UDim2.new(0, 16, 1, -6)
+  footer.Size = UDim2.new(1, -32, 0, 18)
   footer.Font = Enum.Font.Gotham
   footer.TextSize = 12
   footer.TextColor3 = Color3.fromRGB(148, 163, 184)
