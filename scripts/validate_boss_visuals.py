@@ -31,8 +31,11 @@ REQUIRED = {
         "local function createWeakspotGui",
         "local function createArmorGui",
         "local function createSpeedRing",
-        "local function surfaceFrame",
+        "local function surfaceFrame(shell, direction, thickness, lift)",
         "BossMath.getEllipsoidSurface(direction, shell.Size)",
+        "local surfaceLift = 0.02",
+        "surfaceFrame(shell, direction, thickness, surfaceLift)",
+        "local frame = surfaceFrame(shell, direction, thickness)",
         "createWeakspot(model, shell, 1, Vector3.new(0, 0.25, 1))",
         "createWeakspot(model, shell, 2, Vector3.new(-0.85, -0.35, -0.55))",
         "createWeakspot(model, shell, 3, Vector3.new(0.85, 0.35, -0.55))",
@@ -250,7 +253,7 @@ def main() -> int:
             print(f"BOSS_VISUALS_ERROR {error}")
         return 1
     print(
-        "BOSS_VISUALS_OK weakspots=3 armor_plates=2 distributed=true half_size=true flat=true trail_threshold=1.2 "
+        "BOSS_VISUALS_OK weakspots=3 armor_plates=2 distributed=true half_size=true flat=true weakspot_lift=0.02 trail_threshold=1.2 "
         "audio_threshold=2 combo_bottom=true crit=true blocked=true "
         f"built={str(built).lower()}"
     )

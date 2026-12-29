@@ -577,12 +577,13 @@ local function createArmorGui(parent)
   return gui
 end
 
-local function surfaceFrame(shell, direction, thickness)
+local function surfaceFrame(shell, direction, thickness, lift)
   local surface = assert(BossMath.getEllipsoidSurface(direction, shell.Size), "Invalid egg surface direction")
   local position = Vector3.new(surface.Position.X, surface.Position.Y, surface.Position.Z)
   local normal = Vector3.new(surface.Normal.X, surface.Normal.Y, surface.Normal.Z)
-  local center = position - normal * (thickness * 0.25)
-  return CFrame.lookAt(center, center + normal), position
+  local anchorPosition = position + normal * (lift or 0)
+  local center = anchorPosition - normal * (thickness * 0.25)
+  return CFrame.lookAt(center, center + normal), anchorPosition
 end
 
 local function weldToShell(shell, instance)
@@ -595,7 +596,8 @@ end
 
 local function createWeakspot(model, shell, index, direction)
   local thickness = 0.004
-  local frame, surfacePosition = surfaceFrame(shell, direction, thickness)
+  local surfaceLift = 0.02
+  local frame, surfacePosition = surfaceFrame(shell, direction, thickness, surfaceLift)
   local visual = part(
     model,
     "WeakspotVisual_" .. tostring(index),

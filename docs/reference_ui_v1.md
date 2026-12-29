@@ -85,7 +85,7 @@ Aktuell lokal verifiziert:
 - Selene **0 Errors** bei 2.874 erlaubten Warnungen und **0 Parse Errors**.
 - **479 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
 - `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true`.
-- Rojo-Build mit **11.264.332 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion-, Combo-Rotation-, Cannon-Audio- und Boss-Visuals-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
+- Rojo-Build mit **11.264.447 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion-, Combo-Rotation-, Cannon-Audio- und Boss-Visuals-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
 
 CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, Tab-Schriftregeln, viewport-sichere Panel-Anmeldung, entkoppelte Fokus-Strokes und die Quest-Push-Verdrahtung ohne generisches State-Polling. `scripts/validate_combo_rotation.py` läuft ebenfalls in beiden Phasen und sichert Combo-HUD, Rotation, Damage-Scope, Pet-Ziele, State-Felder und die freigegebenen Nicht-PSE-Audio-IDs. `scripts/validate_boss_visuals.py` prüft zusätzlich die drei über das Ei verteilten Weakspots, zwei Armor-Platten, halb große flache Träger, skalierten Radius, 0-Schaden-Blocks, Crit-/BLOCKED-Popups und die Bottom-Combo-Pill in Source und Built-Place.
 
