@@ -127,6 +127,17 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assertEqual(BossMath.isFiniteVector({ X = 0, Y = 0, Z = 0 }), true)
 	end
 
+	function tests.petTargetsStayInsideLowerEggThird()
+		local size = { X = 30, Y = 20, Z = 24 }
+		for slotIndex = 1, 20 do
+			local offset = BossMath.getPetTargetOffset(slotIndex, size, GameConfig.PetCombat)
+			assert(offset.Y <= -size.Y / 6 + 0.000001)
+			assert(offset.Y >= -size.Y / 2)
+			assert(math.abs(offset.X) <= size.X * GameConfig.PetCombat.TargetLowerThird.RadiusX + 0.000001)
+			assert(offset.Z > 0)
+		end
+	end
+
 	function tests.damageCannotExceedRemainingHP()
 		local remaining, dealt, broken = BossMath.damageLayer(100, 150)
 		assertEqual(remaining, 0)

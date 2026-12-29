@@ -3,10 +3,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
+local SoundService = game:GetService("SoundService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local BossMath = require(Shared.BossMath)
+local ComboMath = require(Shared.ComboMath)
 local TurretMath = require(Shared.TurretMath)
 local CrossPlatformMath = require(Shared.CrossPlatformMath)
 local MenuInputMath = require(Shared.MenuInputMath)
@@ -14,6 +16,7 @@ local Remotes = require(Shared.Remotes)
 local UIStyleClient = require(script.Parent.UIStyleClient)
 
 local TurretClient = {}
+local C = UIStyleClient.Colors
 local player = Players.LocalPlayer
 local latestState = nil
 local crosshair = nil
@@ -32,6 +35,16 @@ local dismountInFlight = false
 local outsideSeatState = nil
 local interfaceProtectionSuspended = false
 local interfaceSyncNeeded = false
+local comboPanel = nil
+local comboLabel = nil
+local comboTimerLabel = nil
+local comboTimerFill = nil
+local comboTimeRemaining = 0
+local comboTimerUpdatedAt = 0
+local renderedCycleId = nil
+local rotationSound = nil
+local powerDownSound = nil
+local powerDownArmed = false
 
 local function setCrosshairColor(color)
   for _, part in ipairs(crosshairParts) do
@@ -48,9 +61,16 @@ local function setHudVisible(visible)
   targetLabel.Visible = visible
   hintLabel.Visible = visible
   fireButton.Visible = visible
+  if comboPanel then
+    comboPanel.Visible = visible and latestState ~= nil and latestState.active == true
+  end
   if not visible then
     fireHeld = false
     mobileHeld = false
+    powerDownArmed = false
+    if rotationSound then
+      rotationSound:Stop()
+    end
   end
 end
 
@@ -178,6 +198,86 @@ local function snapCameraToTarget()
   end)
 end
 
+local function updateComboTimer(now)
+  if not comboPanel or not comboPanel.Visible or not comboTimerFill or not comboTimerLabel then
+    return
+  end
+  local remaining = math.max(0, comboTimeRemaining - (now - comboTimerUpdatedAt))
+  comboTimerFill.Size = UDim2.new(ComboMath.getRemainingFraction(remaining, GameConfig.Boss.Combo), 0, 1, 0)
+  comboTimerLabel.Text = string.format("COMBO TIMER  %.1fs", remaining)
+end
+
+local function renderComboState(state)
+  if renderedCycleId ~= state.cycleId then
+    renderedCycleId = state.cycleId
+    powerDownArmed = false
+    if rotationSound then
+      rotationSound:Stop()
+    end
+  end
+  comboTimeRemaining = tonumber(state.comboTimeRemaining) or 0
+  comboTimerUpdatedAt = os.clock()
+  if comboLabel then
+    comboLabel.Text = ComboMath.formatComboText(state.combo, state.comboDamageMultiplier, state.comboSpinMultiplier)
+  end
+  if comboPanel then
+    comboPanel.Visible = state.seated == true and state.active == true and not interfaceProtectionSuspended
+  end
+  updateComboTimer(comboTimerUpdatedAt)
+end
+
+local function updateComboAudio()
+  local state = latestState
+  if not state or state.seated ~= true or state.active ~= true or interfaceProtectionSuspended then
+    powerDownArmed = false
+    if rotationSound then
+      rotationSound:Stop()
+    end
+    return
+  end
+  local config = GameConfig.Boss.Combo
+  local lobbyCombo = tonumber(state.lobbyCombo) or 0
+  local spinMultiplier = tonumber(state.comboSpinMultiplier) or 1
+  if rotationSound then
+    rotationSound.PlaybackSpeed = ComboMath.getPlaybackSpeed(spinMultiplier, config)
+    local continuingPowerDown = lobbyCombo <= 0 and rotationSound.Playing and spinMultiplier > 1.02
+    local shouldPlay = spinMultiplier > 1.02
+      and ((lobbyCombo > 0 and ComboMath.isHighSpeed(spinMultiplier, config)) or continuingPowerDown)
+    if shouldPlay and not rotationSound.Playing then
+      rotationSound:Play()
+    elseif not shouldPlay and rotationSound.Playing then
+      rotationSound:Stop()
+    end
+  end
+  if lobbyCombo > 0 then
+    powerDownArmed = true
+  elseif powerDownArmed then
+    powerDownArmed = false
+    if powerDownSound then
+      powerDownSound:Play()
+    end
+  end
+end
+
+local function createConfiguredSound(id, name, looped, volume)
+  if type(id) ~= "string" or id == "" then
+    return nil
+  end
+  local sound = Instance.new("Sound")
+  sound.Name = name
+  sound.SoundId = id
+  sound.Looped = looped
+  sound.Volume = volume
+  sound.Parent = SoundService
+  return sound
+end
+
+local function createComboAudio()
+  local config = GameConfig.Boss.Combo
+  rotationSound = createConfiguredSound(config.RotationSoundId, "ComboRotation", true, config.RotationSoundVolume)
+  powerDownSound = createConfiguredSound(config.PowerDownSoundId, "ComboPowerDown", false, config.PowerDownSoundVolume)
+end
+
 local function renderState(state)
   latestState = state
   local seated = state.seated == true
@@ -194,6 +294,7 @@ local function renderState(state)
     end
   end
   wasSeated = seated
+  renderComboState(state)
 end
 
 local function refresh()
@@ -354,6 +455,101 @@ local function crosshairPart(parent, size, position)
   return part
 end
 
+local function fitComboPanel()
+  if not comboPanel then
+    return
+  end
+  local camera = workspace.CurrentCamera
+  local height = camera and camera.ViewportSize.Y or 720
+  if height < 560 then
+    comboPanel.AnchorPoint = Vector2.new(0.5, 1)
+    comboPanel.Position = UDim2.new(0.5, 0, 1, -92)
+  else
+    comboPanel.AnchorPoint = Vector2.new(0.5, 0)
+    comboPanel.Position = UDim2.new(0.5, 0, 0, 140)
+  end
+end
+
+local function createComboInterface(gui)
+  comboPanel = Instance.new("Frame")
+  comboPanel.Name = "ComboPanel"
+  comboPanel.Size = UDim2.new(0.52, 0, 0, 82)
+  comboPanel.BackgroundColor3 = C.Panel
+  comboPanel.BackgroundTransparency = 0.02
+  comboPanel.BorderSizePixel = 0
+  comboPanel.Visible = false
+  comboPanel.Parent = gui
+  local sizeConstraint = Instance.new("UISizeConstraint")
+  sizeConstraint.MaxSize = Vector2.new(560, 82)
+  sizeConstraint.Parent = comboPanel
+
+  comboLabel = Instance.new("TextLabel")
+  comboLabel.Name = "ComboStats"
+  comboLabel.Position = UDim2.new(0, 12, 0, 6)
+  comboLabel.Size = UDim2.new(1, -24, 0, 30)
+  comboLabel.BackgroundTransparency = 1
+  comboLabel.Font = Enum.Font.GothamBlack
+  comboLabel.TextColor3 = C.Gold
+  comboLabel.TextStrokeColor3 = C.Outline
+  comboLabel.TextStrokeTransparency = 0.15
+  comboLabel.TextScaled = true
+  comboLabel.TextWrapped = false
+  comboLabel.TextXAlignment = Enum.TextXAlignment.Center
+  comboLabel.TextYAlignment = Enum.TextYAlignment.Center
+  comboLabel.Text = "COMBO x0  •  1.0x DMG  •  1.0x SPIN"
+  comboLabel.Parent = comboPanel
+  local comboTextConstraint = Instance.new("UITextSizeConstraint")
+  comboTextConstraint.MinTextSize = 10
+  comboTextConstraint.MaxTextSize = 20
+  comboTextConstraint.Parent = comboLabel
+
+  comboTimerLabel = Instance.new("TextLabel")
+  comboTimerLabel.Name = "ComboTimerLabel"
+  comboTimerLabel.Position = UDim2.new(0, 12, 0, 38)
+  comboTimerLabel.Size = UDim2.new(1, -24, 0, 18)
+  comboTimerLabel.BackgroundTransparency = 1
+  comboTimerLabel.Font = Enum.Font.GothamBold
+  comboTimerLabel.TextColor3 = C.Muted
+  comboTimerLabel.TextStrokeColor3 = C.Outline
+  comboTimerLabel.TextStrokeTransparency = 0.2
+  comboTimerLabel.TextScaled = true
+  comboTimerLabel.TextWrapped = false
+  comboTimerLabel.TextXAlignment = Enum.TextXAlignment.Center
+  comboTimerLabel.Text = "COMBO TIMER  0.0s"
+  comboTimerLabel.Parent = comboPanel
+  local timerTextConstraint = Instance.new("UITextSizeConstraint")
+  timerTextConstraint.MinTextSize = 9
+  timerTextConstraint.MaxTextSize = 13
+  timerTextConstraint.Parent = comboTimerLabel
+
+  local timerBar = Instance.new("Frame")
+  timerBar.Name = "ComboTimerBar"
+  timerBar.Position = UDim2.new(0, 12, 0, 64)
+  timerBar.Size = UDim2.new(1, -24, 0, 8)
+  timerBar.BackgroundColor3 = C.InnerDark
+  timerBar.BorderSizePixel = 0
+  timerBar.Parent = comboPanel
+  local timerCorner = Instance.new("UICorner")
+  timerCorner.CornerRadius = UDim.new(0.5, 0)
+  timerCorner.Parent = timerBar
+
+  comboTimerFill = Instance.new("Frame")
+  comboTimerFill.Name = "ComboTimerFill"
+  comboTimerFill.Size = UDim2.new(0, 0, 1, 0)
+  comboTimerFill.BackgroundColor3 = C.Gold
+  comboTimerFill.BorderSizePixel = 0
+  comboTimerFill.Parent = timerBar
+  local fillCorner = Instance.new("UICorner")
+  fillCorner.CornerRadius = UDim.new(0.5, 0)
+  fillCorner.Parent = comboTimerFill
+
+  fitComboPanel()
+  local camera = workspace.CurrentCamera
+  if camera then
+    camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitComboPanel)
+  end
+end
+
 local function createInterface()
   local gui = Instance.new("ScreenGui")
   gui.Name = "TurretHud"
@@ -433,7 +629,19 @@ local function createInterface()
     end
   end)
   fireButton.Activated:Connect(attemptFire)
+  createComboInterface(gui)
   UIStyleClient.styleTree(gui, true)
+  UIStyleClient.stylePanel(comboPanel, C.Gold, false)
+  UIStyleClient.applyGradient(comboTimerFill, "ActionGold", true)
+  comboLabel.TextStrokeTransparency = 0.15
+  comboTimerLabel.TextStrokeTransparency = 0.2
+  local timerBar = comboPanel:FindFirstChild("ComboTimerBar")
+  local timerStroke = Instance.new("UIStroke")
+  timerStroke.Color = C.Outline
+  timerStroke.Thickness = 1.5
+  timerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+  timerStroke.Parent = timerBar
+  createComboAudio()
 end
 
 function TurretClient.setInterfaceProtectionSuspended(suspended)
@@ -501,6 +709,8 @@ function TurretClient.init()
   end)
   RunService.RenderStepped:Connect(function()
     local now = os.clock()
+    updateComboTimer(now)
+    updateComboAudio()
     if now - lastAimUpdate < 0.03 then
       return
     end

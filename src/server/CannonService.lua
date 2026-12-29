@@ -150,7 +150,7 @@ local function fire(player, payload, automatic)
     warn("[Cannon] Tracer presentation failed: " .. tostring(tracerErr))
   end
   local shotOk, dealt =
-    HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition)
+    HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition, automatic)
   if shotOk then
     TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
   end

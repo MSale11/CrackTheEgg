@@ -105,6 +105,23 @@ function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance,
   return x * x + y * y + z * z <= 1
 end
 
+function BossMath.getPetTargetOffset(slotIndex, layerSize, config)
+  local settings = config and config.TargetLowerThird or {}
+  local index = math.max(1, math.floor(tonumber(slotIndex) or 1))
+  local angle = index * 2.399963
+  local width = math.abs(tonumber(layerSize and layerSize.X) or 0)
+  local height = math.abs(tonumber(layerSize and layerSize.Y) or 0)
+  local depth = math.abs(tonumber(layerSize and layerSize.Z) or 0)
+  local centerY = math.max(0, tonumber(settings.CenterY) or 0.30)
+  local spreadY = math.max(0, tonumber(settings.SpreadY) or 0.06)
+  local vertical = math.clamp(centerY + math.sin(angle) * spreadY, 1 / 6, 0.5)
+  return {
+    X = math.cos(angle) * width * math.max(0, tonumber(settings.RadiusX) or 0.18),
+    Y = -height * vertical,
+    Z = depth * math.max(0, tonumber(settings.DepthZ) or 0.20),
+  }
+end
+
 function BossMath.damageLayer(hp, amount)
   local safeHP = math.max(0, tonumber(hp) or 0)
   local safeAmount = math.max(0, tonumber(amount) or 0)

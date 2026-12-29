@@ -12,6 +12,7 @@ local AnimalVariants = require(Shared.AnimalVariants)
 local HatchMath = require(Shared.HatchMath)
 local HatchRewardMath = require(Shared.HatchRewardMath)
 local BossMath = require(Shared.BossMath)
+local ComboMath = require(Shared.ComboMath)
 local BossEggConfig = require(Shared.BossEggConfig)
 local BossEggMath = require(Shared.BossEggMath)
 local CannonConfig = require(Shared.CannonConfig)
@@ -55,6 +56,7 @@ local AnimalCatalogSpec = require(script:WaitForChild("AnimalCatalog.spec"))
 local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
 local HatchRewardMathSpec = require(script:WaitForChild("HatchRewardMath.spec"))
 local BossMathSpec = require(script:WaitForChild("BossMath.spec"))
+local ComboMathSpec = require(script:WaitForChild("ComboMath.spec"))
 local BossEggMathSpec = require(script:WaitForChild("BossEggMath.spec"))
 local CannonConfigSpec = require(script:WaitForChild("CannonConfig.spec"))
 local TurretMathSpec = require(script:WaitForChild("TurretMath.spec"))
@@ -91,6 +93,7 @@ local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
 	{ name = "HatchRewardMath", tests = HatchRewardMathSpec.run(HatchRewardMath) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
+	{ name = "ComboMath", tests = ComboMathSpec.run(ComboMath, GameConfig) },
 	{ name = "BossEggMath", tests = BossEggMathSpec.run(BossEggMath, BossEggConfig) },
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },

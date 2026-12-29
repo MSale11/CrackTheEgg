@@ -78,6 +78,9 @@ jobs:
       - name: Check remote wiring
         run: python3 scripts/validate_remote_wiring.py
 
+      - name: Check combo rotation contracts
+        run: python3 scripts/validate_combo_rotation.py
+
       - name: Check English game text
         run: python3 scripts/validate_english_game_text.py
 
@@ -112,3 +115,6 @@ jobs:
 
       - name: Check GDD completion contracts
         run: python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check combo rotation in built place
+        run: python3 scripts/validate_combo_rotation.py --place /tmp/ColossusHatch.rbxlx

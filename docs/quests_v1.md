@@ -61,8 +61,8 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 
 ## Verifikation
 
-- **257 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims, lebenslangem `totalQuestClaims` und Viewport-Clamps.
-- Luau-LSP Exit `0`, Selene **0 Errors** bei 2.694 erlaubten Warnungen, StyLua, Remote-Wiring **40/24/24/16/24**, **471 Requires ohne fehlende Referenz** und Rojo-Build mit **11.213.283 Bytes** sind grün. Reference-UI-, English-, GDD-Completion- und weitere Validatoren prüfen Source und Built-Place; der Reference-Validator sichert zusätzlich die Quest-Push-Verdrahtung ohne generisches State-Polling.
+- **274 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims, lebenslangem `totalQuestClaims`, Viewport-Clamps und Combo-Rotation.
+- Luau-LSP Exit `0`, Selene **0 Errors** bei 2.748 erlaubten Warnungen, StyLua, Remote-Wiring **40/24/24/16/24**, **478 Requires ohne fehlende Referenz** und Rojo-Build mit **11.236.719 Bytes** sind grün. Reference-UI-, English-, GDD-Completion-, Combo-Rotation- und weitere Validatoren prüfen Source und Built-Place; der Reference-Validator sichert zusätzlich die Quest-Push-Verdrahtung ohne generisches State-Polling.
 - Aktuelle Gesamtwerte und externe Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 ## Offene Abnahme

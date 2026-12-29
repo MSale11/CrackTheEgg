@@ -46,12 +46,15 @@ Quest-Listen werden nicht mehr bei jedem allgemeinen `StateChanged` neu angefrag
 - **Navigation:** vier quadratische **76 × 76 Pixel** Buttons mit 10 Pixeln Abstand und 16 Pixeln Außenabstand. Icons belegen 70 % der Höhe, Labels die unteren 30 %. Die Breite bleibt über `InterfaceShellMath.getNavigationWidth` viewport-sicher.
 - **Currencies:** Coins und Gems sind rechtsbündige Pills mit überstehendem Icon links und grünem Plus-Button rechts. Beide Plus-Buttons öffnen ausschließlich den vorhandenen Shop; sie erzeugen keine Währung. Die DPS-Pill bleibt direkt darunter.
 - **Boss:** schwebender DarkWindow-Balken mit FredokaOne-Titel und Sparkles, zentrierter PrimaryBlue-`LAYER x/y`-Pill, pinkem HP-Verlauf und einzeiligen GothamBlack-Stats.
+- **Combo-HUD:** DarkWindow-Panel mit ActionGold-Akzent, einzeiliger GothamBlack-Anzeige `COMBO × n · DMG · SPIN`, Combo-Timer und goldenem Fortschrittsbalken. `TextScaled`, `TextWrapped = false` und TextSize-Constraints halten die Werte lesbar. Ab 560 Pixeln Viewport-Höhe steht das Panel bei Y = 140; kürzere Viewports docken es 92 Pixel über der Unterkante an. Es ist nur im Turret-Sitz bei aktivem Boss sichtbar.
 - **Fenster:** PrimaryBlue-Floating-Header mit 52 Pixeln Höhe und −18 Pixeln Y-Offset, passendem prozeduralen Header-Icon sowie rundem rotem Close-Button an der oberen rechten Ecke.
 - **Pet-Karten:** quadratische Karten mit Rarity-Header, echtem Animal-Viewport, Variant-/Trait-Badges und dunkler Info-Leiste für Name, DPS und Aktion.
 - **Shop:** zweispaltiges `UIGridLayout` mit 148 Pixel hohen Offer-Karten. Refresh und Luck-Status liegen in einem separaten `ShopTools`-Bereich über dem Grid.
 - **Fusion:** Inventar-Grid rechts, drei vertikale Slots links und Ergebnisvorschau daneben. Drag-and-Drop und Auto-Select verwenden dieselben Auswahl-IDs wie zuvor.
 - **Rebirth:** rote Reset- und grüne Keep-Karten mit Warning-/Check-Icons; die bereite Hauptaktion ist gold, die finale Bestätigung rot.
 - **Index:** Milestone-Icons und echte Fortschrittsbalken; Collection und History zeigen kleine Animal-Portraits.
+
+Die verbindlichen Combo-Formeln, der persönliche Damage-Scope, die Lobby-Synchronisation und die offenen Audio-/Multiplayer-Tests sind in [`combo_rotation_v1.md`](combo_rotation_v1.md) dokumentiert.
 
 ## Prozedurale Icons und Fallbacks
 
@@ -77,18 +80,18 @@ Particles und PointLights werden **nur in den kleinen UI-Portraits** deaktiviert
 
 Aktuell lokal verifiziert:
 
-- **257 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests und erweiterte `UIAssetConfig`-Tests für 28 Icons, Aliase und vollständige Glyph-Fallbacks.
-- **125 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, StyLua grün.
-- Selene **0 Errors** bei 2.694 erlaubten Warnungen.
-- **471 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
+- **274 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests, erweiterte `UIAssetConfig`-Tests für 28 Icons sowie ComboMath-, BossMath- und RemoteSchemas-Tests.
+- **127 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, StyLua grün.
+- Selene **0 Errors** bei 2.748 erlaubten Warnungen und **0 Parse Errors**.
+- **478 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
 - `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true`.
-- Rojo-Build mit **11.213.283 Bytes**; English-, Leaderboard-, Boss-Egg- und GDD-Completion-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
+- Rojo-Build mit **11.236.719 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion- und Combo-Rotation-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
 
-CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, Tab-Schriftregeln, viewport-sichere Panel-Anmeldung, entkoppelte Fokus-Strokes und die Quest-Push-Verdrahtung ohne generisches State-Polling.
+CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, Tab-Schriftregeln, viewport-sichere Panel-Anmeldung, entkoppelte Fokus-Strokes und die Quest-Push-Verdrahtung ohne generisches State-Polling. `scripts/validate_combo_rotation.py` läuft ebenfalls in beiden Phasen und sichert Combo-HUD, Rotation, Damage-Scope, Pet-Ziele, State-Felder und leere Audio-IDs.
 
 ## Offene Abnahme
 
-Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben insbesondere die echte EditableImage-/Glyph-Darstellung auf der verwendeten Roblox-Version, Icon-Erkennbarkeit, FredokaOne-Textmetriken, Bevel-/ZIndex-Verhalten, Floating-Header- und Close-Button-Abstände, Grid- und Scroll-Layouts auf Desktop/Mobile/Gamepad, Viewport-Kamerawinkel sowie Instance Count, Speicher und FPS mit großen Inventaren und mehreren Spielern. Auch die sichtbare Rahmenstabilität während echter Boss-Schaden-, Quest- und Gamepad-Wechsel muss auf Geräten bestätigt werden. Statische und Built-Place-Prüfungen ersetzen diese visuelle und performancebezogene Abnahme nicht.
+Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben insbesondere die echte EditableImage-/Glyph-Darstellung auf der verwendeten Roblox-Version, Icon-Erkennbarkeit, FredokaOne-Textmetriken, Bevel-/ZIndex-Verhalten, Floating-Header- und Close-Button-Abstände, Grid- und Scroll-Layouts auf Desktop/Mobile/Gamepad, Viewport-Kamerawinkel sowie Instance Count, Speicher und FPS mit großen Inventaren und mehreren Spielern. Auch die sichtbare Rahmenstabilität während echter Boss-Schaden-, Quest- und Gamepad-Wechsel muss auf Geräten bestätigt werden. Auch Combo-Rotation, Weakspot-Treffergefühl, goldene Trails, Combo-Timer und die Andockung bei kurzen Viewports müssen in Studio und auf Geräten geprüft werden; Combo-Audio bleibt bis zur Bereitstellung der beiden Sound-IDs stumm. Statische und Built-Place-Prüfungen ersetzen diese visuelle, akustische und performancebezogene Abnahme nicht.
 
 Lokaler Build:
 

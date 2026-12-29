@@ -8,7 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
     "src/shared/GameConfig.lua": [
         "Version = 7",
-        "RotationSpeed = 0.08",
+        "RotationSpeed = math.rad(25)",
+        "Combo = {",
+        "DamagePerCombo = 0.125",
         "GroupId = 153704805",
         "Recycle = 135",
         "Position = { X = -42.43, Y = 0, Z = 67.43 }",
@@ -84,6 +86,8 @@ REQUIRED = {
         "boss.basePivot = model:GetPivot()",
         "layerCFrame = layerPart.CFrame",
         "RunService.Heartbeat:Connect(rotateBoss)",
+        "model:SetAttribute(\"ComboSpeedMult\", publishedMultiplier)",
+        "ComboMath.canBenefitFromDamage(automatic, applyTeamTraits)",
         "local entryOk, entryErr = pcall(function()",
     ],
     "src/server/PetIndexService.lua": [
@@ -102,6 +106,7 @@ REQUIRED = {
     ],
     "src/server/PetCombatService.lua": [
         "targetPosition = (target.layerCFrame * CFrame.new(targetOffset)).Position",
+        "BossMath.getPetTargetOffset(slotIndex, target.layerSize, GameConfig.PetCombat)",
     ],
     "src/server/CannonService.lua": [
         "if not TeamService.isNearMarketplace(player) then",
@@ -132,6 +137,7 @@ REQUIRED = {
         "# Remotes und DataStore-Schema v7",
         "totalLayerBreaks = number",
         "totalQuestClaims = number",
+        "comboTimeRemaining = number",
         "history = {",
     ],
     "docs/gdd_completion_v1.md": [
@@ -225,6 +231,9 @@ def main() -> int:
                 "MaxRebirths + 2",
                 "totalLayerBreaks",
                 "basePivot",
+                "ComboSpeedMult",
+                "getPetTargetOffset",
+                "comboTimeRemaining",
                 "Recycle = 135",
                 "GroupId = 153704805",
                 "Position = { X = -42.43, Y = 0, Z = 67.43 }",

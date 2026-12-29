@@ -318,6 +318,28 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
     end
   end
 
+  function tests.stateSnapshotRequiresComboTelemetry()
+    local schema = RemoteSchemas.Snapshots.State
+    for _, name in ipairs({
+      "combo",
+      "lobbyCombo",
+      "comboDamageMultiplier",
+      "comboSpinMultiplier",
+      "comboTimeRemaining",
+    }) do
+      assertTrue(schema.Fields[name] ~= nil, "Missing State field " .. name)
+    end
+    local payload = makeValid(schema)
+    payload.combo = -1
+    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload = makeValid(schema)
+    payload.lobbyCombo = 1.5
+    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
+    payload = makeValid(schema)
+    payload.comboSpinMultiplier = 3.6
+    assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
+  end
+
   function tests.wiringManifestMatchesBothDirections()
     assertSet(
       WiringManifest.Incoming,

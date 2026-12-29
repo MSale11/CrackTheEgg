@@ -1,6 +1,6 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **257 Standalone-Tests** und der owner-freigegebenen Reference-UI.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **274 Standalone-Tests**, der owner-freigegebenen Reference-UI und der Combo-Rotation.
 
 ## Automatische Boss-Runde und Rewards
 
@@ -50,9 +50,10 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 
 ## Boss und Verträge
 
-- Der Ei-Boss rotiert mit **0,08 Radiant/Sekunde** um seinen gespeicherten Ausgangs-Pivot. Weakspot- und Layer-Positionen bleiben serverseitig authoritative.
+- Der Ei-Boss rotiert mit **25°/s Basis** und `math.lerp`-Glättung. Manuelle Weakspot-Treffer bauen eine persönliche Combo mit 3-Sekunden-Reset auf; die höchste aktive Lobby-Combo steuert `Spin = min(1 + 0.08 × Combo, 3.5)`. Nur manuelle Cannon-Schüsse erhalten `Damage = min(1 + 0.125 × Combo, 3.5)`, Auto und Pets erhalten keinen Combo-Bonus. Weakspot-, Armor- und Layer-Positionen bleiben serverseitig authoritative. Ab 2,0× gibt es goldene Trails; das Turret-HUD zeigt Combo/DMG/SPIN und Timer, Pet-Ziele liegen im unteren Ei-Drittel. Audio-Hooks sind ohne Owner-Sound-IDs stumm. Details stehen in [`combo_rotation_v1.md`](combo_rotation_v1.md).
 - `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server-Snapshots und Clients sind synchron. Nach dem Entfernen von `SubmitEgg` bleiben **40 Remotes: 24 eingehend, 24 Guards, 16 ausgehend und 24 Client-Referenzen**.
 - `scripts/validate_boss_egg_v7.py` prüft Offer-Liste, Gewichte, Damage-Schwellen, Luck-Caps, die 3–11-Layer-Staffel mit unveränderten Budgets, Migration und nach dem Build den Place-Inhalt.
+- `scripts/validate_combo_rotation.py` prüft Source und Built-Place auf genau ein Rotations-Heartbeat/Pivot, manuelle Damage-Begrenzung, Lobby-Spin, 3-Sekunden-Reset, High-Speed-VFX, untere Pet-Zielzone, Combo-HUD, State-Felder und leere Audio-IDs. CI führt beide Prüfungen aus.
 - `scripts/validate_leaderboard_display.py` prüft die **60 × 8 Studs** Station, **19 × 18 Studs** Panels, **2048 × 2048 CanvasSize**, `TextWrapped = false`, explizite Ein-Zeile-Formatierung und dieselben Eigenschaften im Built-Place. Der minimale Leaderboard-/Spielerabstand beträgt **2,491070 Studs**.
 
 ## Reference-UI
@@ -71,7 +72,7 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 | 1–4 Vision, Welt, Core Loop | Turret, automatische Zufalls-Eier, 42 Animals, zehn Sockel, Stationen, Reveal, Fusion, Rebirth, Index und Leaderboards | FTUE, Sichtachsen, Kamera, Kollisionen und Balancing in Studio/auf Geräten |
 | 5 Automatische Co-op-Runde | Zufalls-Tier, Lobby-Luck, Damage-Rewards, Disconnect-Sicherung und Reward-Outbox vorhanden | Echte 1/2/4/8-Spieler-Läufe, Disconnect/Rejoin und produktive DataStores |
 | 6 Geschütz | Schaden, Feuerrate, ShellBreaker, Weakspots, Team-Mark, Auto-Fire/Mastery, Evolutionen und Server-Raycasts | Aim-Gefühl, Sichtlinien, Projektile und Balance auf echter Hardware |
-| 7 Ei-Boss | 3–11 Layers, HP-Skalierung, Armor Crack, Original-Meshes, Juice und Rotation | Sichtprüfung aller Layers/VFX, Audio und FPS/Speicher |
+| 7 Ei-Boss | 3–11 Layers, HP-Skalierung, Armor Crack, Original-Meshes, Juice, Combo-Rotation, manueller Damage-Scope, High-Speed-VFX und Combo-HUD | Sichtprüfung aller Layers/VFX, Combo-Feeling, Audio nach ID-Bereitstellung, echte Multiplayer-Resets und FPS/Speicher |
 | 8 Team, Rarity, Traits, Fusion | Sechs Rarities, vier Varianten, fünf Traits, Elemente, Trait-Items, Shards, Recycling und Auto-Equip | Live-Economy und vollständige Geräte-/Mehrspieler-Abnahme |
 | 9 Monetarisierung | Acht Config-first Offers, Ownership, atomare Receipts und Gameplay-Effekte | **Blocker:** Store-IDs, Preise, Trial-/Refund-Regeln und Store-Tests |
 | 10 Architektur | Shared-Logik, Schema-Guards, Session-Lock, Retry, BindToClose, Pooling und Telemetry | Echte DataStore-Fehlerfälle, Replikation, Instance Count und FPS |
@@ -88,6 +89,7 @@ Lokal prüfen:
 ```bash
 luau scripts/standalone-tests.lua
 python3 scripts/validate_remote_wiring.py
+python3 scripts/validate_combo_rotation.py
 python3 scripts/validate_english_game_text.py
 python3 scripts/validate_reference_ui.py
 python3 scripts/validate_boss_egg_v7.py
@@ -100,7 +102,8 @@ python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_leaderboard_display.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_boss_egg_v7.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
+python3 scripts/validate_combo_rotation.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_animal_scaling.py --place /tmp/ColossusHatch.rbxlx
 ```
 
-Aktuell gemessen: **257 Tests**, **125 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.694 erlaubten Warnungen, StyLua grün, **471 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.213.283 Bytes**. `REFERENCE_UI_OK ... icons=28 navigation=76x76 ... built=true`, `ENGLISH_GAME_TEXT_OK ... built=true`, `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true`, `ANIMAL_SCALING_OK` akzeptiert denselben Built-Place und `GDD_COMPLETION_OK ... built=true` bestätigt ihn ebenfalls. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe, die visuelle Reference-UI-/EditableImage-Abnahme sowie 1/2/4/8-Spieler-Läufe.
+Aktuell gemessen: **274 Tests**, **127 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.748 erlaubten Warnungen und **0 Parse Errors**, StyLua grün, **478 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.236.719 Bytes**. `REFERENCE_UI_OK ... icons=28 navigation=76x76 ... built=true`, `ENGLISH_GAME_TEXT_OK ... built=true`, `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true`, `COMBO_ROTATION_OK ... manual_only=true pet_lower_third=true audio_ids=empty built=true`, `ANIMAL_SCALING_OK` akzeptiert denselben Built-Place und `GDD_COMPLETION_OK ... built=true` bestätigt ihn ebenfalls. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe nach ID-Bereitstellung, die visuelle Reference-UI-/EditableImage- und Combo-VFX-Abnahme sowie 1/2/4/8-Spieler-Läufe mit Combo-Reset und Disconnect.

@@ -552,3 +552,26 @@ Aktuell lokal verifiziert: **257 Standalone-Tests**, **125 kompilierte Luau-Date
 Der Rojo-Build umfasst **11.213.283 Bytes**. `REFERENCE_UI_OK ... built=true`, `ENGLISH_GAME_TEXT_OK ... built=true`, `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen denselben Kandidaten; `ANIMAL_SCALING_OK` läuft zusätzlich erfolgreich gegen diesen Built-Place.
 
 Offen bleibt die echte Studio-/Geräte-Abnahme der Fensterränder auf unterschiedlichen Viewports, der Tab-Lesbarkeit sowie der Rahmenstabilität während Boss-Schaden, Quest-Pushes und Gamepad-Wechseln. Statische Prüfungen und Screenshots ersetzen diese Laufzeitabnahme nicht.
+
+## 28. Sprint-Update – Combo-abhängige Ei-Rotation und Weakspot-Damage
+
+### 28.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt für die aktuelle Runde die frühere konstante Boss-Rotation. DataStore **v7**, Rewards, Rarity, Fusion, Traits, Remote-Anzahl und übrige Server-Guards bleiben unverändert.
+
+1. **Owner-bestätigte Formeln:** Die Basis beträgt **25°/s** (`math.rad(25)`). Pro Combo steigt das Spin-Ziel um **8 %** auf höchstens **3,5×**: `min(1 + 0.08 × Combo, 3.5)`. Der Damage-Faktor steigt um **12,5 %** auf höchstens **3,5×**: `min(1 + 0.125 × Combo, 3.5)`. Bei Combo 14 sind das 2,12× Spin und 2,75× Damage; das HUD rundet auf 2,1× SPIN und 2,8× DMG.
+2. **Manueller Scope:** Nur manuelle Cannon-Weakspot-Treffer erhöhen die persönliche Combo und refreshen ihren Timer. Alle manuellen Cannon-Schüsse desselben Spielers erhalten während der aktiven Combo den Damage-Faktor. Auto- und Pet-Schüsse bauen keine Combo auf, refreshen keinen Timer und erhalten keinen Combo-Damage. Der treffende Weakspot-Schuss erhöht die Combo vor seiner eigenen Damage-Berechnung.
+3. **Reset und Multiplayer:** Ohne manuellen Weakspot-Treffer läuft die Combo nach **3 Sekunden** ab. Damage und Timer bleiben persönlich; die höchste aktive Combo aller verbundenen Spieler steuert die gemeinsame Rotation. Disconnect entfernt den eigenen Eintrag, ein Layer-Wechsel erhält eine noch aktive Combo, finaler Hatch und neuer Zyklus leeren alle Einträge.
+4. **Genau eine Rotation:** Das vorhandene `rotateBoss`-Heartbeat in `HatchPoolService` wurde erweitert, nicht durch ein Zweitskript ersetzt. Es glättet mit `alpha = 1 - exp(-10 × deltaTime)` und `math.lerp`, begrenzt deltaTime auf 0–0,25 Sekunden und schreibt weiterhin genau einmal den Modell-Pivot. `EggBoss.ComboSpeedMult` repliziert den geglätteten Ist-Wert. Layer, Armor und Weakspots rotieren als Kinder mit; es gibt keine separate Zusatzrotation.
+5. **HUD und VFX:** Das vorhandene Turret-HUD zeigt `COMBO × n · DMG · SPIN` sowie einen lokal zwischen Server-Snapshots weiterlaufenden **COMBO TIMER**. Das Glossy-Panel verwendet ActionGold, GothamBlack, TextScaled und bei kurzen Viewports eine Andockung über der Unterkante. Ab tatsächlichem **2,0× Spin** emittiert nur der aktuelle Layer dezente goldene `ComboSpeedTrails`; unter der Schwelle und beim Hatch werden sie deaktiviert.
+6. **Pet-Ziele:** `BossMath.getPetTargetOffset` begrenzt die lokale Y-Komponente auf **−1/6 bis −1/2 der Layer-Höhe**. Pet-Projektile treffen dadurch das untere Ei-Drittel und folgen über `layerCFrame` weiterhin der rotierenden Schale.
+7. **Verträge:** `StateSnapshot` erhält `combo`, `lobbyCombo`, `comboDamageMultiplier`, `comboSpinMultiplier` und `comboTimeRemaining`. `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server und Client sind synchron; es gibt weiterhin **40 Remotes** und keine Client-Autorität.
+8. **Audio offen:** Rotations-Loop-, PlaybackSpeed- und Power-Down-Hooks sind vorbereitet. `RotationSoundId` und `PowerDownSoundId` sind absichtlich leer, deshalb ist die Combo-Audio aktuell stumm. Der Owner muss zwei freigegebene Sounds beziehungsweise Roblox-Audio-IDs einschließlich Nutzungsrecht liefern; es werden keine IDs erfunden.
+
+Die vollständige Regel-, Integrations- und QA-Referenz steht in [`combo_rotation_v1.md`](combo_rotation_v1.md).
+
+### 28.2 Verifikation und offene Abnahme
+
+`tests/ComboMath.spec.lua`, die erweiterten BossMath-/RemoteSchemas-Tests und beide Test-Registries sichern Formeln, Caps, Reset, Lobby-Maximum, Disconnect, Glättung, Damage-Scope, HUD-Text, untere Pet-Ziele und State-Grenzen. `scripts/validate_combo_rotation.py` prüft Source und Built-Place einschließlich genau einem Heartbeat/Pivot, manuelm Scope, VFX/HUD/Schema und leeren Audio-IDs; CI führt ihn vor und nach dem Rojo-Build aus. Die aktuellen Messwerte und der exakte CI-Lauf werden in `README.md` und der PR-Beschreibung geführt.
+
+Offen bleiben die echte Roblox-Studio-/Geräte-Abnahme von Rotation und Weakspot-Treffen, Partikel-Dichte, Textmetriken, FPS/Speicher, Audio nach ID-Bereitstellung sowie echte 1/2/4/8-Spieler-Läufe mit Reset, Layer-Wechsel und Disconnect. Statische Tests und der Rojo-Build ersetzen diese Abnahme nicht.

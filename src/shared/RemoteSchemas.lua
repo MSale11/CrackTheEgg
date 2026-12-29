@@ -281,6 +281,11 @@ local stateSnapshot = {
     seated = booleanField,
     armorCrackActive = booleanField,
     weakspotMarkActive = booleanField,
+    combo = { Type = "number", Integer = true, Min = 0 },
+    lobbyCombo = { Type = "number", Integer = true, Min = 0 },
+    comboDamageMultiplier = { Type = "number", Min = 1, Max = 3.5 },
+    comboSpinMultiplier = { Type = "number", Min = 1, Max = 3.5 },
+    comboTimeRemaining = { Type = "number", Min = 0 },
   },
 }
 

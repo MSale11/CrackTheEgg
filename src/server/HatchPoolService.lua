@@ -10,6 +10,7 @@ local CannonConfig = require(Shared.CannonConfig)
 local HatchRewardMath = require(Shared.HatchRewardMath)
 local HatchMath = require(Shared.HatchMath)
 local BossMath = require(Shared.BossMath)
+local ComboMath = require(Shared.ComboMath)
 local BossEggConfig = require(Shared.BossEggConfig)
 local BossEggMath = require(Shared.BossEggMath)
 local PetCombatMath = require(Shared.PetCombatMath)
@@ -88,6 +89,51 @@ local function presentHitEffect(position, dealt, kind)
   end
 end
 
+local function createComboSpeedTrails(part)
+  if not part then
+    return nil
+  end
+  local config = GameConfig.Boss.Combo
+  local emitter = Instance.new("ParticleEmitter")
+  emitter.Name = "ComboSpeedTrails"
+  emitter.Enabled = false
+  emitter.Rate = config.TrailRate
+  emitter.Lifetime = NumberRange.new(0.3, 0.6)
+  emitter.Speed = NumberRange.new(1.5, 3)
+  emitter.SpreadAngle = Vector2.new(30, 30)
+  emitter.Drag = 1.5
+  emitter.Acceleration = Vector3.new(0, 0.5, 0)
+  emitter.EmissionDirection = Enum.NormalId.Top
+  emitter.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 225, 75)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(245, 145, 20)),
+  })
+  emitter.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.55),
+    NumberSequenceKeypoint.new(1, 1),
+  })
+  emitter.Size = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.9),
+    NumberSequenceKeypoint.new(1, 0.08),
+  })
+  emitter.Parent = part
+  return emitter
+end
+
+local function updateComboSpeedTrails()
+  if not boss or not boss.layerModels then
+    return
+  end
+  local highSpeed = boss.active == true and ComboMath.isHighSpeed(boss.spinMultiplier or 1, GameConfig.Boss.Combo)
+  for index, layerModel in pairs(boss.layerModels) do
+    local primaryPart = layerModel.PrimaryPart
+    local emitter = primaryPart and primaryPart:FindFirstChild("ComboSpeedTrails")
+    if emitter and emitter:IsA("ParticleEmitter") then
+      emitter.Enabled = highSpeed and index == boss.currentLayer
+    end
+  end
+end
+
 local function setLayerVisible(layerModel, visible)
   if not layerModel then
     return
@@ -112,6 +158,7 @@ local function updateWeakspotAnchor()
   for index, layerModel in pairs(boss.layerModels) do
     setLayerVisible(layerModel, index == boss.currentLayer)
   end
+  updateComboSpeedTrails()
 end
 
 local function createBossVisual()
@@ -122,6 +169,7 @@ local function createBossVisual()
   local model = Instance.new("Model")
   model.Name = "EggBoss"
   model:SetAttribute("VisualMultiplier", GameConfig.Boss.VisualMultiplier)
+  model:SetAttribute("ComboSpeedMult", 1)
   local egg = boss.eggId and EggTiers.getEgg(boss.eggId) or nil
   if egg then
     model:SetAttribute("EggId", egg.Id)
@@ -141,6 +189,7 @@ local function createBossVisual()
     local layerCenter =
       Vector3.new(center.X, GameConfig.Boss.PlatformPosition.Y + 0.5 + shellHeight / 2 * scale, center.Z)
     layerModel:PivotTo(CFrame.new(layerCenter))
+    createComboSpeedTrails(layerModel.PrimaryPart)
     boss.layerModels[index] = layerModel
   end
   local firstLayer = boss.layerModels[1]
@@ -263,6 +312,11 @@ end
 
 local function getStateForPlayer(player)
   local data = DataManager.getData(player)
+  local now = os.clock()
+  local comboConfig = GameConfig.Boss.Combo
+  local comboEntry = boss and boss.combos and boss.combos[player.UserId] or nil
+  local personalCombo = ComboMath.getActiveCombo(comboEntry, now, comboConfig)
+  local lobbyCombo = ComboMath.getHighestActiveCombo(boss and boss.combos or nil, now, comboConfig)
   local target = getTargetInfo()
   local layer = boss and boss.layers[boss.currentLayer]
   local egg = boss and boss.eggId and EggTiers.getEgg(boss.eggId) or nil
@@ -315,8 +369,13 @@ local function getStateForPlayer(player)
     autoFire = data.cannon.autoFire,
     autoFireMultiplier = MonetizationService.getAutoFireStatMultiplier(player),
     seated = TeamService.isPlayerSeated(player),
-    armorCrackActive = boss ~= nil and os.clock() < boss.armorCrackUntil,
-    weakspotMarkActive = boss ~= nil and os.clock() < boss.weakspotMarkUntil,
+    armorCrackActive = boss ~= nil and now < boss.armorCrackUntil,
+    weakspotMarkActive = boss ~= nil and now < boss.weakspotMarkUntil,
+    combo = personalCombo,
+    lobbyCombo = lobbyCombo,
+    comboDamageMultiplier = ComboMath.getDamageMultiplier(personalCombo, comboConfig),
+    comboSpinMultiplier = boss and boss.spinMultiplier or 1,
+    comboTimeRemaining = ComboMath.getTimeRemaining(comboEntry, now, comboConfig),
   }
 end
 
@@ -422,6 +481,8 @@ local function finishHatch()
   end
   finished.transitioning = true
   finished.active = false
+  finished.combos = {}
+  updateComboSpeedTrails()
   presentHatchCelebration()
   local ok, err = pcall(function()
     local totalDamage = getTotalDamage(finished.participants)
@@ -553,7 +614,8 @@ function HatchPoolService.recordShot(
   shellBreakerMultiplier,
   isWeakspot,
   applyTeamTraits,
-  hitPosition
+  hitPosition,
+  automatic
 )
   if not boss or not boss.active then
     return false, 0
@@ -566,11 +628,20 @@ function HatchPoolService.recordShot(
   local target = getTargetInfo()
   local damagePosition = hitPosition or target and target.layerPosition or bossPosition()
   local now = os.clock()
+  local comboConfig = GameConfig.Boss.Combo
+  boss.combos = boss.combos or {}
+  if ComboMath.canBuildCombo(automatic, isWeakspot, applyTeamTraits) then
+    boss.combos[player.UserId] = ComboMath.recordHit(boss.combos[player.UserId], now, comboConfig)
+  end
+  local activeCombo = ComboMath.getActiveCombo(boss.combos[player.UserId], now, comboConfig)
   local damage = baseDamage * shellBreakerMultiplier
   damage *= BossMath.armorCrackMultiplier(now, boss.armorCrackUntil, GameConfig.Boss)
   if isWeakspot then
     damage *= CannonConfig.WeakspotMultiplier
     boss.weakspotMarkUntil = now + GameConfig.Boss.WeakspotMarkDuration
+  end
+  if ComboMath.canBenefitFromDamage(automatic, applyTeamTraits) then
+    damage *= ComboMath.getDamageMultiplier(activeCombo, comboConfig)
   end
   if applyTeamTraits ~= false then
     local data = DataManager.getData(player)
@@ -705,10 +776,22 @@ local function rotateBoss(deltaTime)
   if not model then
     return
   end
-  bossRotation = (bossRotation + deltaTime * GameConfig.Boss.RotationSpeed) % (2 * math.pi)
+  local now = os.clock()
+  local comboConfig = GameConfig.Boss.Combo
+  local highestCombo = ComboMath.getHighestActiveCombo(boss.combos, now, comboConfig)
+  local targetMultiplier = ComboMath.getSpinMultiplier(highestCombo, comboConfig)
+  local safeDelta = math.clamp(tonumber(deltaTime) or 0, 0, 0.25)
+  boss.spinMultiplier = ComboMath.smoothMultiplier(boss.spinMultiplier or 1, targetMultiplier, safeDelta, comboConfig)
+  bossRotation = (bossRotation + safeDelta * GameConfig.Boss.RotationSpeed * boss.spinMultiplier) % (2 * math.pi)
   local center = bossPosition()
   local basePivot = boss.basePivot or model:GetPivot()
   model:PivotTo(CFrame.new(center) * CFrame.Angles(0, bossRotation, 0) * CFrame.new(-center) * basePivot)
+  local publishedMultiplier = math.floor(boss.spinMultiplier * 1000 + 0.5) / 1000
+  if publishedMultiplier ~= boss.publishedSpinMultiplier then
+    model:SetAttribute("ComboSpeedMult", publishedMultiplier)
+    boss.publishedSpinMultiplier = publishedMultiplier
+  end
+  updateComboSpeedTrails()
   queueBroadcast()
 end
 
@@ -756,6 +839,9 @@ function HatchPoolService.startCycle()
     petCount = petCount,
     currentLayer = 1,
     participants = entries,
+    combos = {},
+    spinMultiplier = 1,
+    publishedSpinMultiplier = 1,
     armorCrackUntil = 0,
     weakspotMarkUntil = 0,
     startedAt = os.clock(),
@@ -819,6 +905,9 @@ end
 
 local function handleLeave(player)
   TelemetryService.recordPlayerLeave(player)
+  if boss and boss.combos then
+    boss.combos[player.UserId] = nil
+  end
   local entry = pool[player.UserId]
   if entry then
     local ok, data = pcall(DataManager.getData, player)

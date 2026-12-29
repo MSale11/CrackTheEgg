@@ -118,10 +118,15 @@ Es gibt **kein `eggs`-Feld und keinen EGGs-Tab**. BAG enthält nur **PETS** und 
   shellBreaker = number, autoFire = number, autoFireMultiplier = number,
   teamSlotsPurchased = number, seated = boolean,
   armorCrackActive = boolean, weakspotMarkActive = boolean,
+  combo = number, lobbyCombo = number,
+  comboDamageMultiplier = number, comboSpinMultiplier = number,
+  comboTimeRemaining = number,
 }
 ```
 
 `bossLuck` ist der beim Spawn eingefrorene Lobby-Bonus. `dps` ist die persönliche nominale DPS aus manueller Turret und eindeutig ausgerüsteten Pets inklusive permanenter Rebirth-/Damage-Boosts, ohne situative Weakspot-, Element-, Armor-Crack- oder Team-Boni. `lobbyDps` ist die beim Spawn eingefrorene Summe dieser Werte aller Teilnehmer. `dpsTierCap` ist der höchste Tier, dessen tatsächlich skalierte Gesamt-HP höchstens `lobbyDps × dpsTargetSeconds` betragen; mindestens Tier 1 bleibt immer erlaubt. `damageShare`, `rewardTier` und `rewardTierPenalty` beschreiben die persönliche Reward-Prognose; sie ersetzen keinen serverseitigen Reward-Roll.
+
+`combo` und `comboTimeRemaining` beschreiben die persönliche aktive Manual-Weakspot-Combo und ihre verbleibende Zeit bis zum 3-Sekunden-Reset. `comboDamageMultiplier` gilt ausschließlich für manuelle Cannon-Schüsse desselben Spielers; Auto- und Pet-Schüsse erhalten diesen Bonus nicht. `lobbyCombo` ist die höchste aktive Combo aller verbundenen Spieler und steuert zusammen mit dem geglätteten `comboSpinMultiplier` die gemeinsame Ei-Rotation. `comboSpinMultiplier` ist der aktuelle Ist-Wert, nicht nur das Ziel; derselbe Wert wird als `EggBoss.ComboSpeedMult`-Attribut repliziert.
 
 ### `MonetizationCatalog`
 
