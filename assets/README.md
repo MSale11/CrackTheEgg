@@ -16,11 +16,21 @@ Die FBX-/Blend-Dateien sind Quellen und werden **nicht automatisch durch Rojo sy
 
 Unter [`studio-import/`](studio-import/) liegen die Owner-bereitgestellten Dateien `EGG.rbxm` und `ANimals.rbxm`. Der Egg-Export enthält acht Modelle; der Animals-Export enthält 161 Modelle mit 42 unterschiedlichen Tiernamen in vier Optikordnern. Die tatsächlich enthaltenen Mesh-/Textur-IDs sind in `src/shared/EggTiers.lua` hinterlegt.
 
-Zur Laufzeit werden die Packdateien nicht vollständig geladen. Eier verwenden ein MeshPart pro Boss-Layer; Animals verwenden ein MeshPart mit SurfaceAppearance pro sichtbarem Pet. Die Erzeugung erfolgt über die offiziellen AssetService-APIs mit lazy Template-Caches und prozeduralem beziehungsweise TextureContent-Fallback. Rig-, Bone-, Animations- und Particle-Instanzen des Animals-Exports bleiben ungenutzt. Zuordnungen, Stats und offene Studio-Abnahme stehen in [`docs/egg_tiers_v1.md`](../docs/egg_tiers_v1.md) und [`docs/animal_catalog_v1.md`](../docs/animal_catalog_v1.md).
+Zur Laufzeit werden die Packdateien nicht vollständig geladen. Eier verwenden ein MeshPart pro Boss-Layer. `python3 assets/blender/create_animal_templates.py` erzeugt aus dem Animals-Export schlanke `runtime/AnimalTemplates.rbxmx` mit 161 Originalmodellen, Mesh/SurfaceAppearance, 771 ParticleEmittern und 117 PointLights; Bones, alte Texture-Instanzen und leere Animationscontroller werden entfernt. `AssetFactory` clont das Template der persistenten Variante Base/Gold/Diamond/Rainbow und behält den AssetService-Pfad als Fallback. Hamster-/Crab-Ergänzungen und die Idle-Bewegung sind ausdrücklich prozedural; der Export enthält keine Animation-Tracks. Zuordnungen, Stats, VFX und offene Studio-Abnahme stehen in [`docs/egg_tiers_v1.md`](../docs/egg_tiers_v1.md), [`docs/animal_catalog_v1.md`](../docs/animal_catalog_v1.md) und [`docs/animal_variants_v1.md`](../docs/animal_variants_v1.md).
+
+## Studio-Exporte: Berry-Icons und Nature-Deko
+
+`studio-import/uiIcons.rbxm` ist das owner-bereitgestellte Berry Basic UI Pack mit 20 Icons. Verwendet werden acht direkt aus `Templates/ImageLabels`/`AssetIds` verifizierte individuelle Image-IDs in `src/shared/UIAssetConfig.lua`; DemoGallery und Pack-Skripte werden nicht geladen.
+
+`studio-import/NatureStarter.rbxm` ist das owner-bereitgestellte Stud Nature Starter Pack. `runtime/NatureTemplates.rbxmx` enthält nur die 19 verwendeten Originalmodelle. `python3 assets/blender/create_nature_decor.py` erzeugt daraus `runtime/NatureDecor.rbxmx` mit 25 statischen Platzierungen und `runtime/NatureDecor.manifest.json` mit Bounds und SHA-256-Hashes. Das vollständige Showcase-Pack, Alternatives und Wind-Skripte werden nicht in die Laufzeit geladen. Rechte und Credits stehen in [`docs/THIRD_PARTY_NOTICES.md`](../docs/THIRD_PARTY_NOTICES.md), die Platzierungen in [`docs/nature_decor_v1.md`](../docs/nature_decor_v1.md).
 
 ## Statische Laufzeit-Plattformen
 
 `blender/create_runtime_platform.py` erzeugt reproduzierbar `runtime/StarterPlatform.model.json` und `runtime/BossPlatform.model.json`. Rojo mappt beide Modelle in `Workspace/ColossusHatch-World`, sodass sie bereits vor dem Play-Test sichtbar sind. Die Hauptplattform hat 360 Studs Durchmesser und einen neutralen Spawn; die separate Bossplattform hat 180 Studs Durchmesser und liegt bei Z = −330. Nach Änderungen am Generator beide JSON-Dateien neu erzeugen und anschließend den Rojo-Build wiederholen.
+
+## Statische Service-Stationen
+
+`blender/create_static_stations.py` erzeugt reproduzierbar `Marketplace`, `FusionStation`, `RecycleStation`, `RebirthStation`, `IndexWall` und `Leaderboard` als Rojo-JSON-Modelle mit Ankern, SurfaceGuis, Prompts und PrimaryPart-Referenzen. Das Fusionslab-Schild zeigt **BASE → GOLD → DIAMOND → RAINBOW / TRAITS & RARITY**. Die RecycleStation bei **X = −42,43 / Z = 67,43** liegt bei **135°** auf dem gemeinsamen Service-Ring zwischen Marktplatz und Rebirth und enthält `RecycleStationBase`, `RecycleConsole`, `RecyclePrompt` und das Schild **RECYCLE / PETS → RARITY-SHARDS**. Nach Generator- oder Config-Änderungen den Rojo-Build wiederholen; Details stehen in [`docs/pet_items_v1.md`](../docs/pet_items_v1.md) und [`contracts/asset_anchors.md`](../contracts/asset_anchors.md).
 
 ## UIverse-inspiriertes HUD
 

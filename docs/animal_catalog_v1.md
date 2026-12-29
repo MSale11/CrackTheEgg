@@ -6,7 +6,9 @@ Status: **42 echte Tierarten aus dem Studio-Export, auf acht größenbasierte Eg
 
 Quelle ist [`assets/studio-import/ANimals.rbxm`](../assets/studio-import/ANimals.rbxm) aus dem Owner-verlinkten [Animals Pack 100+](https://create.roblox.com/store/asset/115938450122568/Animals-Pack-100). Der Export enthält 161 Modelle in `BaseAnimals` (40), `GoldAnimals` (40), `DiamondAnimals` (42) und `RainbowAnimals` (39), aber nur 42 unterschiedliche Tiernamen.
 
-Zur Laufzeit wird pro sichtbarem Pet genau ein `MeshPart` mit `SurfaceAppearance` erzeugt. Die Erzeugung verwendet die offiziellen APIs `AssetService:CreateMeshPartAsync` und `AssetService:CreateSurfaceAppearanceAsync`, weil direkte Mesh-/Texturzuweisungen laut Roblox-API nicht allgemein zur Laufzeit erlaubt sind. Templates werden pro Mesh und Optikvariante lazy gecacht und geclont. Schlägt die SurfaceAppearance-Erzeugung fehl, verwendet das Mesh stattdessen `TextureContent` und die Variantenfarbe als `Color`. Bones, AnimationController, ParticleEmitter, PointLights und die übrigen Editor-/Rig-Instanzen des Exports werden nicht geladen. Die Tiere sind deshalb zunächst statische Meshes ohne Rig-Animation. Hamster und Crab besitzen nur die Diamond-Variante; Snail besitzt keine Rainbow-Variante. `EggTiers.getModelVariant` fällt in diesen Fällen auf eine verfügbare Variante zurück.
+Zur Laufzeit clont `AssetFactory.createPet` das schlanke Original-Template der persistenten Fusionsvariante aus `ReplicatedStorage.AssetPacks.AnimalTemplates`. Jedes Template enthält ein `MeshPart` mit `SurfaceAppearance` sowie die zum Export gehörenden ParticleEmitter, PointLights, VFX-Parts und Attachments. Bones, alte Texture-Instanzen, leere Animationscontroller und Editor-/Physics-Metadaten werden vom Generator entfernt. Der AssetService-Pfad bleibt als Fallback erhalten. Details zu 161 Modellen, 771 ParticleEmittern, 117 PointLights, prozeduralen Ergänzungen und Idle-Bewegung stehen in [`animal_variants_v1.md`](animal_variants_v1.md).
+
+Hamster und Crab besitzen real nur Diamond; ihre fehlenden Base-/Gold-/Rainbow-Stufen werden prozedural aus Diamond mit Frog- beziehungsweise Goldfish-Farbdonoren ergänzt. Snail besitzt real Base/Gold/Diamond und stoppt bei Diamond. Die Optik wird nicht mehr aus der Rarity abgeleitet.
 
 ## Größenregel und Lootpols
 
@@ -14,10 +16,10 @@ Die Zuordnung verwendet das exportierte Bounding-Volume `Size.X × Size.Y × Siz
 
 | Tier | Art | Size X × Y × Z | Volumen | Element | BaseDPS | Intervall | Varianten |
 | ---: | --- | --- | ---: | --- | ---: | ---: | --- |
-| 1 | Hamster | 1.354 × 2.122 × 1.233 | 3.543 | Neutral | 1.8 | 0.65s | Diamond |
+| 1 | Hamster | 1.354 × 2.122 × 1.233 | 3.543 | Neutral | 1.8 | 0.65s | Base*, Gold*, Diamond, Rainbow* |
 | 1 | Frog | 1.427 × 1.784 × 1.724 | 4.390 | Volt | 1.9 | 0.65s | Base, Gold, Diamond, Rainbow |
 | 1 | Owl | 1.728 × 2.768 × 1.624 | 7.771 | Volt | 2.0 | 0.65s | Base, Gold, Diamond, Rainbow |
-| 1 | Crab | 2.927 × 1.356 × 2.533 | 10.056 | Neutral | 2.1 | 0.65s | Diamond |
+| 1 | Crab | 2.927 × 1.356 × 2.533 | 10.056 | Neutral | 2.1 | 0.65s | Base*, Gold*, Diamond, Rainbow* |
 | 1 | Goldfish | 2.036 × 2.041 × 2.628 | 10.918 | Cryo | 2.2 | 0.65s | Base, Gold, Diamond, Rainbow |
 | 2 | Koala | 1.842 × 3.128 × 2.331 | 13.437 | Neutral | 3.6 | 0.70s | Base, Gold, Diamond, Rainbow |
 | 2 | Chicken | 1.862 × 2.656 × 2.737 | 13.538 | Volt | 3.8 | 0.70s | Base, Gold, Diamond, Rainbow |
@@ -61,18 +63,16 @@ Die Zuordnung verwendet das exportierte Bounding-Volume `Size.X × Size.Y × Siz
 
 Die Tier-Basis-DPS lauten `2 / 4 / 7 / 12 / 20 / 32 / 50 / 80`. Innerhalb eines Tiers skaliert die größere Art linear von 90 % bis 110 % dieses Werts; das Ergebnis ist auf eine Nachkommastelle gerundet. Die Basis-Angriffsintervalle lauten `0.65 / 0.70 / 0.75 / 0.85 / 0.95 / 1.05 / 1.20 / 1.35` Sekunden. Elementzuordnungen sind Slice-Defaults und zentral in `EggTiers.Pets` änderbar.
 
-Die sechs vorhandenen Rarities und ihre Wurfwahrscheinlichkeiten bleiben unverändert. Sie steuern weiterhin die Stats und zusätzlich die Optik:
+Die sechs vorhandenen Rarities und ihre Wurfwahrscheinlichkeiten bleiben unverändert. Sie steuern weiterhin ihren eigenen Stats-Multiplikator, aber **nicht mehr die Optik**. Die sichtbare Variante kommt ausschließlich aus der persistenten Fusionsstufe:
 
-| Rarity | Bevorzugte Modellvariante |
-| --- | --- |
-| Common | Base |
-| Rare | Gold |
-| Epic | Gold |
-| Legendary | Diamond |
-| Mythic | Rainbow |
-| Godly | Rainbow |
+| Variante | Rezept | Stats-Multiplikator |
+| --- | --- | ---: |
+| Base | neuer Hatch | ×1 |
+| Gold | 3 × Base | ×1.6 |
+| Diamond | 3 × Gold | ×2.8 |
+| Rainbow | 3 × Diamond | ×5 |
 
-Diese Modellvariante ist unabhängig von der Fusionsvariante `Normal`/`Shiny`/`Void` und muss deshalb nicht zusätzlich persistent gespeichert werden. Sie wird aus der vorhandenen Pet-Rarity abgeleitet.
+`*` kennzeichnet bei Hamster und Crab eine prozedural ergänzte Variante. Snail endet bei Diamond. Legacy-Werte Normal/Shiny/Void werden in DataStore v4 zu Base/Gold/Diamond migriert; Inventar und Pending-Rewards sind eingeschlossen. Details stehen in [`animal_variants_v1.md`](animal_variants_v1.md).
 
 ## Sichtbare Skalierung
 

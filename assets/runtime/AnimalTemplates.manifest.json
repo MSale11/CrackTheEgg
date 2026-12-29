@@ -1,0 +1,43 @@
+{
+  "animalNames": 42,
+  "animationTracks": 0,
+  "enabledParticles": 692,
+  "outputSha256": "3d302722a577d9f172b19bbd186a754c09dab008023eb20e6bd144fad53b9304",
+  "particles": 771,
+  "pointLights": 117,
+  "proceduralDonors": {
+    "Crab": "Goldfish",
+    "Hamster": "Frog"
+  },
+  "proceduralVariants": {
+    "Crab": [
+      "Base",
+      "Gold",
+      "Rainbow"
+    ],
+    "Hamster": [
+      "Base",
+      "Gold",
+      "Rainbow"
+    ]
+  },
+  "removed": {
+    "animationControllers": 161,
+    "animators": 160,
+    "textures": 1200
+  },
+  "retainedBones": 3563,
+  "runtimeAnimation": "Procedural idle only; the source export contains no Animation tracks",
+  "scripts": 0,
+  "snailMaximum": "Diamond",
+  "source": "assets/studio-import/ANimals.rbxm",
+  "sourceAssetId": 115938450122568,
+  "sourceModelCounts": {
+    "Base": 40,
+    "Diamond": 42,
+    "Gold": 40,
+    "Rainbow": 39
+  },
+  "sourceModels": 161,
+  "sourceSha256": "d2049ecce72580454852abfbb82aeafb9fc4e6da2307226825ddfdc366a55f31"
+}

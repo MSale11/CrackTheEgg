@@ -1,132 +1,122 @@
-# Monetarisierung & Receipts v1
+# Monetarisierung, automatische Boss-Eier & Receipts v2
 
-Status: **Config-first Implementierungsstand für Sprint 7**. Die Mechanik und die serverseitigen Prüfpfade sind vorhanden. Alle Product- und Pass-`StoreId`-Werte in `src/shared/MonetizationConfig.lua` sind aktuell **0**. Dadurch ist kein Angebot kaufbar; ein Prompt-Versuch wird mit `NotConfigured` abgelehnt. Echte Roblox-Store-IDs, weitere Preise und Marketplace-Sandbox-Abnahmen sind bewusst offen.
+Status: **Config-first mit DataStore v7**. Die Mechanik ist serverseitig implementiert, aber nicht als produktiver Store-Verkauf freigegeben. Alle acht `StoreId`-Werte in `src/shared/MonetizationConfig.lua` sind **0** und liefern `NotConfigured`. Robux-Preise sind bewusst nicht eingetragen. Für `TeamSlotII` muss der tatsächliche Roblox-Store-Preis höher als für `TeamSlotI` sein; `PriceOrder = 2 > 1` sichert diese Anforderung in Config und statischem Validator.
 
-`docs/GDD.md` bleibt unverändert die Single Source of Truth. Dieses Supplement dokumentiert die owner-freigegebene Config-first-Umsetzung und erfindet keine Store-IDs, Assets, Credentials oder externen Schemas.
+## Store-Angebote
 
-## Offers und Effekte
+| Offer | Typ | Implementierter Effekt |
+| --- | --- | --- |
+| `CombatBundle` | Game Pass | +50 % Layer-Break-Coins und +50 % eigener Kanonen-/Pet-Schaden. |
+| `CoinBoost` | Game Pass | +50 % Layer-Break-Coins. |
+| `DamageBoost` | Game Pass | +50 % eigener Kanonen- und Pet-Schaden. |
+| `TeamSlotI` | Developer Product, einmalig | Erster Kaufstufe für den ersten noch gesperrten Zusatz-Sockel von 9/10. |
+| `TeamSlotII` | Developer Product, einmalig | Zweite Kaufstufe nach `TeamSlotI`; höherer Store-Preis. |
+| `AutoTurretMastery` | Game Pass | Automatische Schüsse mit 100 % Schaden und 100 % Feuerrate statt 80 %/80 %. |
+| `ServerLuckBoost` | Developer Product | Pro Kauf +1 Boss-Ei-Luck und +15 Minuten; aktive Lobby-Stacks bis +4. |
+| `RarityLuckBoost` | Developer Product | Pro Kauf +1 persönliches Rarity-Luck und +15 Minuten; eigene aktive Stacks bis +4. |
 
-| Offer | Typ | Kontext | Implementierter Effekt |
-| --- | --- | --- | --- |
-| `StarterPack` | Product | immer | Einmalig: procedural Starter-Skin, 900 s persönliches 2× Luck und ein `StarterPup` (Common, Tier 1, Normal). GDD-Preis: 39 Robux. |
-| `TeamSlots` | Pass | `SlotContext` | Zusätzliche verfügbare Sockel 9 und 10; der gratis erspielbare `slots.unlocked`-Fortschritt bleibt unverändert. |
-| `AutoHatch` | Pass | immer | Vorhandene Eier werden auch bei `autoRefill = false` automatisch nachgelegt; persönliche Juice-Reveals werden übersprungen. |
-| `SuperCannon` | Pass | immer | Procedural Super-Cannon-Skin, Weakspot-Radius ×1,5 und ShellBreaker-Wirkung ×1,2. |
-| `DoubleCoins` | Pass | immer | Vorhandene Layer-Break-Coins ×2 vor der einzigen gemeinsamen Rundung. |
-| `DoubleDamage` | Pass | `TierWarning` | Eigener normaler Kanonen- und Pet-Schaden ×2, einschließlich Auto-Turret; Receipt-Schaden bleibt ausgenommen. |
-| `TierShield` | Product | immer | Bei Down-Average wird eine Ladung verbraucht und der eingereichte Tier für den persönlichen Reward erhalten. |
-| `PityCharm` | Product | immer | Ohne Tier-Shield wird bei Down-Average eine Ladung für +25 Pity vor dem Roll verbraucht. |
-| `ServerLuckBoost` | Product | immer | 900 s 2× Luck für die aktuelle Server-Session und ein generisches Dankes-Banner. |
-| `InstantCoreCrack` | Product | `TierWarning` | 1.000.000 Receipt-Schaden auf die aktive Schale; aktiver Boss und Tier-Warning werden erneut geprüft. |
+Die alten Offers `StarterPack`, `TeamSlots`, `AutoHatch`, `SuperCannon`, `DoubleCoins`, `DoubleDamage`, `TierShield`, `PityCharm` und `InstantCoreCrack` sind entfernt. Ihre Receipt-Zweige existieren nicht mehr.
 
-Es gibt im aktuellen Slice keinen separaten Kill-Coin Reward-Pfad. `DoubleCoins` verdoppelt daher die vorhandenen Layer-Break-Coins; ein neuer Kill-Reward oder ein neuer Preis wird nicht erfunden.
+### Keine doppelten Pass-Effekte
 
-## Server-Autorität und Prompt-Ablauf
+Pro Kategorie zählt maximal ein +50-%-Effekt. `CombatBundle` und der passende Einzel-Pass stapeln sich nicht additiv und nicht multiplikativ. Ist das Bundle aktiv, wird der Einzel-Pass mit `IncludedInBundle` abgelehnt. Sind beide Einzel-Pässe aktiv, wird das Bundle mit `BundleRedundant` abgelehnt. Nach nur einem Einzel-Pass darf das Bundle weiterhin gekauft werden, weil es den fehlenden zweiten Effekt freischaltet; eine Kategorie wird dennoch nie doppelt berechnet.
 
-### RemoteFunctions
+### TeamSlots und Gratisfortschritt
 
-```lua
-RequestMonetizationCatalog { }
-PromptMonetizationPurchase { offerId = string }
-RefreshMonetization { }
+- Slots 9/10 bleiben über **Rebirth 4/6** kostenlos erspielbar.
+- `monetization.teamSlotsPurchased` zählt die beiden Produktkäufe von 0 bis 2.
+- Käufe füllen nur noch gesperrte Zusatz-Sockel. Ist Slot 9 bereits durch Rebirth frei, schaltet bereits `TeamSlotI` Slot 10 frei, statt einen doppelten Slot 9 zu verkaufen.
+- Sind beide Sockel bereits frei, wird mit `NoLockedTeamSlot` abgelehnt. Vor dem ersten normalen Sockel lautet der Grund `SlotProgressRequired`, vor der zweiten Produktstufe `TeamSlotSequence`.
+- `slots.unlocked` bleibt ausschließlich der gratis Fortschritt. `availableSlots` enthält normale und gekaufte verfügbare Slots und kann nicht zusammenhängend sein, beispielsweise `{ 1, 9, 10 }`.
+
+## Automatischer Boss-Ei-Spawn
+
+Es gibt kein Ei-Inventar, kein `SubmitEgg`, kein manuelles Einlegen und kein Auto-Refill mehr. Bei jeder neuen Runde wählt der Server automatisch genau ein gemeinsames Boss-Ei. Alle verbundenen Spieler können daran teilnehmen; nach der Celebration startet die nächste zufällige Runde.
+
+Die Basis-Gewichte in `src/shared/BossEggConfig.lua` sind:
+
+| Tier | Basiswahrscheinlichkeit |
+| ---: | ---: |
+| 1 | 80 % |
+| 2 | 5 % |
+| 3 | 4,285714 % |
+| 4 | 3,571429 % |
+| 5 | 2,857143 % |
+| 6 | 2,142857 % |
+| 7 | 1,428571 % |
+| 8 | 0,714286 % |
+
+Für die Tiers 2–8 entsprechen die Gewichte einer linearen Verteilung der verbleibenden 20 % mit den Faktoren 7/28 bis 1/28.
+
+### ServerLuckBoost und Lobby-Kombination
+
+Jeder Kauf erhöht den persönlichen persistenten Eintrag `monetization.serverLuck` um eine Stufe und addiert 900 Sekunden an die aktuelle Restdauer. Beim Spawn berechnet der Server:
+
+```text
+L = min(4, Summe der aktiven serverLuck.stacks aller verbundenen Spieler)
+Gewicht Tier 1 = 80
+Gewicht Tier i = Basisgewicht_i × (1 + L), für i = 2…8
+Wahrscheinlichkeit_i = Gewicht_i / Summe aller Gewichte
 ```
 
-Der Client sendet beim Kauf nur `offerId`. Der Server prüft Payload, Marktplatz-Nähe (höchstens `PromptDistance + 2`, aktuell 10 Studs), Cooldown (1 s), In-Flight-Sperre, Offer, konfigurierte Store-ID, Kontext und vorhandenen Ownership-Status. Bei `StoreId = 0` lautet der Grund `NotConfigured`.
+Der Roll erfolgt genau einmal in `HatchPoolService.startCycle`. Käufe, Joins oder Leaves während eines laufenden Bosses verändern dessen Tier nicht rückwirkend, sondern erst den nächsten Spawn. Beispiele für Tier 1 **vor dem anschließenden DPS-Cap**: **80 % bei L = 0**, **66,6667 % bei L = 1**, **44,4444 % bei L = 4**.
 
-Nach erfolgreicher Prüfung sendet der Server das RemoteEvent:
+`ServerLuckBoost` beeinflusst ausschließlich diese Boss-Ei-Verteilung, nicht die Pet-Rarity. Nach dem Roll gilt zusätzlich der owner-bestätigte DPS-Cap: Die Summe der nominalen Turret-/Pet-DPS aller Teilnehmer begrenzt den Tier auf die skalierten HP, die in **60 Sekunden** besiegbar sind; mindestens Tier 1 bleibt erlaubt. Dadurch kann Luck keine über der aktuellen Lobby-DPS liegenden Eier erzwingen. Details stehen in [`egg_tiers_v1.md`](egg_tiers_v1.md).
 
-```lua
-MonetizationPrompt {
-    offerId = string,
-    kind = "Product" | "Pass",
-    storeId = number,
-}
-```
+## Schadensabhängige Reward-Tiers
 
-Nur der Client öffnet damit `MarketplaceService:PromptProductPurchase` beziehungsweise `PromptGamePassPurchase` für den lokalen Spieler. Die RemoteFunction-Antwort `{ ok = true, prompted = true }` bedeutet ausschließlich, dass der geprüfte Dialog dispatched wurde. Sie ist **keine Kaufbestätigung und granted nichts**. Auch ein geöffneter oder abgebrochener Dialog granted nichts.
+Nach dem Bruch der letzten Schicht wird der tatsächlich am Boss verursachte Schaden jedes Teilnehmers durch den Gesamtschaden aller Teilnehmer geteilt. Nur Spieler mit mehr als 0 Schaden erhalten einen Reward. Der persönliche Reward-Tier wird aus dem zufälligen Boss-Tier abgeleitet und auf mindestens Tier 1 begrenzt:
 
-### Passes
+| Persönlicher Schadensanteil | Tier-Abzug |
+| ---: | ---: |
+| mindestens 10 % | 0 |
+| 5 % bis unter 10 % | −1 |
+| 1 % bis unter 5 % | −2 |
+| über 0 % bis unter 1 % | −3 |
+| 0 % | kein Reward |
 
-- Beim Join und über `RefreshMonetization` prüft der Server konfigurierte Pässe mit `MarketplaceService:UserOwnsGamePassAsync`.
-- `PromptGamePassPurchaseFinished` löst bei einem passenden konfigurierten Pass eine sofortige serverseitige Ownership-Aktualisierung aus.
-- `data.monetization.passes[offerId]` und `data.monetization.passStoreIds[offerId]` werden gemeinsam gespeichert. Effekte verlangen eine konfigurierte ID und eine Übereinstimmung mit dieser ID.
-- API-Fehler schlagen fail-closed fehl. Der normale Ownership-Cache beträgt 30 s; ein erzwungener Client-Refresh ist auf 1 s entprellt. Der Purchase-Finished-Pfad darf diese Sperre für die sofortige Prüfung umgehen.
-- Free-Trial-, Refund- und `GetPassOwnershipAsync`-Regeln sind nicht konfiguriert und müssen vor einem Live-Gang ausdrücklich entschieden und getestet werden.
+Bei Boss Tier 8 und 0,1 % Schadensanteil ist das Ergebnis beispielsweise Tier 5. Das Pet wird aus dem Lootpool des persönlichen Reward-Tiers gezogen. `HatchResult` enthält `bossTier`, `tier`, `damageShare` und `tierPenalty`; `RequestState`/`StateChanged` zeigen dieselbe Prognose während des Kampfes.
 
-### Products und Idempotenz
+Der frühere Co-op-Pool, Down-Average-Ausgleich, Tier-Shield und Pity-Charm sind nicht mehr Teil der Reward-Berechnung. Bereits persistierte alte `pendingRewards` bleiben lesbar und werden über die bestehende Outbox genau einmal verarbeitet.
 
-`ReceiptHandler` registriert `MarketplaceService.ProcessReceipt`. Vor einer Mutation prüft er:
+## RarityLuckBoost und Pity
 
-1. gültige Receipt-/Player-/Product-Angaben und online verfügbarer Spieler,
-2. bekannte, konfigurierte Product-ID aus `MonetizationConfig`,
-3. noch nicht vorhandenes `processedReceipts[receiptId]`,
-4. bei `InstantCoreCrack` aktiven Boss, Tier-Warning und verbundenen Teilnehmer.
+`RarityLuckBoost` ist ein persönliches Developer Product. Jeder Kauf addiert eine Stufe und 900 Sekunden an `monetization.rarityLuck`; aktiv zählen höchstens vier eigene Stacks. Nur dieser Wert wird in `HatchMath.rollRarity` als `luckBonus` verwendet. Die Basis-Rarity-Verteilung bleibt **Common 60 / Rare 25 / Epic 10 / Legendary 4 / Mythic 0,9 / Godly 0,1**. Nicht-Common-Gewichte erhalten denselben Luck-Multiplikator, Common bleibt unverändert und anschließend wird normalisiert. Soft Pity und Hard Pity bleiben wie zuvor aktiv.
 
-Die Mutation und `processedReceipts` werden gemeinsam gespeichert. Bei einem Save-Fehler werden die Receipt-Markierung und die erfassten Produktfelder zurückgerollt; die Entscheidung lautet `NotProcessedYet` mit `SaveFailed`. Ein bereits persistierter Receipt wird mit `PurchaseGranted` und `AlreadyProcessed` beantwortet, ohne die Belohnung erneut zu vergeben. `InstantCoreCrack` wird nach dem Speichern erneut validiert; ist der Kontext inzwischen ungültig, wird die Receipt-Markierung nach bestem Datenstand zurückgerollt. Receipt-IDs werden niemals in Logs ausgegeben.
+Beim Disconnect werden Pity und der aktuelle persönliche Rarity-Luck am Pool-Eintrag gesichert, damit ein bereits verdientes Offline-Reward den gekauften Effekt nicht verliert.
 
-`StarterPack` ist zusätzlich über `starterPackClaimed` und die Pet-UID gegen Duplikate abgesichert. Ein bereits eingelöstes Pack erzeugt weder ein zweites Pet noch einen zweiten Luck-Zeitraum. `ServerLuckBoost` aktiviert den session-weiten Luck erst nach erfolgreichem Speichern.
+## Auto-Turret
 
-## Gameplay-Regeln
+Die kostenlose Auto-Turret-Freischaltung bleibt bestehen. Ohne Mastery gelten weiterhin 80 % Grundschaden und 80 % Feuerrate (1,25× Cooldown). Mit verifiziertem `AutoTurretMastery` verwendet `CannonService` für beide Werte 100 % des manuellen Werts. Das Sitzen auf dem Turret pausiert die Automatik weiterhin; manuelle Schüsse und Weakspot-Regeln bleiben unverändert. `StateChanged.autoFireMultiplier` und das HUD zeigen den tatsächlich aktiven Wert.
 
-### Team-Slots
+## Server-Autorität und Receipts
 
-`PetCombatMath` ist die kanonische Verfügbarkeitslogik. Verfügbar sind die normalen Fortschritts-Slots und bei verifiziertem TeamSlots-Pass zusätzlich 9/10, sobald mindestens Slot 1 freigeschaltet ist. Die Menge kann daher nicht zusammenhängend sein, beispielsweise `{ 1, 9, 10 }`.
+- Der Client sendet beim Kauf nur `offerId`. Der Server prüft Schema, Cooldown, In-Flight-Sperre, Offer, Store-ID, Ownership, Bundle-Redundanz und TeamSlot-Sequenz.
+- Pässe werden über `UserOwnsGamePassAsync` und `PromptGamePassPurchaseFinished` serverseitig aktualisiert. Effekte verlangen konfigurierte ID und Übereinstimmung mit `passStoreIds`.
+- Products laufen ausschließlich über `MarketplaceService.ProcessReceipt` und die vier bekannten Product-IDs. Unbekannte oder entfernte Products werden mit `UnknownProduct` abgelehnt.
+- TeamSlot-Kauf, Luck-Stack und `processedReceipts[receiptId]` werden in derselben `DataManager.updatePlayer`-Mutation geschrieben und gemeinsam gespeichert.
+- Save-Fehler rollen Receipt-Marker, TeamSlot-Käufe und beide Luck-Einträge zurück und liefern `NotProcessedYet`/`SaveFailed`.
+- Bereits persistierte Receipts liefern `PurchaseGranted`/`AlreadyProcessed` ohne erneuten Grant. Receipt-IDs werden nicht protokolliert.
+- Ein geöffneter Prompt ist keine Kaufbestätigung und gewährt nichts.
 
-- `slots.unlocked` bleibt der gratis erspielbare Fortschrittswert und wird nicht künstlich auf 10 gesetzt.
-- Inventar, 3D-Visuals, Equip/Unequip, Auto-Equip, Pet-Feuer, Trait-Zählung, Greed, Shatter und Boss-Pet-Skalierung verwenden dieselbe `availableSlots`-Logik.
-- Die normalen Hatch-/Rebirth-Anforderungen für den Fortschrittsweg bleiben bestehen. Ein bereits durch den Pass verfügbarer nächster Slot wird nicht noch einmal mit Coins belastet.
-- State- und Inventory-Snapshots enthalten `availableSlots`; der Client darf keine eigene Ownership-Entscheidung treffen.
-
-### Auto-Hatch
-
-`MonetizationMath.shouldAutoRefill` akzeptiert den bisherigen `data.autoRefill`-Pfad oder den verifizierten Pass. Es werden nur vorhandene Eier nachgelegt; der Pass erzeugt keine kostenlosen Eier. Beim Online-Hatch bleiben Pet Index, Telemetrie, Reward und `HatchResult` bestehen. Nur `JuiceService.playPetReveal` wird für diesen Spieler übersprungen. Offline-Rewards erzeugen weiterhin keine nachträglichen Reveals oder Hatch-Funnel-Events.
-
-### Super Cannon und Damage/Coins
-
-- Basis-Weakspot-Radius 5 → 7,5 Studs mit Super Cannon. `CannonService` und der replizierte Client-State verwenden denselben effektiven Radius.
-- ShellBreaker wird mit 1,2 multipliziert. Die Caliber-Evolution bleibt unverändert; der Super-Cannon-Skin hat Priorität über dem Starter-Skin.
-- DoubleDamage multipliziert normalen Kanonen- und Pet-Schaden vor den vorhandenen Element-/Trait-Berechnungen. `applyReceiptDamage` benutzt weiterhin genau `recordShot(player, amount, 1, false, false)` und erhält weder Rebirth-, Shatter- noch DoubleDamage-Boni.
-- DoubleCoins wird in `handleLayerBreak` vor der einzigen `math.floor(... + 0.5)`-Rundung angewendet.
-
-### Luck
-
-`LuckBonus = 1` bedeutet in der vorhandenen `HatchMath.rollRarity`-Formel einen Faktor 2 auf Nicht-Common-Gewichte. Starter-Luck, Legacy-`serverLuckUntil` und session-weites Server-Luck werden **nicht additiv gestapelt**; aktive Quellen liefern gemeinsam höchstens denselben Bonus. Starter-Luck dauert 900 s pro Spieler, Server-Luck 900 s pro Server-Session.
-
-### Down-Average und Instant Core-Crack
-
-Die Pool-Berechnung und Boss-HP bleiben unverändert. Die Protection wird pro berechtigtem Online-Teilnehmer behandelt:
-
-- Tier-Shield hat Priorität, erhält `rewardTier = submittedTier` und verbraucht genau eine Ladung.
-- Ohne Shield verbraucht Pity-Charm genau eine Ladung und addiert 25 Pity vor dem Rarity-Roll.
-- Die Verfügbarkeit wird innerhalb der Reward-Mutation erneut gegen den aktuellen Datenstand geprüft. Fehlt die Ladung, fällt der Reward auf den effektiven Pool-Tier ohne Consumption zurück.
-- Offline-Rewards werden nicht nachträglich mit einer online verbrauchten Ladung verrechnet.
-- Instant Core-Crack ist nur bei aktivem Boss mit `tier >= 4` zulässig und verwendet den bestehenden Receipt-Schadenpfad ohne Team-/Rebirth-/Monetization-Schadenboni.
-
-## Client und Daten
-
-Der Marktplatz besitzt die Tabs **TURRET**, **PET-SOCKEL** und **ROBUX & PASSES**. Der Offers-Tab zeigt den Server-Katalog, Luck-Restzeiten, Consumable-Bestand und einen manuellen Status-Refresh. Kontextangebote werden nur bei passendem Anlass eingeblendet und zusätzlich serverseitig geprüft. Nicht konfigurierte Offers haben deaktivierte Buttons mit **ID FEHLT** und `NotConfigured`. Kontextangebote werden vom Server auch dann abgelehnt, wenn ein manipulierter Client sie anfragt.
-
-Die v1-Daten werden abwärtskompatibel ergänzt:
+## DataStore v7
 
 ```lua
-starterPackClaimed = boolean,
-starterLuckUntil = number,
 monetization = {
     passes = { [offerId] = boolean },
     passStoreIds = { [offerId] = number },
-},
-processedReceipts = { [receiptId] = true },
+    teamSlotsPurchased = number, -- 0…2
+    serverLuck = { expiresAt = number, stacks = number },
+    rarityLuck = { expiresAt = number, stacks = number },
+}
 ```
 
-`tierShield`, `pityCharm` und das Legacy-`serverLuckUntil` bleiben erhalten. Rebirth löscht diese Monetarisierungsfelder nicht. Fehlende oder falsch typisierte Monetarisierungs-Subtabellen werden beim Laden migriert.
+`PlayerDataMath.migrateV7` löscht `eggs`, `submittedEggId`, `autoRefill` sowie die Felder der entfernten Produkte ausdrücklich. Pets, Slots, Coins, Quests, Index-Daten, `processedReceipts` und `pendingRewards` bleiben erhalten. `MonetizationMath.ensureData` normalisiert die neuen Felder, entfernt alte Pass-IDs und migriert einen vorhandenen Legacy-`TeamSlots`-Eintrag auf zwei gekaufte Stufen. Rebirth erzeugt keine Eier mehr und löscht die neuen Monetarisierungsfelder nicht.
+
+Die drei ehemaligen Index-Ei-Belohnungen wurden in bestehende Währung umgewandelt: **WaterEgg → 90 Coins, IceEgg → 180 Coins, FireEgg → 360 Coins**. Bereits abgelohte Meilensteine werden nicht nachträglich vergütet.
 
 ## Verifikation und offene Abnahme
 
-Automatisiert geprüft werden deaktivierte IDs, Multiplikatoren, nicht stapelnde Luck-Quellen, Auto-Refill, Starter-Pack-Einmaligkeit und UID-Duplikate, Down-Average-Priorität und Consumption, Kontextstatus sowie normale/nicht zusammenhängende Pass-Slots inklusive Normalisierung und Auto-Equip. Der finale Kandidat-Lauf umfasst **131 Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module**, einen erfolgreichen Shared-Luau-Analyzer-Lauf, **14 grüne statische Validatoren** und einen Rojo-Build mit **645.968 Bytes**.
+`tests/BossEggMath.spec.lua` prüft Basisverteilung, Roll-Grenzen, Luck-Cap und sämtliche Damage-Schwellen. `tests/MonetizationMath.spec.lua` prüft Offer-Liste, +50 % ohne Stapelung, Luck-Dauer/Caps, Legacy-Migration, Bundle-Redundanz und TeamSlot-Sequenzen einschließlich bereits freier Rebirth-Slots. `tests/PlayerDataMath.spec.lua` sichert die Ei-Löschung und den Erhalt von Pets/Pending-Rewards. `scripts/validate_boss_egg_v7.py` prüft die Config numerisch und nach dem Build auch den Place-Inhalt.
 
-Weiterhin offen und nicht als bestanden auszugeben:
-
-- echte Product-/Pass-IDs, Store-Preise und Marketplace-Sandbox-Käufe,
-- echte `ProcessReceipt`-Zustellung, Retry über Servergrenzen, Refund-/Trial-Fälle und DataStore-Idempotenz,
-- Studio-Prüfung der Prompt-Dialoge, Skins, Reveals, Tooltips und Menü-/Maus-Rückgabe,
-- physische Desktop-/Mobile-/Gamepad-Tests, Multiplayer, Rejoin, Speicher-, Memory- und FPS-Messungen.
+Offen bleiben echte Roblox-Store-IDs und Preise, Marketplace-/Receipt-Tests, Trial-/Refund-Regeln, echte DataStore-Migration v6 → v7, Studio- und Geräte-Tests sowie 1/2/4/8-Spieler-Läufe mit Disconnect/Rejoin, FPS, Speicher und Instance Count.

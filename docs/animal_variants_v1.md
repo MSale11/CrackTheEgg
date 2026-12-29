@@ -1,0 +1,76 @@
+# Animal-Varianten, Fusion und VFX
+
+Status: **Base → Gold → Diamond → Rainbow ist implementiert**. Die Optik folgt der persistenten Fusionsvariante, nicht mehr der Rarity. Die sechs Rarities Common/Rare/Epic/Legendary/Mythic/Godly bleiben für Drop-Wahrscheinlichkeiten und ihren eigenen Stats-Multiplikator unverändert.
+
+## Verbindliche Fusionsregeln
+
+| Aktuelle Variante | Rezept | Ergebnis | Ergebnis-Stats |
+| --- | --- | --- | ---: |
+| Base | 3 × Base | Gold | ×1.6 |
+| Gold | 3 × Gold | Diamond | ×2.8 |
+| Diamond | 3 × Diamond | Rainbow | ×5.0 |
+| Rainbow | — | Maximum | ×5.0 |
+
+Base selbst hat den Multiplikator ×1. Es werden drei nicht ausgerüstete Pets mit gleicher `petId` und Variante verbraucht; unterschiedliche Traits blockieren die Fusion nicht mehr. Die Fusion bleibt kostenlos und wird innerhalb `DataManager.updatePlayer` serverseitig erneut geprüft. Das Ergebnis erbt das höchste Tier und die **niedrigste Input-Rarity**. Den Trait erbt es nur, wenn alle drei Pets denselben Wert einschließlich „kein Trait“ besitzen; bei gemischten Traits bleibt es ohne Trait. Es erhält eine neue Server-UID und `acquiredAt` und bleibt unausgerüstet. Die Auto-Auswahl gruppiert nicht mehr nach Trait, verwendet sonst exakt dieselben Verfügbarkeitsregeln und bietet an Variantenmaxima keine unmögliche Gruppe an. Trait-Items, Rarity-Upgrades und Recycling sind in [`pet_items_v1.md`](pet_items_v1.md) dokumentiert.
+
+**Snail** besitzt real nur Base/Gold/Diamond. Diamond ist daher ihr Maximum; ein gespeicherter oder angefragter Rainbow-Wert wird auf Diamond normalisiert und nicht fusioniert. **Hamster und Crab** besitzen im Export nur Diamond. Für sie sind Base/Gold/Rainbow zusätzlich als vollständige spielbare Progressionskette freigegeben, aber ausdrücklich als prozedurale Varianten gekennzeichnet.
+
+## DataStore-Migration (v4, aktuell v6)
+
+`GameConfig.Version` ist jetzt **6**. Die Variantenmigration wurde in **v4** eingeführt; v5 ergänzte additiv `traitItems` und `rarityShards`, v6 ergänzt Lebenszeit-Zähler, Reward-Outbox-Marker und Rebirth-Historien. `EggTiers.migratePetVariants` migriert Inventar-Pets und `pendingRewards` idempotent:
+
+| Alter Wert | Neuer Wert |
+| --- | --- |
+| Normal | Base |
+| Shiny | Gold |
+| Void | Diamond |
+| fehlend/unbekannt | Base; Snail Rainbow wird zusätzlich auf Diamond gecappt |
+
+Neue Hatches starten mit **Base**; das entfernte StarterPack gewährt kein StarterPet mehr. `DataManager.loadPlayer` fügt Offline-Rewards erst nach dem ersten `migrateData`-Aufruf in `pendingRewards` ein; deshalb läuft die Variantenmigration nach diesem Einfügen ein zweites Mal. Dadurch werden alte Offline-/Pending-Rewards nicht mit einem Legacy-Wert ausgegeben. Rarity, Tier, Trait, UID und übrige Save-Felder bleiben erhalten. Die echte Produktivmigration v6 → v7 und Rejoin bleiben eine offene DataStore-Abnahme.
+
+## Original-Templates und Effekte
+
+Die Owner-Datei [`assets/studio-import/ANimals.rbxm`](../assets/studio-import/ANimals.rbxm) bleibt unverändert. `python3 assets/blender/create_animal_templates.py` konvertiert sie mit Rojo und erzeugt reproduzierbar:
+
+- [`assets/runtime/AnimalTemplates.rbxmx`](../assets/runtime/AnimalTemplates.rbxmx)
+- [`assets/runtime/AnimalTemplates.manifest.json`](../assets/runtime/AnimalTemplates.manifest.json)
+- [`src/shared/AnimalVariants.lua`](../src/shared/AnimalVariants.lua)
+
+Die Laufzeit-Templates enthalten **161 Originalmodelle mit 161 MeshParts und SurfaceAppearances, 771 ParticleEmittern (692 enabled), 117 PointLights, 117 VFX-Parts/WeldConstraints, 179 Attachments und allen 3.563 Bones**. Alle 161 Meshes behalten `HasSkinnedMesh = true`; die Bones sind für die korrekte Skinned-Mesh-Darstellung und Skalierung erforderlich. Entfernt werden weiterhin 1.200 alte Texture-Instanzen, 161 leere AnimationController, 160 Animators sowie Kamera-/ObjectValue-/SharedString-/Physics-Metadaten. Alle verbleibenden Referenzen werden geprüft. `ReplicatedStorage.AssetPacks.AnimalTemplates` enthält nicht das vollständige Showcase-Rig und keine Pack-Animationen.
+
+Die Originaldatei erfüllt bei jedem Mesh die Beziehung `size = InitialSize × ScaleFactor`. Diese Beziehung und der originale `ScaleFactor` bleiben jetzt unverändert erhalten, statt die Metadaten künstlich auf `1` umzuschreiben. `AnimalVariants.lua` enthält zusätzlich `SourceScale` je Variante; prozedurale Hamster-/Crab-Varianten erben den Wert ihres Diamond-Templates. Generator und `scripts/validate_animal_scaling.py` prüfen alle 161 Beziehungen, die Skinning-Flags und die 3.563 Bones.
+
+`AssetFactory.createPet(petId, scale, variant)` clont das Template der gespeicherten Variante. Mesh, Bones und VFX behalten ihre relativen CFrames; `PrimaryPart` ist `AnimalMesh`. `ScaleTo` erhält einen **absoluten kanonischen Faktor**, deshalb berechnet `FormationMath.getCanonicalPetScale` ihn als `currentScale × importedScale`. Für Templates ist `currentScale` der autoritative `SourceScale`, für den neuen AssetService-Fallback `model:GetScale()`. Nach `ScaleTo(canonicalScale)` wird `AnimalMesh.Size` zusätzlich auf `nativeSize × importedScale` gesetzt. `SourceScale`, `CanonicalScale`, `NativeSize` und `FinalSize` werden repliziert, damit die tatsächlichen Werte in Studio direkt prüfbar sind. Die Positionierung erfolgt über die sichtbare PrimaryPart-Höhe über dem PetAnchor. VFX-Parts sind nicht kollidierend, nicht abfragbar und nicht berührbar. Der AssetService-Pfad bleibt als Fallback mit `VFXStatus = "Unavailable"` erhalten; bei einem fehlenden prozeduralen Appearance bleibt das Diamond-Appearance mit Varianten-Tint erhalten.
+
+### Reale Variantenverteilung
+
+| Variante | Modelle | Modelle mit Particles | Particles | Enabled | PointLights |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 40 | 5 | 49 | 37 | 5 |
+| Gold | 40 | 31 | 163 | 152 | 35 |
+| Diamond | 42 | 34 | 190 | 178 | 40 |
+| Rainbow | 39 | 32 | 369 | 325 | 37 |
+
+Die unterschiedlichen Original-Texturen und VFX werden nicht durch eine Rarity-Farbe ersetzt. Base-Effekte existieren nur bei Triceratops, Jellyfish, Unicorn, Seal und Owl. Tiere ohne ParticleEmitter oder PointLight bleiben bewusst ohne diese Effekte.
+
+### Prozedurale Hamster-/Crab-Ergänzungen
+
+Für fehlende Hamster-Varianten verwendet die Darstellung das reale Hamster-Diamond-Template und **Frog** als Farbdonor. Bei Crab ist der Farbdonor **Goldfish**. Mesh und VFX-Stammbaum stammen aus Diamond; SurfaceAppearance wird über `AssetService:CreateSurfaceAppearanceAsync` mit den Donor-Maps neu erzeugt. Varianten-Tint und Particle-/PointLight-Farben unterscheiden Base/Gold/Rainbow; Rainbow verwendet eine prozedurale Farbsequenz. Diese sechs ergänzten Varianten tragen `Procedural = true` in `AnimalVariants` und `AssetStatus = "ProceduralVariant"` zur Laufzeit. Sie werden nicht als originale Pack-Modelle ausgegeben.
+
+## Animationen
+
+Der Export enthält **0 Animation-Instanzen/Tracks und 0 Pack-Skripte**, trotz 161 AnimationControllern und 160 Animators. Es werden daher keine nicht vorhandenen Pack-Animationen behauptet oder geladen.
+
+`PetAnimationClient` ergänzt eine kleine **prozedurale Idle-Bewegung** für sichtbare `PetVisual_<uid>`-Modelle: deterministische Phase aus der UID, maximal 0,08 Studs Bob und 0,08 Radiant Sway. Der Server repliziert nach der Positionierung `PetAnimationBase` als CFrame; der Client wendet die Bewegung ausschließlich lokal und additiv an. Das gilt auch für Snail sowie die prozeduralen Hamster-/Crab-Varianten. `PetAnimationMath` und `GameConfig.PetAnimation` enthalten die prüfbaren Werte. Ob Bewegung, Effektstärke und Skalierung in Studio angenehm aussehen, bleibt eine visuelle Abnahme.
+
+## Sockel-Skalierung und Positionierung
+
+Sockel-Pets verwenden nach dem erneuten Owner-Feedback einen eigenen `SocketPetVisualScale = 0.18 × 2.75 = 0.495` und sind damit exakt um den Faktor **1,5** größer als mit dem vorherigen Wert `0,33`; die Hatch-Reveal-Größe über `PetVisualScale` bleibt unverändert. Die größte Mesh-Achse beträgt **0,792 Studs bei MinTier 1** und **1,4157 Studs bei MinTier 8**. Bei einem äußeren Ringdurchmesser von **3,795 Studs** entspricht das etwa **20,9 % beziehungsweise 37,3 %** und bleibt unter **40 %** des Ringbudgets. `FormationMath.getImportedPetScale`, `getCanonicalPetScale` und `getPetFinalMaximum` enthalten die testbare relative und absolute Skalierungsformel.
+
+Die Höhe wird nicht aus `Model:GetBoundingBox` abgeleitet, weil unsichtbare VFXShells diese verfälschen können. `TeamService` verwendet die sichtbare `PrimaryPart.Size.Y` und `FormationMath.getPetCenterOffset` mit `primaryHeight / 2 + SocketPetLift × VisualScale`. `SocketPetLift = 0.15` legt die Mesh-Unterkante konstant bei **1,65 Studs**; `PetLift = 0.60` bleibt für die anderen bisherigen Verwendungszwecke unverändert. Der Goldfisch hat jetzt **0,61504 Studs Höhe**, Zentrum **1,95752** und Oberkante **2,26504 Studs**; der Frosch erreicht als größte Mesh-Achse **0,792 Studs Höhe**. Das Hologramm hat bei leeren Sockeln weiterhin Transparenz **0,35** und wird bei besetzten Sockeln einschließlich `BaseTransparency` auf **1** gesetzt.
+
+## Verifikation und offene Abnahme
+
+`tests/AnimalCatalog.spec.lua` prüft Katalog/Lootpols, Variantenunabhängigkeit von Rarity, reale und prozedurale Verfügbarkeit, vollständige Asset-Referenzen, 161/771/692/117-VFX-Summen und die idempotente Inventar-/Pending-Migration. `tests/FusionMath.spec.lua` prüft die komplette Kette bis Rainbow, Rainbow-Maximum, Snail-Diamond-Cap, Auto-Auswahl, niedrigste Input-Rarity und Trait-Vererbung nur bei Übereinstimmung. `tests/PetCombatMath.spec.lua` prüft ×1/×1.6/×2.8/×5 unabhängig von der Rarity. `tests/PetAnimationMath.spec.lua` prüft deterministische Phase, Amplituden und Disable-Verhalten. `tests/FormationMath.spec.lua` sichert Sockel-Maxima, PrimaryPart-Positionierung, Socket-Lift, Hologramm-Zustände und ungültige Eingaben. `tests/SocketScaleCatalog.spec.lua` rechnet zusätzlich **alle 42 Tiere mit 167 verfügbaren Varianten** gegen Ringbudget, 1,5×-Previous-Scale-Vergrößerung und sichtbare Mesh-Unterkante sowie ausdrücklich alle vier Hamster-Varianten gegen dieselbe native Diamond-Größe. `scripts/validate_animal_scaling.py` prüft die 161 originalen `ScaleFactor`-/`InitialSize`-Beziehungen, `HasSkinnedMesh`, alle 3.563 Bones, den Manifest-Hash, die relative kanonische Skalierung, die finale Mesh-Größenkorrektur, die Scale-Diagnoseattribute und die unabhängige Reveal-Skalierung; der Validator läuft auch in CI. `tests/FormationMath.spec.lua` rechnet zusätzlich den originalen Hamster-Fall `InitialSize × (SourceScale × importedScale) = nativeSize × importedScale` nach. Aktuell bestehen **246 Standalone-Tests**, **122 kompilierte Luau-Dateien** einschließlich Tests/Skripten und **450 Requires ohne fehlende Referenz**; der Socket-Scale-V3-Validator bestätigt `scale=0.495`, `tier1=0.792`, `tier8=1.4157`, `tier8_fraction=0.3730` und die unveränderte Reveal-Größe; der Rojo-Build ist erfolgreich; die aktuellen Gesamtwerte stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
+
+Offen bleiben Roblox-Studio-Sichtprüfung aller Varianten und Original-VFX, das Öffnen der gebauten Place-Datei, prozedurale Donor-Optik, Idle-Bewegung, PrimaryPart-/Anchor-Ausrichtung, Instance Count/Speicher/FPS mit 1/2/4/8 Spielern sowie echte DataStore-Migration bis v5→v6 und Rejoin. Die Linux-Sandbox kann diese Abnahmen nicht ersetzen.

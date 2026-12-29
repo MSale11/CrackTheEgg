@@ -1,29 +1,20 @@
 {
   "ClassName": "Model",
-  "Properties": {
-    "Attributes": {
-      "StationType": {
-        "String": "Marketplace"
-      },
-      "StaticWorld": {
-        "Bool": true
-      }
-    }
-  },
+  "Properties": {},
   "Children": [
     {
       "Name": "MarketplaceBase",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          10,
-          0.5,
-          7
+          20,
+          1.0,
+          14
         ],
         "CFrame": [
           0.0,
-          0.25,
-          110.0,
+          0.5,
+          85.0,
           1.0,
           0.0,
           0.0,
@@ -45,18 +36,16 @@
         "CanCollide": true,
         "CanQuery": true,
         "CanTouch": true,
-        "Shape": "Block",
-        "Attributes": {
-          "BaseTransparency": {
-            "Float64": 0
-          },
-          "BaseCanQuery": {
-            "Bool": true
-          }
-        }
+        "Shape": "Block"
       },
       "Children": [],
       "attributes": {
+        "BaseTransparency": {
+          "Float64": 0
+        },
+        "BaseCanQuery": {
+          "Bool": true
+        },
         "Rojo_Id": "MarketplacePrimaryPart"
       }
     },
@@ -65,14 +54,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          8,
-          1.4,
-          1.8
+          16,
+          2.8,
+          3.6
         ],
         "CFrame": [
           0.0,
-          1.2,
-          107.8,
+          2.4,
+          80.6,
           1.0,
           0.0,
           0.0,
@@ -109,11 +98,11 @@
           "Name": "MarketplacePrompt",
           "ClassName": "ProximityPrompt",
           "Properties": {
-            "ActionText": "Marktplatz öffnen",
-            "ObjectText": "Kanonen-Upgrades",
+            "ActionText": "Open Marketplace",
+            "ObjectText": "Cannon Upgrades",
             "KeyboardKeyCode": "E",
             "HoldDuration": 0,
-            "MaxActivationDistance": 8,
+            "MaxActivationDistance": 16,
             "RequiresLineOfSight": false,
             "Enabled": true
           },
@@ -126,14 +115,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          8.6,
-          0.25,
-          2.2
+          17.2,
+          0.5,
+          4.4
         ],
         "CFrame": [
           0.0,
-          2.025,
-          107.8,
+          4.05,
+          80.6,
           1.0,
           0.0,
           0.0,
@@ -172,14 +161,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.35,
-          5.5,
-          0.35
+          0.7,
+          11.0,
+          0.7
         ],
         "CFrame": [
-          -4.5,
-          3.0,
-          112.4,
+          -9.0,
+          6.0,
+          89.8,
           1.0,
           0.0,
           0.0,
@@ -218,14 +207,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.35,
-          5.5,
-          0.35
+          0.7,
+          11.0,
+          0.7
         ],
         "CFrame": [
-          4.5,
-          3.0,
-          112.4,
+          9.0,
+          6.0,
+          89.8,
           1.0,
           0.0,
           0.0,
@@ -264,14 +253,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          10,
-          0.45,
-          7
+          20,
+          0.9,
+          14
         ],
         "CFrame": [
           0.0,
-          5.75,
-          110.0,
+          11.5,
+          85.0,
           1.0,
           0.0,
           0.0,
@@ -310,14 +299,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          7,
-          1.2,
-          0.3
+          14,
+          2.4,
+          0.6
         ],
         "CFrame": [
           0.0,
-          4.6,
-          107.2,
+          9.2,
+          79.4,
           1.0,
           0.0,
           0.0,
@@ -363,7 +352,7 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "MARKTPLATZ",
+                "Text": "MARKETPLACE",
                 "TextColor3": [
                   0.9686274509803922,
                   0.7843137254901961,
@@ -403,14 +392,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          6.4,
-          0.18,
-          0.12
+          12.8,
+          0.36,
+          0.24
         ],
         "CFrame": [
           0.0,
-          4.6,
-          107.0,
+          9.2,
+          79.0,
           1.0,
           0.0,
           0.0,
@@ -449,14 +438,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.25,
-          0.25,
-          0.25
+          0.5,
+          0.5,
+          0.5
         ],
         "CFrame": [
           0.0,
-          2.5,
-          106.8,
+          5.0,
+          78.6,
           1.0,
           0.0,
           0.0,
@@ -495,14 +484,60 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.55,
-          0.55,
-          0.18
+          1.1,
+          1.1,
+          0.36
+        ],
+        "CFrame": [
+          -4.4,
+          7.1,
+          79.1,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCoin",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.1,
+          1.1,
+          0.36
         ],
         "CFrame": [
           -2.2,
-          3.55,
-          107.05,
+          7.1,
+          79.1,
           1.0,
           0.0,
           0.0,
@@ -541,106 +576,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.55,
-          0.55,
-          0.18
-        ],
-        "CFrame": [
-          -1.1,
-          3.55,
-          107.05,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
-        ],
-        "Color": [
-          0.9686274509803922,
-          0.7843137254901961,
-          0.2627450980392157
-        ],
-        "Material": "Neon",
-        "Transparency": 0,
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Attributes": {
-          "BaseTransparency": {
-            "Float64": 0
-          },
-          "BaseCanQuery": {
-            "Bool": true
-          }
-        }
-      },
-      "Children": []
-    },
-    {
-      "Name": "MarketplaceCoin",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.55,
-          0.55,
-          0.18
-        ],
-        "CFrame": [
-          0.0,
-          3.55,
-          107.05,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
-        ],
-        "Color": [
-          0.9686274509803922,
-          0.7843137254901961,
-          0.2627450980392157
-        ],
-        "Material": "Neon",
-        "Transparency": 0,
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Attributes": {
-          "BaseTransparency": {
-            "Float64": 0
-          },
-          "BaseCanQuery": {
-            "Bool": true
-          }
-        }
-      },
-      "Children": []
-    },
-    {
-      "Name": "MarketplaceCoin",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.55,
-          0.55,
-          0.18
-        ],
-        "CFrame": [
           1.1,
-          3.55,
-          107.05,
+          1.1,
+          0.36
+        ],
+        "CFrame": [
+          0.0,
+          7.1,
+          79.1,
           1.0,
           0.0,
           0.0,
@@ -679,14 +622,60 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.55,
-          0.55,
-          0.18
+          1.1,
+          1.1,
+          0.36
         ],
         "CFrame": [
           2.2,
-          3.55,
-          107.05,
+          7.1,
+          79.1,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCoin",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.1,
+          1.1,
+          0.36
+        ],
+        "CFrame": [
+          4.4,
+          7.1,
+          79.1,
           1.0,
           0.0,
           0.0,
@@ -722,6 +711,15 @@
     }
   ],
   "attributes": {
+    "StationType": {
+      "String": "Marketplace"
+    },
+    "StaticWorld": {
+      "Bool": true
+    },
+    "VisualScale": {
+      "Float64": 2
+    },
     "Rojo_Target_PrimaryPart": "MarketplacePrimaryPart"
   }
 }

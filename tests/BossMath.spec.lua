@@ -31,12 +31,12 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.layerHPAddsUpToScaledTotal()
-		local layers, totalHP = BossMath.createLayers(240, { 0.25, 0.35, 0.40 }, 1, GameConfig.Boss, 0)
+		local layers, totalHP = BossMath.createLayers(240, { 1 / 6, 2 / 6, 3 / 6 }, 1, GameConfig.Boss, 0)
 		assertEqual(totalHP, 2400)
 		assertEqual(#layers, 3)
-		assertEqual(layers[1].hp, 600)
-		assertEqual(layers[2].hp, 840)
-		assertEqual(layers[3].hp, 960)
+		assertEqual(layers[1].hp, 400)
+		assertEqual(layers[2].hp, 800)
+		assertEqual(layers[3].hp, 1200)
 		assertEqual(layers[1].name, "ShellLayer_1")
 		local sum = 0
 		for _, layer in ipairs(layers) do
@@ -46,7 +46,7 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.roundedMultiplayerLayersPreserveTotal()
-		local layers, totalHP = BossMath.createLayers(240, { 0.25, 0.35, 0.40 }, 2, GameConfig.Boss, 0)
+		local layers, totalHP = BossMath.createLayers(240, { 1 / 6, 2 / 6, 3 / 6 }, 2, GameConfig.Boss, 0)
 		local sum = 0
 		for _, layer in ipairs(layers) do
 			assert(layer.hp > 0)
@@ -56,11 +56,39 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assertEqual(sum, totalHP)
 	end
 
+	function tests.layerScaleSupportsElevenLayersAndPreservesExistingSteps()
+		for index = 1, 5 do
+			assertNear(BossMath.getLayerScale(index, 5, GameConfig.Boss), 3 - (index - 1) * 0.35)
+		end
+		assertNear(BossMath.getLayerScale(1, 1, GameConfig.Boss), 3)
+		assertNear(BossMath.getLayerScale(1, 11, GameConfig.Boss), 3)
+		assertNear(BossMath.getLayerScale(11, 11, GameConfig.Boss), 0.8)
+		for index = 2, 11 do
+			local previous = BossMath.getLayerScale(index - 1, 11, GameConfig.Boss)
+			local current = BossMath.getLayerScale(index, 11, GameConfig.Boss)
+			assert(current >= 0.8)
+			assert(current < previous)
+		end
+	end
+
 	function tests.petCountScalesHPAndCapsAtConfiguredMaximum()
 		assertNear(BossMath.scaleHPWithPets(240, 1, 4, GameConfig.Boss), 4800)
 		local capped = BossMath.scaleHPWithPets(240, 1, GameConfig.Boss.MaxPetCount, GameConfig.Boss)
 		local overhead = BossMath.scaleHPWithPets(240, 1, 999, GameConfig.Boss)
 		assertNear(overhead, capped)
+	end
+
+	function tests.totalHPMatchesLayerCreationForDpsCap()
+		local expected = math.floor(BossMath.scaleHPWithPets(600, 2, 3, GameConfig.Boss) + 0.5)
+		local layers, totalHP = BossMath.createLayers(600, { 0.1, 0.2, 0.3, 0.4 }, 2, GameConfig.Boss, 3)
+		assertEqual(BossMath.getTotalHP(600, 2, GameConfig.Boss, 3), expected)
+		assertEqual(totalHP, expected)
+		assertEqual(#layers, 4)
+		local sum = 0
+		for _, layer in ipairs(layers) do
+			sum += layer.hp
+		end
+		assertEqual(sum, totalHP)
 	end
 
 	function tests.aimEllipsoidAcceptsVisibleShellAndTolerance()
@@ -70,6 +98,27 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assertEqual(BossMath.isAimOnLayer({ X = 5.1, Y = 0, Z = 0 }, center, size, 0), false)
 		assertEqual(BossMath.isAimOnLayer({ X = 5.1, Y = 0, Z = 0 }, center, size, 1), true)
 		assertEqual(BossMath.isAimOnLayer({ X = 50, Y = 0, Z = 0 }, center, size, 0), false)
+	end
+
+	function tests.aimEllipsoidUsesOptionalLayerCFrame()
+		local center = { X = 10, Y = 0, Z = 20 }
+		local size = { X = 10, Y = 20, Z = 4 }
+		local frame = {
+			PointToObjectSpace = function(_, value)
+				return { X = value.Z - 20, Y = value.Y, Z = value.X - 10 }
+			end,
+		}
+		local rotatedHit = { X = 10, Y = 0, Z = 25 }
+		local rotatedMiss = { X = 15, Y = 0, Z = 20 }
+		assertEqual(BossMath.isAimOnLayer(rotatedHit, center, size, 0, frame), true)
+		assertEqual(BossMath.isAimOnLayer(rotatedHit, center, size, 0), false)
+		assertEqual(BossMath.isAimOnLayer(rotatedMiss, center, size, 0, frame), false)
+		assertEqual(BossMath.isAimOnLayer(rotatedMiss, center, size, 0), true)
+		assertEqual(BossMath.isAimOnLayer(rotatedHit, center, size, 0, {
+			PointToObjectSpace = function()
+				error("invalid frame")
+			end,
+		}), false)
 	end
 
 	function tests.nonFiniteAimIsRejected()

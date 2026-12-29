@@ -10,9 +10,9 @@
 
 ### Verwendung in diesem Projekt
 
-`src/client/GameHudClient.lua` ist eine **eigenständige Luau-Umsetzung**, die von der öffentlichen Produktbeschreibung und dem gewünschten dunklen, animierten HUD-Stil inspiriert ist. Es wurden **keine Originaldateien, Modelle, Texturen oder Skripte des Kits kopiert oder importiert**. Die sieben im Asset genannten Skripte, `HUDConfig`, Produkt-/Game-Pass-IDs und die fremde automatische Datenspeicherung werden nicht verwendet.
+`src/client/GameHudClient.lua` und `src/client/HudShellClient.lua` sind **eigenständige Luau-Umsetzungen**, die von der öffentlichen Produktbeschreibung und allgemeinen HUD-/Navigationsideen inspiriert sind. Es wurden **keine Originaldateien, Modelle, Texturen oder Skripte des Kits kopiert oder importiert**. Die sieben im Asset genannten Skripte, `HUDConfig`, Produkt-/Game-Pass-IDs und die fremde automatische Datenspeicherung werden nicht verwendet.
 
-Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, kompakte Aktionsleiste, Shop-Darstellung, Einstellungen, Animationen und Toasts. Permanente Navigationsmenüs und Vorteilskarten sind nicht Bestandteil der reduzierten Standardansicht. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung.
+Übernommen als eigenständige Implementierung sind lediglich allgemeine UI-Ideen: Main-HUD, Coin-Anzeige, Boss-HP, linke Navigation, Toolbar, Shop-Darstellung, Einstellungen, Animationen und Toasts. Vorteilskarten sind nicht Bestandteil der Standardansicht. Lucky Wheel, Daily Rewards, Playtime Rewards, Group Rewards, Codes und Gifting sind nicht Bestandteil dieser Umsetzung; die Quest-Tabs und ihre neun Quests sind eine eigenständige Implementierung dieses Repositories und keine Übernahme fremder Reward-Systeme.
 
 Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhandenen server-autoritären Remotes und DataManager-Logik dieses Repositories abgesichert.
 
@@ -27,8 +27,57 @@ Alle Spielwerte, Käufe, Upgrades, Pets und Belohnungen bleiben über die vorhan
 
 ### Abgrenzung und Verwendung
 
-Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: dunkle Panels, farbige Kopfleisten, kräftige Akzentfarben, konturierte Schrift und kompakte Karten. Die Umsetzungen in `src/client/GameHudClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette und eigene prozedurale Roblox-UI-Instanzen.
+Für die Main-HUD- und Menü-Stilphasen wurden nur allgemeine, öffentlich sichtbare Merkmale betrachtet: kräftige Cartoon-Farben, dunkle Konturen, farbige Verläufe, große Icons, Tabs und Karten-Raster. Die Umsetzungen in `src/client/GameHudClient.lua`, `src/client/HudShellClient.lua`, `src/client/InventoryClient.lua`, `src/client/PetIndexClient.lua`, `src/client/QuestClient.lua` und `src/client/UIStyleClient.lua` verwenden eine eigene COLOSSUS-HATCH-Palette und eigene Roblox-UI-Instanzen. Echte Image-IDs werden ausschließlich aus dem separaten, owner-bereitgestellten Berry Basic UI Pack unterhalb verwendet; aus diesem Simulator-GUI-Pack werden weiterhin keine Icons oder Runtime-IDs übernommen.
 
-Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Pet-Index, Tooltips, Turret-HUD und F3-Debug verwenden denselben eigenständigen Stil; keine Pack-Dateien oder Runtime-Asset-IDs werden dafür geladen.
+Es wurden **keine kostenpflichtigen Pack-Dateien geladen oder kopiert**. Ebenso werden keine Original-Skripte, Decals, Icons, exakten Panel-Layouts, Texturen oder Runtime-Asset-IDs aus diesem Pack verwendet. Die oben genannte Asset-ID dokumentiert ausschließlich die Quelle der Stilreferenz und ist nicht Teil der Laufzeit. Inventar, Marktplatz, Fusion, Rebirth, Index, Quests, Tooltips, Turret-HUD und F3-Debug verwenden denselben eigenständigen Stil; keine Pack-Dateien oder Runtime-Asset-IDs werden dafür geladen.
 
 **Credit:** Simulator GUI Pack by **Vexyron_PluginDev** als Stilreferenz; die Implementierung in diesem Repository ist eigenständig.
+
+## Berry Basic UI 20 Icons Free Pack
+
+- **Asset:** [Berry Basic UI 20 Icons Free Pack](https://create.roblox.com/store/asset/96940797507934/Berry-Basic-UI-20-Icons-Free-Pack)
+- **Asset-ID:** `96940797507934`
+- **Owner-Quelldatei:** `assets/studio-import/uiIcons.rbxm`
+- **Im Modell eingebetteter Creator:** **AlgerDev**
+- **Im Modell eingebettete Version:** `1.0.1`
+- **Im Modell eingebetteter Rechtehinweis:** „Free for personal and commercial games. Attribution optional. No standalone paid redistribution.“
+
+### Verifizierte Verwendung
+
+Die acht verwendeten Image-IDs wurden direkt aus `Basic_UI_Pack/Templates/ImageLabels` und zusätzlich aus `AssetIds` gelesen, nicht aus der Store-Seiten-ID abgeleitet oder erfunden:
+
+- `Inventory` → Bag, `Leaderboard` → Index, `Quests` → Quests, `Shop` → Shop.
+- `Settings` → Options, `Coins` → Coins, `Gems` → echte Gems-Anzeige, `Close` → zentrale Schließen-Buttons.
+
+`src/shared/UIAssetConfig.lua` enthält ausschließlich diese acht individuellen Image-IDs. `UIAssetClient` erzeugt eigene, nicht interaktive `ImageLabel`; die Pack-DemoGallery, ImageButtons, StringValues und Skripte werden nicht in die Laufzeit geladen. Die vorherigen Textbuchstaben bleiben nur als Fallback bei fehlender Config erhalten. Die vollständige Zuordnung steht in `docs/ui_shell_v1.md`.
+
+**Credit:** Basic UI Pack by **AlgerDev**. Attribution ist laut Embedded-Lizenz optional und wird hier dennoch genannt. Eine eigenständige bezahlte Weiterverbreitung des Packs ist nicht Bestandteil dieses Tasks.
+
+## Stud Nature Starter Pack
+
+- **Asset:** [Stud Nature Starter Pack](https://create.roblox.com/store/asset/97424713340885/Stud-Nature-Starter-Pack)
+- **Asset-ID:** `97424713340885`
+- **Owner-Quelldatei:** `assets/studio-import/NatureStarter.rbxm`
+- **Laut Embedded-README:** **SYLINKTEN Studios**, Version `1.0.0-rc.1`
+- **Im Embedded-README enthaltener Rechtehinweis:** „Free for your experiences, including commercial ones. Do not re-upload or resell the pack itself.“
+
+### Verifizierte Verwendung
+
+`assets/runtime/NatureTemplates.rbxmx` enthält 19 ausgewählte Originalmodelle. `assets/runtime/NatureDecor.rbxmx` platziert diese als 25 statische, in Studio editierbare Modelle mit 43 BaseParts und sieben Baum-Collidern unter `Workspace/ColossusHatch-World/NatureDecor`. Dieselben 19 Templates liegen für einen optionalen Fallback unter `ReplicatedStorage/AssetPacks/NatureTemplates`.
+
+Nicht integriert sind das Showcase-Layout, `Trees/Alternatives`, `Editable_PartVersions`, Props/Fantasy und sämtliche Pack-Skripte einschließlich `SylinktenWind`. Meshes, Unions, Texturen und vorhandene individuelle Asset-Referenzen bleiben erhalten. `create_nature_decor.py` dokumentiert die Transformation und schreibt Source-/Conservative-Bounds sowie SHA-256-Hashes in `NatureDecor.manifest.json`.
+
+**Credit:** Stud Nature Starter Pack by **SYLINKTEN Studios**. Die Nutzung erfolgt in diesem Spiel entsprechend der Embedded-README; ein erneutes Hochladen oder Verkaufen des Packs selbst ist nicht Bestandteil dieses Tasks.
+
+## Animals Pack 100+ – Owner-Export und abgeleitete Laufzeit-Templates
+
+- **Asset:** [Animals Pack 100+](https://create.roblox.com/store/asset/115938450122568/Animals-Pack-100)
+- **Asset-ID:** `115938450122568`
+- **Owner-Quelldatei:** `assets/studio-import/ANimals.rbxm`
+- **Rechtehinweis:** In der bisher ausgewerteten Export-/Store-Information wurde keine eindeutige Lizenz für kommerzielle Nutzung oder Weitergaberechte bestätigt. Diese Rechte sind **nicht als geklärt angenommen**.
+
+### Verifizierte Verwendung und Abgrenzung
+
+`assets/blender/create_animal_templates.py` liest ausschließlich den Owner-Export und erzeugt `assets/runtime/AnimalTemplates.rbxmx`, ein Manifest und `src/shared/AnimalVariants.lua`. Die abgeleiteten Templates enthalten die 161 Original-MeshParts, SurfaceAppearances, vorhandenen VFX-Instanzen und alle 3.563 für Skinning benötigten Bones; alte Texture-Instanzen, leere Animationscontroller/Animators und nicht benötigte Editor-/Physics-Metadaten werden entfernt. Die individuellen Mesh-/Textur-Referenzen stammen aus dem Export und werden nicht erfunden. Hamster-/Crab-Fehlvarianten und die Idle-Bewegung sind als prozedurale Ergänzungen dokumentiert.
+
+Die Nutzung erfolgt für den Owner in diesem Projekt. Vor einer öffentlichen Verteilung, einem Release oder einer eigenständigen Weitergabe des Packs beziehungsweise abgeleiteter Templates müssen Lizenz, kommerzielle Nutzung und Weitergaberechte mit dem Rechteinhaber geklärt werden. Die Store-Paket-ID wird nicht als einzelne Runtime-Mesh-ID verwendet und es gibt keinen `InsertService:LoadAsset`-Pfad.

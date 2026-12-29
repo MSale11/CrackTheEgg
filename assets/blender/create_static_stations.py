@@ -45,21 +45,53 @@ def look_rotation(origin, target=(0, 0, 0)):
     return tuple(tuple((x_axis[row], y_axis[row], z_axis[row])[column] for column in range(3)) for row in range(3))
 
 
-def config_position(section):
+def config_section(section):
     text = (ROOT / "src" / "shared" / "GameConfig.lua").read_text(encoding="utf-8")
+    match = re.search(rf"\b{re.escape(section)} = \{{\n(.*?)\n[ \t]*\}},", text, re.DOTALL)
+    if not match:
+        raise RuntimeError(f"Missing config section: {section}")
+    return match.group(1)
+
+
+def config_number(section, key, default=None):
+    match = re.search(rf"\b{re.escape(key)} = (-?[0-9.]+)", config_section(section))
+    if not match:
+        if default is not None:
+            return default
+        raise RuntimeError(f"Missing config value: {section}.{key}")
+    value = float(match.group(1))
+    return int(value) if value.is_integer() else value
+
+
+def config_position(section):
     match = re.search(
-        rf"\b{re.escape(section)} = \{{\n\t\tPosition = \{{ X = (-?[0-9.]+), Y = (-?[0-9.]+), Z = (-?[0-9.]+) \}}",
-        text,
+        r"Position = \{ X = (-?[0-9.]+), Y = (-?[0-9.]+), Z = (-?[0-9.]+) \}",
+        config_section(section),
     )
     if not match:
         raise RuntimeError(f"Missing position for {section}")
     return tuple(float(value) for value in match.groups())
 
 
+def scale_model(model, scale):
+    def visit(item):
+        properties = item.get("Properties", {})
+        size = properties.get("Size")
+        if isinstance(size, list) and all(isinstance(component, (int, float)) for component in size):
+            properties["Size"] = [component * scale for component in size]
+        if "StaticLocalPosition" in properties:
+            properties["StaticLocalPosition"] = [component * scale for component in properties["StaticLocalPosition"]]
+        for child in item.get("Children", []):
+            visit(child)
+    visit(model)
+
+
 def pet_ids():
     text = (ROOT / "src" / "shared" / "EggTiers.lua").read_text(encoding="utf-8")
-    block = text.split("Pets = {", 1)[1].split("\n\t},\n\n\tRarities", 1)[0]
-    ids = re.findall(r"^\t\t([A-Za-z][A-Za-z0-9_]*) = \{", block, re.MULTILINE)
+    match = re.search(r"\bPets = \{\n(.*?)\n[ \t]*\},\n\n[ \t]*Rarities = \{", text, re.DOTALL)
+    if not match:
+        raise RuntimeError("Missing pet catalog")
+    ids = re.findall(r"^(?:\t\t| {4})([A-Za-z][A-Za-z0-9_]*) = \{", match.group(1), re.MULTILINE)
     if len(ids) != 53 or len(set(ids)) != 53:
         raise RuntimeError(f"Expected 53 unique pets, got {len(ids)}")
     return sorted(ids)
@@ -218,9 +250,15 @@ def write_model(filename, model):
 
 def set_primary_part(model, base_name):
     target_id = model["Name"] + "PrimaryPart"
-    model["attributes"] = {"Rojo_Target_PrimaryPart": target_id}
+    properties = model.get("Properties", {})
+    attributes = properties.pop("Attributes", {})
+    attributes["Rojo_Target_PrimaryPart"] = target_id
+    model["attributes"] = attributes
     base = next(child for child in model["Children"] if child["Name"] == base_name)
-    base["attributes"] = {"Rojo_Id": target_id}
+    base_properties = base.get("Properties", {})
+    base_attributes = base_properties.pop("Attributes", {})
+    base_attributes["Rojo_Id"] = target_id
+    base["attributes"] = base_attributes
 
 
 def marketplace():
@@ -238,15 +276,18 @@ def marketplace():
         anchor("MarketplaceAnchor", (0, 2.5, -3.2)),
     ])
     sign = next(child for child in children if child["Name"] == "MarketplaceSign")
-    sign["Children"].append(surface_gui("MarketplaceSignText", [text_label("TextLabel", "MARKTPLATZ", "Gold", size=(1, 0, 1, 0))]))
+    sign["Children"].append(surface_gui("MarketplaceSignText", [text_label("TextLabel", "MARKETPLACE", "Gold", size=(1, 0, 1, 0))]))
     for index in range(-2, 3):
         children.append(block("MarketplaceCoin", (0.55, 0.55, 0.18), (index * 1.1, 3.55, -2.95), "Gold", "Neon"))
     counter = next(child for child in children if child["Name"] == "MarketplaceCounter")
-    counter["Children"].append(prompt("MarketplacePrompt", "Marktplatz öffnen", "Kanonen-Upgrades", 8))
+    counter["Children"].append(prompt("MarketplacePrompt", "Open Marketplace", "Cannon Upgrades", config_number("Marketplace", "PromptDistance", 8)))
     model = instance("Marketplace", "Model", children=children, attrs={"StationType": "Marketplace", "StaticWorld": True})
     position = config_position("Marketplace")
+    scale = config_number("Marketplace", "VisualScale", 1)
+    model["Properties"]["Attributes"]["VisualScale"] = {"Float64": scale}
     set_primary_part(model, "MarketplaceBase")
-    return finalize(model, (position[0], position[1] + 0.25, position[2]), 0.25)
+    scale_model(model, scale)
+    return finalize(model, (position[0], position[1] + 0.25 * scale, position[2]), 0.25 * scale)
 
 
 def fusion():
@@ -273,13 +314,32 @@ def fusion():
     for side in (-1, 1):
         children.append(block("FusionSignPost", (0.3, 4.2, 0.3), (side * 5, 2.9, -9), "Gold"))
     sign = block("FusionSign", (11, 1.8, 0.35), (0, 4.6, -9), "Navy")
-    sign["Children"].append(surface_gui("FusionSignText", [text_label("TextLabel", "FUSIONSLAB\n3 × NORMAL → SHINY  |  3 × SHINY → VOID", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
+    sign["Children"].append(surface_gui("FusionSignText", [text_label("TextLabel", "FUSION LAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
     children.append(sign)
     console = next(child for child in children if child["Name"] == "FusionConsole")
-    console["Children"].append(prompt("FusionPrompt", "Fusion öffnen", "3 Pets fusionieren", 8, True, True))
+    console["Children"].append(prompt("FusionPrompt", "Open Fusion Lab", "Fuse 3 Pets", 8, True, True))
     model = instance("FusionStation", "Model", children=children, attrs={"StationType": "Fusion", "StaticWorld": True})
     position = config_position("FusionStation")
     set_primary_part(model, "FusionStationBase")
+    return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
+
+
+def recycle():
+    children = [
+        block("RecycleStationBase", (14, 0.6, 10), (0, 0.3, 0), "Navy", collidable=True),
+        block("RecycleConsole", (7, 2.2, 1.8), (0, 1.7, -3.5), "Blue", collidable=True),
+        block("RecycleConsoleScreen", (6.1, 1.25, 0.18), (0, 2, -4.45), "Cyan", "Neon"),
+        cylinder("RecycleCore", (2.4, 2.4, 2.4), (0, 2.1, 1.5), "Purple", "Neon", 0.2, False, True),
+        anchor("RecycleStationAnchor", (0, 1.5, -5)),
+    ]
+    sign = block("RecycleSign", (10, 1.8, 0.35), (0, 4.6, -3.5), "Navy")
+    sign["Children"].append(surface_gui("RecycleSignText", [text_label("TextLabel", "RECYCLE\nPETS → RARITY-SHARDS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
+    children.append(sign)
+    console = next(child for child in children if child["Name"] == "RecycleConsole")
+    console["Children"].append(prompt("RecyclePrompt", "Open Recycling", "Convert Pets into Rarity Shards", config_number("RecycleStation", "PromptDistance", 8), True, True))
+    model = instance("RecycleStation", "Model", children=children, attrs={"StationType": "Recycle", "StaticWorld": True})
+    position = config_position("RecycleStation")
+    set_primary_part(model, "RecycleStationBase")
     return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
 
 
@@ -298,10 +358,10 @@ def rebirth():
     for side in (-1, 1):
         children.append(block("RebirthSignPost", (0.3, 4.5, 0.3), (side * 5.5, 3.05, -5.5), "Gold"))
     sign = block("RebirthSign", (12, 2, 0.35), (0, 5.1, -5.5), "Navy")
-    sign["Children"].append(surface_gui("RebirthSignText", [text_label("TextLabel", "REBIRTH\nRESET GEGEN PERMANENTEN BONUS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
+    sign["Children"].append(surface_gui("RebirthSignText", [text_label("TextLabel", "REBIRTH\nRESET FOR A PERMANENT BONUS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
     children.append(sign)
     console = next(child for child in children if child["Name"] == "RebirthConsole")
-    console["Children"].append(prompt("RebirthPrompt", "Rebirth öffnen", "Reset gegen permanenten Bonus", 8, True, True))
+    console["Children"].append(prompt("RebirthPrompt", "Open Rebirth", "Reset for a permanent Bonus", 8, True, True))
     model = instance("RebirthStation", "Model", children=children, attrs={"StationType": "Rebirth", "StaticWorld": True})
     position = config_position("RebirthStation")
     set_primary_part(model, "RebirthStationBase")
@@ -324,7 +384,7 @@ def index_wall():
     sign = block("IndexWallSign", (32, 8.5, 0.12), (0, 6.5, 1.02), "Blue", "Neon", 0.25)
     sign["Children"].append(surface_gui("IndexWallSignText", [
         text_label("IndexWallTitle", "PET INDEX · HATCH COLLECTION", "Gold", (0, 0, 0, 0), (1, 0, 0.2, 0), scaled=False, text_size=48, stroke_transparency=0.15),
-        text_label("IndexWallProgress", "Sammlung 0 / 0 · Rebirth 0 / 0", "Cyan", (0, 0, 0.82, 0), (1, 0, 0.16, 0), scaled=False, text_size=36, stroke_transparency=0.15),
+        text_label("IndexWallProgress", "Collection 0 / 0 · Rebirth 0 / 0", "Cyan", (0, 0, 0.82, 0), (1, 0, 0.16, 0), scaled=False, text_size=36, stroke_transparency=0.15),
     ], canvas_size=(1024, 256)))
     children.append(sign)
     column_count = min(len(ids), 18)
@@ -342,7 +402,7 @@ def index_wall():
         children[-1]["Properties"]["Attributes"]["PetId"] = {"String": pet_id}
         children.append(anchor(f"IndexPetAnchor_{index:02d}", (x, y, 0.45)))
     console = next(child for child in children if child["Name"] == "IndexWallConsole")
-    console["Children"].append(prompt("PetIndexPrompt", "Pet-Index öffnen", "Sammlung und Meilensteine", 8, True, True))
+    console["Children"].append(prompt("PetIndexPrompt", "Open Pet Index", "Collection and Milestones", 8, True, True))
     model = instance("IndexWall", "Model", children=children, attrs={"StationType": "PetIndex", "StaticWorld": True})
     position = config_position("PetIndexStation")
     set_primary_part(model, "IndexWallBase")
@@ -350,26 +410,26 @@ def index_wall():
 
 
 def leaderboard_panel(name, title, x, accent):
-    panel = block(name, (15.2, 12, 0.8), (x, 7.5, 1.5), "Navy")
-    sign = block(name + "Text", (14.4, 11.2, 0.12), (x, 7.5, 1.02), accent, "Neon", 0.1)
+    panel = block(name, (19, 18, 0.8), (x, 9.6, 1.5), "Navy")
+    sign = block(name + "Text", (18.2, 17.2, 0.12), (x, 9.6, 1.02), accent, "Neon", 0.1)
     sign["Children"].append(surface_gui(name + "Surface", [
         text_label(name + "Title", title, "Gold", (0, 0, 0.02, 0), (1, 0, 0.12, 0)),
-        text_label(name + "List", "Noch keine Einträge", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=True, align_x="Left", align_y="Top"),
-    ]))
+        text_label(name + "List", "No entries yet", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=False, align_x="Left", align_y="Top"),
+    ], canvas_size=(2048, 2048)))
     return [panel, sign]
 
 
 def leaderboard():
     children = [
-        block("LeaderboardBase", (48, 0.6, 8), (0, 0.3, 0), "Navy", collidable=True),
-        block("LeaderboardRoof", (48, 0.6, 2), (0, 14, 1), "Purple"),
+        block("LeaderboardBase", (60, 0.6, 8), (0, 0.3, 0), "Navy", collidable=True),
+        block("LeaderboardRoof", (60, 0.6, 2), (0, 19.2, 1), "Purple"),
         anchor("LeaderboardAnchor", (0, 1.5, -4)),
     ]
     for side in (-1, 1):
-        children.append(block("LeaderboardPost", (0.6, 15, 0.6), (side * 22, 7.5, 1), "Gold"))
-    children.extend(leaderboard_panel("DamageBoard", "TOP BOSS DAMAGE · SESSION", -16, "Orange"))
+        children.append(block("LeaderboardPost", (0.6, 19.5, 0.6), (side * 28, 9.75, 1), "Gold"))
+    children.extend(leaderboard_panel("DamageBoard", "TOP BOSS DAMAGE · SESSION", -20, "Orange"))
     children.extend(leaderboard_panel("HatchBoard", "TOTAL HATCHES", 0, "Cyan"))
-    children.extend(leaderboard_panel("TierBoard", "HIGHEST EGG TIER", 16, "Purple"))
+    children.extend(leaderboard_panel("TierBoard", "HIGHEST EGG TIER", 20, "Purple"))
     model = instance("Leaderboard", "Model", children=children, attrs={"StationType": "Leaderboard", "StaticWorld": True})
     position = config_position("Leaderboards")
     set_primary_part(model, "LeaderboardBase")
@@ -380,6 +440,7 @@ RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
 models = {
     "Marketplace.model.json": marketplace(),
     "FusionStation.model.json": fusion(),
+    "RecycleStation.model.json": recycle(),
     "RebirthStation.model.json": rebirth(),
     "IndexWall.model.json": index_wall(),
     "Leaderboard.model.json": leaderboard(),
@@ -393,6 +454,6 @@ anchors = [child for child in index["Children"] if child["Name"].startswith("Ind
 assert len(sockets) == 53 and len(anchors) == 53
 assert len({child["Properties"]["Attributes"]["PetId"]["String"] for child in sockets}) == 53
 for model in models.values():
-    assert model["Properties"]["Attributes"]["StaticWorld"] == {"Bool": True}
+    assert model["attributes"]["StaticWorld"] == {"Bool": True}
     assert all("StaticLocalPosition" not in child.get("Properties", {}) for child in model["Children"])
-print("STATIC_STATIONS_OK models=5 index_sockets=53 index_anchors=53")
+print("STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53")

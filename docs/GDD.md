@@ -31,7 +31,7 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 5. **Co-op-Brütpool-Identität:** Spieler legen Eier in einen gemeinsamen Brütslot; der gewichtete Durchschnitt macht jedes Lobby-Gefühl dynamisch und sozial.
 6. **Vom 0-Pet-Solo zum 10-Slot-Squad:** Die sichtbare Transformation von einer einsamen Kanone zu einem feuernden 10-Pet-Arsenal ist der zentrale Machtzuwachs.
 7. **Fairness-Versprechen:** Alle 10 Slots, alle Eggs und die Fusionen sind ohne Robux erspielbar; Geld kauft Komfort, Geschwindigkeit, Schutz vor Down-Averaging und Optik.
-8. **Tonalität & Stil:** Buntes, kontrastreiches Stylized-Low-Poly mit starken Neon-/Glow-Akzenten für Risse, Weakspots und Rarity-Explosionen.
+8. **Tonalität & Stil:** Buntes, kontrastreiches Stylized-Low-Poly mit starken Neon-/Glow-Akzenten für Risse, Weakspots und Rarity-Explosionen. Die owner-freigegebene UI-Shell überträgt diesen Anspruch mit kräftigen Cartoon-Verläufen, dunklen Konturen, großen Icons aus dem owner-bereitgestellten Berry Basic UI Pack und klar lesbaren Tabs auf das HUD.
 9. **Modularität für Live-Ops:** Neue Egg-Tiers, Schalen-Typen, Traits und zeitlich begrenzte Event-Eier lassen sich rein über Konfig-Tabellen (`EggTiers.lua`) nachschieben.
 10. **Unique Selling Proposition (USP):** Die Kombination aus aktivem Geschütz-Weakspot-Aiming, mehrschichtiger Boss-Zerstörung und gemeinsamem Egg-Durchschnitt hebt das Spiel klar ab.
 
@@ -51,16 +51,17 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 ## 3. Welt, Level-Design & Kamera-Regie
 
 1. **Hauptplattform (Hub):** Schwebende, klar strukturierte Insel mit heller Bodenplatte, Sicherheitsgeländern und klaren Führungslinien zum Geschütz und zu den Seitenstationen.
-2. **Spieler-Station (`CannonPad`):** Individuelle Plattform-Bucht pro Spieler (Standard: 6–8 Plätze pro Server), sauber ausgerichtet in einem Halbkreis auf das Riesenei.
-3. **10-Slot-Team-Formation (`PetFormation`):** Fest definierte, leicht gebogene Sockel-Reihe (`Slot_01` bis `Slot_10`) links und rechts neben dem Geschütz; gesperrte Slots zeigen Schloss und Freischalt-Zahl.
-4. **Brütslot-Konsole (`HatchConsole`):** Interaktives Podest direkt neben dem Geschütz mit schwebender Vorschau des aktuell eingelegten Eis und Live-Anzeige von T̄ und Teff.
+2. **Spieler-Station (`CannonPad`):** Individueller Turret pro Spieler (maximal 8 Plätze pro Server) auf der gemeinsamen Hauptplattform, mit eigenem lokalen Frame zum Riesenei.
+3. **10-Slot-Team-Formation (`PetFormation`):** Zehn mit `VisualScale = 2.75` skalierte Sockel (`Slot_01` bis `Slot_10`) um den jeweiligen Turret auf einer Ellipse mit 30 × 10 Studs Radius. Der 18° Startoffset ergibt fünf Podeste links und fünf rechts; die volle Ringbreite beträgt 64,51 Studs. Gesperrte Slots zeigen Schloss und Freischalt-Zahl.
+4. **Brütslot-Konsole (`HatchConsole`):** Interaktives Podest mit Faktor 3 auf der lokalen Turret→Ei-Achse, 16 Studs vor dem Turret und vor dem Podestring, mit schwebender Vorschau des aktuell eingelegten Eis und Live-Anzeige von T̄ und Teff.
 5. **Ei-Boss-Arena (Ferne):** Gigantischer, leicht rotierender Ei-Monolith auf einer abgesetzten Energie-Insel; Distanz so gewählt, dass Geschosse ca. 0.4–0.7s fliegen.
-6. **Fusion-Station (`FusionStation`):** Rechts auf der Hub-Plattform gelegen; zeigt visuell 3 Eingangs-Podeste und 1 schwebendes Ergebnis-Podest (Normal → Shiny → Void).
+6. **Fusion-Station (`FusionStation`):** Rechts auf der Hub-Plattform gelegen; zeigt visuell 3 Eingangs-Podeste und 1 schwebendes Ergebnis-Podest (Base → Gold → Diamond → Rainbow; Snail maximal Diamond).
 7. **Index- & Collection-Wand (`IndexWall`):** Zeigt alle entdeckten Pets als Silhouetten oder 3D-Icons mit Prozent-Fortschritt und Meilenstein-Belohnungen.
 8. **Damage- & Hatch-Leaderboard:** Große, von überall lesbare Tafeln für Top Boss Damage (Session), Total Hatches und Highest Egg Tier.
 9. **Beleuchtung & Atmosphäre:** Dynamischer Lichtwechsel je nach aktiver Ei-Schicht (Kalk = warmes Gold, Kristall = kühles Cyan, Core-Shell = Violett/Rot).
 10. **Kamera-Regie:** 1.5s-Intro-Schwenk beim Join vom Geschütz zum Riesenei; Mikro-Shake bei Layer-Break; Zoom-Fokus beim Hatch-Klimax.
 11. **Audio-Raumplanung:** Klarer Kontrast zwischen Schalen-Aufprall, Kristall-Ping, Weakspot-Crit-Chime und Hatch-Fanfare.
+12. **Zentrale Stationen & Nature-Deko:** Marketplace, Fusion, Rebirth, IndexWall und Leaderboard liegen auf einem 3/4-Kreis mit 60 Studs Radius um Z = 25; der Viertelkreis zum Ei bleibt frei. Der Viertelkreis wird nicht durch Deko verstellt. 25 statische Platzierungen aus 19 Modellen des owner-bereitgestellten Stud Nature Starter Packs rahmen den Marktplatz, ohne Spawn, Spielerformationen, Prompts oder Kampf-Raycasts zu blockieren.
 
 ## 4. Core Gameplay Loop (0-Pet-Start bis 10-Slot-Squad)
 
@@ -126,15 +127,15 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 6. **Auto-Equip-Best:** Sortiert automatisch die 10 DPS-stärksten Pets (inkl. Element-Bonus).
 7. **Rarity-Basis:** Common (60 %), Rare (25 %), Epic (10 %), Legendary (4 %), Mythic (0.9 %), Godly (0.1 %).
 8. **Pity-System:** Soft Pity ab 50 Rolls (+2 % Luck/Roll); Hard Pity bei 150 Rolls (mind. Legendary).
-9. **Fusion:** 3× Normal → Shiny (1.6×); 3× Shiny → Void (2.8×).
+9. **Fusion:** 3× Base → Gold (1.6×); 3× Gold → Diamond (2.8×); 3× Diamond → Rainbow (5×). Base wirkt mit 1×; Snail endet bei Diamond.
 10. **Traits (max. 1/Pet):** Splitter (Splash), Shatter (+12 % Team-DMG, Cap 24 %), Volt (Chain), Greed (+20 % Coins), Overclock (+25 % Tempo).
 11. **Element-Dreieck:** Pyro > Cryo > Volt > Pyro (1.35×); Neutral/Void konstant 1.0×.
-12. **Animal-Lootpols:** Die 42 Tierarten aus dem Owner-bereitgestellten Animals-Export werden anhand ihres Bounding-Volumes aufsteigend auf die acht Eier verteilt: fünf Arten pro Tier 1–7 und sieben große Arten in Tier 8. Die Pools sind disjunkt. Die sechs Rarities bleiben pro Hatch-Instanz erhalten und wählen zusätzlich die Optik Base/Gold/Diamond/Rainbow. Die elf bisherigen Pup-Pets bleiben nur als Legacy-Bestand für vorhandene Inventare erhalten und droppen nicht mehr.
+12. **Animal-Lootpols:** Die 42 Tierarten aus dem Owner-bereitgestellten Animals-Export werden anhand ihres Bounding-Volumes aufsteigend auf die acht Eier verteilt: fünf Arten pro Tier 1–7 und sieben große Arten in Tier 8. Die Pools sind disjunkt. Die sechs Rarities bleiben pro Hatch-Instanz für Drops und Stats erhalten; die Optik folgt unabhängig davon der Fusionsvariante Base/Gold/Diamond/Rainbow. Die elf bisherigen Pup-Pets bleiben nur als Legacy-Bestand für vorhandene Inventare erhalten und droppen nicht mehr.
 
 ### 8.1 Fusionslab-Auto-Auswahl
 
 1. **Auto-Fill-Button:** `AutoFillFusion` befüllt die drei Fusions-Vorschau-Slots mit der ersten vollständig kombierbaren Gruppe in Inventar-Reihenfolge. Die Aktion ersetzt nur die aktuelle Auswahl und löst keine Fusion und keinen Remote-Call aus.
-2. **Gleiche Regeln wie der Server:** Berücksichtigt werden nur nicht ausgerüstete Pets mit bekannter Pet-ID und Rarity, gültigem Trait sowie gleicher Pet-ID, Variante und Trait. Normal → Shiny und Shiny → Void verwenden die konfigurierte Anzahl; Void und ungültige oder doppelte UIDs werden ausgeschlossen.
+2. **Gleiche Regeln wie der Server:** Berücksichtigt werden nur nicht ausgerüstete Pets mit bekannter Pet-ID und Rarity, gültigem Trait sowie gleicher Pet-ID, Variante und Trait. Base/Gold/Diamond verwenden die konfigurierte Anzahl und die nächste verfügbare Variante; Rainbow, Snail-Diamond sowie ungültige oder doppelte UIDs werden ausgeschlossen.
 3. **Deaktiviert ohne Kombination:** Ohne vollständige Gruppe sowie während des Inventar-Ladens und einer laufenden Fusion ist der Button grau und für Maus/Gamepad deaktiviert. Die eigentliche Fusion bleibt ein separater Klick und wird weiterhin vollständig serverseitig geprüft.
 
 ## 9. Monetarisierung (Idempotent & Fair)
@@ -163,6 +164,8 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 8. **Pet-Pooling:** Objekt-Pooling für Projektile, Funken und Damage-Zahlen.
 9. **Logging & Telemetry:** Präfix-Logs (`[HatchPool]`, `[Cannon]`, `[Receipt]`) + Funnel-Events.
 10. **Fail-Safe Defaults:** Sicherer Fallback bei fehlenden Assets oder DataStore-Ausfällen.
+11. **Sprint-Update – UI-Shell:** `HudShellClient` ergänzt die linke Navigation für Backpack, Collection, Quests und Shop, Options unten rechts sowie einen schmalen Auto-Status ohne ToolToolbar. **Taste 1 ist frei**; Backpack öffnet über **I**, Gamepad **Y**, den Navigationsbutton oder einen Pet-Sockel. Backpack nutzt echte Pet-/Ei-Daten; Collection nutzt die persistente Sammlung und schaltet R1–R10 nach Rebirth frei. Historische Rebirth-Daten, Quests, Items und die neue Quest-Währung bleiben ausdrücklich deaktivierte Platzhalter ohne neue Remotes oder DataStore-Migration. Details und offene Abnahme stehen in `docs/ui_shell_v1.md`.
+12. **Sprint-Update – Pack-Assets & Layout:** Acht verifizierte Image-IDs aus `Templates/ImageLabels` des Berry Basic UI Packs ersetzen die bisherigen Text-Icons für Navigation, Coins, Gems, Options und Schließen-Buttons; DemoGallery und Pack-Skripte werden nicht geladen. `NatureDecor` enthält 25 statische Platzierungen aus 19 Nature-Templates mit 43 BaseParts und sieben Baum-Collidern. `NatureTemplates` dient nur als optionaler Fallback. Config, statische Rojo-Modelle, Runtime-Fallbacks, orientierte Footprint-Tests und Rechtehinweise sind synchronisiert; Details stehen in `docs/nature_decor_v1.md` und `docs/THIRD_PARTY_NOTICES.md`.
 
 ## 11. Release-Checkliste & Sprint-Reihenfolge (v1.0)
 
@@ -182,8 +185,8 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 ### 12.1 Verbindliche Ergänzung zum aktuellen Slice
 
 1. **Statische Studio-World:** `StarterPlatform`, `BossPlatform`, `Marketplace`, `FusionStation`, `RebirthStation`, `IndexWall` und `Leaderboard` liegen als Rojo-JSON-Modelle unter `assets/runtime/` vor. Sie sind vor dem Play-Test unter `Workspace/ColossusHatch-World` sichtbar und editierbar und enthalten die jeweils erforderlichen Anker, SurfaceGuis, ProximityPrompts und PrimaryPart-Referenzen.
-2. **Runtime-Wiederverwendung:** `TeamService` verwendet vorhandene Studio-Modelle wieder und erzeugt ausschließlich fehlende Modelle oder Prompts als Fallback. Dadurch entstehen keine doppelten Service-Stationen; Käufe, Fusion, Rebirth, Claims, Schaden und DataStore bleiben serverseitig autoritativ.
-3. **Service-Layout:** Die fünf Service-Stationen bleiben auf dem freigegebenen 3/4-Kreis mit Radius 90 um Z = 20 angeordnet. Der Sektor von 225° bis 315° bleibt zum Ei nach −Z offen. Die Spieler-Stationen bleiben in zwei Spalten auf den Reihen Z = −130, −90, 5 und 85; das Layout wird durch das UI-Update nicht verändert.
+2. **Runtime-Wiederverwendung:** `TeamService` verwendet die vorhandenen statischen Service-Stationen wieder und erzeugt ausschließlich fehlende Modelle oder Prompts als Fallback. Spieler-CannonPads, Pets und der zyklusabhängige `EggBoss` werden weiterhin zur Runtime erzeugt; Käufe, Fusion, Rebirth, Claims, Schaden und DataStore bleiben serverseitig autoritativ.
+3. **Service- und Spieler-Layout:** Die fünf zentralen Service-Stationen bleiben auf dem 3/4-Kreis mit Radius 60 um Z = 25 angeordnet. Die acht Turret-Stationen stehen auf der gemeinsamen Hauptplattform in den Reihen Z = −130, −90, 5 und 90; `ColumnSpacings = { 120, 120, 180, 120 }` ergibt X = ±60 außer in der dritten Reihe mit X = ±90. Jeder Turret besitzt einen lokalen Frame zum Ei und zehn Podeste auf einer 30 × 10 Studs Ellipse, fünf links und fünf rechts. Die HatchConsole verwendet Faktor 3 und steht 16 Studs auf dieser Achse vor dem Turret; Turret und Marketplace bleiben bei Faktor 2. Die separate Bossplattform liegt bei Z = −330, der Sektor von 225° bis 315° bleibt zum Ei nach −Z offen. Die 96 Einzel-Footprints ergeben 8,417349 Studs minimalen Spieler-gegen-Spieler-Abstand, 5,266229 Studs Service-/Spielerabstand und 167,768994 Studs maximalen Radius.
 4. **Gemeinsamer UI-Stil:** `src/client/UIStyleClient.lua` überträgt das Simulator-Card-Design auf Inventar, Marktplatz, Fusion, Rebirth, Pet-Index, Tooltips, Turret-HUD und das optionale F3-Debug-Fenster. Dynamische Listen werden nach jedem Render nachgestylt; Instanznamen, Events, Layout, Interaktionsflags, Statusfarben und der Cyan-Gamepad-Fokus bleiben erhalten.
 5. **IndexWall-Lesbarkeit:** Die physische Wandbeschriftung verwendet `CanvasSize = 1024 × 256`, `TextScaled = false`, **48 px** für `IndexWallTitle` und **36 px** für `IndexWallProgress` sowie eine dunkle Textkontur. Dieselben Werte gelten im statischen Modell und im Runtime-Fallback.
 6. **Bewusste Runtime-Grenze:** Spieler-CannonPads, Pets und der zyklusabhängige `EggBoss` werden weiterhin zur Runtime erzeugt. Diese Ergänzung ändert keine Ei-/Animal-Asset-IDs und lädt keine Pack-Dateien oder neuen Runtime-Assets.
@@ -193,6 +196,316 @@ Vollständige Release-v1.0-Spezifikation für Roblox (Geschütz-Start, Mehrschic
 1. **Sprint 8 – QA & Exploit-Tests:** Als nächster Release-Schritt sind 1/2/4/8-Spieler-Läufe, Disconnect/Rejoin während des Hatches, Remote-Spam, leeres Inventar und die echte DataStore-Migration zu prüfen. Die Linux-Sandbox ersetzt diese Studio- und Mehrspieler-Tests nicht.
 2. **Studio- und Geräteabnahme:** Zu prüfen sind der Edit-Modus ohne Play, Prompt-Erreichbarkeit und fehlende Duplikate, alle Menü- und Fokus-Pfade auf Desktop/Mobile/Gamepad, die Lesbarkeit der IndexWall aus der normalen Spielperspektive sowie Pet-Lift und Turret-Setzen/Zielen/Feuern/Absteigen.
 3. **Performance und Asset-Abnahme:** Instance Count, Speicher und FPS sind mit 1/2/4/8 Spielern zu messen. Echte Ei-/Animal-Darstellung, Rig-Animationen und der Audio-Mix bleiben separate Abnahme- beziehungsweise Owner-Entscheidungen und werden nicht stillschweigend als abgeschlossen angenommen.
+4. **Co-op-Abnahme:** Die lokalen Ringe sind rechnerisch für acht Spieler ohne Footprint-Überlappung ausgelegt. Offen bleiben echte 1/2/4/8-Spieler-Läufe sowie die visuelle Prüfung von Ringoptik, HatchConsole, Sitz, Absteigen, Kamera, Prompts, Sichtlinien, Schussbahnen und Performance.
+
+## 13. Sprint-Update – Quests und kompakte Navigation
+
+### 13.1 Owner-Follow-up
+
+1. **Sichtbare Namen und Breite:** Die linke Navigation heißt jetzt **BAG / INDEX / QUESTS / SHOP** und ist von 196 auf **156 Pixel** reduziert. Die Inventar- und Pet-Index-Titel heißen ebenfalls **BAG** und **INDEX**. Interne Remote- und Instanznamen bleiben kompatibel.
+2. **Echte Quests:** `QuestConfig` enthält je drei Daily-, Weekly- und Normal-Quests für Hatches, Layer, Discoveries, Fusionen und Rebirths. Belohnungen verwenden ausschließlich vorhandene Coins, Shards und Gems. Daily resetet täglich um 00:00 UTC, Weekly montags um 00:00 UTC; Normal bleibt persistent. Damit ersetzt dieses Update die zuvor deaktivierten Quest-Platzhalter aus Sprint 11.
+3. **Server-Autorität:** Hatch, Discovery, Layer, Fusion und Rebirth schreiben über `QuestMath.addProgress` in denselben `DataManager.updatePlayer`-Mutationen wie die Spielaktion. `RequestQuests` liefert Snapshots; `ClaimQuestReward` prüft Periode, Ziel und Claim erneut innerhalb der Mutation. `QuestChanged`, Währungs-Refresh, Notice und Save folgen erst nach erfolgreicher Gutschrift.
+4. **DataStore v3:** `quests` wird additiv migriert. Normal übernimmt vorhandene Hatches, Discoveries und Rebirths; nicht rekonstruierbare Layer-/Fusionswerte starten bei null. Daily/Weekly starten ohne rückwirkende Periode bei null. Auch der In-Memory-Fallback wird migriert, und Rebirth erhält Questdaten.
+5. **Quest-UI und Gems:** `QuestClient` zeigt aktive Tabs, Beschreibungen, Fortschrittsbalken, Belohnungstexte und Claim-Zustände über `MenuInputClient`. Die Anzeige unter Coins heißt **GEMS** und zeigt den echten Serverwert statt eines Platzhalters.
+
+### 13.2 Verifikation und offene Abnahme
+
+Aktuell bestehen **187 Standalone-Tests**, **101 kompilierte Luau-Dateien**, Analyzer Exit `0`, **361 Requires ohne fehlende Referenz**, die statische Quest- und bestehende Layout-/Nature-/UI-Validierung sowie ein Rojo-Build mit **2.317.753 Bytes**. Offen bleiben die visuelle Studio-/Geräteabnahme, echte DataStore-Tests für v2 → v3 und UTC-Reset, Rejoin, Doppelclaims/Remote-Spam sowie echte 1/2/4/8-Spieler-Läufe für Co-op-Fortschritte, Performance und Speicher. Details stehen in `docs/quests_v1.md` und `tasks/quests.md`.
+
+## 14. Sprint-Update – Viewport-sichere Navigation und separater SHOP
+
+### 14.1 Owner-Follow-up
+
+1. **Navigation:** Die Buttons verwenden maximal **140 Pixel** Breite, **16 Pixel** Außenabstand und 2 Pixel Inset. `InterfaceShellMath.getNavigationWidth` begrenzt die Breite auf schmalen Viewports; zentrierte Labels mit `TextScaled` verhindern abgeschnittene rechte Ränder.
+2. **Getrennte Shops:** **SHOP** öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES**. Der Marktplatz an **E/Taste 2** enthält nur noch **TURRET** und **PET-SOCKEL**; der frühere Offers-Tab ist entfernt.
+3. **Server-Autorität:** Für Monetarisierungs-Prompts entfällt die Marktplatz-Distanz. Payload, Offer, konfigurierte Store-ID, Kontext, Ownership, Cooldown, In-Flight-Sperre und Receipt-Verarbeitung bleiben serverseitig verbindlich. Alle Store-IDs bleiben vorerst 0 und damit deaktiviert.
+
+### 14.2 Verifikation und offene Abnahme
+
+Aktuell bestehen **188 Standalone-Tests**, **101 kompilierte Luau-Dateien**, Analyzer Exit `0`, **362 Requires ohne fehlende Referenz**, die statische SHOP-/Navigationprüfung und ein Rojo-Build mit **2.320.211 Bytes**. Offen bleiben die visuelle Prüfung der rechten Ränder auf echten Viewports, SHOP-Prompts aus verschiedenen Spielerpositionen, echte Product-/Pass-IDs und Store-Käufe sowie Desktop-/Mobile-/Gamepad- und Mehrspieler-Tests.
+
+## 15. Sprint-Update – Animal-Varianten, Fusion und Original-VFX
+
+### 15.1 Owner-Follow-up
+
+1. **Variante statt Rarity für die Optik:** Neue Hatches und das StarterPet starten mit **Base**. Die verbindliche Kette lautet **3 × Base → Gold (×1.6)**, **3 × Gold → Diamond (×2.8)** und **3 × Diamond → Rainbow (×5)**; Base selbst wirkt mit ×1. Die sechs Rarities bleiben für Drops und ihren eigenen Stats-Multiplikator unverändert, bestimmen aber nicht mehr das Animal-Modell. Tier, höchste Rarity, gemeinsamer Trait, neue Server-UID, kostenlose Fusion und die Prüfung nicht ausgerüsteter Pets bleiben wie bisher verbindlich.
+2. **Tierabhängige Maxima:** Snail besitzt real Base/Gold/Diamond und stoppt bei **Diamond**. Hamster und Crab besitzen real nur Diamond; ihre fehlenden Base-/Gold-/Rainbow-Stufen werden als **prozedurale Varianten** aus dem Diamond-Template mit Frog- beziehungsweise Goldfish-Farbdonoren ergänzt. Auto-Auswahl und Serverfusion verwenden dieselben Verfügbarkeitsregeln und bieten an Maxima keine unmögliche Gruppe an.
+3. **DataStore v4:** Normal/Shiny/Void migrieren idempotent zu Base/Gold/Diamond in Inventar und `pendingRewards`. Nach dem Einfügen von Offline-Rewards läuft die Migration erneut, damit auch alte Pending-/Offline-Rewards den neuen Wert erhalten. Echte Produktivmigration v3 → v4 und Rejoin bleiben offene Abnahme.
+4. **Original-Templates und Effekte:** `assets/blender/create_animal_templates.py` erzeugt reproduzierbar schlanke Templates mit **161 Originalmodellen, 161 MeshParts/SurfaceAppearances, 771 ParticleEmittern (692 enabled), 117 PointLights** und geprüften Referenzen. Bones, 1.200 alte Texture-Instanzen, leere Animationscontroller/Animators und SharedString-/Physics-Metadaten werden entfernt. `AssetFactory.createPet` clont die persistente Variante; der AssetService-Pfad bleibt als Fallback. VFX-Parts sind nicht kollidierend, nicht abfragbar und nicht berührbar.
+5. **Animationsgrenze:** Der Export enthält **0 Animation-Tracks und 0 Pack-Skripte**. `PetAnimationClient` ergänzt deshalb nur eine ausdrücklich prozedurale Idle-Bewegung mit UID-Phase, maximal 0,08 Studs Bob und 0,08 Radiant Sway auf Basis des replizierten `PetAnimationBase`. Keine nicht vorhandenen Pack-Animationen werden als importiert ausgegeben.
+
+### 15.2 Verifikation und offene Abnahme
+
+Aktuell bestehen **195 Standalone-Tests**, **105 kompilierte Luau-Dateien**, gezielter Shared-Analyzer Exit `0` und **372 Requires ohne fehlende Referenz**. Geprüft werden die vollständige Fusionskette, Rainbow ×5, Snail-Diamond-Cap, Auto-Auswahl, prozedurale Hamster-/Crab-Varianten, Inventar-/Pending-Migration, Original-VFX-Summen und Idle-Mathematik. Details stehen in `docs/animal_variants_v1.md` und `docs/animal_catalog_v1.md`.
+
+Offen bleiben das Öffnen und die Sichtprüfung in Roblox Studio, alle realen und prozeduralen Varianten/VFX, Donor-Farben, Idle-Bewegung, PrimaryPart-/Anchor-Ausrichtung, Instance Count/Speicher/FPS mit 1/2/4/8 Spielern sowie echte DataStore-v4-Migration und Rejoin. Die Linux-Sandbox ersetzt diese Abnahmen nicht.
 
 COLOSSUS HATCH – Master GDD v1.0
 Page 1 of 1
+
+## 16. Sprint-Update – Trait-Items, Rarity-Shards und Recycling
+
+### 16.1 Owner-Follow-up
+
+1. **Korrigierte Stationsbeschriftung:** Das statische Fusionslab-Schild und der Runtime-Fallback zeigen jetzt **BASE → GOLD → DIAMOND → RAINBOW / TRAITS & RARITY** statt Normal/Shiny/Void.
+2. **Neue Fusionsregeln:** Unterschiedliche Traits blockieren nicht mehr. Der Trait wird nur bei vollständiger Übereinstimmung einschließlich „kein Trait“ vererbt; gemischte Eingaben erzeugen ein Pet ohne Trait. Das Ergebnis erhält das höchste Tier und die **niedrigste Input-Rarity**. Auto-Auswahl und Server verwenden dieselben Regeln.
+3. **Vier Fusionslab-Tabs:** **FUSION / TRAIT ABZIEHEN / TRAIT ANLEGEN / RARITY**. Trait-Extraktion kostet **25 Gems**, lässt das Pet ohne Trait erhalten und erzeugt ein Item. Anlegen kostet **40 Gems** plus ein Item und verlangt ein nicht ausgerüstetes Pet ohne Trait. Rarity-Upgrades kosten **25/50/75/100/150 Shards der aktuellen Rarity** und erhalten UID, Tier, Variante, Trait und `acquiredAt`.
+4. **Recycling im Marktplatz-Layout:** Die statische `RecycleStation` bei X = 0 / Z = 116 und der Marktplatz-Tab **RECYCLE** öffnen denselben Dialog. Nicht ausgerüstete Pets werden endgültig zerstört und liefern **10/20/40/80/160/320 Shards ihrer Rarity** für Common/Rare/Epic/Legendary/Mythic/Godly. Der Server akzeptiert 8 Studs zur RecycleStation oder 16 Studs zum Marktplatz.
+5. **DataStore v5 und echte Items:** `traitItems` und sechs `rarityShards` werden additiv migriert und normalisiert. BAG → ITEMS zeigt echte Bestände. Rebirth löscht Pets und Trait-Items, erhält aber Gems, allgemeine Shards und Rarity-Shards. Alle neuen Remotes prüfen Payload, Nähe, Besitz, Ausrüstung und Werte erneut innerhalb `DataManager.updatePlayer`.
+
+### 16.2 Verifikation und offene Abnahme
+
+Aktuell bestehen **205 Standalone-Tests**, **111 kompilierte Luau-Dateien**, gezielter Shared-Analyzer Exit `0` und **410 Requires ohne fehlende Referenz** (`216 script-relative`, `194 shared`, `18 client-init`). Der Pet-Item-Static-Validator bestätigt Economy, fünf neue Remote-Namen, Server-Guards, UI-Verdrahtung, neue Schilder und Built-Instances. Die RecycleStation besitzt 19 Studs Marktplatzabstand, 7 Studs minimalen Nature-Abstand und 23 Studs Abstand zur nächsten Spielerformation. Der Rojo-Build ist mit **7.873.750 Bytes** erfolgreich. Details stehen in `docs/pet_items_v1.md` und den aktualisierten Verträgen.
+
+Offen bleiben die echte Roblox-Studio-Bedienung aller Tabs auf Desktop/Mobile/Gamepad, Drag-and-drop im bestehenden Fusionsfenster, Lesbarkeit auf kleinen Viewports, visuelle Stationsposition, echte DataStore-v4→v5-Migration/Rejoin, Remote-Spam/Doppelklicks, Live-Economy-Balancing sowie 1/2/4/8-Spieler-Tests für Performance und Speicher. Die Linux-Sandbox ersetzt diese Abnahmen nicht.
+
+## 17. Sprint-Update – Sockel-Pet-Skalierung und VFX-unabhängige Positionierung
+
+### 17.1 Owner-Feedback und Ursache
+
+Der Screenshot eines Goldfischs in Sockel 1 zeigte eine deutlich überdimensionierte Darstellung. Zwei Faktoren wurden bestätigt:
+
+1. `PetVisualScale = 0.85 × 2.75` erzeugte zusammen mit der Tier-Normierung maximale Mesh-Kanten von **3,74 Studs bei Tier 1** bis **6,69 Studs bei Tier 8** bei einem Sockeldurchmesser von **4,51 Studs**.
+2. `TeamService` verwendet die gesamte `Model:GetBoundingBox` für die Höhe. Unsichtbare VFXShells können größer als das sichtbare Mesh sein; beim Goldfisch beträgt die native Shell **4,5331 Studs**, das Mesh maximal **2,6279 Studs**. Dadurch wurde das Pet zusätzlich in Richtung Kamera angehoben.
+
+### 17.2 Korrektur
+
+- Sockel-Pets verwenden den separaten `SocketPetVisualScale = 0.34 × 2.75 = 0.935`. Die größte Mesh-Achse beträgt jetzt **1,496 Studs bei Tier 1** und **2,6741 Studs bei Tier 8**. Die Hatch-Reveal-Größe über `PetVisualScale` bleibt unverändert.
+- `FormationMath.getImportedPetScale`, `getPetFinalMaximum` und `getPetCenterOffset` machen Skalierung und Positionierung testbar.
+- `TeamService` verwendet die sichtbare `PrimaryPart.Size.Y` statt der VFX-haltigen Gesamt-Bounding-Box. Die Formel lautet `primaryHeight / 2 + (0.25 + PetLift) × VisualScale`; `PetLift = 0.60`, Sockel und Hologramm bleiben unverändert.
+- Beim Goldfisch ergeben sich **1,16174 Studs Mesh-Höhe**, eine Unterkante bei **3,575 Studs**, ein Zentrum bei **4,15587** und eine Oberkante bei **4,73674 Studs**. Die vorherige VFX-basierte Rechnung hätte das Zentrum auf **4,86530 Studs** gehoben.
+
+### 17.3 Verifikation und offene Abnahme
+
+Aktuell bestehen **208 Standalone-Tests**, **111 kompilierte Luau-Dateien**, Analyzer Exit `0` und **411 Requires ohne fehlende Referenz** (`216 script-relative`, `195 shared`, `18 client-init`). `tests/FormationMath.spec.lua` sichert Tier-Maxima, Goldfisch-Skalierung, PrimaryPart-Positionierung und ungültige Eingaben. Der Socket-Scale-Validator bestätigt Config, unveränderte Reveal-Größe, Goldfisch-Template-Werte und Built-Code; der Rojo-Build ist mit **7.877.659 Bytes** erfolgreich.
+
+Offen bleiben die erneute visuelle Abnahme in Roblox Studio und auf realen Geräten: Goldfisch in Sockel 1, kleine und große Tierarten aller Varianten, VFX-Überstände, Idle-Bewegung, Kameraabstand und Projektile-Startpositionen. Die Linux-Sandbox und die rechnerischen Tests ersetzen diese Sichtprüfung nicht.
+
+### 17.4 Nachkorrektur für alle Sockel-Pets
+
+Das erneute Owner-Feedback hat gezeigt, dass die vorherige Reduktion nicht nur den Goldfisch, sondern die gemeinsame Darstellung **aller Sockel-Pets** betreffen muss. Die aktuelle Korrektur ersetzt die Werte aus 17.2:
+
+- `SocketPetVisualScale = 0.12 × 2.75 = 0.33` reduziert jede importierte Tier-Variante auf weniger als **36 % ihrer vorherigen Größe**. Die größte Mesh-Achse beträgt **0,528 Studs bei Tier 1** und **0,9438 Studs bei Tier 8**; bei einem äußeren Ringdurchmesser von **3,795 Studs** bleibt selbst Tier 8 unter **25 %** des Ringbudgets.
+- `SocketPetLift = 0.15` entkoppelt die Sockelposition vom bisherigen `PetLift = 0.60`. Die Formel lautet `primaryHeight / 2 + SocketPetLift × VisualScale`, die sichtbare Mesh-Unterkante liegt bei **1,65 Studs**. Hatch-Reveal und die übrigen `PetLift`-Verwendungen bleiben unverändert.
+- Leere Sockel behalten ihr Hologramm mit Transparenz **0,35**. Besetzte Sockel setzen Transparenz und `BaseTransparency` über `FormationMath.getSocketHologramTransparency` auf **1**.
+- Der Goldfisch hat jetzt **0,41003 Studs Mesh-Höhe**, Zentrum **1,85501** und Oberkante **2,06003 Studs**.
+
+**Verifikation:** **221 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Analyzer Exit `0`, Selene **0 Errors** und **435 Requires ohne fehlende Referenz** (`236 script-relative`, `199 shared`, `18 client-init`). `tests/SocketScaleCatalog.spec.lua` rechnet **42 Tiere mit 167 Varianten** gegen Ringbudget, Previous-Scale-Reduktion und sichtbare Mesh-Unterkante. Der Socket-Scale-V2-Validator und der Rojo-Build mit **7.969.081 Bytes** sind erfolgreich. Die visuelle Abnahme aller Tierarten, VFX und Hologramm-Zustände in Studio und auf realen Geräten bleibt offen.
+
+### 17.5 Korrektur der importierten Scale-Metadaten
+
+Die weiße Struktur wurde vom Owner als Hamster-Pet im Sockel identifiziert, nicht als Slot-Hologramm. Die weitere Inspektion zeigte, dass die rechnerische Verkleinerung allein die Runtime-Größe nicht sicherstellte: Bei allen 161 Original-Meshes gilt `size = InitialSize × ScaleFactor`; der Hamster hat beispielsweise `InitialSize.Y = 426.09485`, `size.Y = 2.1219053` und `ScaleFactor = 0.00497989`. Der bisherige Template-Generator entfernte `InitialSize`, setzte aber `ScaleFactor = 1`.
+
+- Der Generator erhält `InitialSize` jetzt und normalisiert es bei `ScaleFactor = 1` auf denselben Vektor wie `size`. Alle 161 Paare werden beim Generieren validiert.
+- `AssetFactory.scaleImportedPet` erfasst `nativeSize` vor `ScaleTo` und setzt `AnimalMesh.Size` danach ausdrücklich auf `nativeSize × importedScale`. Das gilt für Template- und AssetService-Fallback-Pfade, ohne eine zweite Skalierung einzuführen.
+- `scripts/validate_animal_scaling.py` prüft Template-Metadaten, Manifest-Hash, die Reihenfolge der Runtime-Korrektur und die unveränderte unabhängige Hatch-Reveal-Skalierung. Der Validator ist in `.github/workflows/ci.yml` eingebunden.
+- `tests/SocketScaleCatalog.spec.lua` prüft zusätzlich Base/Gold/Diamond/Rainbow des Hamsters gegen dieselbe native Diamond-Größe und das Sockel-Zielmaximum. Die bisherigen 42-Tiere-/167-Varianten-Prüfungen bleiben erhalten.
+
+**Aktuelle Verifikation:** **222 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Luau-LSP-Analyzer Exit `0`, Selene **0 Errors**, StyLua und Remote-Wiring grün sowie **435 Requires ohne fehlende Referenz**. `ANIMAL_SCALING_OK models=161 normalized=161 final_size_guard=true reveal_independent=true`; der Rojo-Build ist mit **7.998.577 Bytes** erfolgreich und enthält alle 161 normalisierten `InitialSize`-Werte. Die tatsächliche sichtbare Größe, VFX-Ausrichtung und Performance müssen weiterhin in Roblox Studio und auf realen Geräten abgenommen werden; die Linux-Sandbox kann diese Runtime-Prüfung nicht ersetzen.
+
+### 17.6 Originalgetreue Scale-Faktoren und Skinning-Bones
+
+Das nächste Owner-Screenshot zeigte weiterhin ein solides, überdimensionales Tier. Die Roblox-Dokumentation zu `Model:ScaleTo` und `MeshPart.HasSkinnedMesh` sowie die Source-Inventur zeigten zwei weitere Ursachen, die durch die vorherige Normalisierung nicht ausreichend abgedeckt waren:
+
+- `ScaleTo(newScaleFactor)` setzt einen **absoluten kanonischen Faktor relativ zur Größe bei Faktor 1**. Ein relativer Verkleinerungsfaktor `importedScale` darf daher nicht direkt übergeben werden, wenn das Template bereits `ScaleFactor = s` besitzt. Korrekt ist `canonicalScale = s × importedScale`.
+- Alle 161 Animal-Meshes haben `HasSkinnedMesh = true` und zusammen **3.563 Bones**. Das bisherige Entfernen der Bones und das Setzen von `HasSkinnedMesh = false` war nicht kompatibel mit dieser Asset-Struktur; die Eigenschaft wird von der Engine beim Laden automatisch aus den Mesh-Daten bestimmt.
+
+Die aktuelle Korrektur ersetzt den Mechanismus aus 17.5:
+
+- Der Generator erhält die originalen `ScaleFactor`-/`InitialSize`-Werte, alle Bones und `HasSkinnedMesh = true`. Entfernt werden weiterhin nur alte Texture-Instanzen, leere AnimationController/Animators und nicht benötigte Metadaten.
+- `AnimalVariants.lua` führt `SourceScale` je Variante; prozedurale Hamster-/Crab-Varianten erben den Diamond-Wert. `FormationMath.getCanonicalPetScale` berechnet `currentScale × importedScale`; Templates verwenden `SourceScale`, der neue AssetService-Fallback `model:GetScale()`.
+- Nach `ScaleTo(canonicalScale)` wird `AnimalMesh.Size = nativeSize × importedScale` gesetzt. `SourceScale`, `CanonicalScale`, `NativeSize` und `FinalSize` werden repliziert, damit der tatsächliche Runtime-Zustand in Studio ausgelesen werden kann.
+- `scripts/validate_animal_scaling.py` prüft jetzt 161 originale Scale-Beziehungen, 161 Skinning-Flags, 3.563 Bones, Manifest-Hash, kanonische Scale-Berechnung, FinalSize-Diagnose und unveränderte Reveal-Skalierung. `tests/FormationMath.spec.lua` enthält den originalen Hamster-Nachweis `426.09485 × (0.00497989 × importedScale) = 2.1219053 × importedScale`.
+
+**Verifikation des neuen Stands:** **223 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors**, StyLua, Remote-Wiring und **435 Requires ohne fehlende Referenz** sind grün. `ANIMAL_SCALING_OK models=161 scale_relations=161 bones=3563 relative_scale_guard=true final_size_guard=true diagnostics=true reveal_independent=true`. Der Rojo-Build ist mit **11.098.366 Bytes** erfolgreich und enthält alle 3.563 Bones sowie die originalen Scale-Werte. Die höhere Template-Größe ist eine bewusste Korrektur zugunsten intakter Skinned Meshes; Instance Count, Replikation, Speicher und FPS bleiben eine offene Studio-/Mehrspieler-Abnahme. Auch die sichtbare Größe und VFX-Ausrichtung müssen nach diesem neuen Build erneut in Roblox Studio oder auf einem realen Gerät bestätigt werden.
+
+### 17.7 Owner-Feedback: Sockel-Pets um Faktor 1,5 vergrößern
+
+Das nächste Owner-Screenshot zeigte eine bereits bessere Darstellung, aber der sichtbare Frosch war noch zu klein. Die aktuelle Korrektur ersetzt daher ausschließlich die Sockel-Skalierung aus 17.4–17.6; die älteren Abschnitte bleiben als Historie unverändert:
+
+- `SocketPetVisualScale = 0.18 × 2.75 = 0.495` entspricht exakt dem **1,5-Fachen des vorherigen Werts `0,33`**. Die größte Mesh-Achse beträgt jetzt **0,792 Studs bei Tier 1** und **1,4157 Studs bei Tier 8**. Der Frosch wächst von **0,528 auf 0,792 Studs Höhe**.
+- Bei einem äußeren Ringdurchmesser von **3,795 Studs** entsprechen die Tier-Maxima etwa **20,9 % beziehungsweise 37,3 %** und bleiben unter **40 %** des Ringbudgets. Podest-`VisualScale = 2.75`, `SocketPetLift = 0.15` und `PetLift = 0.60` bleiben unverändert; die sichtbare Mesh-Unterkante liegt weiterhin bei **1,65 Studs**.
+- Die Hatch-Reveal-Größe über `PetVisualScale = 0.85 × 2.75` und `JuiceConfig.RevealPetScale` bleibt unabhängig und unverändert. Der Goldfisch hat jetzt **0,61504 Studs Höhe**, Zentrum **1,95752** und Oberkante **2,26504 Studs**.
+- `tests/FormationMath.spec.lua` enthält den ausdrücklichen Frosch-Fall und den Vergleich mit dem vorherigen Scale. `tests/SocketScaleCatalog.spec.lua` prüft für **42 Tiere mit 167 Varianten**, dass jede neue maximale Mesh-Achse exakt das **1,5-Fache** des vorherigen Werts besitzt und die Unterkante konstant bleibt.
+
+**Verifikation:** **223 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua, Remote-Wiring und **435 Requires ohne fehlende Referenz** sind grün. `ANIMAL_SCALING_OK` bestätigt `socket_scale=0.495`, `socket_increase=1.5` und `reveal_independent=true`. Der Socket-Scale-V3-Validator bestätigt `tier1=0.792`, `tier8=1.4157`, `tier8_fraction=0.3730`, `bottom=1.650` und `reveal_unchanged=true`; der Rojo-Build ist mit **11.099.071 Bytes** erfolgreich. Die neue sichtbare Größe, VFX-Ausrichtung und Performance müssen noch in Roblox Studio oder auf einem realen Gerät abgenommen werden.
+
+### 17.8 Temporärer Creator-Button für 1000 Coins
+
+Vor dem nächsten Test wünscht der Owner einen kleinen Button rechts unten, der pro Klick **1000 Coins** gutschreibt und später wieder entfernt wird. Die Umsetzung ist ausdrücklich temporär und von der bestehenden 1,5×-Sockel-Skalierung unabhängig:
+
+- `TempCoinClient` erzeugt **+1000 COINS** mit **124 × 40 Pixeln**, `AnchorPoint = (1,1)`, `Position = (1,-160,1,-20)` und DisplayOrder **13** links neben Options. Außerhalb von Studio ist ausschließlich `player.UserId == game.CreatorId` berechtigt. Negative ganzzahlige Test-UserIds werden nur in Studio für Play Solo akzeptiert, weil Studio hier abweichende IDs und teilweise clientseitiges `CreatorId = 0` verwendet; positive fremde IDs bleiben auch dort gesperrt.
+- `GameConfig.TempCoinGrant.Enabled = false` blendet den Client-Button aus und lässt der Server jeden Call mit `Disabled` ablehnen. Die vollständigen Entfernungsschritte für die temporären Module, Remote-Schema, Tests, Validator und CI stehen in `contracts/remotes_and_schemas.md`.
+- `TempGrantCoins` besitzt ein leeres Payload-Schema. Der Client kann weder Betrag noch Kontostand übergeben. `TempCoinService` prüft Payload und Berechtigung serverseitig, eine In-Flight-Sperre verhindert parallele Doppelausführung, und `TempCoinMath.grant` addiert innerhalb von `DataManager.updatePlayer` ausschließlich die konfigurierten **1000 Coins**. Erfolg aktualisiert State und Inventory, sendet eine Notice und startet den Save-Prozess.
+- `tests/TempCoinMath.spec.lua` sichert Config, Creator-/Studio-Autorisierung, wiederholte Fixed-Amount-Gutschriften und unveränderte Daten bei ungültigen Eingaben. `scripts/validate_temp_coin_grant.py` prüft zusätzlich Client und Server, Position, leeres Payload und Initialisierung und läuft als eigener CI-Step.
+
+**Verifikation:** **227 Standalone-Tests**, **121 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.543 erlaubten Warnungen, StyLua und **451 Requires ohne fehlende Referenz** (`245 script-relative`, `206 shared`, `19 client-init`) sind grün. Remote-Wiring: **42 Registry / 26 incoming / 26 Guards / 16 outgoing / 26 Client**. `TEMP_COIN_GRANT_OK creator=game.CreatorId studio_test_ids=true live_creator_only=true amount=1000 bottom_right=true empty_payload=true server_authoritative=true`. Der Rojo-Build ist mit **11.110.788 Bytes** erfolgreich und enthält Button, Remote, Creator-/Studio-Guards sowie unverändert `SocketPetVisualScale = 0.18 * 2.75`. Der tatsächliche Klick, die sichtbare Coins-Erhöhung, Studio-IDs und das Zusammenspiel mit echten DataStores müssen noch in Roblox Studio beziehungsweise einem kontrollierten Live-Test abgenommen werden.
+
+### 17.9 Vollständige Entfernung des temporären Creator-Buttons
+
+Der Owner hat die Testfunktion nach ihrer Bereitstellung wieder entfernt. Abschnitt 17.8 bleibt als Historie erhalten, beschreibt aber keinen aktiven Zustand mehr:
+
+- `TempCoinClient.lua`, `TempCoinService.lua`, `TempCoinMath.lua`, `tests/TempCoinMath.spec.lua` und `scripts/validate_temp_coin_grant.py` sind gelöscht. Auch die Init-Einträge, `GameConfig.TempCoinGrant`, das `TempGrantCoins`-Schema, die Manifest-Einträge, der CI-Step und die aktuellen UI-/Remote-Dokumente wurden entfernt.
+- Produktivcode, Tests, Remote-Schemas und CI entsprechen nach der Entfernung exakt dem Stand `cf8d2bf` vor dem temporären Button. Die 1,5×-Sockel-Skalierung, Animal-Varianten, Traits, Recycling, Quests, Shop und alle übrigen Branch-Funktionen bleiben unverändert.
+- Das Remote-Wiring ist zurück bei **41 Registry / 25 incoming / 25 Guards / 16 outgoing / 25 Client**. Der gebaute Place enthält keine `TempCoin`-, `TempGrantCoins`- oder `tempCoin`-Reste mehr und behält `SocketPetVisualScale = 0.18 * 2.75`.
+
+**Verifikation der Entfernung:** **223 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.516 erlaubten Warnungen, StyLua und **435 Requires ohne fehlende Referenz** (`236 script-relative`, `199 shared`, `18 client-init`) sind grün. `BUILT_TEMP_REMOVAL_OK temp_button=false temp_remote=false temp_config=false socket_scale_unchanged=true`; der Rojo-Build ist mit **11.099.071 Bytes** erfolgreich. Die sichtbare 1,5×-Pet-Größe und die übrigen Runtime-Punkte bleiben wie in 17.7 für die Studio-Abnahme offen.
+
+## 18. Sprint-Update – GDD-Abschluss, Slot-Alternativen und Rebirth-Historie
+
+### 18.1 Owner-Auftrag und verbindlicher aktueller Stand
+
+Der Owner hat die Umsetzung des gesamten Spiels gemäß dieser GDD angefordert. Die Bestandsaufnahme hat die vorhandenen Systeme nicht neu gebaut, sondern die verbleibenden Code-Lücken geschlossen. Dieser Abschnitt ersetzt die älteren offenen Punkte zu Slot-Alternativen, historischer Index-Darstellung, Reward-Rejoin und Marktplatz-Distanz; ältere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Slot-Progression:** `GameConfig.Slots.UnlockRequirements` ist die autoritative Alternativliste. Sockel 2/3 akzeptieren 250/750 Coins **oder 1/3 Layer-Breaks**, Sockel 4–6 weiterhin 10/35/75 Hatches **oder Rebirth 1**, Sockel 7 Rebirth 2 **oder 1 Quest-Claim oder Gruppe**, Sockel 8 Rebirth 2 **oder 3 Quest-Claims oder Gruppe**, Sockel 9/10 Rebirth 4/6. Eine erfüllte Gratisalternative ersetzt die Coin-Zahlung. `totalLayerBreaks` und `totalQuestClaims` sind lebenslang und bleiben bei Rebirth sowie Daily-/Weekly-Resets erhalten.
+2. **Gruppengrenze:** Die Mitgliedschaft wird ausschließlich serverseitig über `Player:IsInGroup` geprüft. `GroupId = 0` deaktiviert bis zur Owner-Konfiguration nur diese Alternative; Quest- und Rebirth-Wege bleiben nutzbar. Eine Client-Angabe zur Gruppe ist niemals autoritativ.
+3. **DataStore v6:** Die Migration übernimmt rekonstruierbare Normal-Layerwerte und vorhandene gültige Quest-Claims. Nicht rekonstruierbare ältere Werte starten bei null. `UpgradeCannon` und `UnlockSlot` prüfen Marktplatznähe sowie Level, Kosten, Reihenfolge und Fortschritt erneut innerhalb der Servermutation.
+4. **Reward-Outbox:** Online-, Offline- und Rejoin-Rewards verwenden dieselbe `pendingRewards`-Warteschlange über `HatchRewardMath`. Ein Reward wird erst nach erfolgreicher Verarbeitung entfernt. `petIndex.processedRewards` verhindert doppelte Index-, Hatch- und Quest-Zählungen nach einem Abbruch und wird atomar mit dem Pending-Eintrag gelöscht. Offline-Rewards erhalten `skipReveal = true`; ein Teilnehmerfehler blockiert nicht die übrigen Co-op-Rewards.
+5. **Rebirth-Historie:** Vor jedem erfolgreichen Reset archiviert `PetIndexMath.archiveRebirth` die Runde in `petIndex.history` mit Gesamtsammlung, Rundenfunden, Claims, `roundHatches` und `completedAt`, maximal zehn Runden. Archive sind idempotent und unveränderlich. `ArchiveFailed` verhindert den Reset. R1–R10 zeigen echte Archive lesend; nicht rekonstruierbare Runden vor v6 werden ausdrücklich als nicht aufgezeichnet angezeigt und nicht erfunden.
+6. **Boss und Verträge:** Der Ei-Boss rotiert mit `RotationSpeed = 0.08` Radiant/Sekunde um seinen gespeicherten Ausgangs-Pivot; Layer- und Weakspot-Positionen bleiben serverseitig authoritative. Die Cannon-Trefferprüfung transformiert das Ziel über `layerCFrame` in das lokale Layer-Koordinatensystem, und Pet-Ziel-Offsets verwenden denselben Frame. `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server und Clients sind synchron. Die Zahl der Remotes bleibt **41**.
+
+### 18.2 Verifikation und verbleibende Release-Blocker
+
+Aktuell bestehen **239 Standalone-Tests**, **119 kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **444 Requires ohne fehlende Referenz**. Remote-Wiring, Animal-Scaling, der neue GDD-Completion-Validator und der Rojo-Build sind grün. Details und die vollständige Abdeckungsmatrix stehen in `docs/gdd_completion_v1.md`.
+
+**Nicht als erledigt ausgegeben werden:** echte Roblox-Group-ID, Product-/Pass-IDs und Store-Preise (weiterhin 0), Trial-/Refund-Entscheidungen, freigegebene Audio-Assets und Mix-Werte, kommerzielle Animals-Pack-Rechte, nicht rekonstruierbare Index-Runden vor v6 sowie echte Studio-, Geräte-, DataStore-, Receipt-, Performance- und 1/2/4/8-Spieler-Abnahmen. Der Owner mergt später selbst; dieser Sprint enthält keinen Merge nach `main`.
+
+## 19. Sprint-Update – Recycler im Service-Kreis und Owner-Bereitstellung
+
+### 19.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die älteren Orts- und Tab-Beschreibungen des Recyclers; historische Sprint-Abschnitte bleiben unverändert.
+
+1. **Ringposition:** `GameConfig.Station.ServiceAngles.Recycle = 135` und `GameConfig.RecycleStation.Position = { X = -42.43, Y = 0, Z = 67.43 }` platzieren die Station auf dem bestehenden **60-Stud-Ring um Z = 25** zwischen Marktplatz und Rebirth. Alle anderen Stationen bleiben in ihrer Position unverändert. Der Sektor **225°–315°** zum Ei bleibt frei.
+2. **Getrennte Bedienung:** `InterfaceShellMath.MarketplaceTabs` enthält nur noch **TURRET** und **PET-SOCKEL**. Der Recycler öffnet über seinen E-/Gamepad-X-Prompt das Panel **RECYCLING STATION**. `RecycleService` akzeptiert `RecyclePet` ausschließlich innerhalb von 8 Studs zum `RecyclePrompt`; `MarketplaceDistance` und der Marktplatz-Fallback sind entfernt.
+3. **Layout und Generierung:** `StationLayoutMath` enthält den 14 × 10 Studs großen Recycle-Footprint. Der minimale Service-Abstand beträgt **6,0760 Studs** zwischen Recycle und Rebirth; die globalen Minima bleiben **5,266229 Studs** zu Spielern und **2,60875 Studs** zu Nature-Deko. `create_static_stations.py` akzeptiert Tabs und StyLua-Spaces und erzeugt alle sechs Stationsmodelle reproduzierbar; CI prüft die Generierung vor dem Rojo-Build.
+4. **Owner-Bereitstellung:** `docs/owner_checklist_v1.md` enthält nur externe Owner-Aufgaben: Group-ID, zehn Store-ID-Zuordnungen mit Preisen/Regeln, freigegebene Audio-Assets, Asset-Rechte, vorbereitete QA sowie Veröffentlichung. Audio-Mix, Promo-Vorschlag, Store-Text und Testplan sind bereits von mir vorbereitet; Code, Layouts, prozedurale Ergänzungen, Tests, CI und Doku übernehme ich.
+
+### 19.2 Verifikation
+
+Aktuell bestehen **240 Standalone-Tests**, **119 kompilierte Luau-Dateien** einschließlich Tests/Skripten und **443 Requires ohne fehlende Referenz**. Luau-LSP endet mit Exit `0`, Selene mit **0 Errors** bei 2.544 erlaubten Warnungen und StyLua ist grün. Die neue Layout-Spec prüft Ringposition, sechs Service-Footprints, Recycler-eigene Abstände und den freien Ei-Sektor; die Interface-Spec sichert genau zwei Marktplatz-Tabs. `STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53` und der erweiterte GDD-Completion-Validator mit `recycle_ring=true marketplace_tabs=2 built=true` sind grün. Der Rojo-Build umfasst **11.140.569 Bytes**; die visuelle Studio- und Geräte-Abnahme bleibt offen.
+
+## 20. Sprint-Update – Group-ID für CrackTheEgg
+
+### 20.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die ältere Konfigurationsbeschreibung `GroupId = 0`; frühere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Bestätigte Community:** Der Owner hat den Share-Link mit der Kennung **153704805** bereitgestellt. Die kanonische Roblox-Community-Seite bestätigt **CrackTheEgg** als Name und **BarschPB** als Owner.
+2. **Konfiguration:** `GameConfig.Slots.GroupId = 153704805` aktiviert die Gruppenalternative für Sockel 7 und 8. `TeamService.refreshGroupMembership` prüft weiterhin ausschließlich serverseitig über `Player:IsInGroup`; Client-Payloads besitzen keine Mitgliedschaftsautorität.
+3. **Anzeige und Tests:** Die Sockel-Texte lauten jetzt **Gruppe beitreten** statt **Gruppe (ID fehlt)**. Die Standalone-Spec sichert die konkrete ID und die neuen Texte; der GDD-Completion-Validator verlangt **153704805** und verbietet **GroupId = 0** im produktiven Config- und Built-Stand.
+4. **Offene Live-QA:** Konfiguration und statische Prüfung sind abgeschlossen. Der echte Roblox-Test mit Gruppenmitglied und Nichtmitglied bleibt ausdrücklich offen und ist in `docs/owner_checklist_v1.md` als Schritt 1b beziehungsweise QA-Schritt 6 geführt.
+
+### 20.2 Verifikation
+
+Es bestehen weiterhin **240 Standalone-Tests**, **119 kompilierte Luau-Dateien** und **443 Requires ohne fehlende Referenz**. Luau-LSP endet mit Exit `0`, Selene mit **0 Errors** bei 2.544 erlaubten Warnungen und StyLua ist grün. Remote-Wiring, Animal-Scaling und die reproduzierbare Stationsgenerierung bleiben grün. Der Rojo-Build mit der eingetragenen Group-ID umfasst **11.140.626 Bytes**; `GDD_COMPLETION_OK ... built=true` bestätigt den Built-Stand. Ein echter `IsInGroup`-Aufruf ist in der Linux-Sandbox nicht möglich und wird nicht als erfolgreich ausgegeben.
+
+## 21. Sprint-Update – Automatische Boss-Eier und Store v2
+
+### 21.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die älteren Beschreibungen zu Ei-Inventar, `SubmitEgg`, Auto-Refill, Co-op-Pool/Down-Average und den bisherigen Monetarisierungs-Offers. Frühere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Automatische Runden:** Jede neue Boss-Runde erhält serverseitig genau ein zufälliges gemeinsames Ei. Ei-Inventar, `SubmitEgg`, manuelles Einlegen, `submittedEggId`, Auto-Refill und der alte Co-op-Pool sind entfernt. BAG enthält nur noch **PETS / ITEMS**. Alte Ei-Bestände werden bei **DataStore v6 → v7 ausdrücklich gelöscht**; Pets, Währungen, Slots, Quests, Index-Daten, Receipts und bestehende `pendingRewards` bleiben erhalten.
+2. **Boss-Tier-Verteilung:** Die Basis sind **80 % Tier 1** und insgesamt **20 % linear absteigend für Tier 2–8**. Die Gewichte lauten `80, 5, 30/7, 25/7, 20/7, 15/7, 10/7, 5/7`. `ServerLuckBoost` gewährt pro Kauf **+1 Luck und +15 Minuten**; aktive Stacks aller verbundenen Spieler werden beim Spawn summiert und auf **+4** gedeckelt. Nur die Gewichte der Tier 2–8 werden mit `(1 + L)` multipliziert, danach wird normiert. Änderungen während eines laufenden Bosses gelten erst für die nächste Runde.
+3. **Reward-Tiers:** Maßgeblich ist der tatsächliche persönliche Schadensanteil: **mindestens 10 %** voller Boss-Tier, **5 % bis unter 10 %** −1 Tier, **1 % bis unter 5 %** −2 Tier, **über 0 % bis unter 1 %** −3 Tier, **0 Schaden** kein Reward. Das Minimum bleibt Tier 1. Beispiel: Boss Tier 8 bei 0,1 % Anteil ergibt Reward Tier 5.
+4. **Getrennter Rarity-Luck:** `RarityLuckBoost` ist ein separates persönliches Developer Product mit **+1 Rarity-Luck und +15 Minuten pro Kauf**, maximal **+4 aktive eigene Stacks**. Es wirkt nur auf Pet-Rarity, nicht auf den Boss-Ei-Tier. Beim Disconnect werden Pity und persönlicher Rarity-Luck für Offline-Rewards am Pool-Eintrag gesichert.
+5. **Genau acht Offers:** `CombatBundle` (+50 % Layer-Break-Coins und +50 % Schaden), `CoinBoost` (+50 % Layer-Break-Coins), `DamageBoost` (+50 % Schaden), `TeamSlotI`, `TeamSlotII`, `AutoTurretMastery`, `ServerLuckBoost` und `RarityLuckBoost`. Bundle und Einzel-Pässe stapeln nicht pro Kategorie; redundante Käufe werden serverseitig abgelehnt. `AutoTurretMastery` erhöht automatischen Schaden **und** Feuerrate von 80 % auf 100 %.
+6. **Team-Sockel:** Die Gratis-Freischaltung über **Rebirth 4/6** bleibt. `TeamSlotI` und `TeamSlotII` sind sequenzielle einmalige Developer Products und füllen nur gesperrte Sockel von 9/10. Ist Slot 9 bereits gratis frei, schaltet bereits `TeamSlotI` Slot 10 frei. Alle Store-IDs bleiben **0**, Preise unset; `TeamSlotII` muss später teurer als `TeamSlotI` sein.
+7. **Index-Belohnungen:** Die drei ehemaligen Ei-Belohnungen werden zu Coins: `WaterEgg` → **90**, `IceEgg` → **180**, `FireEgg` → **360 Coins**. Damit lauten die Meilensteine `Discover3 = 90 Coins`, `Discover8 = 180 Coins + 2 Gems`, `Discover11 = 860 Coins + 250 Shards + 5 Gems`. Bereits abgelohte Meilensteine werden nicht nachträglich vergütet.
+8. **Verträge:** `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server und Clients verwenden **40 Remotes: 24 eingehend, 24 Guards, 16 ausgehend und 24 Client-Referenzen**. Alte Pending-Reward-Felder bleiben nur optional lesbar, damit die bestehende Outbox alte Einträge genau einmal verarbeiten kann.
+
+### 21.2 Abgrenzung und offene Abnahme
+
+Die alten Offers `StarterPack`, `TeamSlots`, `AutoHatch`, `SuperCannon`, `DoubleCoins`, `DoubleDamage`, `TierShield`, `PityCharm` und `InstantCoreCrack` sind nicht mehr Bestandteil des Stores. Die Implementierungsdetails stehen in [`monetization_v1.md`](monetization_v1.md), [`egg_tiers_v1.md`](egg_tiers_v1.md) und [`gdd_completion_v1.md`](gdd_completion_v1.md).
+
+Nicht als erledigt ausgegeben werden: echte Store-IDs/Robux-Preise und Trial-/Refund-Regeln, echte Roblox-Receipts und Pass-Ownership, DataStore-Migration v6→v7 im produktiven Service, sichtbare HUD-/Shop-Abnahme sowie 1/2/4/8-Spieler-Tests für Lobby-Luck, Damage-Shares, Disconnect/Rejoin und Reward-Idempotenz. Der Owner mergt und veröffentlicht später selbst.
+
+## 22. Sprint-Update – Größere Leaderboards mit einzeiligen Einträgen
+
+### 22.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die ältere Leaderboard-Darstellung; frühere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Größe:** Die Station misst jetzt **60 × 8 Studs** statt 48 × 8 Studs. `DamageBoard`, `HatchBoard` und `TierBoard` messen jeweils **19 × 18 Studs** statt 15,2 × 12 Studs; die Panel-Fläche wächst damit um **87,5 %**. Die Signs messen **18,2 × 17,2 Studs**, alle SurfaceGuis verwenden **CanvasSize = 2048 × 2048**.
+2. **Ein Zeile pro Eintrag:** Die Listenlabels verwenden `TextScaled = true` und **`TextWrapped = false`**. `LeaderboardMath.formatEntries` trennt Datensätze mit genau einem expliziten `\n`; CR/LF in DisplayNames werden zu Leerzeichen normalisiert. Damit entsteht kein automatischer Zeilenumbruch und auch kein ungeplanter Umbruch durch einen Namen.
+3. **Layout:** Die orientierte Prüfung bestätigt **2,491070 Studs** minimalen Abstand zwischen Leaderboard und `Player_5_Slot_8`. Eine Breite von 66 Studs wurde verworfen, weil sie diesen Sockel überdecken würde. Andere Stationen, Nature-Deko und der freie Ei-Sektor bleiben unverändert.
+4. **Absicherung:** Statisches JSON-Modell und `AssetFactory`-Fallback verwenden identische Maße. `scripts/validate_leaderboard_display.py` prüft Generator, Fallback, Footprint, Shared-Formatierung und die serialisierten Labels im Built-Place und läuft als eigener CI-Step.
+
+### 22.2 Verifikation und offene Sichtabnahme
+
+Aktuell lokal verifiziert: **241 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.517 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.132.684 Bytes**; `LEADERBOARD_DISPLAY_OK width=60 depth=8 panel=19x18 canvas=2048 wrapped=false explicit_lines=true built=true` bestätigt den Built-Stand.
+
+Offen bleibt die echte Roblox-Studio-Abnahme mit leeren Listen, einzelnen und acht Einträgen sowie langen DisplayNames auf Desktop, Mobile und Gamepad. Die statische Prüfung ersetzt keine visuelle Kontrolle auf Abschneiden, Lesbarkeit und Blickwinkel.
+
+## 23. Sprint-Update – DPS-Cap für Boss-Eier, Turret-Tempo und DPS-Anzeige
+
+### 23.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die ältere unbegrenzte Boss-Tier-Auswahl; frühere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Nominale persönliche DPS:** Der Server berechnet manuelle Turret-DPS aus Kaliber-Schaden und FireRate-Cooldown plus die DPS gültiger, freigeschalteter und eindeutig ausgerüsteter Pets. Tier, Rarity, Variante und Overclock sowie permanente Rebirth-/Damage-Boosts fließen ein. Weakspot-, Element-, Armor-Crack-, Shatter- und andere situative oder Team-Boni sind nicht enthalten.
+2. **Lobby-Summe und 60-Sekunden-Cap:** Die persönlichen Werte aller Teilnehmer werden summiert. Für jeden Tier wird dieselbe gerundete Gesamt-HP wie bei der Layer-Erzeugung einschließlich Spieler- und Pet-Skalierung berechnet. Nach dem Luck-Roll gilt `spawnTier = min(Roll, höchster Tier mit skalierter HP <= Lobby-DPS × 60 s)`, mindestens Tier 1. Cap und HP werden beim Spawn eingefroren; spätere Equip-, Pass-, Rebirth- und Luck-Änderungen gelten erst für die nächste Runde.
+3. **Turret-Tempo:** Basisschaden und gesamte Cooldown-Kurve wurden halbiert. Level 1 lautet jetzt **5 Schaden / 0,4 s = 12,5 DPS**; Cooldown und Schaden bleiben auf jedem Upgrade-Level im gleichen Verhältnis wie zuvor, wodurch die nominale DPS unverändert bleibt. AutoFire und Mastery verwenden dieselbe neue Basis.
+4. **HUD und Verträge:** Direkt unter GEMS zeigt ein grünes Panel mit weißem Rahmen die persönliche nominale DPS als **`/sec`**. `StateChanged` enthält zusätzlich `dps`, `lobbyDps`, `dpsTierCap` und `dpsTargetSeconds`; Remote-Schemas und Contracts sind synchron. Es wurden keine neuen Remotes eingeführt.
+
+### 23.2 Absicherung und offene Abnahme
+
+Aktuell lokal verifiziert: **246 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.140.462 Bytes**; `BOSS_EGG_V7_OK ... dps_target=60 ... built=true` bestätigt den Built-Stand.
+
+Die Standalone-Suite prüft die 60-Sekunden-Grenzen, ungültige DPS-Eingaben, konfigurierbare Zielzeit, übereinstimmende Cap-/Layer-HP, gültig ausgerüstete eindeutige Pets und die DPS-Erhaltung auf mehreren Turret-Leveln. `scripts/validate_boss_egg_v7.py` prüft zusätzlich Spawn-, State-, HUD- und Built-Place-Verdrahtung. Offen bleiben das tatsächliche Schussgefühl, die HUD-Lesbarkeit auf Desktop/Mobile/Gamepad sowie echte 1/2/4/8-Spieler-Läufe mit unterschiedlichen DPS-Werten und Änderungen während einer Runde.
+
+## 24. Sprint-Update – Separater Rebirth-Tab und einheitlich englische Spieltexte
+
+### 24.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ergänzt die aktuelle UI-Regel, ohne ältere Sprint-Abschnitte nachträglich umzuschreiben.
+
+1. **Index-Tab-Reihenfolge:** Die verbindliche Reihenfolge lautet **PETS → REBIRTH → R1–R10**. Tab 1 (`State = "Collection"`) rendert ausschließlich die persistente Pet-Sammlung. Tab 2 (`State = "Milestones"`) ist immer freigeschaltet und rendert ausschließlich die aktuellen Meilensteine mit dem Hinweis **REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH**. Erst ab Tab 3 rendert der Client mit `rebirth = index - 2` die lesenden R1–R10-Archive. Der frühere Meilenstein-Block unter dem Pets-Inhalt ist entfernt.
+2. **Englische Spieltexte:** Alle spielerseitigen Texte verwenden Englisch: HUD, Menüs, Tabs, Tooltips, Quests, Inventar, Fusion Lab, Marketplace, Prompts, Benachrichtigungen, Leaderboards, Config-Namen/-Beschreibungen und statische Welt-Schilder. Einheitliche Begriffe sind unter anderem **Slot / PET SLOTS**, **Inventory**, **Marketplace**, **Fusion Lab**, **Damage**, **Fire Rate**, **Progress**, **Claim / CLAIMED**, **Locked / Unlocked**, **Collection**, **Milestones** und **No entries yet**.
+3. **Stabile interne Werte:** Remote-Namen, Reason-Codes, Save-Felder, Migrationen und Spiellogik bleiben unverändert. `Normal` als Quest-Gruppe, `Void` als Element-/Cannon-Evolution, die französischen `Style`-/`ModelName`-IDs und `CannonConfig.EvolutionStages[].Id = "Stahl"` sind keine sichtbaren Übersetzungsziele. Die sichtbaren Egg-Namen lauten dagegen **Common, Rare, Ice, Fire, Magma, Legendary, Mythic und Galaxy**.
+4. **Statische Welt:** `assets/blender/create_static_stations.py` enthält die englischen Schilder und Prompts; alle sechs Runtime-Modelle wurden reproduzierbar neu erzeugt. Es wurden keine Remote-Schemas oder Datenfelder geändert.
+5. **Qualitätssicherung:** `scripts/validate_english_game_text.py` prüft Lua-String-Literale, Generator-Texte, sichtbare Runtime-JSON-Texte und optional die sichtbaren Texte sowie die Tab-Verdrahtung im Built-Place. CI führt den Validator vor und nach dem Rojo-Build aus. Die aktuellen GDD-/Interface-/Index-Tests und der GDD-Completion-Validator verwenden die englischen Labels; historische Dokumente, `docs/GDD.prev.md` und `tasks/` werden nicht global übersetzt.
+
+Offen bleibt die visuelle Roblox-Studio-Abnahme der längeren englischen Texte, Umbrüche, Tab-Breite und Lesbarkeit auf Desktop, Mobile und Gamepad. Die statischen Prüfungen ersetzen diese Abnahme nicht.
+
+### 24.2 Verifikation des neuen Stands
+
+Aktuell lokal verifiziert: **247 Standalone-Tests**, **122 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Remote-Wiring bleibt mit **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client** grün. `STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53` und ein erneuter Hash-Vergleich bestätigen die reproduzierbare Generierung.
+
+Der Rojo-Build umfasst **11.140.981 Bytes**. `ENGLISH_GAME_TEXT_OK lua_strings=6651 generator_strings=401 runtime_strings=22 tabs=PETS,REBIRTH,R1-R10 built_strings=22 built=true` bestätigt Source, Generator, Runtime und Built-Place. `LEADERBOARD_DISPLAY_OK`, `BOSS_EGG_V7_OK` und `GDD_COMPLETION_OK` enden jeweils mit `built=true`; `ANIMAL_SCALING_OK` bestätigt zusätzlich alle 161 Scale-Beziehungen und 3.563 Bones. Die visuelle Studio-/Geräte-Abnahme der englischen Textlängen und des neuen Tab-Layouts bleibt wie in 24.1 ausdrücklich offen.
+
+## 25. Sprint-Update – Mehr Egg-Layer mit stabilem HP- und Reward-Budget
+
+### 25.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die älteren Layer-Anzahlen und pauschalen Layer-Belohnungen für die aktuelle Runde; frühere Sprint-Abschnitte bleiben als Historie erhalten. Der Owner hat ausdrücklich **„Linear & budgetstabil“** bestätigt.
+
+1. **Layer-Staffel:** Tier 1–8 besitzt jetzt **3 / 4 / 5 / 6 / 8 / 9 / 10 / 11 Layer**. `EggTiers.Tiers[tier].LayerWeights`, `LayerCoinRewards` und `LayerShardRewards` enthalten für jeden Tier genau so viele Einträge. Die Namen `ShellLayer_1` bis `ShellLayer_11` bleiben stabil.
+2. **Lineare HP-Verteilung:** Bei `n` Layern erhält Schicht `i` das Gewicht `i / (n × (n + 1) / 2)`. `BossMath.createLayers` rundet kumulativ und weist die letzte Differenz der letzten Schicht zu, damit die gerundeten Einzel-HP exakt die bisherige Gesamt-HP ergeben. `BaseHP`, Spieler-/Pet-Skalierung, DPS-Cap und Gesamt-HP bleiben unverändert.
+3. **Aufsteigende Belohnungen:** Coins steigen in jedem Tier streng von Schicht zu Schicht. Shards fallen nicht und erhalten bei jedem Tier mit Shard-Budget auf der letzten Schicht einen streng höheren Wert als auf der vorherigen. Tier 1 bleibt bei 0 Shards. Die bisherigen **Coin- und Shard-Gesamtsummen pro Ei bleiben exakt erhalten**; zusätzliche Layer erhöhen weder Economy noch Gesamt-HP.
+4. **Tier 1:** Solo bleiben es **2.400 Gesamt-HP**, jetzt verteilt als **400 / 800 / 1.200 HP**. Die Layer-Belohnung lautet exakt **20 / 40 / 60 Coins** bei weiterhin **120 Coins und 0 Shards insgesamt**.
+5. **Bestehende Multiplikatoren:** Greed, Rebirth und Monetarisierung wirken weiterhin auf den jeweiligen Coin-Layer-Break. Shard-Werte werden wie zuvor pro Schicht addiert. Rarity, Pet-Lootpools, Reward-Tiers und sonstige Boss-Regeln ändern sich nicht.
+6. **Visuelle Skalierung:** `BossMath.getLayerScale` behält den bisherigen Step von 0.35 bis einschließlich fünf Layer bei. Bei mehr Layern reduziert es den Step nur so weit, dass die innerste Schicht `GameConfig.Boss.MinLayerScale = 0.8` erreicht. Damit bleibt auch Layer 11 positiv skalierbar, ohne die bestehende Optik niedriger Layer-Anzahlen zu verändern.
+7. **Persistenz und Verträge:** `GameConfig.Version` bleibt **7**. Es sind keine Save-Migration und keine Remote-Schema-Änderung erforderlich. Alle spielerseitigen Texte bleiben Englisch; interne IDs und Save-Felder bleiben stabil.
+
+| Tier | Layer | BaseHP unverändert | Coins pro Layer | Shards pro Layer | Coins gesamt | Shards gesamt |
+| ---: | ---: | ---: | --- | --- | ---: | ---: |
+| 1 | 3 | 240 | 20 / 40 / 60 | 0 / 0 / 0 | 120 | 0 |
+| 2 | 4 | 600 | 27 / 54 / 81 / 108 | 0 / 0 / 1 / 2 | 270 | 3 |
+| 3 | 5 | 1.500 | 48 / 96 / 144 / 192 / 240 | 0 / 1 / 2 / 2 / 3 | 720 | 8 |
+| 4 | 6 | 3.600 | 86 / 171 / 257 / 343 / 429 / 514 | 1 / 2 / 3 / 4 / 4 / 6 | 1.800 | 20 |
+| 5 | 8 | 8.000 | 104 / 208 / 313 / 417 / 521 / 625 / 729 / 833 | 1 / 2 / 3 / 4 / 6 / 7 / 8 / 9 | 3.750 | 40 |
+| 6 | 9 | 16.000 | 167 / 333 / 500 / 667 / 833 / 1.000 / 1.167 / 1.333 / 1.500 | 2 / 4 / 5 / 7 / 9 / 11 / 12 / 14 / 16 | 7.500 | 80 |
+| 7 | 10 | 32.000 | 273 / 545 / 818 / 1.091 / 1.364 / 1.636 / 1.909 / 2.182 / 2.455 / 2.727 | 3 / 6 / 9 / 12 / 15 / 17 / 20 / 23 / 26 / 29 | 15.000 | 160 |
+| 8 | 11 | 64.000 | 455 / 909 / 1.364 / 1.818 / 2.273 / 2.727 / 3.182 / 3.636 / 4.091 / 4.545 / 5.000 | 5 / 10 / 15 / 19 / 24 / 29 / 34 / 39 / 44 / 48 / 53 | 30.000 | 320 |
+
+`LayerElements` besitzt weiterhin fünf Einträge; höhere Layer verwenden den bestehenden `Neutral`-Fallback. ShellBreaker wirkt unverändert nur auf Layern 1 und 2. Die vollständige Asset- und Reward-Referenz steht in [`egg_tiers_v1.md`](egg_tiers_v1.md).
+
+### 25.2 Verifikation und offene Abnahme
+
+Aktuell lokal verifiziert: **248 Standalone-Tests**, **122 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Remote-Wiring bleibt mit **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client** grün.
+
+`tests/EggTiers.spec.lua` sichert Layer-Anzahlen, lineare HP-Gewichte, streng steigende Coins, nicht fallende Shards, Final-Shard-Boni sowie die unveränderten Coin-/Shard-Budgets und exakt **20 / 40 / 60** für Tier 1. `tests/BossMath.spec.lua` prüft **400 / 800 / 1.200 HP**, vier Layer bei Tier 2 und positive Skalierung bis Layer 11. `scripts/validate_boss_egg_v7.py` bestätigt dieselben Werte numerisch sowie Server- und Built-Place-Verdrahtung: `BOSS_EGG_V7_OK ... layers=3-11 budgets=preserved built=true`.
+
+Der Rojo-Build umfasst **11.144.059 Bytes**. `ENGLISH_GAME_TEXT_OK`, `LEADERBOARD_DISPLAY_OK`, `BOSS_EGG_V7_OK`, `GDD_COMPLETION_OK` und `ANIMAL_SCALING_OK` enden jeweils mit `built=true`. Offen bleiben die visuelle Roblox-Studio-Abnahme aller bis zu elf Schalen, ihre Skalierung und Weakspots, VFX, Performance auf Desktop/Mobile sowie das tatsächliche Belohnungsgefühl und echte Mehrspieler-Läufe.

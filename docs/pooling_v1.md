@@ -26,7 +26,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um GDD 10.8 „Pet-Pooling: Objekt-Poolin
 
 - `HatchPoolService.recordShot` und `recordPetShot` berechnen weiterhin ausschließlich serverseitig mit `BossMath.damageLayer`. Erst danach erzeugt `presentHitEffect` einen Impact-Spark und eine Damage-Zahl aus dem tatsächlich bestätigten `dealt` beziehungsweise `totalDealt`.
 - Pet-`totalDealt` enthält auch bestätigte sekundäre Trait-Schäden. Abgelehnte Treffer und `dealt = 0` erzeugen keine Hit-Präsentation. Cannon, Weakspot, Pet und Receipt verwenden weiße, rote, cyanfarbene beziehungsweise goldene Präsentation.
-- Die optionalen internen `hitPosition`-Parameter bestimmen nur den visuellen Anker. Sie sind keine Remote-Payloads und liefern keine Damage-Autorität. Receipt-Schaden verwendet weiterhin den serverseitigen Layer-Anker als Fallback.
+- Die optionalen internen `hitPosition`-Parameter bestimmen nur den visuellen Anker. Sie sind keine Remote-Payloads und liefern keine Damage-Autorität; visuelle Fallbacks verändern keine serverseitige Trefferprüfung.
 - Pooling selbst ergänzt keine Remotes, Payload-Felder oder DataStore-Felder. Die separat dokumentierten Monetarisierungs-Schemata bleiben davon unberührt; Client-Eingaben können weder Schaden noch Damage-Zahlen festlegen.
 
 ## Fail-Safe und Combat-Trennung

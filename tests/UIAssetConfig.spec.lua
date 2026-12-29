@@ -1,0 +1,41 @@
+local UIAssetConfigSpec = {}
+
+local function assertEqual(actual, expected, message)
+	if actual ~= expected then
+		error((message or "Values differ") .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual), 2)
+	end
+end
+
+function UIAssetConfigSpec.run(UIAssetConfig)
+	local tests = {}
+
+	function tests.navigationIconsMatchVerifiedPackTemplates()
+		assertEqual(UIAssetConfig.Icons.Backpack, "rbxassetid://95338657327605")
+		assertEqual(UIAssetConfig.Icons.Collection, "rbxassetid://122400187905753")
+		assertEqual(UIAssetConfig.Icons.Quests, "rbxassetid://77359789350483")
+		assertEqual(UIAssetConfig.Icons.Shop, "rbxassetid://132000942692847")
+		assertEqual(UIAssetConfig.Icons.Options, "rbxassetid://109558273647021")
+	end
+
+	function tests.currencyAndCloseIconsMatchVerifiedPackTemplates()
+		assertEqual(UIAssetConfig.Icons.Coins, "rbxassetid://132123388448433")
+		assertEqual(UIAssetConfig.Icons.Gems, "rbxassetid://108846984313264")
+		assertEqual(UIAssetConfig.Icons.Close, "rbxassetid://93352627659643")
+	end
+
+	function tests.iconUrisAreValidIndividualAssets()
+		assertEqual(UIAssetConfig.SourceAssetId, 96940797507934)
+		local count = 0
+		for name, iconId in pairs(UIAssetConfig.Icons) do
+			count += 1
+			assertEqual(type(iconId), "string", name)
+			assert(string.match(iconId, "^rbxassetid://%d+$") ~= nil, name)
+			assert(iconId ~= "rbxassetid://" .. tostring(UIAssetConfig.SourceAssetId), name)
+		end
+		assertEqual(count, 8)
+	end
+
+	return tests
+end
+
+return UIAssetConfigSpec

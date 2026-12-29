@@ -10,7 +10,7 @@ local function makePet(uid, petId, variant, tier, rarity, trait)
 	return {
 		uid = uid,
 		petId = petId or "StarterPup",
-		variant = variant or "Normal",
+		variant = variant or "Base",
 		tier = tier or 1,
 		rarity = rarity or "Common",
 		trait = trait,
@@ -57,19 +57,19 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		return evaluation
 	end
 
-	function tests.normalToShinyUsesBestInputStatsAndPreservesEquipment()
-		local other = makePet("other", "EmberPup", "Void", 5, "Mythic")
+	function tests.baseToGoldUsesLowestRarityAndPreservesEquipment()
+		local other = makePet("other", "EmberPup", "Diamond", 5, "Mythic")
 		local data = makeData({
-			makePet("c", "StarterPup", "Normal", 1, "Common"),
-			makePet("a", "StarterPup", "Normal", 3, "Rare"),
-			makePet("b", "StarterPup", "Normal", 2, "Epic"),
+			makePet("c", "StarterPup", "Base", 1, "Common"),
+			makePet("a", "StarterPup", "Base", 3, "Rare"),
+			makePet("b", "StarterPup", "Base", 2, "Epic"),
 			other,
 		}, { [1] = "other" })
 		local evaluation = evaluate(data, { "c", "a", "b" }, "result")
 		assertEqual(evaluation.ok, true)
-		assertEqual(evaluation.result.variant, "Shiny")
+		assertEqual(evaluation.result.variant, "Gold")
 		assertEqual(evaluation.result.tier, 3)
-		assertEqual(evaluation.result.rarity, "Epic")
+		assertEqual(evaluation.result.rarity, "Common")
 		assertEqual(evaluation.result.petId, "StarterPup")
 		assertEqual(evaluation.result.uid, "result")
 		assertEqual(evaluation.result.acquiredAt, 100)
@@ -83,40 +83,58 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		assertEqual(data.slots.equipped[2], nil)
 		assertEqual(data.pets[1], other)
 		assertEqual(data.pets[2].uid, "result")
-		assertEqual(data.pets[2].variant, "Shiny")
+		assertEqual(data.pets[2].variant, "Gold")
 		assertEqual(data.pets[2].trait, nil)
 	end
 
-	function tests.shinyToVoidRejectsFurtherFusion()
+	function tests.fullChainReachesRainbowAndThenRejectsFurtherFusion()
 		local data = makeData({
-			makePet("a", "EmberPup", "Shiny", 2, "Rare"),
-			makePet("b", "EmberPup", "Shiny", 2, "Rare"),
-			makePet("c", "EmberPup", "Shiny", 2, "Rare"),
+			makePet("a", "Bunny", "Gold", 2, "Rare"),
+			makePet("b", "Bunny", "Gold", 2, "Rare"),
+			makePet("c", "Bunny", "Gold", 2, "Rare"),
 		})
-		local evaluation = evaluate(data, { "a", "b", "c" }, "void-pet")
-		assertEqual(evaluation.ok, true)
-		assertEqual(evaluation.result.variant, "Void")
-		assertEqual(FusionMath.applyFusion(data, evaluation), true)
-		data.pets[2] = makePet("d", "EmberPup", "Void", 2, "Rare")
-		data.pets[3] = makePet("e", "EmberPup", "Void", 2, "Rare")
-		local maximum = evaluate(data, { "void-pet", "d", "e" }, "next-pet")
+		local diamond = evaluate(data, { "a", "b", "c" }, "diamond-pet")
+		assertEqual(diamond.ok, true)
+		assertEqual(diamond.result.variant, "Diamond")
+		assertEqual(FusionMath.applyFusion(data, diamond), true)
+		data.pets[2] = makePet("d", "Bunny", "Diamond", 2, "Rare")
+		data.pets[3] = makePet("e", "Bunny", "Diamond", 2, "Rare")
+		local rainbow = evaluate(data, { "diamond-pet", "d", "e" }, "rainbow-pet")
+		assertEqual(rainbow.ok, true)
+		assertEqual(rainbow.result.variant, "Rainbow")
+		assertEqual(FusionMath.applyFusion(data, rainbow), true)
+		data.pets[2] = makePet("f", "Bunny", "Rainbow", 2, "Rare")
+		data.pets[3] = makePet("g", "Bunny", "Rainbow", 2, "Rare")
+		local maximum = evaluate(data, { "rainbow-pet", "f", "g" }, "next-pet")
 		assertEqual(maximum.ok, false)
 		assertEqual(maximum.reason, "MaxVariant")
 	end
 
+	function tests.snailDiamondIsMaximumForFusionAndAutoFill()
+		local pets = {
+			makePet("a", "Snail", "Diamond", 2, "Rare"),
+			makePet("b", "Snail", "Diamond", 2, "Rare"),
+			makePet("c", "Snail", "Diamond", 2, "Rare"),
+		}
+		local evaluation = evaluate(makeData(pets), { "a", "b", "c" }, "snail-rainbow")
+		assertEqual(evaluation.ok, false)
+		assertEqual(evaluation.reason, "MaxVariant")
+		assertEqual(findAutoFill(pets), nil)
+	end
+
 	function tests.fusionRejectsMixedPetIdsAndVariants()
 		local mixedIds = makeData({
-			makePet("a", "StarterPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("c", "EmberPup", "Normal"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("c", "EmberPup", "Base"),
 		})
 		local idResult = evaluate(mixedIds, { "a", "b", "c" })
 		assertEqual(idResult.ok, false)
 		assertEqual(idResult.reason, "MixedPets")
 		local mixedVariants = makeData({
-			makePet("a", "StarterPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("c", "StarterPup", "Shiny"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("c", "StarterPup", "Gold"),
 		})
 		local variantResult = evaluate(mixedVariants, { "a", "b", "c" })
 		assertEqual(variantResult.ok, false)
@@ -125,9 +143,9 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 
 	function tests.fusionRejectsEquippedPets()
 		local data = makeData({
-			makePet("a", "StarterPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("c", "StarterPup", "Normal"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("c", "StarterPup", "Base"),
 		}, { [2] = "c" })
 		local evaluation = evaluate(data, { "a", "b", "c" })
 		assertEqual(evaluation.ok, false)
@@ -138,9 +156,9 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 
 	function tests.fusionRejectsInvalidCountsDuplicatesAndUnknownPets()
 		local data = makeData({
-			makePet("a", "StarterPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("c", "StarterPup", "Normal"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("c", "StarterPup", "Base"),
 		})
 		local count = evaluate(data, { "a", "b" })
 		assertEqual(count.reason, "InvalidCount")
@@ -157,9 +175,9 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 
 	function tests.fusionRejectsInvalidRarityAndUidConflicts()
 		local invalidRarity = makeData({
-			makePet("a", "StarterPup", "Normal", 1, "Common"),
-			makePet("b", "StarterPup", "Normal", 1, "Common"),
-			makePet("c", "StarterPup", "Normal", 1, "NotARealRarity"),
+			makePet("a", "StarterPup", "Base", 1, "Common"),
+			makePet("b", "StarterPup", "Base", 1, "Common"),
+			makePet("c", "StarterPup", "Base", 1, "NotARealRarity"),
 		})
 		local rarityResult = evaluate(invalidRarity, { "a", "b", "c" })
 		assertEqual(rarityResult.reason, "InvalidRarity")
@@ -168,9 +186,9 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		local invalidResult = FusionMath.evaluateFusion(invalidRarity, { "a", "b", "c" }, EggTiers, GameConfig, 100, "", TraitConfig)
 		assertEqual(invalidResult.reason, "InvalidResult")
 		local duplicateStored = makeData({
-			makePet("a", "StarterPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("a", "StarterPup", "Normal"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("a", "StarterPup", "Base"),
 		})
 		local duplicateResult = evaluate(duplicateStored, { "a", "b", "missing" })
 		assertEqual(duplicateResult.reason, "DuplicatePetUid")
@@ -178,9 +196,9 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 
 	function tests.fusionInheritsSharedTrait()
 		local data = makeData({
-			makePet("a", "StarterPup", "Normal", 1, "Common", "Volt"),
-			makePet("b", "StarterPup", "Normal", 2, "Rare", "Volt"),
-			makePet("c", "StarterPup", "Normal", 3, "Epic", "Volt"),
+			makePet("a", "StarterPup", "Base", 1, "Common", "Volt"),
+			makePet("b", "StarterPup", "Base", 2, "Rare", "Volt"),
+			makePet("c", "StarterPup", "Base", 3, "Epic", "Volt"),
 		})
 		local evaluation = evaluate(data, { "a", "b", "c" }, "trait-result")
 		assertEqual(evaluation.ok, true)
@@ -189,25 +207,28 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		assertEqual(data.pets[1].trait, "Volt")
 	end
 
-	function tests.fusionRejectsMixedAndInvalidTraits()
+	function tests.fusionAllowsMixedTraitsButOnlyInheritsUnanimousTrait()
 		local mixed = makeData({
-			makePet("a", "StarterPup", "Normal", 1, "Common", "Volt"),
-			makePet("b", "StarterPup", "Normal", 1, "Common", "Volt"),
-			makePet("c", "StarterPup", "Normal", 1, "Common", "Greed"),
+			makePet("a", "StarterPup", "Base", 1, "Rare", "Volt"),
+			makePet("b", "StarterPup", "Base", 1, "Epic", "Volt"),
+			makePet("c", "StarterPup", "Base", 1, "Legendary", "Greed"),
 		})
 		local mixedResult = evaluate(mixed, { "a", "b", "c" })
-		assertEqual(mixedResult.ok, false)
-		assertEqual(mixedResult.reason, "MixedTraits")
+		assertEqual(mixedResult.ok, true)
+		assertEqual(mixedResult.result.trait, nil)
+		assertEqual(mixedResult.result.rarity, "Rare")
 		local mixedEmpty = makeData({
-			makePet("a", "StarterPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("c", "StarterPup", "Normal", 1, "Common", "Volt"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("c", "StarterPup", "Base", 1, "Common", "Volt"),
 		})
-		assertEqual(evaluate(mixedEmpty, { "a", "b", "c" }).reason, "MixedTraits")
+		local emptyResult = evaluate(mixedEmpty, { "a", "b", "c" })
+		assertEqual(emptyResult.ok, true)
+		assertEqual(emptyResult.result.trait, nil)
 		local invalid = makeData({
-			makePet("a", "StarterPup", "Normal", 1, "Common", "NotATrait"),
-			makePet("b", "StarterPup", "Normal", 1, "Common", "NotATrait"),
-			makePet("c", "StarterPup", "Normal", 1, "Common", "NotATrait"),
+			makePet("a", "StarterPup", "Base", 1, "Common", "NotATrait"),
+			makePet("b", "StarterPup", "Base", 1, "Common", "NotATrait"),
+			makePet("c", "StarterPup", "Base", 1, "Common", "NotATrait"),
 		})
 		local invalidResult = evaluate(invalid, { "a", "b", "c" })
 		assertEqual(invalidResult.ok, false)
@@ -216,12 +237,12 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 
 	function tests.autoFillFindsFirstCompleteGroupInInventoryOrder()
 		local pets = {
-			makePet("a", "StarterPup", "Normal"),
-			makePet("x", "EmberPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("y", "EmberPup", "Normal"),
-			makePet("c", "StarterPup", "Normal"),
-			makePet("z", "EmberPup", "Normal"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("x", "EmberPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("y", "EmberPup", "Base"),
+			makePet("c", "StarterPup", "Base"),
+			makePet("z", "EmberPup", "Base"),
 		}
 		local uids = findAutoFill(pets)
 		assertEqual(#uids, 3)
@@ -231,19 +252,19 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		assertAutoFillAccepted(pets, uids)
 	end
 
-	function tests.autoFillSkipsEquippedAndFindsShinyToVoid()
-		local equippedNormal = makePet("a", "StarterPup", "Normal")
-		equippedNormal.slotIndex = 1
+	function tests.autoFillSkipsEquippedAndFindsGoldToDiamond()
+		local equippedBase = makePet("a", "StarterPup", "Base")
+		equippedBase.slotIndex = 1
 		local pets = {
-			equippedNormal,
-			makePet("b", "StarterPup", "Normal"),
-			makePet("c", "StarterPup", "Normal"),
-			makePet("x", "EmberPup", "Shiny", 2, "Rare", "Volt"),
-			makePet("y", "EmberPup", "Shiny", 3, "Epic", "Volt"),
-			makePet("z", "EmberPup", "Shiny", 4, "Legendary", "Volt"),
-			makePet("v1", "FrostPup", "Void"),
-			makePet("v2", "FrostPup", "Void"),
-			makePet("v3", "FrostPup", "Void"),
+			equippedBase,
+			makePet("b", "StarterPup", "Base"),
+			makePet("c", "StarterPup", "Base"),
+			makePet("x", "EmberPup", "Gold", 2, "Rare", "Volt"),
+			makePet("y", "EmberPup", "Gold", 3, "Epic", "Volt"),
+			makePet("z", "EmberPup", "Gold", 4, "Legendary", "Volt"),
+			makePet("v1", "FrostPup", "Diamond"),
+			makePet("v2", "FrostPup", "Diamond"),
+			makePet("v3", "FrostPup", "Diamond"),
 		}
 		local uids = findAutoFill(pets)
 		assertEqual(#uids, 3)
@@ -251,46 +272,49 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		assertEqual(uids[2], "y")
 		assertEqual(uids[3], "z")
 		local evaluation = assertAutoFillAccepted(pets, uids)
-		assertEqual(evaluation.result.variant, "Void")
+		assertEqual(evaluation.result.variant, "Diamond")
 		assertEqual(evaluation.result.trait, "Volt")
 	end
 
-	function tests.autoFillReturnsNilWithoutCompatibleGroup()
+	function tests.autoFillAllowsMixedTraitsButRejectsOtherMismatches()
 		local mixedTraits = {
-			makePet("a", "StarterPup", "Normal", 1, "Common", "Volt"),
-			makePet("b", "StarterPup", "Normal", 1, "Common", "Volt"),
-			makePet("c", "StarterPup", "Normal", 1, "Common", "Greed"),
+			makePet("a", "StarterPup", "Base", 1, "Common", "Volt"),
+			makePet("b", "StarterPup", "Base", 1, "Common", "Volt"),
+			makePet("c", "StarterPup", "Base", 1, "Common", "Greed"),
 		}
-		assertEqual(findAutoFill(mixedTraits), nil)
+		local mixedUids = findAutoFill(mixedTraits)
+		assertEqual(#mixedUids, 3)
+		local mixedEvaluation = assertAutoFillAccepted(mixedTraits, mixedUids)
+		assertEqual(mixedEvaluation.result.trait, nil)
 		local mixedVariants = {
-			makePet("a", "EmberPup", "Normal"),
-			makePet("b", "EmberPup", "Normal"),
-			makePet("c", "EmberPup", "Shiny"),
+			makePet("a", "EmberPup", "Base"),
+			makePet("b", "EmberPup", "Base"),
+			makePet("c", "EmberPup", "Gold"),
 		}
 		assertEqual(findAutoFill(mixedVariants), nil)
-		local equipped = makePet("d", "FrostPup", "Normal")
+		local equipped = makePet("d", "FrostPup", "Base")
 		equipped.slotIndex = 2
-		assertEqual(findAutoFill({ equipped, makePet("e", "FrostPup", "Normal"), makePet("f", "FrostPup", "Normal") }), nil)
+		assertEqual(findAutoFill({ equipped, makePet("e", "FrostPup", "Base"), makePet("f", "FrostPup", "Base") }), nil)
 	end
 
 	function tests.autoFillRejectsInvalidCatalogDataAndDuplicateUids()
 		local invalid = {
-			makePet("a", "UnknownPet", "Normal"),
-			makePet("b", "UnknownPet", "Normal"),
-			makePet("c", "UnknownPet", "Normal"),
-			makePet("d", "StarterPup", "Normal", 1, "NotARealRarity"),
-			makePet("e", "StarterPup", "Normal", 1, "NotARealRarity"),
-			makePet("f", "StarterPup", "Normal", 1, "NotARealRarity"),
-			makePet("g", "EmberPup", "Normal", 1, "Common", "NotATrait"),
-			makePet("h", "EmberPup", "Normal", 1, "Common", "NotATrait"),
-			makePet("i", "EmberPup", "Normal", 1, "Common", "NotATrait"),
+			makePet("a", "UnknownPet", "Base"),
+			makePet("b", "UnknownPet", "Base"),
+			makePet("c", "UnknownPet", "Base"),
+			makePet("d", "StarterPup", "Base", 1, "NotARealRarity"),
+			makePet("e", "StarterPup", "Base", 1, "NotARealRarity"),
+			makePet("f", "StarterPup", "Base", 1, "NotARealRarity"),
+			makePet("g", "EmberPup", "Base", 1, "Common", "NotATrait"),
+			makePet("h", "EmberPup", "Base", 1, "Common", "NotATrait"),
+			makePet("i", "EmberPup", "Base", 1, "Common", "NotATrait"),
 		}
 		assertEqual(findAutoFill(invalid), nil)
 		local duplicate = {
-			makePet("a", "StarterPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("c", "StarterPup", "Normal"),
-			makePet("a", "EmberPup", "Normal"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("c", "StarterPup", "Base"),
+			makePet("a", "EmberPup", "Base"),
 		}
 		assertEqual(findAutoFill(duplicate), nil)
 		assertEqual(findAutoFill(nil), nil)
@@ -300,11 +324,11 @@ function FusionMathSpec.run(FusionMath, GameConfig, EggTiers, TraitConfig)
 		local config = table.clone(GameConfig)
 		config.Hatch = table.clone(GameConfig.Hatch)
 		config.Hatch.Fusion = table.clone(GameConfig.Hatch.Fusion)
-		config.Hatch.Fusion.NormalToShinyCount = 2
+		config.Hatch.Fusion.BaseToGoldCount = 2
 		local pets = {
-			makePet("a", "StarterPup", "Normal"),
-			makePet("b", "StarterPup", "Normal"),
-			makePet("c", "StarterPup", "Normal"),
+			makePet("a", "StarterPup", "Base"),
+			makePet("b", "StarterPup", "Base"),
+			makePet("c", "StarterPup", "Base"),
 		}
 		local uids = findAutoFill(pets, config)
 		assertEqual(#uids, 2)

@@ -31,7 +31,7 @@ Der typische FTUE-Pfad ist **Join → Ei bereit → erster Cannon-Schuss → ers
 | `ftue_completed` | `[HatchPool]` | Neue Spieler nach erstem Hatch und erstem Slot; `elapsedSeconds`, `withinTarget`, Funnel-Fortschritt |
 | `ftue_incomplete` | `[HatchPool]` | Neuer Spieler verlässt vor Completion; `elapsedSeconds`, `nextEvent`, Funnel-Fortschritt |
 
-Es gibt bewusst kein Event für jeden Cannon- oder Pet-Schuss. Dadurch bleibt die lokale Log-Menge trotz automatischer Pet-Projektile begrenzt. Offline nachgereichte Rewards erzeugen weder beim Hatch noch beim späteren Join ein `hatch_completed` oder `first_hatch`; erfasst werden nur aktuelle Online-Hatches über `presentReveal = true`. Auto-Hatch überspringt ausschließlich das persönliche Juice-Reveal und verändert diese Online-Telemetry nicht.
+Es gibt bewusst kein Event für jeden Cannon- oder Pet-Schuss. Dadurch bleibt die lokale Log-Menge trotz automatischer Pet-Projektile begrenzt. Offline nachgereichte Rewards erzeugen weder beim Hatch noch beim späteren Join ein `hatch_completed` oder `first_hatch`; erfasst werden nur aktuelle Online-Hatches über `presentReveal = true`. Es gibt kein Auto-Hatch mehr; Offline-Rewards bleiben weiterhin von diesen Online-Events ausgeschlossen.
 
 ## FTUE-Auswertung
 

@@ -18,6 +18,9 @@
         "FusionStation": {
           "$path": "assets/runtime/FusionStation.model.json"
         },
+        "RecycleStation": {
+          "$path": "assets/runtime/RecycleStation.model.json"
+        },
         "RebirthStation": {
           "$path": "assets/runtime/RebirthStation.model.json"
         },
@@ -26,6 +29,9 @@
         },
         "Leaderboard": {
           "$path": "assets/runtime/Leaderboard.model.json"
+        },
+        "NatureDecor": {
+          "$path": "assets/runtime/NatureDecor.rbxmx"
         }
       }
     },
@@ -33,6 +39,15 @@
       "$className": "ReplicatedStorage",
       "Shared": {
         "$path": "src/shared"
+      },
+      "AssetPacks": {
+        "$className": "Folder",
+        "NatureTemplates": {
+          "$path": "assets/runtime/NatureTemplates.rbxmx"
+        },
+        "AnimalTemplates": {
+          "$path": "assets/runtime/AnimalTemplates.rbxmx"
+        }
       }
     },
     "ServerScriptService": {

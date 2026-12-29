@@ -16,8 +16,8 @@ function CannonConfigSpec.run(CannonConfig)
 	local tests = {}
 
 	function tests.levelOneValuesAndCosts()
-		assertNear(CannonConfig.getDamage(1), 10)
-		assertNear(CannonConfig.getCooldown(1), 0.8)
+		assertNear(CannonConfig.getDamage(1), 5)
+		assertNear(CannonConfig.getCooldown(1), 0.4)
 		assertNear(CannonConfig.getShellBreakerMultiplier(1, 1), 1)
 		assertEqual(CannonConfig.getUpgradeCost("Caliber", 1), 100)
 		assertEqual(CannonConfig.getUpgradeCost("FireRate", 1), 150)
@@ -25,14 +25,23 @@ function CannonConfigSpec.run(CannonConfig)
 	end
 
 	function tests.caliberGrowthAndCostCurve()
-		assertNear(CannonConfig.getDamage(2), 11.8)
+		assertNear(CannonConfig.getDamage(2), 5.9)
 		assertEqual(CannonConfig.getUpgradeCost("Caliber", 2), math.floor(100 * (2 ^ 1.35) + 0.5))
 	end
 
 	function tests.fireRateReductionAndMinimum()
-		assertNear(CannonConfig.getCooldown(2), 0.76)
-		assertNear(CannonConfig.getCooldown(15), 0.25)
-		assertNear(CannonConfig.getCooldown(99), 0.25)
+		assertNear(CannonConfig.getCooldown(2), 0.38)
+		assertNear(CannonConfig.getCooldown(15), 0.125)
+		assertNear(CannonConfig.getCooldown(99), 0.125)
+	end
+
+	function tests.doubledFireRateAndHalvedDamagePreserveDpsAtEveryLevel()
+		for _, level in ipairs({ 1, 2, 8, 15 }) do
+			local previousDamage = 10 * (1.18 ^ (level - 1))
+			local previousCooldown = math.max(0.25, 0.8 - (level - 1) * 0.04)
+			assertNear(CannonConfig.getDps(level, level), previousDamage / previousCooldown)
+		end
+		assertNear(CannonConfig.getDps(1, 1), 12.5)
 	end
 
 	function tests.shellBreakerOnlyAffectsOuterLayers()
@@ -54,11 +63,14 @@ function CannonConfigSpec.run(CannonConfig)
 		assertEqual(CannonConfig.getUpgradeCost("AutoFire", 0), 0)
 		assertEqual(CannonConfig.getUpgradeCost("AutoFire", 1), nil)
 		local stats = CannonConfig.getAutoFireStats(1, 1, 0.8)
-		assertNear(stats.Damage, 8)
-		assertNear(stats.Cooldown, 1.0)
+		assertNear(stats.Damage, 4)
+		assertNear(stats.Cooldown, 0.5)
 		local upgraded = CannonConfig.getAutoFireStats(2, 2, 0.8)
-		assertNear(upgraded.Damage, 9.44)
-		assertNear(upgraded.Cooldown, 0.95)
+		assertNear(upgraded.Damage, 4.72)
+		assertNear(upgraded.Cooldown, 0.475)
+		local mastery = CannonConfig.getAutoFireStats(1, 1, 1)
+		assertNear(mastery.Damage, 5)
+		assertNear(mastery.Cooldown, 0.4)
 	end
 
 	function tests.autoFirePausesWhileSeatedAndResumesAfterDismount()

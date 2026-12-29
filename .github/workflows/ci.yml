@@ -29,7 +29,7 @@ jobs:
           curl -fsSL --retry 3 --retry-delay 2 "https://github.com/rojo-rbx/rojo/releases/download/v7.8.1/rojo-7.8.1-linux-x86_64.zip" -o /tmp/rojo-linux.zip
           unzip -o /tmp/luau-ubuntu.zip -d "$HOME/.local/bin"
           unzip -o /tmp/rojo-linux.zip -d "$HOME/.local/bin"
-          chmod +x "$HOME/.local/bin/luau" "$HOME/.local/bin/luau-compile" "$HOME/.local/bin/rojo"
+          chmod +x "$HOME/.local/bin/luau" "$HOME/.local/bin/luau-compile" "$HOME/.local/bin/luau-analyze" "$HOME/.local/bin/rojo"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           rojo --version
 
@@ -43,8 +43,66 @@ jobs:
           done < <(find src tests scripts -type f -name '*.lua' | sort)
           echo "LUAU_SYNTAX_OK $count files"
 
+      - name: Install luau-lsp, Selene and StyLua
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/luau-lsp"
+          curl -fsSL --retry 3 --retry-delay 2 "https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-linux-x86_64.zip" -o /tmp/luau-lsp-linux.zip
+          curl -fsSL --retry 3 --retry-delay 2 "https://github.com/Kampfkarren/selene/releases/download/0.33.0/selene-0.33.0-linux.zip" -o /tmp/selene-linux.zip
+          curl -fsSL --retry 3 --retry-delay 2 "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64.zip" -o /tmp/stylua-linux.zip
+          curl -fsSL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau" -o "$HOME/.local/share/luau-lsp/globalTypes.d.luau"
+          unzip -o /tmp/luau-lsp-linux.zip -d "$HOME/.local/bin"
+          unzip -o /tmp/selene-linux.zip -d "$HOME/.local/bin"
+          unzip -o /tmp/stylua-linux.zip -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/luau-lsp" "$HOME/.local/bin/selene" "$HOME/.local/bin/stylua"
+          luau-lsp --version
+          selene --version
+          stylua --version
+
+      - name: Run Luau analysis
+        run: |
+          set -euo pipefail
+          rojo sourcemap default.project.json -o /tmp/ColossusHatch-sourcemap.json
+          mapfile -t files < <(find src -type f -name '*.lua' | sort)
+          luau-lsp analyze \
+            --sourcemap /tmp/ColossusHatch-sourcemap.json \
+            --definitions @roblox="$HOME/.local/share/luau-lsp/globalTypes.d.luau" \
+            "${files[@]}"
+
+      - name: Run Selene lint
+        run: selene --allow-warnings --display-style Quiet src
+
+      - name: Check formatting with StyLua
+        run: stylua --check src
+
+      - name: Check remote wiring
+        run: python3 scripts/validate_remote_wiring.py
+
+      - name: Check English game text
+        run: python3 scripts/validate_english_game_text.py
+
+      - name: Check animal template scaling
+        run: python3 scripts/validate_animal_scaling.py
+
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
 
+      - name: Check static station generation
+        run: |
+          python3 assets/blender/create_static_stations.py
+          git diff --exit-code -- assets/runtime
+
       - name: Build place with Rojo
         run: rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
+
+      - name: Check English game text in built place
+        run: python3 scripts/validate_english_game_text.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check leaderboard size and single-line entries
+        run: python3 scripts/validate_leaderboard_display.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check automatic boss egg and store contracts
+        run: python3 scripts/validate_boss_egg_v7.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check GDD completion contracts
+        run: python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
