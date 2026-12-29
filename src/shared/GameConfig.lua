@@ -44,6 +44,7 @@ local GameConfig = {
       Leaderboard = -45,
       Fusion = 22.5,
       Marketplace = 90,
+      Recycle = 135,
       Rebirth = 157.5,
       PetIndex = 225,
     },
@@ -82,9 +83,8 @@ local GameConfig = {
   },
 
   RecycleStation = {
-    Position = { X = 0, Y = 0, Z = 116 },
+    Position = { X = -42.43, Y = 0, Z = 67.43 },
     PromptDistance = 8,
-    MarketplaceDistance = 16,
   },
 
   FusionStation = {

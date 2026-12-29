@@ -1,6 +1,6 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v6** mit **239 Standalone-Tests**.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v6** mit **240 Standalone-Tests**.
 
 ## In diesem Abschluss implementiert
 
@@ -41,6 +41,13 @@ Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten
 - `RequestPetIndex`/`PetIndexChanged` enthalten die typisierte `history`-Liste. R1–R10 zeigen echte Archive lesend ohne Claim-Buttons.
 - Runden vor v6 ohne rekonstruierbare Daten werden als **nicht aufgezeichnet** angezeigt; es werden keine historischen Funde erfunden.
 
+### Recycler im Service-Kreis
+
+- Die `RecycleStation` liegt bei **135° / X = −42,43 / Z = 67,43** auf dem bestehenden 60-Stud-Ring zwischen Marktplatz und Rebirth. Alle sechs Service-Footprints bleiben kollisionsfrei; der Sektor **225°–315°** zum Ei bleibt frei.
+- Der Marktplatz enthält nur noch **TURRET** und **PET-SOCKEL**. Das eigenständige Panel heißt **RECYCLING STATION**; `RecyclePet` akzeptiert ausschließlich Aufrufe in Recycler-Nähe, nicht mehr vom Marktplatz.
+- `create_static_stations.py` akzeptiert Spaces und Tabs, erzeugt alle sechs Stationsmodelle reproduzierbar und wird in CI vor dem Rojo-Build geprüft.
+- [`owner_checklist_v1.md`](owner_checklist_v1.md) listet nur externe Owner-Eingaben. Code, Layouts, prozedurale Ergänzungen, Tests, CI, Doku, Audio-/Promo-Vorschläge und QA-Plan übernehme ich.
+
 ### Boss und Verträge
 
 - Der Ei-Boss rotiert mit `GameConfig.Boss.RotationSpeed = 0.08` Radiant/Sekunde um seinen gespeicherten Ausgangs-Pivot. Weakspot- und Layer-Positionen bleiben serverseitig authoritative und werden gebündelt repliziert. `BossMath.isAimOnLayer` transformiert den Treffer mit der optionalen `layerCFrame` in das lokale Layer-Koordinatensystem; Pet-Projektile verwenden denselben Frame für ihre Ziel-Offsets.
@@ -57,8 +64,8 @@ Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten
 | 8 Team, Rarity, Traits, Fusion | Sechs Rarities, vier Varianten, fünf Traits, Elemente, Trait-Items, Shards, Recycling und Auto-Equip vorhanden | Live-Economy und vollständige Geräte-/Mehrspieler-Abnahme |
 | 9 Monetarisierung | Config-first Offers, Ownership, Receipts und Gameplay-Effekte vorhanden | **Blocker:** alle Store-IDs sind 0; echte IDs, Preise, Trial-/Refund-Regeln und Store-Tests fehlen |
 | 10 Architektur | Shared-Logik, Schema-Guards, Session-Lock, Retry, BindToClose, Pooling und Telemetry vorhanden | Echte DataStore-Fehlerfälle, Replikation, Instance Count und FPS mit 1/2/4/8 Spielern |
-| 11 Release | Sprint-Code und statische CI vorhanden | **Blocker:** Store-Thumbnail/Icon/Beschreibung, Promo-Codes, Live-Ops und Produktivfreigabe |
-| 3.11 Audio-Raumplanung | Keine Sound-Assets im Owner-Export; keine Asset-IDs erfunden | **Blocker:** freigegebene Sounds und Mix-/Cap-Werte für Impact, Kristall, Weakspot und Hatch |
+| 11 Release | Sprint-Code und statische CI vorhanden; [`owner_checklist_v1.md`](owner_checklist_v1.md) enthält Owner-To-dos und vorbereitete Texte/QA | **Blocker:** Store-Thumbnail/Icon-Upload, Promo-/Live-Ops-Entscheidung und Produktivfreigabe |
+| 3.11 Audio-Raumplanung | Keine Sound-Assets im Owner-Export; keine Asset-IDs erfunden; Mix-/Cap-Vorschlag steht in [`owner_checklist_v1.md`](owner_checklist_v1.md) | **Blocker:** freigegebene Sounds und Freigabe des vorbereiteten Mixes für Impact, Kristall, Weakspot und Hatch |
 | Animal-Animationen | Export nachweislich ohne Animation-Tracks; Bones und Skinning bleiben erhalten, Idle ist prozedural | Visuelle Idle-/Skinning-/VFX-Abnahme und Performance |
 | Asset-Rechte | Herkunft und bisherige Hinweise dokumentiert | **Blocker:** kommerzielle Nutzung/Weitergabe des Animals Pack und abgeleiteter Templates klären |
 
@@ -70,8 +77,11 @@ Lokal prüfen:
 luau scripts/standalone-tests.lua
 python3 scripts/validate_remote_wiring.py
 python3 scripts/validate_animal_scaling.py
+python3 assets/blender/create_static_stations.py
 rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
 ```
+
+Aktuell gemessen: **240 Tests**, **119 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.544 erlaubten Warnungen, StyLua grün, **443 Requires ohne fehlende Referenz** und Rojo-Build mit **11.140.569 Bytes**. `STATIC_GENERATION_REPRODUCIBLE_OK` und `GDD_COMPLETION_OK ... recycle_ring=true marketplace_tabs=2 built=true` bestätigen die neue Recycler-Integration.
 
 Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe. Diese Punkte bleiben offen, auch wenn Syntax, Analyzer, Selene, StyLua, Unit-Tests und Rojo-Build grün sind.

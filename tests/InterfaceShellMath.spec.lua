@@ -50,18 +50,18 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		assertEqual(InterfaceShellMath.getNavigationWidth(math.huge), 140)
 	end
 
-	function tests.marketplaceContainsUpgradeAndRecycleTabs()
+	function tests.marketplaceContainsOnlyUpgradeTabs()
 		local tabs = InterfaceShellMath.MarketplaceTabs
-		assertEqual(#tabs, 3)
+		assertEqual(#tabs, 2)
 		assertEqual(tabs[1].Id, "Turret")
 		assertEqual(tabs[1].Label, "TURRET")
 		assertEqual(tabs[2].Id, "PetSlots")
 		assertEqual(tabs[2].Label, "PET-SOCKEL")
-		assertEqual(tabs[3].Id, "Recycle")
-		assertEqual(tabs[3].Label, "RECYCLE")
 		for _, tab in ipairs(tabs) do
 			assert(tab.Id ~= "Offers")
+			assert(tab.Id ~= "Recycle")
 			assert(tab.Label ~= "ROBUX & PASSES")
+			assert(tab.Label ~= "RECYCLE")
 		end
 	end
 

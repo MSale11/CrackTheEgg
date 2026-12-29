@@ -2,7 +2,7 @@
 
 ## Owner-freigegebener Umfang
 
-Das owner-bereitgestellte [Stud Nature Starter Pack](https://create.roblox.com/store/asset/97424713340885/Stud-Nature-Starter-Pack) wird für Bäume und Deko um den zentralen Marktplatz verwendet. Die fünf Service-Stationen rücken gleichzeitig auf einen 3/4-Kreis mit **60 Studs Radius um Z = 25** zusammen. Spielmechanik, Pets, Eier, Lootpols, Remotes und DataStore-Schemata werden nicht verändert.
+Das owner-bereitgestellte [Stud Nature Starter Pack](https://create.roblox.com/store/asset/97424713340885/Stud-Nature-Starter-Pack) wird für Bäume und Deko um den zentralen Marktplatz verwendet. Die sechs Service-Stationen liegen auf einem 3/4-Kreis mit **60 Studs Radius um Z = 25**; der Recycler bei **135°** ergänzt den bestehenden Kreis, ohne den Ei-Sektor zu verkleinern. Die Nature-Platzierungen selbst bleiben unverändert; Pets, Eier, Lootpols, Remotes und DataStore-Schemata werden durch diese Layout-Ergänzung nicht verändert.
 
 ## Quelle und Auswahl
 
@@ -70,6 +70,7 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 | Leaderboard | X = 42,43 / Z = −17,43 |
 | FusionStation | X = 55,43 / Z = 47,96 |
 | Marketplace | X = 0 / Z = 85 |
+| RecycleStation | X = −42,43 / Z = 67,43; 135° auf dem Service-Ring |
 | RebirthStation | X = −55,43 / Z = 47,96 |
 | IndexWall | X = −42,43 / Z = −17,43 |
 | Turret-Reihen | Z = −130, −90, 5, 90 |
@@ -80,7 +81,7 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 - Minimaler Abstand innerhalb einer Formation: **1,8325 Studs** zwischen Player_2_Slot_8 und Player_2_Slot_9.
 - Minimaler Abstand zwischen verschiedenen Spielern: **8,4173 Studs** zwischen Player_0_Slot_5 und Player_2_Console.
 - Minimaler Service-/Spielerabstand: **5,2662 Studs** zwischen Fusion und Player_7_Console.
-- Minimaler Service-/Service-Abstand: **23,9658 Studs** zwischen Leaderboard und Fusion.
+- Minimaler Service-/Service-Abstand: **6,0760 Studs** zwischen Recycle und Rebirth.
 - Minimaler Natur-/World-Abstand: **2,6088 Studs** zwischen Flower_Market_East_B und Marketplace.
 - Maximaler Naturradius: **157,3251 Studs**, innerhalb `RailClearanceRadius = 157.5`.
 - Maximaler Service-/Spieler-Flächenradius: **167,7690 Studs** bei 180 Studs Plattformradius.

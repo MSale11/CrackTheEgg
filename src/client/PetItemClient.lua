@@ -608,7 +608,7 @@ local function createInterface()
   actionButton.Selectable = false
   actionButton.AutoButtonColor = false
 
-  recyclePanel = createPanel("RecycleStationUI", "MARKTPLATZ · RECYCLING", 56)
+  recyclePanel = createPanel("RecycleStationUI", "RECYCLING STATION", 56)
   local recycleContent = Instance.new("Frame")
   recycleContent.BackgroundTransparency = 1
   recycleContent.Position = UDim2.new(0, 18, 0, 62)

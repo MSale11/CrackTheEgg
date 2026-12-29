@@ -47,7 +47,7 @@ def look_rotation(origin, target=(0, 0, 0)):
 
 def config_section(section):
     text = (ROOT / "src" / "shared" / "GameConfig.lua").read_text(encoding="utf-8")
-    match = re.search(rf"\b{re.escape(section)} = \{{\n(.*?)\n\t\}},", text, re.DOTALL)
+    match = re.search(rf"\b{re.escape(section)} = \{{\n(.*?)\n[ \t]*\}},", text, re.DOTALL)
     if not match:
         raise RuntimeError(f"Missing config section: {section}")
     return match.group(1)
@@ -88,8 +88,10 @@ def scale_model(model, scale):
 
 def pet_ids():
     text = (ROOT / "src" / "shared" / "EggTiers.lua").read_text(encoding="utf-8")
-    block = text.split("Pets = {", 1)[1].split("\n\t},\n\n\tRarities", 1)[0]
-    ids = re.findall(r"^\t\t([A-Za-z][A-Za-z0-9_]*) = \{", block, re.MULTILINE)
+    match = re.search(r"\bPets = \{\n(.*?)\n[ \t]*\},\n\n[ \t]*Rarities = \{", text, re.DOTALL)
+    if not match:
+        raise RuntimeError("Missing pet catalog")
+    ids = re.findall(r"^(?:\t\t| {4})([A-Za-z][A-Za-z0-9_]*) = \{", match.group(1), re.MULTILINE)
     if len(ids) != 53 or len(set(ids)) != 53:
         raise RuntimeError(f"Expected 53 unique pets, got {len(ids)}")
     return sorted(ids)

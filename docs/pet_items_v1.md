@@ -32,11 +32,11 @@ Die Tab-Leiste enthält **FUSION / TRAIT ABZIEHEN / TRAIT ANLEGEN / RARITY**. Da
 - **Trait anlegen:** Links ein nicht ausgerüstetes Pet ohne Trait und rechts ein Trait-Item wählen. Für 40 Gems plus ein Item setzt der Server den Trait. Belege Slots, fehlende Items und zu wenig Gems werden abgelehnt.
 - **Rarity:** Ein nicht ausgerüstetes Pet steigt mit den Shards seiner aktuellen Rarity genau eine Stufe auf. UID, Tier, Variante, Trait und `acquiredAt` bleiben erhalten. Godly ist das Maximum.
 
-## Recycling-Station und Marktplatz
+## Recycling-Station im Service-Kreis
 
-`RecycleStation` liegt als statisches Modell bei **X = 0 / Y = 0 / Z = 116**, hinter dem Marktplatz bei Z = 85. Sie enthält `RecycleStationBase`, `RecycleConsole`, `RecycleConsoleScreen`, `RecycleCore`, `RecycleSign`, `RecycleSignText`, `RecycleStationAnchor` und `RecyclePrompt`. Der konservative Abstand beträgt **19 Studs** zum Marktplatz, **7 Studs** zur nächsten Nature-Deko und **23 Studs** zur nächsten Spielerformation.
+`RecycleStation` liegt als statisches Modell bei **X = −42,43 / Y = 0 / Z = 67,43** auf demselben **60-Stud-Ring um Z = 25** wie die übrigen Service-Stationen. `GameConfig.Station.ServiceAngles.Recycle = 135` platziert sie zwischen Marktplatz und Rebirth; der Sektor **225°–315°** zum Ei bleibt frei. Sie enthält `RecycleStationBase`, `RecycleConsole`, `RecycleConsoleScreen`, `RecycleCore`, `RecycleSign`, `RecycleSignText`, `RecycleStationAnchor` und `RecyclePrompt`. Die orientierte Layout-Prüfung ergibt **6,0760 Studs** minimalen Service-Abstand zwischen Recycle und Rebirth; die globalen Minima bleiben **5,266229 Studs** zu Spielerformationen und **2,60875 Studs** zu Nature-Deko.
 
-Das Panel öffnet über den E-/Gamepad-X-Prompt oder den Marktplatz-Tab **RECYCLE**. Der Server akzeptiert 8 Studs zur RecycleStation oder 16 Studs zum Marktplatz. Ein nicht ausgerüstetes Pet wird endgültig aus `data.pets` entfernt und die Shards seiner Rarity gutgeschrieben. Die Pet-Index-Sammlung bleibt erhalten.
+Das Panel **RECYCLING STATION** öffnet ausschließlich über den E-/Gamepad-X-Prompt des Recyclers. Der Marktplatz enthält nur noch **TURRET** und **PET-SOCKEL**; sein früherer Recycling-Tab und der serverseitige Marktplatz-Distanz-Fallback sind entfernt. `RecyclePet` akzeptiert höchstens 8 Studs zur RecycleStation. Ein nicht ausgerüstetes Pet wird endgültig aus `data.pets` entfernt und die Shards seiner Rarity gutgeschrieben. Die Pet-Index-Sammlung bleibt erhalten.
 
 ## Items, Snapshots und DataStore v6
 
@@ -66,6 +66,6 @@ Trait-/Rarity-Aktionen prüfen die Fusionslab-Nähe erneut. Alle Kosten, Besitze
 
 ## Verifikation und offene Abnahme
 
-`tests/PetItemMath.spec.lua` deckt Preset, Extraktion, Anlegung, fehlende Gems/Items/Shards, ausgerüstete Pets, UID-Erhalt, alle Recycling-Werte, Maximum und Normalisierung ab. `tests/FusionMath.spec.lua` prüft niedrigste Rarity, gemischte Traits und unanimous Vererbung. `tests/RebirthMath.spec.lua` prüft Reset und Erhalt. Der Static-Validator prüft Remotes, Guards, UI, Modelle, Schilder und Layout-Abstände.
+`tests/PetItemMath.spec.lua` deckt Preset, Extraktion, Anlegung, fehlende Gems/Items/Shards, ausgerüstete Pets, UID-Erhalt, alle Recycling-Werte, Maximum und Normalisierung ab. `tests/FusionMath.spec.lua` prüft niedrigste Rarity, gemischte Traits und unanimous Vererbung. `tests/RebirthMath.spec.lua` prüft Reset und Erhalt. Der Static-Validator prüft Remotes, Guards, UI, Modelle, Schilder und Layout-Abstände. Die CI führt `create_static_stations.py` zusätzlich aus und verlangt byte-identische Runtime-Modelle vor dem Rojo-Build.
 
 Offen bleiben echte Roblox-Studio-Bedienung auf Desktop/Mobile/Gamepad, Drag-and-drop im bestehenden Fusionsfenster, Lesbarkeit auf kleinen Viewports, visuelle Stationsposition, echte DataStore-Migration bis v5→v6 und Rejoin, Remote-Spam/Doppelklicks und Live-Economy-Balancing. Die Linux-Sandbox ersetzt diese Abnahmen nicht.

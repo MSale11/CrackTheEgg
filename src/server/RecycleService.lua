@@ -22,7 +22,6 @@ end
 
 local function isNearStation(player)
   return isNearRoot(player, TeamService.getRecyclePrompt(), GameConfig.RecycleStation.PromptDistance)
-    or isNearRoot(player, TeamService.getMarketplacePrompt(), GameConfig.RecycleStation.MarketplaceDistance)
 end
 
 local function recyclePet(player, payload)

@@ -12,6 +12,7 @@ local serviceDefinitions = {
     Rotated = false,
     ScaleProperty = "VisualScale",
   },
+  { Id = "Recycle", Config = "RecycleStation", Width = 14, Depth = 10, OffsetZ = 0, Rotated = true },
   { Id = "Rebirth", Config = "RebirthStation", Width = 18, Depth = 16, OffsetZ = 0, Rotated = true },
   { Id = "PetIndex", Config = "PetIndexStation", Width = 36, Depth = 11, OffsetZ = -1.5, Rotated = true },
 }

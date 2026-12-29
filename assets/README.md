@@ -30,7 +30,7 @@ Zur Laufzeit werden die Packdateien nicht vollständig geladen. Eier verwenden e
 
 ## Statische Service-Stationen
 
-`blender/create_static_stations.py` erzeugt reproduzierbar `Marketplace`, `FusionStation`, `RecycleStation`, `RebirthStation`, `IndexWall` und `Leaderboard` als Rojo-JSON-Modelle mit Ankern, SurfaceGuis, Prompts und PrimaryPart-Referenzen. Das Fusionslab-Schild zeigt **BASE → GOLD → DIAMOND → RAINBOW / TRAITS & RARITY**. Die neue RecycleStation bei X = 0 / Z = 116 liegt hinter dem Marktplatz und enthält `RecycleStationBase`, `RecycleConsole`, `RecyclePrompt` und das Schild **RECYCLE / PETS → RARITY-SHARDS**. Nach Generator- oder Config-Änderungen den Rojo-Build wiederholen; Details stehen in [`docs/pet_items_v1.md`](../docs/pet_items_v1.md) und [`contracts/asset_anchors.md`](../contracts/asset_anchors.md).
+`blender/create_static_stations.py` erzeugt reproduzierbar `Marketplace`, `FusionStation`, `RecycleStation`, `RebirthStation`, `IndexWall` und `Leaderboard` als Rojo-JSON-Modelle mit Ankern, SurfaceGuis, Prompts und PrimaryPart-Referenzen. Das Fusionslab-Schild zeigt **BASE → GOLD → DIAMOND → RAINBOW / TRAITS & RARITY**. Die RecycleStation bei **X = −42,43 / Z = 67,43** liegt bei **135°** auf dem gemeinsamen Service-Ring zwischen Marktplatz und Rebirth und enthält `RecycleStationBase`, `RecycleConsole`, `RecyclePrompt` und das Schild **RECYCLE / PETS → RARITY-SHARDS**. Nach Generator- oder Config-Änderungen den Rojo-Build wiederholen; Details stehen in [`docs/pet_items_v1.md`](../docs/pet_items_v1.md) und [`contracts/asset_anchors.md`](../contracts/asset_anchors.md).
 
 ## UIverse-inspiriertes HUD
 

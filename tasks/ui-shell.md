@@ -97,6 +97,13 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Layer-, Quest-, Rebirth- und serverseitig geprüfte Gruppenalternativen verwenden `UnlockRequirements`; `totalLayerBreaks` und `totalQuestClaims` sind in v6 migriert.
 - [x] Online-/Offline-/Rejoin-Rewards verwenden eine idempotente Pending-Outbox statt vorzeitigen Löschens.
 
+### Recycler im Service-Kreis
+
+- [x] `RecycleStation` liegt bei **135° / X = −42,43 / Z = 67,43** auf dem bestehenden 60-Stud-Ring zwischen Marktplatz und Rebirth; alle sechs Service-Footprints und der freie Ei-Sektor sind getestet.
+- [x] Der Marktplatz enthält nur noch **TURRET** und **PET-SOCKEL**. Panel-Titel, Client-Verdrahtung, Config, Server-Näheprüfung, Contracts und aktuelle Doku verwenden ausschließlich den eigenständigen Recycler.
+- [x] `create_static_stations.py` akzeptiert StyLua-Spaces und Tabs; die sechs Modelle werden reproduzierbar erzeugt und der Generator läuft als CI-Check.
+- [x] Die Owner-Bereitstellungs-Checkliste steht in `docs/owner_checklist_v1.md` und trennt externe IDs/Rechte/QA von meiner Code-, Asset-, Text- und Testarbeit.
+
 ## Offene Abnahme
 
 - [ ] Roblox Studio und echte 1/2/4/8-Spieler-Läufe: Ringoptik, 3× HatchConsole, Sitz, Absteigen, Kamera, Prompts, Kollisionen, Sichtlinien, Schussbahnen und Performance an jedem lokalen Turret-Frame prüfen.
@@ -105,6 +112,7 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
 - [ ] Roblox Studio: alle 25 Nature-Platzierungen, Unions, Texturen, Skalierungen, PrimaryParts und Baum-Collider visuell prüfen; Fallback durch Entfernen von `NatureDecor` in einer lokalen Kopie testen.
 - [ ] Desktop/Mobile/Gamepad: Deko blockiert keine Prompts, Spawn, Camera oder Ei-Sichtachse; Instance Count, Speicher und FPS mit 1/2/4/8 Spielern messen.
+- [ ] Recycler bei 135° visuell auf Ringausrichtung, Kollisionen, Prompt, Panel-Titel und freie Ei-Sichtachse prüfen; Marktplatz darf keinen RECYCLE-Tab mehr zeigen und Recycling vom Marktplatz aus muss serverseitig mit `TooFar` abgelehnt werden.
 - [ ] Echte DataStore-Migration v5 → v6 und Rejoin einschließlich nicht rekonstruierbarer alter Index-Runden in Roblox Studio prüfen.
 - [ ] Marktplatz-Distanz, Doppelklicks und alle Slot-Alternativen mit echten Eingaben und mehreren Spielern testen.
 - [ ] Echte DataStore-, 1/2/4/8-Spieler-, Performance- und Store-Tests einschließlich realer IDs und ortsunabhängiger Product-/Pass-Prompts.

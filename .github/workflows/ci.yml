@@ -84,6 +84,11 @@ jobs:
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
 
+      - name: Check static station generation
+        run: |
+          python3 assets/blender/create_static_stations.py
+          git diff --exit-code -- assets/runtime
+
       - name: Build place with Rojo
         run: rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
 

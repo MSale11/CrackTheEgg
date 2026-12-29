@@ -369,3 +369,18 @@ Der Owner hat die Umsetzung des gesamten Spiels gemäß dieser GDD angefordert. 
 Aktuell bestehen **239 Standalone-Tests**, **119 kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **444 Requires ohne fehlende Referenz**. Remote-Wiring, Animal-Scaling, der neue GDD-Completion-Validator und der Rojo-Build sind grün. Details und die vollständige Abdeckungsmatrix stehen in `docs/gdd_completion_v1.md`.
 
 **Nicht als erledigt ausgegeben werden:** echte Roblox-Group-ID, Product-/Pass-IDs und Store-Preise (weiterhin 0), Trial-/Refund-Entscheidungen, freigegebene Audio-Assets und Mix-Werte, kommerzielle Animals-Pack-Rechte, nicht rekonstruierbare Index-Runden vor v6 sowie echte Studio-, Geräte-, DataStore-, Receipt-, Performance- und 1/2/4/8-Spieler-Abnahmen. Der Owner mergt später selbst; dieser Sprint enthält keinen Merge nach `main`.
+
+## 19. Sprint-Update – Recycler im Service-Kreis und Owner-Bereitstellung
+
+### 19.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die älteren Orts- und Tab-Beschreibungen des Recyclers; historische Sprint-Abschnitte bleiben unverändert.
+
+1. **Ringposition:** `GameConfig.Station.ServiceAngles.Recycle = 135` und `GameConfig.RecycleStation.Position = { X = -42.43, Y = 0, Z = 67.43 }` platzieren die Station auf dem bestehenden **60-Stud-Ring um Z = 25** zwischen Marktplatz und Rebirth. Alle anderen Stationen bleiben in ihrer Position unverändert. Der Sektor **225°–315°** zum Ei bleibt frei.
+2. **Getrennte Bedienung:** `InterfaceShellMath.MarketplaceTabs` enthält nur noch **TURRET** und **PET-SOCKEL**. Der Recycler öffnet über seinen E-/Gamepad-X-Prompt das Panel **RECYCLING STATION**. `RecycleService` akzeptiert `RecyclePet` ausschließlich innerhalb von 8 Studs zum `RecyclePrompt`; `MarketplaceDistance` und der Marktplatz-Fallback sind entfernt.
+3. **Layout und Generierung:** `StationLayoutMath` enthält den 14 × 10 Studs großen Recycle-Footprint. Der minimale Service-Abstand beträgt **6,0760 Studs** zwischen Recycle und Rebirth; die globalen Minima bleiben **5,266229 Studs** zu Spielern und **2,60875 Studs** zu Nature-Deko. `create_static_stations.py` akzeptiert Tabs und StyLua-Spaces und erzeugt alle sechs Stationsmodelle reproduzierbar; CI prüft die Generierung vor dem Rojo-Build.
+4. **Owner-Bereitstellung:** `docs/owner_checklist_v1.md` enthält nur externe Owner-Aufgaben: Group-ID, zehn Store-ID-Zuordnungen mit Preisen/Regeln, freigegebene Audio-Assets, Asset-Rechte, vorbereitete QA sowie Veröffentlichung. Audio-Mix, Promo-Vorschlag, Store-Text und Testplan sind bereits von mir vorbereitet; Code, Layouts, prozedurale Ergänzungen, Tests, CI und Doku übernehme ich.
+
+### 19.2 Verifikation
+
+Aktuell bestehen **240 Standalone-Tests**, **119 kompilierte Luau-Dateien** einschließlich Tests/Skripten und **443 Requires ohne fehlende Referenz**. Luau-LSP endet mit Exit `0`, Selene mit **0 Errors** bei 2.544 erlaubten Warnungen und StyLua ist grün. Die neue Layout-Spec prüft Ringposition, sechs Service-Footprints, Recycler-eigene Abstände und den freien Ei-Sektor; die Interface-Spec sichert genau zwei Marktplatz-Tabs. `STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53` und der erweiterte GDD-Completion-Validator mit `recycle_ring=true marketplace_tabs=2 built=true` sind grün. Der Rojo-Build umfasst **11.140.569 Bytes**; die visuelle Studio- und Geräte-Abnahme bleibt offen.

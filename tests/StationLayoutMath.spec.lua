@@ -71,6 +71,7 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 		{ config = "Leaderboards", angle = "Leaderboard", x = 42.43, z = -17.43 },
 		{ config = "FusionStation", angle = "Fusion", x = 55.43, z = 47.96 },
 		{ config = "Marketplace", angle = "Marketplace", x = 0, z = 85 },
+		{ config = "RecycleStation", angle = "Recycle", x = -42.43, z = 67.43 },
 		{ config = "RebirthStation", angle = "Rebirth", x = -55.43, z = 47.96 },
 		{ config = "PetIndexStation", angle = "PetIndex", x = -42.43, z = -17.43 },
 	}
@@ -92,19 +93,48 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 
 	function tests.serviceArcLeavesEggQuarterOpen()
 		local angles = GameConfig.Station.ServiceAngles
-		local ordered = { angles.Leaderboard, angles.Fusion, angles.Marketplace, angles.Rebirth, angles.PetIndex }
-		assertNear(ordered[1], -45)
-		assertNear(ordered[5], 225)
-		for index = 1, #ordered - 1 do
-			assertNear(ordered[index + 1] - ordered[index], 67.5)
+		local ordered = {
+			angles.Leaderboard,
+			angles.Fusion,
+			angles.Marketplace,
+			angles.Recycle,
+			angles.Rebirth,
+			angles.PetIndex,
+		}
+		local expected = { -45, 22.5, 90, 135, 157.5, 225 }
+		assertEqual(#ordered, #expected)
+		for index, angle in ipairs(expected) do
+			assertNear(ordered[index], angle)
 		end
 		local gapEnd = ordered[1] + 360
-		assertNear(gapEnd - ordered[5], 90)
-		assertNear((ordered[5] + gapEnd) / 2, 270)
+		assertNear(gapEnd - ordered[#ordered], 90)
+		assertNear((ordered[#ordered] + gapEnd) / 2, 270)
 		assert(GameConfig.Boss.Position.Z < 0)
 		for _, entry in ipairs(entries) do
 			assert(GameConfig[entry.config].Position.Z >= -17.43)
 		end
+	end
+
+	function tests.recycleStationKeepsDedicatedClearance()
+		local services = StationLayoutMath.getServiceFootprints(GameConfig)
+		local recycle = nil
+		local others = {}
+		for _, service in ipairs(services) do
+			if service.Id == "Recycle" then
+				recycle = service
+			else
+				table.insert(others, service)
+			end
+		end
+		assert(recycle ~= nil)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
+		local nature = StationLayoutMath.getNatureFootprints(NatureDecorConfig)
+		assert(StationLayoutMath.getMinimumClearance({ recycle }, others).Distance > 0)
+		assert(StationLayoutMath.getMinimumClearance({ recycle }, players).Distance > 0)
+		assert(
+			StationLayoutMath.getMinimumClearance(nature, { recycle }).Distance
+				>= NatureDecorConfig.MinimumWorldClearance
+		)
 	end
 
 	function tests.playerOriginsUseConfiguredRows()
@@ -203,7 +233,7 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 		local maximum = StationLayoutMath.getMaximumRadius(joinGroups(services, players))
 		assertNear(maximum, 167.768994, 0.001)
 		assert(maximum <= GameConfig.World.MainPlatformRadius)
-		assertEqual(#services, 5)
+		assertEqual(#services, 6)
 		assertEqual(#players, GameConfig.MaxPlayers * (GameConfig.Slots.MaxSlots + 2))
 	end
 
@@ -219,7 +249,9 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 		assertNear(servicePlayer.Distance, 5.266229, 0.0001)
 		assertEqual(servicePlayer.FirstId, "Fusion")
 		assertEqual(servicePlayer.SecondId, "Player_7_Console")
-		assertNear(serviceService.Distance, 23.965794, 0.0001)
+		assertNear(serviceService.Distance, 6.0760, 0.0001)
+		assertEqual(serviceService.FirstId, "Recycle")
+		assertEqual(serviceService.SecondId, "Rebirth")
 		assert(crossPlayer.Distance > 0)
 		assert(servicePlayer.Distance > 0)
 		assert(serviceService.Distance > 0)

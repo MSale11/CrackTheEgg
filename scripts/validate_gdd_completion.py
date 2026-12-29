@@ -1,4 +1,5 @@
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -9,11 +10,32 @@ REQUIRED = {
         "Version = 6",
         "RotationSpeed = 0.08",
         "GroupId = 0",
+        "Recycle = 135",
+        "Position = { X = -42.43, Y = 0, Z = 67.43 }",
         '{ Type = "LayerBreaks", Value = 1 }',
         '{ Type = "LayerBreaks", Value = 3 }',
         '{ Type = "QuestClaims", Value = 1 }',
         '{ Type = "QuestClaims", Value = 3 }',
         '{ Type = "Group" }',
+    ],
+    "src/shared/StationLayoutMath.lua": [
+        '{ Id = "Recycle", Config = "RecycleStation", Width = 14, Depth = 10',
+    ],
+    "src/shared/InterfaceShellMath.lua": [
+        '{ Id = "Turret", Label = "TURRET" }',
+        '{ Id = "PetSlots", Label = "PET-SOCKEL" }',
+    ],
+    "src/server/RecycleService.lua": [
+        "return isNearRoot(player, TeamService.getRecyclePrompt(), GameConfig.RecycleStation.PromptDistance)",
+    ],
+    "src/client/PetItemClient.lua": [
+        'createPanel("RecycleStationUI", "RECYCLING STATION", 56)',
+    ],
+    "docs/owner_checklist_v1.md": [
+        "GroupId",
+        "StoreId",
+        "Mix-Vorschlag",
+        "Was du nicht vorbereiten musst",
     ],
     "src/shared/BossMath.lua": [
         "function BossMath.isAimOnLayer(aimPosition, layerPosition, layerSize, tolerance, layerCFrame)",
@@ -87,6 +109,7 @@ REQUIRED = {
         "local currentLevel = tonumber(current.cannon[key]) or 0",
         "if (tonumber(current.coins) or 0) < cost then",
     ],
+    "src/client/MarketplaceClient.lua": [],
     "src/client/InventoryClient.lua": [
         "PetCombatMath.evaluateInventorySlotUnlock(latestInventory, slotIndex, GameConfig)",
         "PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)",
@@ -117,6 +140,24 @@ REQUIRED = {
 }
 
 FORBIDDEN = {
+    "src/shared/GameConfig.lua": [
+        "MarketplaceDistance = 16",
+    ],
+    "src/shared/InterfaceShellMath.lua": [
+        '{ Id = "Recycle", Label = "RECYCLE" }',
+    ],
+    "src/server/RecycleService.lua": [
+        "getMarketplacePrompt",
+        "MarketplaceDistance",
+    ],
+    "src/client/MarketplaceClient.lua": [
+        "PetItemClient",
+        "Tab_Recycle",
+        'tab == "Recycle"',
+    ],
+    "src/client/PetItemClient.lua": [
+        "MARKTPLATZ · RECYCLING",
+    ],
     "src/client/PetIndexClient.lua": [
         "renderRebirthPlaceholder",
         "DEAKTIVER DATEN-PLATZHALTER",
@@ -138,6 +179,23 @@ def check_text(relative: str, snippets: list[str], forbidden: list[str]) -> list
     return errors
 
 
+def check_recycle_model() -> list[str]:
+    relative = "assets/runtime/RecycleStation.model.json"
+    path = ROOT / relative
+    if not path.is_file():
+        return [f"missing file: {relative}"]
+    try:
+        model = json.loads(path.read_text())
+        base = next(child for child in model["Children"] if child.get("Name") == "RecycleStationBase")
+        frame = base["Properties"]["CFrame"]
+    except (KeyError, StopIteration, json.JSONDecodeError) as error:
+        return [f"{relative}: invalid RecycleStationBase: {error}"]
+    expected = (-42.43, 0.3, 67.43)
+    if len(frame) < 3 or any(abs(frame[index] - value) > 0.011 for index, value in enumerate(expected)):
+        return [f"{relative}: expected base position {expected}, got {frame[:3]}"]
+    return []
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--place", type=Path)
@@ -145,16 +203,31 @@ def main() -> int:
     errors = []
     for relative, snippets in REQUIRED.items():
         errors.extend(check_text(relative, snippets, FORBIDDEN.get(relative, [])))
+    errors.extend(check_recycle_model())
     built = False
     if args.place:
         if not args.place.is_file():
             errors.append(f"missing place: {args.place}")
         else:
             place = args.place.read_text(errors="replace")
-            for snippet in ("HatchRewardMath", "renderRebirthHistory", "totalLayerBreaks", "basePivot"):
+            for snippet in (
+                "HatchRewardMath",
+                "renderRebirthHistory",
+                "totalLayerBreaks",
+                "basePivot",
+                "Recycle = 135",
+                "Position = { X = -42.43, Y = 0, Z = 67.43 }",
+                "RECYCLING STATION",
+            ):
                 if snippet not in place:
                     errors.append(f"built place missing {snippet!r}")
-            for snippet in ("TempGrantCoins", "renderRebirthPlaceholder"):
+            for snippet in (
+                "TempGrantCoins",
+                "renderRebirthPlaceholder",
+                "Tab_Recycle",
+                "MARKTPLATZ · RECYCLING",
+                "MarketplaceDistance = 16",
+            ):
                 if snippet in place:
                     errors.append(f"built place contains forbidden {snippet!r}")
             built = not errors
@@ -164,7 +237,8 @@ def main() -> int:
         return 1
     print(
         "GDD_COMPLETION_OK version=6 slot_alternatives=true reward_outbox=true "
-        f"history=true rotation=true marketplace_guards=true built={str(built).lower()}"
+        "history=true rotation=true marketplace_guards=true recycle_ring=true marketplace_tabs=2 "
+        f"built={str(built).lower()}"
     )
     return 0
 
