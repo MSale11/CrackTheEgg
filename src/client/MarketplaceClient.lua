@@ -644,7 +644,8 @@ local function updateTabButtons()
   for tab, button in pairs(tabButtons) do
     local selected = tab == activeTab
     button.BackgroundColor3 = if selected then Color3.fromRGB(29, 78, 216) else Color3.fromRGB(30, 41, 59)
-    button.TextColor3 = if selected then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted
+    button.TextColor3 = UIStyleClient.Colors.Text
+    UIStyleClient.refreshTextContrast(button)
     local stroke = button:FindFirstChildOfClass("UIStroke")
     if stroke then
       stroke.Color = if selected then Color3.fromRGB(39, 229, 242) else Color3.fromRGB(100, 116, 139)

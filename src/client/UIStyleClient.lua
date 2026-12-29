@@ -263,6 +263,7 @@ local function styleText(instance, button)
   end
   local title = instance.Name == "Title" or instance.Name == "Header" or string.match(instance.Name, "^Section") ~= nil
   local tab = string.match(instance.Name, "^Tab_") ~= nil
+  local claim = string.match(instance.Name, "^Claim_") ~= nil
   if button or title then
     instance.Font = Enum.Font.FredokaOne
   elseif
@@ -274,27 +275,33 @@ local function styleText(instance, button)
     instance.Font = Enum.Font.GothamBlack
   end
   instance.TextStrokeColor3 = rgb(UIThemeConfig.Colors.TextOutline)
-  instance.TextStrokeTransparency = if button then 0.25 else 0
-  if tab then
+  if button then
+    instance.TextColor3 = C.Text
+    instance.TextTransparency = 0
+    instance.TextStrokeTransparency = 0.1
+  else
+    instance.TextStrokeTransparency = 0
+  end
+  if tab or claim then
     instance.TextColor3 = C.Text
     instance.TextScaled = true
     instance.TextWrapped = false
-    instance.TextStrokeTransparency = 0.2
-  elseif instance.TextColor3 == Color3.new(0, 0, 0) then
+    instance.TextStrokeTransparency = 0.05
+  elseif not button and instance.TextColor3 == Color3.new(0, 0, 0) then
     instance.TextColor3 = C.Text
   end
   ensureTextStroke(instance, title, button)
-  if tab then
+  if tab or claim then
     local constraint = instance:FindFirstChildOfClass("UITextSizeConstraint")
     if not constraint then
       constraint = Instance.new("UITextSizeConstraint")
       constraint.Parent = instance
     end
     constraint.MinTextSize = 9
-    constraint.MaxTextSize = 14
+    constraint.MaxTextSize = if tab then 18 else 14
   end
   if instance.Parent and instance.Parent:IsA("GuiObject") then
-    local extraZIndex = if tab then 3 else 2
+    local extraZIndex = if tab or claim then 4 else 2
     instance.ZIndex = math.max(instance.ZIndex, instance.Parent.ZIndex + extraZIndex)
   end
 end
@@ -548,6 +555,20 @@ function UIStyleClient.styleTree(root, normalizeColors)
   end
 end
 
+function UIStyleClient.refreshTextContrast(root)
+  if not root then
+    return
+  end
+  if root:IsA("TextButton") then
+    styleText(root, true)
+  end
+  for _, descendant in ipairs(root:GetDescendants()) do
+    if descendant:IsA("TextButton") then
+      styleText(descendant, true)
+    end
+  end
+end
+
 function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale, heightScale)
   if not panel then
     return
@@ -564,15 +585,26 @@ function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale
       return
     end
     local camera = workspace.CurrentCamera
-    local viewport = camera and camera.ViewportSize or nil
+    local cameraViewport = camera and camera.ViewportSize or nil
+    local screen = panel:FindFirstAncestorOfClass("ScreenGui")
+    local guiViewport = screen and screen.AbsoluteSize or nil
+    local viewportWidth = InterfaceShellMath.getVisibleViewportDimension(
+      cameraViewport and cameraViewport.X or nil,
+      guiViewport and guiViewport.X or nil
+    )
+    local viewportHeight = InterfaceShellMath.getVisibleViewportDimension(
+      cameraViewport and cameraViewport.Y or nil,
+      guiViewport and guiViewport.Y or nil
+    )
     local width, height = InterfaceShellMath.getPanelSize(
-      viewport and viewport.X or nil,
-      viewport and viewport.Y or nil,
+      viewportWidth,
+      viewportHeight,
       current.maxWidth,
       current.maxHeight,
       current.widthScale,
       current.heightScale
     )
+    panel.AnchorPoint = Vector2.new(0.5, 0.5)
     panel.Size = UDim2.new(0, width, 0, height)
     panel.Position = UDim2.new(0.5, 0, 0.5, InterfaceShellMath.PanelViewport.CenterOffsetY)
   end
@@ -585,6 +617,10 @@ function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale
   if camera then
     camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
   end
+  local screen = panel:FindFirstAncestorOfClass("ScreenGui")
+  if screen then
+    screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+  end
 end
 
 function UIStyleClient.styleScreen(root, panel, accent)
@@ -596,6 +632,7 @@ end
 
 function UIStyleClient.styleRenderedTree(root)
   UIStyleClient.styleTree(root, false)
+  UIStyleClient.refreshTextContrast(root)
 end
 
 function UIStyleClient.getRarityColor(rarity)

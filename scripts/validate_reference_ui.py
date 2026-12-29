@@ -102,7 +102,10 @@ def check_style(errors):
             "highlight.Visible = not instance:IsA(\"TextButton\")",
             "ensureTextStroke(instance, title, button)",
             'local tab = string.match(instance.Name, "^Tab_") ~= nil',
-            "constraint.MaxTextSize = 14",
+            'local claim = string.match(instance.Name, "^Claim_") ~= nil',
+            "instance.TextTransparency = 0",
+            "constraint.MaxTextSize = if tab then 18 else 14",
+            "function UIStyleClient.refreshTextContrast",
             "buttonBackgrounds[button] ~= current",
             "frameBackgrounds[frame]",
             "local previous = frameBackgrounds[frame]",
@@ -187,6 +190,12 @@ def check_integrations(errors):
             "InfoBar",
             "AnimalTemplates",
             "PortraitSource",
+            "PortraitMaterial",
+            "ColorMapContent",
+            "TextureContent",
+            "Enum.Material.SmoothPlastic",
+            "LightEnergy = 1.25",
+            "ImageColor3",
             "function UIPetCardClient.createCard",
             "function UIPetCardClient.createPetViewport",
         ],
@@ -245,7 +254,8 @@ def check_integrations(errors):
             "layoutRowWithIcon",
             '"UPGRADE MARKET"',
             '"SHOP · ROBUX & PASSES"',
-            "button.TextColor3 = if selected then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted",
+            "button.TextColor3 = UIStyleClient.Colors.Text",
+            "UIStyleClient.refreshTextContrast(button)",
         ],
     )
     require(
@@ -285,10 +295,22 @@ def check_viewport_stability(errors):
         [
             "PanelViewport = {",
             "HorizontalAllowance = 16",
-            "TopAllowance = 30",
-            "BottomAllowance = 12",
-            "CenterOffsetY = 9",
+            "TopAllowance = 40",
+            "BottomAllowance = 20",
+            "CenterOffsetY = 10",
+            "function InterfaceShellMath.getVisibleViewportDimension",
             "function InterfaceShellMath.getPanelSize",
+        ],
+    )
+    require(
+        errors,
+        "src/client/UIStyleClient.lua",
+        [
+            'panel:FindFirstAncestorOfClass("ScreenGui")',
+            "screen.AbsoluteSize",
+            'screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)',
+            "InterfaceShellMath.getVisibleViewportDimension",
+            "panel.AnchorPoint = Vector2.new(0.5, 0.5)",
         ],
     )
     require(
@@ -323,6 +345,12 @@ def check_viewport_stability(errors):
     }
     for relative, snippet in fits.items():
         require(errors, relative, [snippet])
+    for relative in [
+        "src/client/InventoryClient.lua",
+        "src/client/PetIndexClient.lua",
+        "src/client/QuestClient.lua",
+    ]:
+        require(errors, relative, ["UIStyleClient.refreshTextContrast(button)"])
     quest_client = read("src/client/QuestClient.lua")
     if "StateChanged" in quest_client or 'for _, eventName in ipairs({ "HatchResult"' in quest_client:
         errors.append("QuestClient: generic state polling must not rebuild quest rows")
@@ -345,7 +373,11 @@ def check_built(errors, place):
         "CreateEditableImage",
         "GlyphFallback",
         "getPanelSize",
+        "getVisibleViewportDimension",
         "fitPanelToViewport",
+        "refreshTextContrast",
+        "ColorMapContent",
+        "PortraitMaterial",
         "PetViewport",
         "ShopTools",
         "LayerPill",

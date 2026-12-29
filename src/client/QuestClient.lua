@@ -116,7 +116,8 @@ local function updateTabButtons()
   for tabId, button in pairs(tabButtons) do
     local active = tabId == activeTab
     button.BackgroundColor3 = if active then Orange else C.PanelLight
-    button.TextColor3 = if active then C.Text else C.Muted
+    button.TextColor3 = C.Text
+    UIStyleClient.refreshTextContrast(button)
   end
 end
 

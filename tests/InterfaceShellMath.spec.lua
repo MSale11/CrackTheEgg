@@ -128,18 +128,43 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 	function tests.panelSizeClampsToViewportAndFloatingHeader()
 		local allowances = InterfaceShellMath.PanelViewport
 		assertEqual(allowances.HorizontalAllowance, 16)
-		assertEqual(allowances.TopAllowance, 30)
-		assertEqual(allowances.BottomAllowance, 12)
-		assertEqual(allowances.CenterOffsetY, 9)
+		assertEqual(allowances.TopAllowance, 40)
+		assertEqual(allowances.BottomAllowance, 20)
+		assertEqual(allowances.CenterOffsetY, 10)
+		assertEqual(allowances.CenterOffsetY, (allowances.TopAllowance - allowances.BottomAllowance) / 2)
 		local width, height = InterfaceShellMath.getPanelSize(1000, 700, 900, 680, 0.92, 0.88)
 		assertEqual(width, 900)
 		assertEqual(height, 616)
 		width, height = InterfaceShellMath.getPanelSize(800, 600, 850, 650, 0.94, 0.92)
 		assertEqual(width, 752)
-		assertEqual(height, 552)
+		assertEqual(height, 540)
+		local top = (600 - height) / 2 + allowances.CenterOffsetY
+		local bottom = (600 + height) / 2 + allowances.CenterOffsetY
+		assertEqual(top, allowances.TopAllowance)
+		assertEqual(600 - bottom, allowances.BottomAllowance)
 		width, height = InterfaceShellMath.getPanelSize(500, 400, 850, 650, 0.94, 0.92)
 		assertEqual(width, 468)
-		assertEqual(height, 358)
+		assertEqual(height, 340)
+	end
+
+	function tests.visibleViewportUsesTheSmallerValidCameraAndGuiBounds()
+		assertEqual(InterfaceShellMath.getVisibleViewportDimension(768, 625), 625)
+		assertEqual(InterfaceShellMath.getVisibleViewportDimension(600, 768), 600)
+		assertEqual(InterfaceShellMath.getVisibleViewportDimension(nil, 625), 625)
+		assertEqual(InterfaceShellMath.getVisibleViewportDimension(640, 0), 640)
+		assertEqual(InterfaceShellMath.getVisibleViewportDimension(math.huge, 625), 625)
+		assertEqual(InterfaceShellMath.getVisibleViewportDimension(0, 0), nil)
+		assertEqual(InterfaceShellMath.getVisibleViewportDimension(-1, math.huge), nil)
+	end
+
+	function tests.shortViewportRetainsHeaderAndFooterClearance()
+		local allowances = InterfaceShellMath.PanelViewport
+		local _, height = InterfaceShellMath.getPanelSize(800, 300, 850, 650, 0.94, 0.92)
+		assertEqual(height, 240)
+		local top = (300 - height) / 2 + allowances.CenterOffsetY
+		local bottom = (300 + height) / 2 + allowances.CenterOffsetY
+		assertEqual(top, allowances.TopAllowance)
+		assertEqual(300 - bottom, allowances.BottomAllowance)
 	end
 
 	function tests.panelSizeHandlesTinyAndInvalidViewports()

@@ -14,9 +14,9 @@ local InterfaceShellMath = {
   },
   PanelViewport = {
     HorizontalAllowance = 16,
-    TopAllowance = 30,
-    BottomAllowance = 12,
-    CenterOffsetY = 9,
+    TopAllowance = 40,
+    BottomAllowance = 20,
+    CenterOffsetY = 10,
   },
   Navigation = {
     Width = 76,
@@ -52,6 +52,25 @@ local function finiteNonnegative(value)
     return nil
   end
   return number
+end
+
+local function finitePositive(value)
+  local number = finiteNonnegative(value)
+  if not number or number <= 0 then
+    return nil
+  end
+  return number
+end
+
+function InterfaceShellMath.getVisibleViewportDimension(cameraValue, guiValue)
+  local camera = finitePositive(cameraValue)
+  local gui = finitePositive(guiValue)
+  if camera == nil then
+    return gui
+  elseif gui == nil then
+    return camera
+  end
+  return math.min(camera, gui)
 end
 
 function InterfaceShellMath.getPanelSize(viewportWidth, viewportHeight, maxWidth, maxHeight, widthScale, heightScale)

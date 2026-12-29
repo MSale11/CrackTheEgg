@@ -379,10 +379,11 @@ local function updateTabButtons()
         then Color3.fromRGB(71, 85, 105)
         elseif selected then Color3.fromRGB(59, 130, 246)
         else UIStyleClient.Colors.PanelLight
-      button.TextColor3 = if tab.Enabled and selected then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted
+      button.TextColor3 = UIStyleClient.Colors.Text
       button.Active = tab.Enabled
       button.Selectable = tab.Enabled
       button.AutoButtonColor = false
+      UIStyleClient.refreshTextContrast(button)
       local stroke = button:FindFirstChildOfClass("UIStroke")
       if stroke and GuiService.SelectedObject ~= button then
         stroke.Color = if selected and tab.Enabled then UIStyleClient.Colors.Cyan else UIStyleClient.Colors.Outline

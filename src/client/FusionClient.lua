@@ -186,12 +186,13 @@ local function updateSelectionSummary()
     autoFillButton.BackgroundColor3 = if autoFillReady
       then Color3.fromRGB(39, 229, 242)
       else Color3.fromRGB(71, 85, 105)
-    autoFillButton.TextColor3 = if autoFillReady then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted
+    autoFillButton.TextColor3 = UIStyleClient.Colors.Text
     autoFillButton.Text = if fusionInFlight
       then "AUTO-SELECT PAUSED"
       elseif not latestInventory then "LOADING INVENTORY ..."
       elseif autoFillReady then string.format("AUTO-SELECT %d MATCHING PETS", #autoFillUids)
       else "NO COMBINATION AVAILABLE"
+    UIStyleClient.refreshTextContrast(autoFillButton)
   end
 end
 

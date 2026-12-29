@@ -68,25 +68,29 @@ local function findTemplate(petId, variant)
   return folder and folder:FindFirstChild(petId) or nil
 end
 
-local function applyProceduralTint(model, definition)
-  if not definition or not definition.Procedural or type(definition.Tint) ~= "table" then
-    return
-  end
-  local tint = Color3.new(definition.Tint[1], definition.Tint[2], definition.Tint[3])
+local function preparePortraitModel(model, definition)
   local mesh = model:FindFirstChild("AnimalMesh", true)
   if not mesh then
-    return
+    return nil
+  end
+  local tint = Color3.fromRGB(255, 255, 255)
+  if definition and definition.Procedural and type(definition.Tint) == "table" then
+    tint = Color3.new(definition.Tint[1], definition.Tint[2], definition.Tint[3])
   end
   local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
   if appearance then
-    appearance.Color = tint
-  else
-    mesh.Color = tint
+    mesh.TextureContent = appearance.ColorMapContent
+    appearance:Destroy()
   end
+  mesh.Color = tint
+  mesh.Material = Enum.Material.SmoothPlastic
+  mesh.Transparency = 0
+  mesh.CastShadow = false
+  return mesh
 end
 
-local function framePortrait(viewport, model)
-  local mesh = model:FindFirstChild("AnimalMesh", true)
+local function framePortrait(viewport, model, definition)
+  local mesh = preparePortraitModel(model, definition)
   if not mesh then
     return false
   end
@@ -100,6 +104,10 @@ local function framePortrait(viewport, model)
       descendant.CanCollide = false
       descendant.CanQuery = false
       descendant.CanTouch = false
+      descendant.CastShadow = false
+      if descendant ~= mesh then
+        descendant.Transparency = 1
+      end
     end
   end
   local camera = Instance.new("Camera")
@@ -128,14 +136,19 @@ function UIPetCardClient.createPetViewport(parent, pet, name, position, size)
     viewport.Name = name
     viewport.Parent = parent
   end
-  viewport.BackgroundTransparency = 1
+  viewport.BackgroundColor3 = C.InnerDark
+  viewport.BackgroundTransparency = 0.12
+  viewport.ImageColor3 = C.Text
+  viewport.ImageTransparency = 0
   viewport.BorderSizePixel = 0
   viewport.Position = position
   viewport.Size = size
-  viewport.Ambient = Color3.fromRGB(185, 205, 245)
+  viewport.Ambient = Color3.fromRGB(255, 255, 255)
   viewport.LightColor = Color3.fromRGB(255, 255, 255)
-  viewport.LightDirection = Vector3.new(-1, -2, -1)
+  viewport.LightEnergy = 1.25
+  viewport.LightDirection = Vector3.new(-1, -2, -1).Unit
   viewport.ZIndex = parent.ZIndex + 1
+  addCorner(viewport, 10)
 
   if pet.discovered == false then
     viewport:SetAttribute("PortraitSource", "Undiscovered")
@@ -151,9 +164,10 @@ function UIPetCardClient.createPetViewport(parent, pet, name, position, size)
     local model = template:Clone()
     model.Name = "PetPortrait"
     model.Parent = worldModel
-    applyProceduralTint(model, AnimalVariants.get(pet.petId, variant))
-    if framePortrait(viewport, model) then
+    local definition = AnimalVariants.get(pet.petId, variant)
+    if framePortrait(viewport, model, definition) then
       viewport:SetAttribute("PortraitSource", "AnimalTemplate")
+      viewport:SetAttribute("PortraitMaterial", "ColorMapOnly")
       return viewport
     end
     model:Destroy()
