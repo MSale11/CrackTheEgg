@@ -66,4 +66,35 @@ function LeaderboardMath.rank(entries, limit)
   return result
 end
 
+function LeaderboardMath.formatValue(kind, value)
+  local normalized = math.max(0, finiteNumber(value) or 0)
+  if kind == "tier" then
+    return string.format("Tier %d", math.floor(normalized + 0.5))
+  elseif kind == "hatches" then
+    return string.format("%d Hatches", math.floor(normalized + 0.5))
+  end
+  return string.format("%d DMG", math.floor(normalized + 0.5))
+end
+
+function LeaderboardMath.formatEntries(entries, kind)
+  if type(entries) ~= "table" or #entries == 0 then
+    return "Noch keine Einträge"
+  end
+  local lines = {}
+  for index, entry in ipairs(entries) do
+    if type(entry) == "table" then
+      local rank = finiteNumber(entry.rank) or index
+      local displayName = tostring(entry.displayName or "Unbekannt"):gsub("[\r\n]+", " ")
+      table.insert(
+        lines,
+        string.format("%d. %s · %s", rank, displayName, LeaderboardMath.formatValue(kind, entry.value))
+      )
+    end
+  end
+  if #lines == 0 then
+    return "Noch keine Einträge"
+  end
+  return table.concat(lines, "\n")
+end
+
 return LeaderboardMath

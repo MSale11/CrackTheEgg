@@ -54,7 +54,7 @@ Die acht Turret-Stationen stehen auf der gemeinsamen Hauptplattform in den Reihe
 
 Jeder Spieler erhält einen eigenen lokalen Frame von seinem Turret zum Ei. `FormationMath` platziert seine zehn Podeste auf einer Ellipse mit **30 × 10 Studs Radius**, 18° Startoffset sowie fünf Podesten links und fünf rechts. Bei `VisualScale = 2.75` beträgt die volle Ringbreite einschließlich Podesten **64,51 Studs**. Die **HatchConsole verwendet Faktor 3** und steht auf derselben lokalen Achse bei X = 0, **16 Studs vor dem Turret** (`10 + 6`) und Y = 1,65. Turret und Marketplace bleiben bei Faktor 2; der Marketplace besitzt weiterhin eine 20 × 14 Studs große Grundfläche und 16 Studs Prompt-Reichweite, der Turret-Sitz ebenfalls 16 Studs.
 
-Die sechs Service-Stationen liegen auf ihrem **3/4-Kreis mit 60 Studs Radius um Z = 25**; der Recycler bei **135° / X = −42,43 / Z = 67,43** ergänzt den Kreis zwischen Marktplatz und Rebirth, ohne den Ei-Sektor zu verkleinern. Die orientierte Prüfung einzelner Podeste, Konsolen und Turrets ergibt für acht Spieler **96 Footprints**, mindestens **1,832533 Studs** Abstand innerhalb einer Formation, **8,417349 Studs** zwischen verschiedenen Spielern, **5,266229 Studs** zwischen Service und Spielern, **6,0760 Studs** zwischen Recycle und Rebirth sowie **2,60875 Studs** Naturabstand. Der maximale Flächenradius beträgt **167,768994 Studs** bei 180 Studs Plattformradius. Separate Spielerplattformen und Brücken werden nicht verwendet.
+Die sechs Service-Stationen liegen auf ihrem **3/4-Kreis mit 60 Studs Radius um Z = 25**; der Recycler bei **135° / X = −42,43 / Z = 67,43** ergänzt den Kreis zwischen Marktplatz und Rebirth, ohne den Ei-Sektor zu verkleinern. Die orientierte Prüfung einzelner Podeste, Konsolen und Turrets ergibt für acht Spieler **96 Footprints**, mindestens **1,832533 Studs** Abstand innerhalb einer Formation, **8,417349 Studs** zwischen verschiedenen Spielern, **2,491070 Studs** zwischen Service und Spielern, **6,0760 Studs** zwischen Recycle und Rebirth sowie **2,60875 Studs** Naturabstand. Der maximale Flächenradius beträgt **167,768994 Studs** bei 180 Studs Plattformradius. Separate Spielerplattformen und Brücken werden nicht verwendet.
 
 ## Nature-Deko und statische Studio-World
 
@@ -96,7 +96,7 @@ Der Index erfasst Pet-Arten ausschließlich beim berechtigten Boss-Ei-Hatch, auc
 
 ### Leaderboards
 
-Die passive Tafelstation bei **X = 42,43 / Z = −17,43** zeigt drei serverseitig berechnete Rankings mit jeweils maximal acht Einträgen: **Top Boss Damage** aus tatsächlich bestätigtem Schaden der aktuellen Server-Session, lebenslange **Total Hatches** und **Highest Egg Tier**. Kanonen-, Pet- und sekundäre Trait-Schäden verwenden dabei ausschließlich den serverseitigen `dealt`-Wert. Session-Schaden bleibt bei Rejoin im selben Server erhalten, wird bei Rebirth nicht gelöscht und beim Serverneustart zurückgesetzt; Hatch- und Tier-Wert bleiben persistent. Änderungen werden alle 0,5 Sekunden gebündelt. Details und Tie-Regeln stehen in [`docs/leaderboards_v1.md`](docs/leaderboards_v1.md).
+Die passive Tafelstation bei **X = 42,43 / Z = −17,43** ist jetzt **60 × 8 Studs** groß; ihre drei Panels messen jeweils **19 × 18 Studs** und verwenden **2048 × 2048 CanvasSize**. `TextWrapped = false` und genau ein expliziter Zeilenumbruch pro Datensatz sorgt für **eine Zeile pro Eintrag** ohne automatischen Umbruch. Sie zeigt drei serverseitig berechnete Rankings mit jeweils maximal acht Einträgen: **Top Boss Damage** aus tatsächlich bestätigtem Schaden der aktuellen Server-Session, lebenslange **Total Hatches** und **Highest Egg Tier**. Kanonen-, Pet- und sekundäre Trait-Schäden verwenden dabei ausschließlich den serverseitigen `dealt`-Wert. Session-Schaden bleibt bei Rejoin im selben Server erhalten, wird bei Rebirth nicht gelöscht und beim Serverneustart zurückgesetzt; Hatch- und Tier-Wert bleiben persistent. Änderungen werden alle 0,5 Sekunden gebündelt. Details und Tie-Regeln stehen in [`docs/leaderboards_v1.md`](docs/leaderboards_v1.md).
 
 ### Layer-Break- und Hatch-Juice
 
@@ -140,7 +140,7 @@ Die Boss-HP werden **bei Zyklusstart** aus der GDD-Spielerformel, einem Slice-Fa
 
 ## Tests
 
-Unter Studio starten `ServerScriptService/Tests` die registrierten Specs automatisch; Ergebnisse erscheinen im Output. Dazu gehören unter anderem Egg-/Boss-Mathematik, Hatch-Rewards, Combat, Animals, Fusion, Traits, Pet-Items, Rebirth, Pet-Index, Quests, Monetarisierung, Remote-Schemas, Player-Data-Migration, UI und Layout. Der aktuelle Stand umfasst **237 Standalone-Tests**. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
+Unter Studio starten `ServerScriptService/Tests` die registrierten Specs automatisch; Ergebnisse erscheinen im Output. Dazu gehören unter anderem Egg-/Boss-Mathematik, Hatch-Rewards, Combat, Animals, Fusion, Traits, Pet-Items, Rebirth, Pet-Index, Quests, Monetarisierung, Remote-Schemas, Player-Data-Migration, UI und Layout. Der aktuelle Stand umfasst **241 Standalone-Tests**. Mit installierter Luau-CLI laufen dieselben Specs ohne Roblox-Laufzeit:
 
 ```bash
 luau scripts/standalone-tests.lua
@@ -152,9 +152,9 @@ Der Core initialisiert auf Server und Client vor den optionalen Fusions-, Pet-It
 
 ### GitHub Actions
 
-`.github/workflows/ci.yml` prüft Pull Requests, Pushes auf `main` und manuelle Workflow-Starts mit **Luau 0.751** und **Rojo 7.8.1**. Der Workflow kompiliert alle Lua-/Luau-Dateien, führt Luau-LSP-Analyse, Selene, StyLua, Remote-Wiring-, Animal-Scaling-, Boss-Egg-v7- und GDD-Completion-Prüfungen sowie die Standalone-Tests aus und baut danach die Place-Datei. Der Boss-Egg-Validator läuft zusätzlich gegen das gebaute Place. Er benötigt nur `contents: read`, lädt keine Artifacts hoch und ersetzt keine Roblox-Studio-, DataStore- oder Co-op-Integrationstests.
+`.github/workflows/ci.yml` prüft Pull Requests, Pushes auf `main` und manuelle Workflow-Starts mit **Luau 0.751** und **Rojo 7.8.1**. Der Workflow kompiliert alle Lua-/Luau-Dateien, führt Luau-LSP-Analyse, Selene, StyLua, Remote-Wiring-, Animal-Scaling-, Leaderboard-, Boss-Egg-v7- und GDD-Completion-Prüfungen sowie die Standalone-Tests aus und baut danach die Place-Datei. Die Leaderboard-, Boss-Egg- und GDD-Completion-Validatoren laufen zusätzlich gegen das gebaute Place. Er benötigt nur `contents: read`, lädt keine Artifacts hoch und ersetzt keine Roblox-Studio-, DataStore- oder Co-op-Integrationstests.
 
-Aktuell lokal verifiziert: **237 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.516 erlaubten Warnungen, StyLua, **449 Requires ohne fehlende Referenz** und Remote-Wiring **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client**. Der Rojo-Build umfasst **11.129.539 Bytes**; `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen denselben Place.
+Aktuell lokal verifiziert: **241 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.517 erlaubten Warnungen, StyLua, **450 Requires ohne fehlende Referenz** und Remote-Wiring **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client**. Der Rojo-Build umfasst **11.132.684 Bytes**; `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen denselben Place.
 
 ## Daten und Konfiguration
 

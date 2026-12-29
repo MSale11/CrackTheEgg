@@ -246,15 +246,42 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 		assertNear(crossPlayer.Distance, 8.417349, 0.0001)
 		assertEqual(crossPlayer.FirstId, "Player_0_Slot_5")
 		assertEqual(crossPlayer.SecondId, "Player_2_Console")
-		assertNear(servicePlayer.Distance, 5.266229, 0.0001)
-		assertEqual(servicePlayer.FirstId, "Fusion")
-		assertEqual(servicePlayer.SecondId, "Player_7_Console")
+		assertNear(servicePlayer.Distance, 2.491070, 0.0001)
+		assertEqual(servicePlayer.FirstId, "Leaderboard")
+		assertEqual(servicePlayer.SecondId, "Player_5_Slot_8")
 		assertNear(serviceService.Distance, 6.0760, 0.0001)
 		assertEqual(serviceService.FirstId, "Recycle")
 		assertEqual(serviceService.SecondId, "Rebirth")
 		assert(crossPlayer.Distance > 0)
 		assert(servicePlayer.Distance > 0)
 		assert(serviceService.Distance > 0)
+	end
+
+	function tests.enlargedLeaderboardKeepsPlayerServiceAndNatureClearance()
+		local services = StationLayoutMath.getServiceFootprints(GameConfig)
+		local leaderboard = nil
+		local others = {}
+		for _, service in ipairs(services) do
+			if service.Id == "Leaderboard" then
+				leaderboard = service
+			else
+				table.insert(others, service)
+			end
+		end
+		assert(leaderboard ~= nil)
+		assertNear(leaderboard.HalfWidth, 30)
+		assertNear(leaderboard.HalfDepth, 4)
+		local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
+		local nature = StationLayoutMath.getNatureFootprints(NatureDecorConfig)
+		local playerClearance = StationLayoutMath.getMinimumClearance({ leaderboard }, players)
+		assertNear(playerClearance.Distance, 2.491070, 0.0001)
+		assertEqual(playerClearance.FirstId, "Leaderboard")
+		assertEqual(playerClearance.SecondId, "Player_5_Slot_8")
+		assert(StationLayoutMath.getMinimumClearance({ leaderboard }, others).Distance > 0)
+		assert(
+			StationLayoutMath.getMinimumClearance({ leaderboard }, nature).Distance
+				>= NatureDecorConfig.MinimumWorldClearance
+		)
 	end
 
 	function tests.natureFootprintsAvoidWorldEachOtherAndEggQuarter()

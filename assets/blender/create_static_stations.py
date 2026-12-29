@@ -410,26 +410,26 @@ def index_wall():
 
 
 def leaderboard_panel(name, title, x, accent):
-    panel = block(name, (15.2, 12, 0.8), (x, 7.5, 1.5), "Navy")
-    sign = block(name + "Text", (14.4, 11.2, 0.12), (x, 7.5, 1.02), accent, "Neon", 0.1)
+    panel = block(name, (19, 18, 0.8), (x, 9.6, 1.5), "Navy")
+    sign = block(name + "Text", (18.2, 17.2, 0.12), (x, 9.6, 1.02), accent, "Neon", 0.1)
     sign["Children"].append(surface_gui(name + "Surface", [
         text_label(name + "Title", title, "Gold", (0, 0, 0.02, 0), (1, 0, 0.12, 0)),
-        text_label(name + "List", "Noch keine Einträge", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=True, align_x="Left", align_y="Top"),
-    ]))
+        text_label(name + "List", "Noch keine Einträge", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=False, align_x="Left", align_y="Top"),
+    ], canvas_size=(2048, 2048)))
     return [panel, sign]
 
 
 def leaderboard():
     children = [
-        block("LeaderboardBase", (48, 0.6, 8), (0, 0.3, 0), "Navy", collidable=True),
-        block("LeaderboardRoof", (48, 0.6, 2), (0, 14, 1), "Purple"),
+        block("LeaderboardBase", (60, 0.6, 8), (0, 0.3, 0), "Navy", collidable=True),
+        block("LeaderboardRoof", (60, 0.6, 2), (0, 19.2, 1), "Purple"),
         anchor("LeaderboardAnchor", (0, 1.5, -4)),
     ]
     for side in (-1, 1):
-        children.append(block("LeaderboardPost", (0.6, 15, 0.6), (side * 22, 7.5, 1), "Gold"))
-    children.extend(leaderboard_panel("DamageBoard", "TOP BOSS DAMAGE · SESSION", -16, "Orange"))
+        children.append(block("LeaderboardPost", (0.6, 19.5, 0.6), (side * 28, 9.75, 1), "Gold"))
+    children.extend(leaderboard_panel("DamageBoard", "TOP BOSS DAMAGE · SESSION", -20, "Orange"))
     children.extend(leaderboard_panel("HatchBoard", "TOTAL HATCHES", 0, "Cyan"))
-    children.extend(leaderboard_panel("TierBoard", "HIGHEST EGG TIER", 16, "Purple"))
+    children.extend(leaderboard_panel("TierBoard", "HIGHEST EGG TIER", 20, "Purple"))
     model = instance("Leaderboard", "Model", children=children, attrs={"StationType": "Leaderboard", "StaticWorld": True})
     position = config_position("Leaderboards")
     set_primary_part(model, "LeaderboardBase")

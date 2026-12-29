@@ -1,7 +1,7 @@
 local StationLayoutMath = {}
 
 local serviceDefinitions = {
-  { Id = "Leaderboard", Config = "Leaderboards", Width = 48, Depth = 8, OffsetZ = 0, Rotated = true },
+  { Id = "Leaderboard", Config = "Leaderboards", Width = 60, Depth = 8, OffsetZ = 0, Rotated = true },
   { Id = "Fusion", Config = "FusionStation", Width = 30, Depth = 24, OffsetZ = 0, Rotated = true },
   {
     Id = "Marketplace",

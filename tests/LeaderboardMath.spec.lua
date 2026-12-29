@@ -83,6 +83,35 @@ function LeaderboardMathSpec.run(LeaderboardMath)
 		assertEqual(#LeaderboardMath.rank(entries, 20), 3)
 	end
 
+	function tests.displayEntriesKeepOneExplicitLinePerEntry()
+		local formatted = LeaderboardMath.formatEntries({
+			{ rank = 1, displayName = "BarschPB", value = 420 },
+			{ rank = 2, displayName = "Zweiter Spieler", value = 7.4 },
+			{ rank = 3, displayName = "Zeilen\nUmbruch", value = 0 },
+		}, "damage")
+		assertEqual(formatted, "1. BarschPB · 420 DMG\n2. Zweiter Spieler · 7 DMG\n3. Zeilen Umbruch · 0 DMG")
+	end
+
+	function tests.displayEntriesHandleEmptyInvalidAndMissingRanks()
+		assertEqual(LeaderboardMath.formatEntries(nil, "damage"), "Noch keine Einträge")
+		assertEqual(LeaderboardMath.formatEntries({}, "damage"), "Noch keine Einträge")
+		assertEqual(LeaderboardMath.formatEntries({ false, "invalid" }, "damage"), "Noch keine Einträge")
+		assertEqual(
+			LeaderboardMath.formatEntries({ { displayName = "Ohne Rang", value = 2 } }, "tier"),
+			"1. Ohne Rang · Tier 2"
+		)
+	end
+
+	function tests.displayValuesUseStableUnitsAndFiniteRounding()
+		assertEqual(LeaderboardMath.formatValue("damage", 420.49), "420 DMG")
+		assertEqual(LeaderboardMath.formatValue("damage", 420.5), "421 DMG")
+		assertEqual(LeaderboardMath.formatValue("hatches", 12.5), "13 Hatches")
+		assertEqual(LeaderboardMath.formatValue("tier", 8), "Tier 8")
+		assertEqual(LeaderboardMath.formatValue("damage", -10), "0 DMG")
+		assertEqual(LeaderboardMath.formatValue("damage", 0 / 0), "0 DMG")
+		assertEqual(LeaderboardMath.formatValue("damage", math.huge), "0 DMG")
+	end
+
 	return tests
 end
 

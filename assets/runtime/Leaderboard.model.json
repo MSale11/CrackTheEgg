@@ -7,7 +7,7 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          48,
+          60,
           0.6,
           8
         ],
@@ -54,13 +54,13 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          48,
+          60,
           0.6,
           2
         ],
         "CFrame": [
           43.354993822204705,
-          14.0,
+          19.2,
           -17.8099821428477,
           -0.37998214284770215,
           0.0,
@@ -147,13 +147,13 @@
       "Properties": {
         "Size": [
           0.6,
-          15,
+          19.5,
           0.6
         ],
         "CFrame": [
-          51.71460096485416,
-          7.5,
-          2.5398819456558,
+          53.99449382194037,
+          9.75,
+          8.089844878884026,
           -0.37998214284770215,
           0.0,
           0.9249938222047045,
@@ -193,13 +193,13 @@
       "Properties": {
         "Size": [
           0.6,
-          15,
+          19.5,
           0.6
         ],
         "CFrame": [
-          34.99538667955525,
-          7.5,
-          -38.1598462313512,
+          32.71549382246904,
+          9.75,
+          -43.709809164579426,
           -0.37998214284770215,
           0.0,
           0.9249938222047045,
@@ -238,14 +238,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          15.2,
-          12,
+          19,
+          18,
           0.8
         ],
         "CFrame": [
-          49.89720501887029,
-          7.5,
-          -3.2000720589962786,
+          51.4171335902611,
+          9.6,
+          0.49990322982253943,
           -0.37998214284770215,
           0.0,
           0.9249938222047045,
@@ -284,14 +284,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          14.4,
-          11.2,
+          18.2,
+          17.2,
           0.12
         ],
         "CFrame": [
-          49.453207984212035,
-          7.5,
-          -3.017680630429382,
+          50.97313655560284,
+          9.6,
+          0.6822946583894343,
           -0.37998214284770215,
           0.0,
           0.9249938222047045,
@@ -328,7 +328,11 @@
           "Name": "DamageBoardSurface",
           "ClassName": "SurfaceGui",
           "Properties": {
-            "Face": "Front"
+            "Face": "Front",
+            "CanvasSize": [
+              2048,
+              2048
+            ]
           },
           "Children": [
             {
@@ -393,7 +397,7 @@
                   1.0
                 ],
                 "TextScaled": true,
-                "TextWrapped": true,
+                "TextWrapped": false,
                 "TextXAlignment": "Left",
                 "TextYAlignment": "Top",
                 "TextStrokeColor3": [
@@ -438,13 +442,13 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          15.2,
-          12,
+          19,
+          18,
           0.8
         ],
         "CFrame": [
           43.817490733307054,
-          7.5,
+          9.6,
           -17.999973214271552,
           -0.37998214284770215,
           0.0,
@@ -484,13 +488,13 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          14.4,
-          11.2,
+          18.2,
+          17.2,
           0.12
         ],
         "CFrame": [
           43.3734936986488,
-          7.5,
+          9.6,
           -17.817581785704657,
           -0.37998214284770215,
           0.0,
@@ -528,7 +532,11 @@
           "Name": "HatchBoardSurface",
           "ClassName": "SurfaceGui",
           "Properties": {
-            "Face": "Front"
+            "Face": "Front",
+            "CanvasSize": [
+              2048,
+              2048
+            ]
           },
           "Children": [
             {
@@ -593,7 +601,7 @@
                   1.0
                 ],
                 "TextScaled": true,
-                "TextWrapped": true,
+                "TextWrapped": false,
                 "TextXAlignment": "Left",
                 "TextYAlignment": "Top",
                 "TextStrokeColor3": [
@@ -638,14 +646,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          15.2,
-          12,
+          19,
+          18,
           0.8
         ],
         "CFrame": [
-          37.73777644774382,
-          7.5,
-          -32.79987436954683,
+          36.21784787635301,
+          9.6,
+          -36.49984965836565,
           -0.37998214284770215,
           0.0,
           0.9249938222047045,
@@ -684,14 +692,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          14.4,
-          11.2,
+          18.2,
+          17.2,
           0.12
         ],
         "CFrame": [
-          37.293779413085566,
-          7.5,
-          -32.617482940979926,
+          35.77385084169475,
+          9.6,
+          -36.317458229798746,
           -0.37998214284770215,
           0.0,
           0.9249938222047045,
@@ -728,7 +736,11 @@
           "Name": "TierBoardSurface",
           "ClassName": "SurfaceGui",
           "Properties": {
-            "Face": "Front"
+            "Face": "Front",
+            "CanvasSize": [
+              2048,
+              2048
+            ]
           },
           "Children": [
             {
@@ -793,7 +805,7 @@
                   1.0
                 ],
                 "TextScaled": true,
-                "TextWrapped": true,
+                "TextWrapped": false,
                 "TextXAlignment": "Left",
                 "TextYAlignment": "Top",
                 "TextStrokeColor3": [

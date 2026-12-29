@@ -84,6 +84,6 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `ArchiveFailed`, `Unavai
 
 ## Verifikation und offener Playtest
 
-`tests/RebirthMath.spec.lua` enthält acht Tests für Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen, ungültige Daten und Archive-Fehler. `tests/PetIndexMath.spec.lua` prüft idempotente, unveränderliche Archive; `tests/PetCombatMath.spec.lua` alle Slot-Alternativen. Der aktuelle Gesamtstand mit 237 Tests und die externen Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
+`tests/RebirthMath.spec.lua` enthält acht Tests für Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen, ungültige Daten und Archive-Fehler. `tests/PetIndexMath.spec.lua` prüft idempotente, unveränderliche Archive; `tests/PetCombatMath.spec.lua` alle Slot-Alternativen. Der aktuelle Gesamtstand mit 241 Tests und die externen Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 Offen bleiben der echte Roblox-Studio-Test für Prompt, Zwei-Klick-Bestätigung, Maus/Kamera/WASD, Gamepad/Touch, den kurzen Zwischenzyklus, Sichtbarkeit der Reset-Folgen und Persistenz nach Rejoin sowie ein echter DataStore-/Co-op-Test.

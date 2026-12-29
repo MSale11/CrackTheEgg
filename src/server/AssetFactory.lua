@@ -1401,12 +1401,12 @@ function AssetFactory.createIndexWall(petIds)
 end
 
 local function createLeaderboardPanel(model, boardName, title, x, accent)
-  block(model, boardName, Vector3.new(15.2, 12, 0.8), Vector3.new(x, 7.5, 1.5), C.Navy, Enum.Material.Metal)
+  block(model, boardName, Vector3.new(19, 18, 0.8), Vector3.new(x, 9.6, 1.5), C.Navy, Enum.Material.Metal)
   local sign = block(
     model,
     boardName .. "Text",
-    Vector3.new(14.4, 11.2, 0.12),
-    Vector3.new(x, 7.5, 1.02),
+    Vector3.new(18.2, 17.2, 0.12),
+    Vector3.new(x, 9.6, 1.02),
     accent,
     Enum.Material.Neon,
     0.1
@@ -1414,6 +1414,7 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
   local gui = Instance.new("SurfaceGui")
   gui.Name = boardName .. "Surface"
   gui.Face = Enum.NormalId.Front
+  gui.CanvasSize = Vector2.new(2048, 2048)
   gui.Parent = sign
   local titleLabel = Instance.new("TextLabel")
   titleLabel.Name = boardName .. "Title"
@@ -1432,7 +1433,7 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
   listLabel.Size = UDim2.new(0.94, 0, 0.8, 0)
   listLabel.Font = Enum.Font.GothamBold
   listLabel.TextScaled = true
-  listLabel.TextWrapped = true
+  listLabel.TextWrapped = false
   listLabel.TextXAlignment = Enum.TextXAlignment.Left
   listLabel.TextYAlignment = Enum.TextYAlignment.Top
   listLabel.TextColor3 = C.White
@@ -1447,7 +1448,7 @@ function AssetFactory.createLeaderboard()
   local base = block(
     model,
     "LeaderboardBase",
-    Vector3.new(48, 0.6, 8),
+    Vector3.new(60, 0.6, 8),
     Vector3.new(0, 0.3, 0),
     C.Navy,
     Enum.Material.Metal,
@@ -1458,16 +1459,16 @@ function AssetFactory.createLeaderboard()
     block(
       model,
       "LeaderboardPost",
-      Vector3.new(0.6, 15, 0.6),
-      Vector3.new(side * 22, 7.5, 1),
+      Vector3.new(0.6, 19.5, 0.6),
+      Vector3.new(side * 28, 9.75, 1),
       C.Gold,
       Enum.Material.Metal
     )
   end
-  block(model, "LeaderboardRoof", Vector3.new(48, 0.6, 2), Vector3.new(0, 14, 1), C.Purple, Enum.Material.Metal)
-  createLeaderboardPanel(model, "DamageBoard", "TOP BOSS DAMAGE · SESSION", -16, C.Orange)
+  block(model, "LeaderboardRoof", Vector3.new(60, 0.6, 2), Vector3.new(0, 19.2, 1), C.Purple, Enum.Material.Metal)
+  createLeaderboardPanel(model, "DamageBoard", "TOP BOSS DAMAGE · SESSION", -20, C.Orange)
   createLeaderboardPanel(model, "HatchBoard", "TOTAL HATCHES", 0, C.Cyan)
-  createLeaderboardPanel(model, "TierBoard", "HIGHEST EGG TIER", 16, C.Purple)
+  createLeaderboardPanel(model, "TierBoard", "HIGHEST EGG TIER", 20, C.Purple)
   anchor(model, "LeaderboardAnchor", Vector3.new(0, 1.5, -4))
   model.PrimaryPart = base
   return model

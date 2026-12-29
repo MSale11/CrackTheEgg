@@ -1,6 +1,6 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **237 Standalone-Tests**.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **241 Standalone-Tests**.
 
 ## Automatische Boss-Runde und Rewards
 
@@ -51,6 +51,7 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 - Der Ei-Boss rotiert mit **0,08 Radiant/Sekunde** um seinen gespeicherten Ausgangs-Pivot. Weakspot- und Layer-Positionen bleiben serverseitig authoritative.
 - `RemoteSchemas.lua`, `contracts/remotes_and_schemas.md`, Server-Snapshots und Clients sind synchron. Nach dem Entfernen von `SubmitEgg` bleiben **40 Remotes: 24 eingehend, 24 Guards, 16 ausgehend und 24 Client-Referenzen**.
 - `scripts/validate_boss_egg_v7.py` prüft Offer-Liste, Gewichte, Damage-Schwellen, Luck-Caps, Migration und nach dem Build den Place-Inhalt.
+- `scripts/validate_leaderboard_display.py` prüft die **60 × 8 Studs** Station, **19 × 18 Studs** Panels, **2048 × 2048 CanvasSize**, `TextWrapped = false`, explizite Ein-Zeile-Formatierung und dieselben Eigenschaften im Built-Place. Der minimale Leaderboard-/Spielerabstand beträgt **2,491070 Studs**.
 
 ## Gesamtabdeckung der GDD
 
@@ -76,11 +77,13 @@ Lokal prüfen:
 luau scripts/standalone-tests.lua
 python3 scripts/validate_remote_wiring.py
 python3 scripts/validate_boss_egg_v7.py
+python3 scripts/validate_leaderboard_display.py
 python3 scripts/validate_animal_scaling.py
 python3 assets/blender/create_static_stations.py
 rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
+python3 scripts/validate_leaderboard_display.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_boss_egg_v7.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
 ```
 
-Aktuell gemessen: **237 Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.516 erlaubten Warnungen, StyLua grün, **449 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.129.539 Bytes**. `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen den gebauten Kandidat. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe.
+Aktuell gemessen: **241 Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.517 erlaubten Warnungen, StyLua grün, **450 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.132.684 Bytes**. `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen den gebauten Kandidat. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe.

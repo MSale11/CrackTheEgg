@@ -55,6 +55,7 @@ rojo build default.project.json -o ColossusHatch.rbxlx
 6. **Mehrspieler:** Wiederhole Hatch, Layer-Break, Recycling, Fusion und Rebirth mit 1/2/4/8 Spielern. Prüfe Lobby-Luck-Summe, getrennte persönliche Rarity-Luck-Stacks, Disconnect/Rejoin, doppelte Klicks, Reward-Duplikate, Prompt-Nähe, FPS, Speicher und Instance Count.
 7. **Gruppe und Store nach ID-Bereitstellung:** Teste Gruppenmitglied/Nichtmitglied, jeden Product-/Pass-Typ, Ownership-Refresh, genau eine Receipt-Verarbeitung, Cooldowns, Trial-/Refund-Fälle und Rejoin. Prüfe Bundle-/Einzelpass-Nichtstacking, sequenzielle TeamSlots trotz bereits freier Rebirth-Sockel, AutoTurretMastery 100/100 % sowie beide Luck-Produkte getrennt. Ein geöffneter Kaufdialog allein gilt nicht als Kauf; TeamSlotII muss teurer als TeamSlotI sein.
 8. **Geräte und Audio:** Prüfe Desktop, Mobile und Gamepad inklusive Maus/Kamera, Touch, Fokus und schmalen Viewports. Nach Audio-Bereitstellung kontrolliert der Mix Clipping und die oben genannten Caps.
+9. **Leaderboard:** Prüfe die vergrößerte **60 × 8 Studs** Station und ihre **19 × 18 Studs** Panels mit leeren Listen, einem sowie acht Einträgen und langen DisplayNames. Jeder Eintrag muss vollständig in **einer Zeile** stehen, ohne automatischen Umbruch oder Abschneiden; Tafeln, Sockel, Natur und Sichtachsen dürfen sich nicht überdecken.
 
 ## Was du nicht vorbereiten musst
 

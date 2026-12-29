@@ -92,6 +92,9 @@ jobs:
       - name: Build place with Rojo
         run: rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
 
+      - name: Check leaderboard size and single-line entries
+        run: python3 scripts/validate_leaderboard_display.py --place /tmp/ColossusHatch.rbxlx
+
       - name: Check automatic boss egg and store contracts
         run: python3 scripts/validate_boss_egg_v7.py --place /tmp/ColossusHatch.rbxlx
 

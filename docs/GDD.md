@@ -420,3 +420,20 @@ Dieser Abschnitt ersetzt die älteren Beschreibungen zu Ei-Inventar, `SubmitEgg`
 Die alten Offers `StarterPack`, `TeamSlots`, `AutoHatch`, `SuperCannon`, `DoubleCoins`, `DoubleDamage`, `TierShield`, `PityCharm` und `InstantCoreCrack` sind nicht mehr Bestandteil des Stores. Die Implementierungsdetails stehen in [`monetization_v1.md`](monetization_v1.md), [`egg_tiers_v1.md`](egg_tiers_v1.md) und [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 Nicht als erledigt ausgegeben werden: echte Store-IDs/Robux-Preise und Trial-/Refund-Regeln, echte Roblox-Receipts und Pass-Ownership, DataStore-Migration v6→v7 im produktiven Service, sichtbare HUD-/Shop-Abnahme sowie 1/2/4/8-Spieler-Tests für Lobby-Luck, Damage-Shares, Disconnect/Rejoin und Reward-Idempotenz. Der Owner mergt und veröffentlicht später selbst.
+
+## 22. Sprint-Update – Größere Leaderboards mit einzeiligen Einträgen
+
+### 22.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt ersetzt die ältere Leaderboard-Darstellung; frühere Sprint-Abschnitte bleiben als Historie erhalten.
+
+1. **Größe:** Die Station misst jetzt **60 × 8 Studs** statt 48 × 8 Studs. `DamageBoard`, `HatchBoard` und `TierBoard` messen jeweils **19 × 18 Studs** statt 15,2 × 12 Studs; die Panel-Fläche wächst damit um **87,5 %**. Die Signs messen **18,2 × 17,2 Studs**, alle SurfaceGuis verwenden **CanvasSize = 2048 × 2048**.
+2. **Ein Zeile pro Eintrag:** Die Listenlabels verwenden `TextScaled = true` und **`TextWrapped = false`**. `LeaderboardMath.formatEntries` trennt Datensätze mit genau einem expliziten `\n`; CR/LF in DisplayNames werden zu Leerzeichen normalisiert. Damit entsteht kein automatischer Zeilenumbruch und auch kein ungeplanter Umbruch durch einen Namen.
+3. **Layout:** Die orientierte Prüfung bestätigt **2,491070 Studs** minimalen Abstand zwischen Leaderboard und `Player_5_Slot_8`. Eine Breite von 66 Studs wurde verworfen, weil sie diesen Sockel überdecken würde. Andere Stationen, Nature-Deko und der freie Ei-Sektor bleiben unverändert.
+4. **Absicherung:** Statisches JSON-Modell und `AssetFactory`-Fallback verwenden identische Maße. `scripts/validate_leaderboard_display.py` prüft Generator, Fallback, Footprint, Shared-Formatierung und die serialisierten Labels im Built-Place und läuft als eigener CI-Step.
+
+### 22.2 Verifikation und offene Sichtabnahme
+
+Aktuell lokal verifiziert: **241 Standalone-Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.517 erlaubten Warnungen, StyLua und **450 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.132.684 Bytes**; `LEADERBOARD_DISPLAY_OK width=60 depth=8 panel=19x18 canvas=2048 wrapped=false explicit_lines=true built=true` bestätigt den Built-Stand.
+
+Offen bleibt die echte Roblox-Studio-Abnahme mit leeren Listen, einzelnen und acht Einträgen sowie langen DisplayNames auf Desktop, Mobile und Gamepad. Die statische Prüfung ersetzt keine visuelle Kontrolle auf Abschneiden, Lesbarkeit und Blickwinkel.
