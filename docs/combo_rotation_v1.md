@@ -115,7 +115,7 @@ Die Remote-Anzahl bleibt **40: 24 Client→Server und 16 Server→Client**. Es g
 
 `scripts/validate_combo_rotation.py` prüft Source und optional den Built-Place: genau ein Rotations-Heartbeat und ein `PivotTo`, manueller Damage-Scope, kein Combo-Damage in `recordPetShot`, Pet-Ziel-Offset, HUD-/VFX-/Schema-Verdrahtung und die freigegebenen Nicht-PSE-Audio-IDs. CI führt den Validator vor und nach dem Rojo-Build aus.
 
-Aktuell lokal verifiziert: **275 Standalone-Tests**, **127 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 0 Parse Errors** bei 2.748 erlaubten Warnungen, StyLua, **478 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.236.951 Bytes**. `COMBO_ROTATION_OK ... built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
+Aktuell lokal verifiziert: **276 Standalone-Tests**, **127 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 0 Parse Errors** bei 2.750 erlaubten Warnungen, StyLua, **478 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.238.301 Bytes**. `COMBO_ROTATION_OK ... built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
 
 Nicht durch Linux-Prüfungen ersetzbar sind die visuelle und akustische Abnahme in Roblox Studio, Partikel-Dichte und Performance, Textmetriken auf Desktop/Mobile/Gamepad sowie echte 1/2/4/8-Spieler-Läufe mit Combo-Reset, Layer-Wechsel und Disconnect.
 

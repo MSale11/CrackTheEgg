@@ -80,12 +80,12 @@ Particles und PointLights werden **nur in den kleinen UI-Portraits** deaktiviert
 
 Aktuell lokal verifiziert:
 
-- **275 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests, erweiterte `UIAssetConfig`-Tests für 28 Icons sowie ComboMath-, BossMath- und RemoteSchemas-Tests.
+- **276 Standalone-Tests**, davon fünf `UIThemeConfig`-Tests, erweiterte `UIAssetConfig`-Tests für 28 Icons sowie ComboMath-, BossMath- und RemoteSchemas-Tests.
 - **127 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, StyLua grün.
-- Selene **0 Errors** bei 2.748 erlaubten Warnungen und **0 Parse Errors**.
+- Selene **0 Errors** bei 2.750 erlaubten Warnungen und **0 Parse Errors**.
 - **478 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
 - `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true`.
-- Rojo-Build mit **11.236.951 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion- und Combo-Rotation-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
+- Rojo-Build mit **11.238.301 Bytes**; English-, Leaderboard-, Boss-Egg-, GDD-Completion-, Combo-Rotation- und Cannon-Audio-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
 
 CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus. Der Validator prüft zusätzlich die 28 Glyph-Fallbacks, Tab-Schriftregeln, viewport-sichere Panel-Anmeldung, entkoppelte Fokus-Strokes und die Quest-Push-Verdrahtung ohne generisches State-Polling. `scripts/validate_combo_rotation.py` läuft ebenfalls in beiden Phasen und sichert Combo-HUD, Rotation, Damage-Scope, Pet-Ziele, State-Felder und die freigegebenen Nicht-PSE-Audio-IDs.
 

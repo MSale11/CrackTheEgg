@@ -87,7 +87,7 @@ local suites = {
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "ComboMath", tests = ComboMathSpec.run(ComboMath, GameConfig) },
 	{ name = "BossEggMath", tests = BossEggMathSpec.run(BossEggMath, BossEggConfig) },
-	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },
+	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig, GameConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },
 	{ name = "PetCombatMath", tests = PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath) },
 	{ name = "PetAnimationMath", tests = PetAnimationMathSpec.run(PetAnimationMath, GameConfig) },

@@ -50,7 +50,7 @@ Debris-Bursts verwenden jetzt einen Pool aus maximal **8 Models à 10 Fragmenten
 
 ## Bewusst offene Folgepunkte
 
-- **Audio-Mix:** `assets/generated/README.md` bestätigt, dass das Starterpack keine Sounds und keine Roblox-Asset-IDs enthält. Es werden keine stummen oder vorgetäuschten `Sound`-Instanzen erzeugt. Für Schalen-Aufprall, Kristall-Ping, Weakspot-Chime und Hatch-Fanfare werden noch echte Audio-Assets beziehungsweise freigegebene Asset-IDs und Mix-Regeln benötigt.
+- **Audio-Mix:** `assets/generated/README.md` bestätigt, dass das Starterpack keine Sounds und keine Roblox-Asset-IDs enthält. Combo-Loop, Power-Down und der serverseitig akzeptierte Turret-Schusssound sind separat konfiguriert und dokumentiert. Für Schalen-Aufprall, Kristall-Ping, Weakspot-Chime und Hatch-Fanfare werden weiterhin echte Audio-Assets beziehungsweise freigegebene Asset-IDs und Mix-Regeln benötigt; es werden keine stummen oder vorgetäuschten `Sound`-Instanzen erzeugt.
 
 ## Verifikation
 

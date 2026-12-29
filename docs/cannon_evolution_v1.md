@@ -28,6 +28,7 @@ Level 1 verwendet jetzt **5 Schaden / 0,4 s = 12,5 DPS** statt bisher 10 Schaden
 - Das Kanonenmodell repliziert die Attribute `CannonEvolution`, `CannonEvolutionMinLevel` und `CannonEvolutionMaxLevel` für Inspektion und Diagnose.
 - Normale `CannonTracer` verwenden die Glow-Farbe der aktuellen Stufe und replizieren `CannonEvolution`; Weakspot-Tracer bleiben zur eindeutigen Treffer-Rückmeldung rot. Ihre vorhandene Lebensdauer von 0,15 Sekunden bleibt unverändert.
 - Ein Fehler bei der Optik-Aktualisierung nach einem Caliber-Kauf wird mit `[Cannon] Evolution presentation failed` protokolliert. Der bereits serverseitig validierte Kauf und der Save-Prozess werden dadurch nicht als fehlgeschlagen zurückgemeldet.
+- Akzeptierte manuelle und automatische Schüsse starten zusätzlich einen wiederverwendeten positionsbezogenen `CannonShotSound` am vorhandenen `Cannon_Muzzle`. Die owner-ausgewählte Asset-ID, der akzeptierte-Schuss-Scope, das Cap von höchstens acht Instanzen und das ausdrücklich dokumentierte Reupload-Risiko stehen in [`cannon_audio_v1.md`](cannon_audio_v1.md) und [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Marktplatz und Verträge
 
@@ -37,4 +38,4 @@ Der Kaliber-Eintrag im Marktplatz zeigt die aktuelle Optik-Stufe im Namen, deren
 
 `tests/CannonConfig.spec.lua` prüft alle Stufengrenzen, ungültige und über dem Maximum liegende Level, das unveränderte Maxlevel 15, lückenlose Bereiche sowie vollständige und unterschiedliche Optik-Konfigurationen. Statische Prüfungen kontrollieren zusätzlich die ausschließliche Caliber-Verdrahtung, Join-/Upgrade-/Rebirth-Aktualisierung, die Wiederverwendung genau eines PointLight, Tracer-Farben und die Marktplatz-Anzeige. Der aktuelle Stand umfasst **246 bestandene Standalone-Tests**, **122 fehlerfrei kompilierte Luau-Dateien**, **450 auflösbare Requires** und einen erfolgreichen Rojo-Build mit **11.140.462 Bytes**; alle bisherigen Regressionstests bestehen ebenfalls. Normale Tracer verwenden einen Generation-geschützten Pool aus maximal 64 Instanzen; Weakspot-Farbe und Caliber-only-Logik bleiben unverändert.
 
-Die tatsächliche Optik, Lesbarkeit und Performance müssen weiterhin in Roblox Studio mit 1/2/4/8 Spielern abgenommen werden. Die Linux-Sandbox kann keine Studio-FPS-Messung durchführen. Audio-Mix und das separate optionale Join-Intro bleiben davon unberührt.
+Die tatsächliche Optik, Lesbarkeit und Performance müssen weiterhin in Roblox Studio mit 1/2/4/8 Spielern abgenommen werden. Die Linux-Sandbox kann keine Studio-FPS-Messung durchführen. Der Schusssound ist in [`cannon_audio_v1.md`](cannon_audio_v1.md) separat dokumentiert; der übrige Audio-Mix und das separate optionale Join-Intro bleiben offene Abnahmepunkte.

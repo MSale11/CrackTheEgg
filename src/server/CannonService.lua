@@ -72,6 +72,32 @@ local function hasLineOfSight(player, startPosition, targetPosition, targetModel
   return hit == nil
 end
 
+local function playShotSound(player)
+  local config = GameConfig.Turret
+  if type(config.ShotSoundId) ~= "string" or config.ShotSoundId == "" then
+    return
+  end
+  local muzzle = TeamService.getMuzzle(player)
+  if not muzzle then
+    return
+  end
+  local sound = muzzle:FindFirstChild("CannonShotSound")
+  if sound and not sound:IsA("Sound") then
+    return
+  end
+  if not sound then
+    sound = Instance.new("Sound")
+    sound.Name = "CannonShotSound"
+    sound.Looped = false
+    sound.Parent = muzzle
+  end
+  sound.SoundId = config.ShotSoundId
+  sound.Volume = config.ShotSoundVolume
+  sound.RollOffMaxDistance = config.ShotSoundMaxDistance
+  sound:Stop()
+  sound:Play()
+end
+
 local function fire(player, payload, automatic)
   automatic = automatic == true
   local function reject(code, message)
@@ -153,6 +179,10 @@ local function fire(player, payload, automatic)
     HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition, automatic)
   if shotOk then
     TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
+    local audioOk, audioErr = pcall(playShotSound, player)
+    if not audioOk then
+      warn("[Cannon] Shot audio failed: " .. tostring(audioErr))
+    end
   end
 end
 

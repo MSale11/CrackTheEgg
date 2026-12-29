@@ -782,8 +782,12 @@ function TeamService.getStationModel(player)
   return TeamService.createStation(player).model
 end
 
+function TeamService.getMuzzle(player)
+  return TeamService.createStation(player).muzzle
+end
+
 function TeamService.getMuzzlePosition(player)
-  return TeamService.createStation(player).muzzle.Position
+  return TeamService.getMuzzle(player).Position
 end
 
 function TeamService.getHatchRevealPosition(player)

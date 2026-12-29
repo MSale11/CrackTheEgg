@@ -111,3 +111,18 @@ Die Nutzung erfolgt für den Owner in diesem Projekt. Vor einer öffentlichen Ve
 `GameConfig.Boss.Combo.RotationSoundId` verwendet `rbxassetid://141268701` und `PowerDownSoundId` verwendet `rbxassetid://162611968`. Die vorhandene `TurretClient`-Logik startet den Loop ab 2,0× Spin, folgt mit `PlaybackSpeed` und spielt Power-Down beim Verlust der letzten Lobby-Combo. Es wurden keine Audiodateien heruntergeladen oder hochgeladen und keine Pro-Sound-Effects-Assets verwendet.
 
 **Credits:** Engine Loop by **iiSiv**; PowerDown by **FlyScript**. Die Quellen und Lizenzhinweise sind hier bewusst mit Links dokumentiert. Diese Zusammenstellung ist keine Rechtsberatung; vor einer Veröffentlichung sollen die verlinkten Asset- und Profilhinweise erneut geprüft werden.
+
+## Turret-Schusssound – Short laser gun shot
+
+- **Roblox-Asset:** [mixkit-short-laser-gun-shot-1670](https://create.roblox.com/store/asset/134876319507428/mixkitshortlasergunshot1670)
+- **Asset-ID:** `134876319507428`
+- **Roblox-Uploader:** [WeezyNaye](https://www.roblox.com/users/7890955903/profile), Creator-ID `7890955903`
+- **Technische Prüfung:** Die öffentliche [Roblox-Economy-API](https://economy.roblox.com/v2/assets/134876319507428/details) bestätigt `AssetTypeId = 3` für Audio und `IsPublicDomain = true`.
+- **Ursprüngliche Quelle:** [Mixkit – Laser Sound Effects](https://mixkit.co/free-sound-effects/laser/) führt **Short laser gun shot** mit einer Dauer von etwa einer Sekunde.
+- **Lizenz:** Die [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/) erlaubt kommerzielle und nichtkommerzielle Projekte ausdrücklich einschließlich Videospielen und die Verwendung als Bestandteil eines größeren Endprodukts. Sie verbietet die Weitergabe des einzelnen Items als Stock, in einem Tool oder Template sowie mit Quelldateien und das Ausgeben als eigenes Werk.
+
+**Reupload-Risiko und Owner-Entscheidung:** Der verwendete Roblox-Eintrag ist ein Reupload durch WeezyNaye, nicht ein nachweislich direkter Upload von Mixkit. `IsPublicDomain = true` und das [Roblox Audio Upload License Agreement](https://en.help.roblox.com/hc/en-us/articles/23359485439124-Audio-Upload-License-Agreement) belegen nicht allein, dass der Uploader die zugrunde liegenden Rechte für diesen einzelnen Stock-Sound weitergeben durfte. Der Owner wurde auf dieses Risiko ausdrücklich hingewiesen und hat die Verwendung genau dieser verlinkten ID dennoch ausgewählt. Das ist eine dokumentierte Owner-Entscheidung, **keine abschließende Rechtsfreigabe**. Vor einer Veröffentlichung sollen Asset und Lizenz erneut geprüft werden; ein eigener Upload desselben Mixkit-Sounds durch den Owner wäre die eindeutigere Alternative.
+
+`GameConfig.Turret.ShotSoundId` verwendet `rbxassetid://134876319507428` ausschließlich nach einem serverseitig akzeptierten manuellen oder automatischen Cannon-Schuss. Es wurden keine Audiodateien heruntergeladen oder hochgeladen. Details stehen in [`cannon_audio_v1.md`](cannon_audio_v1.md).
+
+**Credits:** Short laser gun shot via **Mixkit**; Roblox-Uploader **WeezyNaye**. Die Nennung erfolgt zur transparenten Herkunftsdokumentation. Diese Zusammenstellung ist keine Rechtsberatung.

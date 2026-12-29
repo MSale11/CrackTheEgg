@@ -12,7 +12,7 @@ local function assertNear(actual, expected)
 	end
 end
 
-function CannonConfigSpec.run(CannonConfig)
+function CannonConfigSpec.run(CannonConfig, GameConfig)
 	local tests = {}
 
 	function tests.levelOneValuesAndCosts()
@@ -71,6 +71,13 @@ function CannonConfigSpec.run(CannonConfig)
 		local mastery = CannonConfig.getAutoFireStats(1, 1, 1)
 		assertNear(mastery.Damage, 5)
 		assertNear(mastery.Cooldown, 0.4)
+	end
+
+	function tests.shotAudioUsesOwnerSelectedAssetAndBoundedMix()
+		assertEqual(GameConfig.Turret.ShotSoundId, "rbxassetid://134876319507428")
+		assertNear(GameConfig.Turret.ShotSoundVolume, 0.3)
+		assertNear(GameConfig.Turret.ShotSoundMaxDistance, 150)
+		assertEqual(GameConfig.MaxPlayers, 8)
 	end
 
 	function tests.autoFirePausesWhileSeatedAndResumesAfterDismount()

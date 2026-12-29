@@ -81,6 +81,9 @@ jobs:
       - name: Check combo rotation contracts
         run: python3 scripts/validate_combo_rotation.py
 
+      - name: Check cannon audio contracts
+        run: python3 scripts/validate_cannon_audio.py
+
       - name: Check English game text
         run: python3 scripts/validate_english_game_text.py
 
@@ -118,3 +121,6 @@ jobs:
 
       - name: Check combo rotation in built place
         run: python3 scripts/validate_combo_rotation.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check cannon audio in built place
+        run: python3 scripts/validate_cannon_audio.py --place /tmp/ColossusHatch.rbxlx

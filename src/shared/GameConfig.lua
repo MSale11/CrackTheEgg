@@ -87,6 +87,9 @@ local GameConfig = {
     TracerLifetime = 0.15,
     AutoFireStatMultiplier = 0.8,
     AutoFireTickInterval = 0.1,
+    ShotSoundId = "rbxassetid://134876319507428",
+    ShotSoundVolume = 0.3,
+    ShotSoundMaxDistance = 150,
   },
 
   Marketplace = {
