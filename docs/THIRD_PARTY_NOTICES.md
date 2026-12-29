@@ -49,9 +49,13 @@ Die acht verwendeten Image-IDs wurden direkt aus `Basic_UI_Pack/Templates/ImageL
 - `Inventory` → Bag, `Leaderboard` → Index, `Quests` → Quests, `Shop` → Shop.
 - `Settings` → Options, `Coins` → Coins, `Gems` → echte Gems-Anzeige, `Close` → zentrale Schließen-Buttons.
 
-`src/shared/UIAssetConfig.lua` enthält ausschließlich diese acht individuellen Image-IDs. `UIAssetClient` erzeugt eigene, nicht interaktive `ImageLabel`; die Pack-DemoGallery, ImageButtons, StringValues und Skripte werden nicht in die Laufzeit geladen. Die vorherigen Textbuchstaben bleiben nur als Fallback bei fehlender Config erhalten. Die vollständige Zuordnung steht in `docs/ui_shell_v1.md`.
+`src/shared/UIAssetConfig.lua` enthält ausschließlich diese acht individuellen Image-IDs. `UIAssetClient` erzeugt primär **28 eigene prozedurale 128×128-Icons** zur Laufzeit über `AssetService:CreateEditableImage`, Draw-Methoden und `Content.fromObject`; erst bei einem Fehler verwendet dasselbe nicht interaktive `ImageLabel` eine der acht Berry-IDs als `PackFallback`. Die Pack-DemoGallery, ImageButtons, StringValues und Skripte werden nicht in die Laufzeit geladen. Es werden keine neuen Berry- oder sonstigen Roblox-Asset-IDs erfunden. Die vollständige Zuordnung steht in `docs/ui_shell_v1.md` und `docs/reference_ui_v1.md`.
 
 **Credit:** Basic UI Pack by **AlgerDev**. Attribution ist laut Embedded-Lizenz optional und wird hier dennoch genannt. Eine eigenständige bezahlte Weiterverbreitung des Packs ist nicht Bestandteil dieses Tasks.
+
+### Owner-Referenzen und prozedurale Ergänzung
+
+Die drei zusätzlich owner-bereitgestellten Simulator-Referenzbilder und die danach gelieferte RGB-/Layout-Spezifikation dienen nur als visuelle Vorgabe. Es werden keine Referenzpixel, Screenshot-Hintergründe oder neuen Runtime-Asset-IDs in das Projekt kopiert. Fenster, BottomBevel, Rahmen, Glanzflächen, Icons und Pet-Karten werden aus eigenen Roblox-UI-Instanzen beziehungsweise prozeduralen Draw-Aufrufen erzeugt. Die Tier-Portraits clonen ausschließlich die bereits dokumentierten Owner-Animal-Templates; fehlende Varianten und Tints bleiben als prozedural gekennzeichnet. Die offene kommerzielle Rechteprüfung des Animals Packs bleibt davon unberührt.
 
 ## Stud Nature Starter Pack
 

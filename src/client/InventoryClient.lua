@@ -11,6 +11,7 @@ local PetItemConfig = require(Shared.PetItemConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIPetCardClient = require(script.Parent.UIPetCardClient)
 
 local InventoryClient = {}
 local player = Players.LocalPlayer
@@ -202,88 +203,24 @@ end
 
 local function clearList()
   for _, child in ipairs(list:GetChildren()) do
-    if not child:IsA("UIListLayout") then
+    if not child:IsA("UIListLayout") and not child:IsA("UIGridLayout") then
       child:Destroy()
     end
   end
 end
 
 local function createPetRow(parent, pet, index)
-  local row = Instance.new("Frame")
-  row.Name = "Pet_" .. pet.uid
-  row.Size = UDim2.new(1, -8, 0, 76)
-  row.BackgroundColor3 = if index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
-  row.BackgroundTransparency = 0.1
-  row.BorderSizePixel = 0
-  row.LayoutOrder = index
-  row.Parent = parent
-  local corner = Instance.new("UICorner")
-  corner.CornerRadius = UDim.new(0, 10)
-  corner.Parent = row
-
-  local slotText = if pet.slotIndex then string.format("  |  Slot %d", pet.slotIndex) else "  |  Inventory"
-  local nameLabel = Instance.new("TextLabel")
-  nameLabel.BackgroundTransparency = 1
-  nameLabel.Position = UDim2.new(0, 12, 0, 7)
-  nameLabel.Size = UDim2.new(1, -150, 0, 24)
-  nameLabel.Font = Enum.Font.GothamBold
-  nameLabel.TextSize = 16
-  nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-  nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-  nameLabel.Text = (pet.displayName or pet.petId) .. slotText
-  nameLabel.Parent = row
-
-  local statsLabel = Instance.new("TextLabel")
-  statsLabel.BackgroundTransparency = 1
-  statsLabel.Position = UDim2.new(0, 12, 0, 33)
-  statsLabel.Size = UDim2.new(1, -150, 0, 38)
-  statsLabel.Font = Enum.Font.Gotham
-  statsLabel.TextSize = 12
-  statsLabel.TextColor3 = Color3.fromRGB(203, 213, 225)
-  statsLabel.TextXAlignment = Enum.TextXAlignment.Left
-  statsLabel.TextYAlignment = Enum.TextYAlignment.Top
-  statsLabel.TextWrapped = true
-  statsLabel.Text = string.format(
-    "%s | Tier %d | %s | Trait: %s\n%s | DPS %.1f | Hit %.1f | %.2fs",
-    pet.rarity,
-    pet.tier,
-    pet.variant,
-    pet.trait or "None",
-    pet.element,
-    pet.dps,
-    pet.damage,
-    pet.attackInterval
-  )
-  statsLabel.Parent = row
-
-  local actionButton = Instance.new("TextButton")
-  actionButton.AnchorPoint = Vector2.new(1, 0.5)
-  actionButton.Position = UDim2.new(1, -12, 0.5, 0)
-  actionButton.Size = UDim2.new(0, 122, 0, 36)
-  actionButton.BackgroundColor3 = if pet.slotIndex then Color3.fromRGB(100, 116, 139) else Color3.fromRGB(79, 70, 229)
-  actionButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-  actionButton.Font = Enum.Font.GothamBold
-  actionButton.TextSize = 14
-  actionButton.Text = if pet.slotIndex then "Unequip" else "Equip"
-  actionButton.Parent = row
-  local actionCorner = Instance.new("UICorner")
-  actionCorner.CornerRadius = UDim.new(0, 8)
-  actionCorner.Parent = actionButton
-  local actionStroke = Instance.new("UIStroke")
-  actionStroke.Color = if pet.slotIndex then Color3.fromRGB(148, 163, 184) else Color3.fromRGB(39, 229, 242)
-  actionStroke.Transparency = 0.35
-  actionStroke.Parent = actionButton
-  local actionGradient = Instance.new("UIGradient")
-  actionGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, if pet.slotIndex then Color3.fromRGB(100, 116, 139) else Color3.fromRGB(139, 92, 246)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 23, 42)),
+  local equipped = pet.slotIndex ~= nil
+  local actionText = if equipped then "UNEQUIP" else "EQUIP"
+  return UIPetCardClient.createCard(parent, pet, {
+    layoutOrder = index,
+    equipped = equipped,
+    footerText = string.format("DPS %.1f · %s", tonumber(pet.dps) or 0, actionText),
+    footerColor = if equipped then UIStyleClient.Colors.Muted else UIStyleClient.Colors.Mint,
+    onActivated = function()
+      sendPetAction(pet)
+    end,
   })
-  actionGradient.Rotation = 90
-  actionGradient.Parent = actionButton
-  actionButton.Activated:Connect(function()
-    sendPetAction(pet)
-  end)
-  return actionButton
 end
 
 local function updateUnlockButton()
@@ -318,6 +255,15 @@ local function renderInventoryContent()
     return
   end
   clearList()
+  if activeTab == "Items" then
+    UIPetCardClient.configureList(list, 8)
+  else
+    UIPetCardClient.configureGrid(
+      list,
+      UIStyleClient.Theme.Metrics.PetCardSize,
+      UIStyleClient.Theme.Metrics.PetGridPadding
+    )
+  end
   if activeTab == "Items" then
     autoEquipButton.Visible = false
     unlockButton.Visible = false
@@ -634,7 +580,7 @@ local function createInterface()
   title.TextSize = 20
   title.TextColor3 = Color3.fromRGB(39, 229, 242)
   title.TextXAlignment = Enum.TextXAlignment.Left
-  title.Text = "BAG"
+  title.Text = "PET BAG"
   title.Parent = panel
 
   closeButton = Instance.new("TextButton")

@@ -1,0 +1,348 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AnimalVariants = require(Shared.AnimalVariants)
+local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIAssetClient = require(script.Parent.UIAssetClient)
+
+local UIPetCardClient = {}
+local C = UIStyleClient.Colors
+local Theme = UIStyleClient.Theme
+
+local function addCorner(instance, radius)
+  local corner = Instance.new("UICorner")
+  corner.CornerRadius = if type(radius) == "number" then UDim.new(0, radius) else radius
+  corner.Parent = instance
+  return corner
+end
+
+local function addStroke(instance, color, thickness, transparency)
+  local stroke = Instance.new("UIStroke")
+  stroke.Color = color
+  stroke.Thickness = thickness or 3
+  stroke.Transparency = transparency or 0
+  stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+  stroke.Parent = instance
+  return stroke
+end
+
+local function addGradient(instance, top, bottom)
+  local gradient = Instance.new("UIGradient")
+  gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, top),
+    ColorSequenceKeypoint.new(1, bottom),
+  })
+  gradient.Rotation = 90
+  gradient.Parent = instance
+  return gradient
+end
+
+local function makeLabel(parent, name, text, position, size, textSize, font, color)
+  local label = Instance.new("TextLabel")
+  label.Name = name
+  label.BackgroundTransparency = 1
+  label.BorderSizePixel = 0
+  label.Position = position
+  label.Size = size
+  label.Font = font
+  label.TextSize = textSize
+  label.TextColor3 = color
+  label.TextScaled = true
+  label.TextWrapped = false
+  label.TextXAlignment = Enum.TextXAlignment.Center
+  label.TextYAlignment = Enum.TextYAlignment.Center
+  label.Text = text
+  label.Parent = parent
+  local constraint = Instance.new("UITextSizeConstraint")
+  constraint.MinTextSize = 8
+  constraint.MaxTextSize = textSize
+  constraint.Parent = label
+  return label
+end
+
+local function findTemplate(petId, variant)
+  local packs = ReplicatedStorage:FindFirstChild("AssetPacks")
+  local templates = packs and packs:FindFirstChild("AnimalTemplates")
+  local templateVariant = AnimalVariants.getTemplateVariant(petId, variant)
+  local folder = templates and templateVariant and templates:FindFirstChild(templateVariant .. "Animals")
+  return folder and folder:FindFirstChild(petId) or nil
+end
+
+local function applyProceduralTint(model, definition)
+  if not definition or not definition.Procedural or type(definition.Tint) ~= "table" then
+    return
+  end
+  local tint = Color3.new(definition.Tint[1], definition.Tint[2], definition.Tint[3])
+  local mesh = model:FindFirstChild("AnimalMesh", true)
+  if not mesh then
+    return
+  end
+  local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
+  if appearance then
+    appearance.Color = tint
+  else
+    mesh.Color = tint
+  end
+end
+
+local function framePortrait(viewport, model)
+  local mesh = model:FindFirstChild("AnimalMesh", true)
+  if not mesh then
+    return false
+  end
+  model.PrimaryPart = mesh
+  model:PivotTo(CFrame.new())
+  for _, descendant in ipairs(model:GetDescendants()) do
+    if descendant:IsA("ParticleEmitter") or descendant:IsA("PointLight") then
+      descendant.Enabled = false
+    elseif descendant:IsA("BasePart") then
+      descendant.Anchored = true
+      descendant.CanCollide = false
+      descendant.CanQuery = false
+      descendant.CanTouch = false
+    end
+  end
+  local camera = Instance.new("Camera")
+  camera.Name = "PortraitCamera"
+  camera.FieldOfView = 32
+  camera.Parent = viewport
+  viewport.CurrentCamera = camera
+  local target = mesh.CFrame.Position
+  local maximumAxis = math.max(mesh.Size.X, mesh.Size.Y, mesh.Size.Z)
+  local distance = math.max(2, maximumAxis * 2.25)
+  local direction = Vector3.new(0.85, 0.35, 1).Unit
+  camera.CFrame = CFrame.lookAt(target + direction * distance, target)
+  return true
+end
+
+function UIPetCardClient.createPetViewport(parent, pet, name, position, size)
+  local viewport = parent:FindFirstChild(name)
+  if viewport and not viewport:IsA("ViewportFrame") then
+    viewport:Destroy()
+    viewport = nil
+  end
+  if viewport then
+    viewport:ClearAllChildren()
+  else
+    viewport = Instance.new("ViewportFrame")
+    viewport.Name = name
+    viewport.Parent = parent
+  end
+  viewport.BackgroundTransparency = 1
+  viewport.BorderSizePixel = 0
+  viewport.Position = position
+  viewport.Size = size
+  viewport.Ambient = Color3.fromRGB(185, 205, 245)
+  viewport.LightColor = Color3.fromRGB(255, 255, 255)
+  viewport.LightDirection = Vector3.new(-1, -2, -1)
+  viewport.ZIndex = parent.ZIndex + 1
+
+  if pet.discovered == false then
+    viewport:SetAttribute("PortraitSource", "Undiscovered")
+    makeLabel(viewport, "Unknown", "?", UDim2.new(), UDim2.new(1, 0, 1, 0), 38, Enum.Font.FredokaOne, C.Muted)
+    return viewport
+  end
+  local variant = pet.variant or "Base"
+  local template = findTemplate(pet.petId, variant)
+  if template then
+    local worldModel = Instance.new("WorldModel")
+    worldModel.Name = "PortraitWorld"
+    worldModel.Parent = viewport
+    local model = template:Clone()
+    model.Name = "PetPortrait"
+    model.Parent = worldModel
+    applyProceduralTint(model, AnimalVariants.get(pet.petId, variant))
+    if framePortrait(viewport, model) then
+      viewport:SetAttribute("PortraitSource", "AnimalTemplate")
+      return viewport
+    end
+    model:Destroy()
+  end
+  viewport:SetAttribute("PortraitSource", "ProceduralFallback")
+  UIAssetClient.createIcon(
+    viewport,
+    "FallbackIcon",
+    nil,
+    UDim2.new(0.15, 0, 0.08, 0),
+    UDim2.new(0.7, 0, 0.84, 0),
+    "Pet"
+  )
+  return viewport
+end
+
+function UIPetCardClient.configureGrid(list, cellSize, padding)
+  for _, child in ipairs(list:GetChildren()) do
+    if child:IsA("UIListLayout") or child:IsA("UIGridLayout") then
+      child:Destroy()
+    end
+  end
+  local layout = Instance.new("UIGridLayout")
+  layout.CellSize = UDim2.new(0, cellSize, 0, cellSize)
+  layout.CellPadding = UDim2.new(0, padding, 0, padding)
+  layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+  layout.SortOrder = Enum.SortOrder.LayoutOrder
+  layout.Parent = list
+  list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  list.CanvasSize = UDim2.new()
+  list.ScrollBarThickness = 6
+  return layout
+end
+
+function UIPetCardClient.configureList(list, padding)
+  for _, child in ipairs(list:GetChildren()) do
+    if child:IsA("UIListLayout") or child:IsA("UIGridLayout") then
+      child:Destroy()
+    end
+  end
+  local layout = Instance.new("UIListLayout")
+  layout.Padding = UDim.new(0, padding)
+  layout.SortOrder = Enum.SortOrder.LayoutOrder
+  layout.Parent = list
+  list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  list.CanvasSize = UDim2.new()
+  return layout
+end
+
+function UIPetCardClient.createCard(parent, pet, options)
+  options = options or {}
+  local rarity = pet.rarity or "Common"
+  local rarityColor = UIStyleClient.getRarityColor(rarity)
+  local cardSize = options.cellSize or Theme.Metrics.PetCardSize
+  local card = Instance.new("TextButton")
+  card.Name = options.name or "Pet_" .. tostring(pet.uid or pet.petId)
+  card.Size = UDim2.new(0, cardSize, 0, cardSize)
+  card.BackgroundColor3 = rarityColor:Lerp(C.InnerPanel, 0.72)
+  card.BackgroundTransparency = 0.05
+  card.BorderSizePixel = 0
+  card.LayoutOrder = options.layoutOrder or 1
+  card.Active = options.active ~= false
+  card.Selectable = card.Active
+  card.AutoButtonColor = false
+  card.Text = ""
+  card.Parent = parent
+  card:SetAttribute("PetUid", pet.uid)
+  card:SetAttribute("PetId", pet.petId)
+  card:SetAttribute("PetRarity", rarity)
+  addCorner(card, Theme.Radii.Card)
+  addStroke(card, if options.selected then C.Gold else rarityColor, if options.selected then 4 else 3)
+  addGradient(card, rarityColor:Lerp(C.InnerPanel, 0.72), C.InnerDark)
+  local aspect = Instance.new("UIAspectRatioConstraint")
+  aspect.AspectRatio = 1
+  aspect.Parent = card
+
+  local header = Instance.new("Frame")
+  header.Name = "RarityHeader"
+  header.Position = UDim2.new(0.04, 0, 0.03, 0)
+  header.Size = UDim2.new(0.92, 0, 0.18, 0)
+  header.BackgroundColor3 = rarityColor
+  header.BorderSizePixel = 0
+  header.Parent = card
+  addCorner(header, 8)
+  addStroke(header, C.Text, 2, 0.25)
+  addGradient(header, rarityColor, rarityColor:Lerp(C.Outline, 0.45))
+  makeLabel(
+    header,
+    "Rarity",
+    string.upper(rarity),
+    UDim2.new(0.04, 0, 0, 0),
+    UDim2.new(0.92, 0, 1, 0),
+    12,
+    Enum.Font.GothamBlack,
+    C.Text
+  )
+
+  UIPetCardClient.createPetViewport(card, pet, "PetViewport", UDim2.new(0.06, 0, 0.2, 0), UDim2.new(0.88, 0, 0.54, 0))
+  if pet.variant then
+    local variantBadge = Instance.new("TextLabel")
+    variantBadge.Name = "VariantBadge"
+    variantBadge.Position = UDim2.new(0.06, 0, 0.2, 0)
+    variantBadge.Size = UDim2.new(0.42, 0, 0.12, 0)
+    variantBadge.BackgroundColor3 = C.InnerDark
+    variantBadge.BackgroundTransparency = 0.2
+    variantBadge.BorderSizePixel = 0
+    variantBadge.Font = Enum.Font.GothamBlack
+    variantBadge.TextColor3 = C.Gold
+    variantBadge.TextScaled = true
+    variantBadge.Text = string.upper(tostring(pet.variant))
+    variantBadge.Parent = card
+    addCorner(variantBadge, 6)
+  end
+  if pet.trait then
+    local traitBadge = Instance.new("TextLabel")
+    traitBadge.Name = "TraitBadge"
+    traitBadge.Position = UDim2.new(0.08, 0, 0.64, 0)
+    traitBadge.Size = UDim2.new(0.84, 0, 0.1, 0)
+    traitBadge.BackgroundColor3 = C.InnerDark
+    traitBadge.BackgroundTransparency = 0.15
+    traitBadge.BorderSizePixel = 0
+    traitBadge.Font = Enum.Font.GothamBlack
+    traitBadge.TextColor3 = C.Gold
+    traitBadge.TextScaled = true
+    traitBadge.Text = "TRAIT · " .. string.upper(tostring(pet.trait))
+    traitBadge.Parent = card
+    addCorner(traitBadge, 6)
+  end
+  local info = Instance.new("Frame")
+  info.Name = "InfoBar"
+  info.Position = UDim2.new(0, 0, 0.75, 0)
+  info.Size = UDim2.new(1, 0, 0.25, 0)
+  info.BackgroundColor3 = C.InnerDark
+  info.BackgroundTransparency = 0.05
+  info.BorderSizePixel = 0
+  info.Parent = card
+  addCorner(info, 8)
+  addStroke(info, C.Outline, 2)
+  makeLabel(
+    info,
+    "Name",
+    pet.displayName or pet.petId or "???",
+    UDim2.new(0.04, 0, 0.04, 0),
+    UDim2.new(0.92, 0, 0.46, 0),
+    14,
+    Enum.Font.FredokaOne,
+    C.Text
+  )
+  local footer = options.footerText
+  if not footer then
+    footer = string.format("DPS %.1f", tonumber(pet.dps) or 0)
+    if pet.variant then
+      footer = footer .. " · " .. tostring(pet.variant)
+    end
+  end
+  makeLabel(
+    info,
+    "Stats",
+    footer,
+    UDim2.new(0.04, 0, 0.5, 0),
+    UDim2.new(0.92, 0, 0.46, 0),
+    10,
+    Enum.Font.GothamBlack,
+    options.footerColor or C.Muted
+  )
+  if options.equipped then
+    local equipped = Instance.new("TextLabel")
+    equipped.Name = "EquippedBadge"
+    equipped.Position = UDim2.new(0.52, 0, 0.18, 0)
+    equipped.Size = UDim2.new(0.44, 0, 0.14, 0)
+    equipped.BackgroundColor3 = C.Green
+    equipped.BorderSizePixel = 0
+    equipped.Font = Enum.Font.GothamBlack
+    equipped.TextColor3 = C.Text
+    equipped.TextScaled = true
+    equipped.Text = "EQUIPPED"
+    equipped.Parent = card
+    addCorner(equipped, 8)
+    addStroke(equipped, C.Text, 1.5, 0.25)
+  end
+  if options.onActivated then
+    card.Activated:Connect(function()
+      if card.Active then
+        options.onActivated()
+      end
+    end)
+  end
+  UIStyleClient.styleRenderedTree(card)
+  return card
+end
+
+return UIPetCardClient

@@ -29,6 +29,7 @@ local InterfaceShellMath = require(Shared.InterfaceShellMath)
 local QuestConfig = require(Shared.QuestConfig)
 local QuestMath = require(Shared.QuestMath)
 local UIAssetConfig = require(Shared.UIAssetConfig)
+local UIThemeConfig = require(Shared.UIThemeConfig)
 local FormationMath = require(Shared.FormationMath)
 local StationLayoutMath = require(Shared.StationLayoutMath)
 local NatureDecorConfig = require(Shared.NatureDecorConfig)
@@ -67,6 +68,7 @@ local MenuInputMathSpec = require(script:WaitForChild("MenuInputMath.spec"))
 local InterfaceShellMathSpec = require(script:WaitForChild("InterfaceShellMath.spec"))
 local QuestMathSpec = require(script:WaitForChild("QuestMath.spec"))
 local UIAssetConfigSpec = require(script:WaitForChild("UIAssetConfig.spec"))
+local UIThemeConfigSpec = require(script:WaitForChild("UIThemeConfig.spec"))
 local FormationMathSpec = require(script:WaitForChild("FormationMath.spec"))
 local SocketScaleCatalogSpec = require(script:WaitForChild("SocketScaleCatalog.spec"))
 local StationLayoutMathSpec = require(script:WaitForChild("StationLayoutMath.spec"))
@@ -102,6 +104,7 @@ local suites = {
 	{ name = "InterfaceShellMath", tests = InterfaceShellMathSpec.run(InterfaceShellMath) },
 	{ name = "QuestMath", tests = QuestMathSpec.run(QuestMath, QuestConfig) },
 	{ name = "UIAssetConfig", tests = UIAssetConfigSpec.run(UIAssetConfig) },
+	{ name = "UIThemeConfig", tests = UIThemeConfigSpec.run(UIThemeConfig, InterfaceShellMath) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath, GameConfig) },
 	{ name = "SocketScaleCatalog", tests = SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, GameConfig) },
 	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath) },

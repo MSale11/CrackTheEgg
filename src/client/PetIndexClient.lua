@@ -10,6 +10,8 @@ local RebirthConfig = require(Shared.RebirthConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIAssetClient = require(script.Parent.UIAssetClient)
+local UIPetCardClient = require(script.Parent.UIPetCardClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local PetIndexClient = {}
@@ -112,6 +114,26 @@ local function createRow(parent, name, height, layoutOrder, accent)
   return row
 end
 
+local function createRowIcon(row, iconName, accent)
+  local badge = Instance.new("Frame")
+  badge.Name = "IconBadge"
+  badge.AnchorPoint = Vector2.new(0, 0.5)
+  badge.Position = UDim2.new(0, 12, 0.5, 0)
+  badge.Size = UDim2.new(0, 48, 0, 48)
+  badge.BackgroundColor3 = accent
+  badge.BorderSizePixel = 0
+  badge.Parent = row
+  local corner = Instance.new("UICorner")
+  corner.CornerRadius = UDim.new(0, 12)
+  corner.Parent = badge
+  local stroke = Instance.new("UIStroke")
+  stroke.Color = Color3.fromRGB(255, 255, 255)
+  stroke.Thickness = 2
+  stroke.Transparency = 0.25
+  stroke.Parent = badge
+  UIAssetClient.createIcon(badge, "Icon", nil, UDim2.new(0.08, 0, 0.08, 0), UDim2.new(0.84, 0, 0.84, 0), iconName)
+end
+
 local function createSection(parent, text, layoutOrder)
   local label = createTextLabel(
     parent,
@@ -158,12 +180,13 @@ local function createMilestoneRow(parent, milestone, index)
     elseif milestone.canClaim then Color3.fromRGB(247, 200, 67)
     else Color3.fromRGB(100, 116, 139)
   local row = createRow(parent, "Milestone_" .. milestone.id, 92, 1000 + index, accent)
+  createRowIcon(row, if milestone.claimed then "Check" elseif milestone.canClaim then "Star" else "Lock", accent)
   createTextLabel(
     row,
     "Name",
     string.format("%s · %d different active Pets", milestone.name, milestone.requiredUnique),
-    UDim2.new(0, 12, 0, 7),
-    UDim2.new(1, -156, 0, 24),
+    UDim2.new(0, 72, 0, 7),
+    UDim2.new(1, -224, 0, 24),
     15,
     Enum.Font.GothamBold,
     Color3.fromRGB(255, 255, 255)
@@ -172,23 +195,50 @@ local function createMilestoneRow(parent, milestone, index)
     row,
     "Reward",
     milestone.rewardText,
-    UDim2.new(0, 12, 0, 34),
-    UDim2.new(1, -156, 0, 22),
+    UDim2.new(0, 72, 0, 34),
+    UDim2.new(1, -224, 0, 22),
     13,
     Enum.Font.GothamBold,
     Color3.fromRGB(39, 229, 242)
   )
   local progress = math.min(latestSnapshot.progressCount, milestone.requiredUnique)
-  createTextLabel(
-    row,
+  local progressBar = Instance.new("Frame")
+  progressBar.Name = "ProgressBar"
+  progressBar.Position = UDim2.new(0, 72, 0, 64)
+  progressBar.Size = UDim2.new(1, -224, 0, 18)
+  progressBar.BackgroundColor3 = UIStyleClient.Colors.InnerDark
+  progressBar.BorderSizePixel = 0
+  progressBar.Parent = row
+  local progressCorner = Instance.new("UICorner")
+  progressCorner.CornerRadius = UDim.new(0.5, 0)
+  progressCorner.Parent = progressBar
+  local progressStroke = Instance.new("UIStroke")
+  progressStroke.Color = UIStyleClient.Colors.Outline
+  progressStroke.Thickness = 1.5
+  progressStroke.Parent = progressBar
+  local progressFill = Instance.new("Frame")
+  progressFill.Name = "ProgressFill"
+  progressFill.Size =
+    UDim2.new(if milestone.requiredUnique > 0 then progress / milestone.requiredUnique else 0, 0, 1, 0)
+  progressFill.BackgroundColor3 = accent
+  progressFill.BorderSizePixel = 0
+  progressFill.Parent = progressBar
+  local fillCorner = Instance.new("UICorner")
+  fillCorner.CornerRadius = UDim.new(0.5, 0)
+  fillCorner.Parent = progressFill
+  local progressLabel = createTextLabel(
+    progressBar,
     "Progress",
-    string.format("Rebirth Progress %d / %d", progress, milestone.requiredUnique),
-    UDim2.new(0, 12, 0, 61),
-    UDim2.new(1, -156, 0, 20),
-    12,
-    Enum.Font.Gotham,
-    Color3.fromRGB(203, 213, 225)
+    string.format("%d / %d", progress, milestone.requiredUnique),
+    UDim2.new(0, 6, 0, 0),
+    UDim2.new(1, -12, 1, 0),
+    11,
+    Enum.Font.GothamBlack,
+    Color3.fromRGB(255, 255, 255)
   )
+  progressLabel.TextXAlignment = Enum.TextXAlignment.Center
+  progressLabel.TextYAlignment = Enum.TextYAlignment.Center
+  progressLabel.TextWrapped = false
   local button = Instance.new("TextButton")
   button.Name = "Claim_" .. milestone.id
   button.AnchorPoint = Vector2.new(1, 0.5)
@@ -315,16 +365,14 @@ local function renderHistoryPetRows(pets)
   for index, pet in ipairs(pets) do
     local accent = if pet.discovered then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(71, 85, 105)
     local row = createRow(list, "HistoryPet_" .. pet.petId, 62, index, accent)
-    createTextLabel(
+    local portrait = UIPetCardClient.createPetViewport(
       row,
-      "Icon",
-      if pet.discovered then "PET" else "?",
-      UDim2.new(0, 10, 0, 10),
-      UDim2.new(0, 42, 1, -20),
-      13,
-      Enum.Font.GothamBold,
-      accent
+      { petId = pet.petId, variant = "Base", discovered = pet.discovered },
+      "PetViewport",
+      UDim2.new(0, 8, 0.5, 0),
+      UDim2.new(0, 48, 0, 48)
     )
+    portrait.AnchorPoint = Vector2.new(0, 0.5)
     createTextLabel(
       row,
       "Name",
@@ -483,18 +531,14 @@ local function renderContent()
   for index, pet in ipairs(latestSnapshot.pets) do
     local accent = if pet.discovered then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(71, 85, 105)
     local row = createRow(list, "Pet_" .. pet.petId, 62, index, accent)
-    local icon = createTextLabel(
+    local portrait = UIPetCardClient.createPetViewport(
       row,
-      "Icon",
-      if pet.discovered then "PET" else "?",
-      UDim2.new(0, 10, 0, 10),
-      UDim2.new(0, 42, 1, -20),
-      13,
-      Enum.Font.GothamBold,
-      accent
+      { petId = pet.petId, variant = "Base", discovered = pet.discovered },
+      "PetViewport",
+      UDim2.new(0, 8, 0.5, 0),
+      UDim2.new(0, 48, 0, 48)
     )
-    icon.TextXAlignment = Enum.TextXAlignment.Center
-    icon.TextYAlignment = Enum.TextYAlignment.Center
+    portrait.AnchorPoint = Vector2.new(0, 0.5)
     createTextLabel(
       row,
       "Name",
@@ -668,7 +712,7 @@ local function createInterface()
   local title = createTextLabel(
     panel,
     "Title",
-    "INDEX",
+    "PET INDEX",
     UDim2.new(0, 18, 0, 12),
     UDim2.new(1, -90, 0, 34),
     24,

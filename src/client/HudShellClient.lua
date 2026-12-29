@@ -10,9 +10,6 @@ local UIAssetClient = require(script.Parent.UIAssetClient)
 local HudShellClient = {}
 local player = Players.LocalPlayer
 local C = UIStyleClient.Colors
-local Pink = Color3.fromRGB(236, 72, 153)
-local Orange = Color3.fromRGB(249, 115, 22)
-local Blue = Color3.fromRGB(59, 130, 246)
 local initialized = false
 local callbacks = {}
 local navigationPanel = nil
@@ -126,8 +123,9 @@ local function makeScreen(name, displayOrder)
   return gui
 end
 
-local function createNavigationButton(parent, name, label, iconId, fallbackIcon, accent, callback)
+local function createNavigationButton(parent, name, label, iconId, proceduralName, role, callback)
   local navigation = InterfaceShellMath.Navigation
+  local accent = UIStyleClient.Gradients[role][1]
   local button = makeButton(
     parent,
     name,
@@ -136,34 +134,40 @@ local function createNavigationButton(parent, name, label, iconId, fallbackIcon,
     UDim2.new(1, -2 * navigation.ButtonInset, 0, navigation.ButtonHeight),
     accent
   )
-  local badge = Instance.new("Frame")
-  badge.Name = "IconBadge"
-  badge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-  badge.BackgroundTransparency = 0.08
-  badge.BorderSizePixel = 0
-  badge.Position = UDim2.new(0, 6, 0, 6)
-  badge.Size = UDim2.new(0, navigation.IconSize, 0, navigation.IconSize)
-  badge.Parent = button
-  addCorner(badge, 9)
-  addStroke(badge, C.Outline, 2)
-  if iconId and iconId ~= "" then
-    local icon =
-      UIAssetClient.createIcon(badge, "Icon", iconId, UDim2.new(0.08, 0, 0.08, 0), UDim2.new(0.84, 0, 0.84, 0))
-    icon.ZIndex = button.ZIndex + 1
-  else
-    local iconLabel = makeLabel(badge, "Icon", fallbackIcon, UDim2.new(), UDim2.new(1, 0, 1, 0), 19, C.Outline)
-    iconLabel.TextXAlignment = Enum.TextXAlignment.Center
-    iconLabel.TextStrokeTransparency = 1
+  button.Active = true
+  button.Selectable = true
+  button:SetAttribute("UIThemeRole", role)
+  local icon = UIAssetClient.createIcon(
+    button,
+    "Icon",
+    iconId,
+    UDim2.new(0.15, 0, 0, 0),
+    UDim2.new(0.7, 0, navigation.IconHeightRatio, 0),
+    proceduralName
+  )
+  icon.ZIndex = button.ZIndex + 2
+  if not icon.Visible then
+    local fallback = makeLabel(
+      button,
+      "IconFallback",
+      string.sub(label, 1, 1),
+      UDim2.new(0.15, 0, 0, 0),
+      UDim2.new(0.7, 0, navigation.IconHeightRatio, 0),
+      28,
+      C.Text
+    )
+    fallback.TextXAlignment = Enum.TextXAlignment.Center
   end
   local textLabel = makeLabel(
     button,
     "Label",
     label,
-    UDim2.new(0, navigation.IconSize + 14, 0, 0),
-    UDim2.new(1, -(navigation.IconSize + 22), 1, 0),
+    UDim2.new(0, 0, navigation.IconHeightRatio, 0),
+    UDim2.new(1, 0, navigation.LabelHeightRatio, 0),
     navigation.LabelTextSize,
     C.Text
   )
+  textLabel.Font = Enum.Font.FredokaOne
   textLabel.TextXAlignment = Enum.TextXAlignment.Center
   textLabel.TextWrapped = false
   textLabel.TextScaled = true
@@ -211,51 +215,54 @@ end
 
 local function createNavigationInterface()
   local gui = makeScreen("ColossusHatchNavigation", 12)
-  questCurrencyPanel = makePanel(gui, "QuestCurrency", UDim2.new(1, -16, 0, 80), UDim2.new(0, 170, 0, 48), C.Purple)
+  questCurrencyPanel = makePanel(gui, "QuestCurrency", UDim2.new(1, -16, 0, 76), UDim2.new(0, 220, 0, 52), C.Purple)
   questCurrencyPanel.AnchorPoint = Vector2.new(1, 0)
-  makeLabel(questCurrencyPanel, "Caption", "GEMS", UDim2.new(0, 12, 0, 7), UDim2.new(1, -58, 0, 15), 10, C.Gold)
-  questCurrencyValue =
-    makeLabel(questCurrencyPanel, "Value", "0", UDim2.new(0, 12, 0, 23), UDim2.new(1, -58, 0, 20), 17, C.Text)
-  local badge = Instance.new("Frame")
-  badge.Name = "GemBadge"
-  badge.BackgroundColor3 = C.Purple
-  badge.BorderSizePixel = 0
-  badge.Position = UDim2.new(1, -44, 0, 8)
-  badge.Size = UDim2.new(0, 32, 0, 32)
-  badge.Parent = questCurrencyPanel
-  addCorner(badge, 8)
-  addStroke(badge, C.Outline, 2)
-  if UIAssetClient.Icons.Gems then
-    local icon = UIAssetClient.createIcon(
-      badge,
-      "Icon",
-      UIAssetClient.Icons.Gems,
-      UDim2.new(0.12, 0, 0.12, 0),
-      UDim2.new(0.76, 0, 0.76, 0)
-    )
-    icon.ZIndex = questCurrencyPanel.ZIndex + 1
-  else
-    local badgeLabel = makeLabel(badge, "Letter", "G", UDim2.new(), UDim2.new(1, 0, 1, 0), 16, C.Text)
-    badgeLabel.TextXAlignment = Enum.TextXAlignment.Center
-    badgeLabel.TextStrokeTransparency = 1
+  local currencyHeader = questCurrencyPanel:FindFirstChild("AccentHeader")
+  if currencyHeader then
+    currencyHeader.Visible = false
   end
+  questCurrencyValue =
+    makeLabel(questCurrencyPanel, "Value", "0", UDim2.new(0.2, 0, 0, 0), UDim2.new(0.56, 0, 1, 0), 22, C.Text)
+  questCurrencyValue.Font = Enum.Font.GothamBlack
+  questCurrencyValue.TextXAlignment = Enum.TextXAlignment.Center
+  questCurrencyValue.TextWrapped = false
+  questCurrencyValue.TextScaled = true
+  local gemIcon = UIAssetClient.createIcon(
+    questCurrencyPanel,
+    "GemIcon",
+    UIAssetClient.Icons.Gems,
+    UDim2.new(0, -14, 0, 0),
+    UDim2.new(0, 52, 0, 52),
+    "Gems"
+  )
+  gemIcon.ZIndex = questCurrencyPanel.ZIndex + 3
+  local gemPlus =
+    makeButton(questCurrencyPanel, "BuyGems", "+", UDim2.new(1, -38, 0.5, 0), UDim2.new(0, 30, 0, 30), C.Green)
+  gemPlus.AnchorPoint = Vector2.new(1, 0.5)
+  gemPlus:SetAttribute("UIThemeRole", "ActionGreen")
+  addCorner(gemPlus, 15)
+  gemPlus.Activated:Connect(function()
+    if callbacks.onShop then
+      callbacks.onShop()
+    end
+  end)
 
   dpsPanel = Instance.new("Frame")
   dpsPanel.Name = "DpsMeter"
   dpsPanel.AnchorPoint = Vector2.new(1, 0)
-  dpsPanel.Position = UDim2.new(1, -16, 0, 134)
-  dpsPanel.Size = UDim2.new(0, 170, 0, 34)
+  dpsPanel.Position = UDim2.new(1, -16, 0, 140)
+  dpsPanel.Size = UDim2.new(0, 220, 0, 36)
   dpsPanel.BackgroundColor3 = C.Green
   dpsPanel.BorderSizePixel = 0
   dpsPanel.Parent = gui
-  addCorner(dpsPanel, 8)
-  addStroke(dpsPanel, Color3.new(1, 1, 1), 3)
-  dpsValue = makeLabel(dpsPanel, "Value", "0/sec", UDim2.new(), UDim2.new(1, 0, 1, 0), 16, C.Outline)
+  addCorner(dpsPanel, 18)
+  addStroke(dpsPanel, C.Text, 2)
+  addGradient(dpsPanel, C.Green, UIStyleClient.Gradients.ActionGreen[2])
+  dpsValue = makeLabel(dpsPanel, "Value", "0/sec", UDim2.new(), UDim2.new(1, 0, 1, 0), 16, C.Text)
+  dpsValue.Font = Enum.Font.GothamBlack
   dpsValue.TextXAlignment = Enum.TextXAlignment.Center
   dpsValue.TextWrapped = false
   dpsValue.TextScaled = true
-  dpsValue.TextStrokeColor3 = Color3.new(1, 1, 1)
-  dpsValue.TextStrokeTransparency = 0.35
 
   local navigation = InterfaceShellMath.Navigation
   navigationPanel = Instance.new("Frame")
@@ -278,8 +285,8 @@ local function createNavigationInterface()
     "Navigation_Backpack",
     navigation.Labels.Backpack,
     UIAssetClient.Icons.Backpack,
-    "B",
-    Blue,
+    "Backpack",
+    "PrimaryBlue",
     callbacks.onBackpack
   )
   backpack.LayoutOrder = 1
@@ -288,8 +295,8 @@ local function createNavigationInterface()
     "Navigation_Collection",
     navigation.Labels.Collection,
     UIAssetClient.Icons.Collection,
-    "★",
-    Pink,
+    "Collection",
+    "ActionPurple",
     callbacks.onCollection
   )
   collection.LayoutOrder = 2
@@ -298,8 +305,8 @@ local function createNavigationInterface()
     "Navigation_Quests",
     navigation.Labels.Quests,
     UIAssetClient.Icons.Quests,
-    "!",
-    Orange,
+    "Quests",
+    "ActionGold",
     function()
       setQuestOpen(true)
     end
@@ -310,8 +317,8 @@ local function createNavigationInterface()
     "Navigation_Shop",
     navigation.Labels.Shop,
     UIAssetClient.Icons.Shop,
-    "$",
-    C.Red,
+    "Shop",
+    "ActionRed",
     callbacks.onShop
   )
   shop.LayoutOrder = 4
@@ -328,22 +335,18 @@ local function createNavigationInterface()
   autoStatusLabel.AnchorPoint = Vector2.new(0.5, 1)
   autoStatusLabel.TextXAlignment = Enum.TextXAlignment.Center
 
-  optionsButton = makeButton(gui, "Options", "", UDim2.new(1, -16, 1, -16), UDim2.new(0, 132, 0, 48), C.Purple)
-  if UIAssetClient.Icons.Options then
-    local icon = UIAssetClient.createIcon(
-      optionsButton,
-      "Icon",
-      UIAssetClient.Icons.Options,
-      UDim2.new(0, 8, 0, 8),
-      UDim2.new(0, 32, 0, 32)
-    )
-    icon.ZIndex = optionsButton.ZIndex + 1
-    local label =
-      makeLabel(optionsButton, "Label", "OPTIONS", UDim2.new(0, 44, 0, 0), UDim2.new(1, -50, 1, 0), 13, C.Text)
-    label.TextXAlignment = Enum.TextXAlignment.Center
-  else
-    optionsButton.Text = "O  ·  OPTIONS"
-  end
+  optionsButton = makeButton(gui, "Options", "", UDim2.new(1, -16, 1, -16), UDim2.new(0, 52, 0, 52), C.Cyan)
+  optionsButton:SetAttribute("UIThemeRole", "PrimaryBlue")
+  local optionsIcon = UIAssetClient.createIcon(
+    optionsButton,
+    "Icon",
+    UIAssetClient.Icons.Options,
+    UDim2.new(0.12, 0, 0.12, 0),
+    UDim2.new(0.76, 0, 0.76, 0),
+    "Options"
+  )
+  optionsIcon.ZIndex = optionsButton.ZIndex + 2
+  addCorner(optionsButton, 26)
   optionsButton.AnchorPoint = Vector2.new(1, 1)
   optionsButton.Activated:Connect(function()
     if callbacks.onOptions then
@@ -359,6 +362,11 @@ local function createNavigationInterface()
       callbacks.onCompact()
     end
   end)
+  UIStyleClient.styleTree(gui, true)
+  UIStyleClient.stylePill(questCurrencyPanel, "ActionPurple")
+  UIStyleClient.stylePill(gemPlus, "ActionGreen")
+  UIStyleClient.stylePill(optionsButton, "PrimaryBlue")
+  UIStyleClient.stylePill(dpsPanel, "ActionGreen")
   local camera = workspace.CurrentCamera
   if camera then
     camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateNavigationScale)

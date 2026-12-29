@@ -12,6 +12,7 @@ local PetCombatMath = require(Shared.PetCombatMath)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIAssetClient = require(script.Parent.UIAssetClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local MarketplaceClient = {
@@ -34,6 +35,8 @@ local latestCatalog = nil
 local catalogInFlight = false
 local interfaceMode = "Marketplace"
 local titleLabel = nil
+local shopTools = nil
+local luckStatusLabel = nil
 
 local upgradeDefinitions = {
   { id = "Caliber", stateKey = "caliber", displayName = "Caliber", description = "Increases damage per shot." },
@@ -90,10 +93,33 @@ end
 
 local function clearList()
   for _, child in ipairs(list:GetChildren()) do
-    if not child:IsA("UIListLayout") then
+    if not child:IsA("UIListLayout") and not child:IsA("UIGridLayout") then
       child:Destroy()
     end
   end
+end
+
+local function configureMarketplaceLayout(offers)
+  for _, child in ipairs(list:GetChildren()) do
+    if child:IsA("UIListLayout") or child:IsA("UIGridLayout") then
+      child:Destroy()
+    end
+  end
+  if offers then
+    local grid = Instance.new("UIGridLayout")
+    grid.CellSize = UDim2.new(0.5, -12, 0, 148)
+    grid.CellPadding = UDim2.new(0, 8, 0, 8)
+    grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    grid.SortOrder = Enum.SortOrder.LayoutOrder
+    grid.Parent = list
+  else
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 10)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = list
+  end
+  list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  list.CanvasSize = UDim2.new()
 end
 
 local function getUpgradeValues(definition)
@@ -280,6 +306,41 @@ local function createTextLabel(parent, name, text, position, size, textSize, fon
   return label
 end
 
+local function layoutRowWithIcon(row, iconName, accent)
+  local badge = Instance.new("Frame")
+  badge.Name = "IconBadge"
+  badge.AnchorPoint = Vector2.new(0, 0.5)
+  badge.Position = UDim2.new(0, 12, 0.5, 0)
+  badge.Size = UDim2.new(0, 72, 0, 72)
+  badge.BackgroundColor3 = accent
+  badge.BorderSizePixel = 0
+  badge.Parent = row
+  local corner = Instance.new("UICorner")
+  corner.CornerRadius = UDim.new(0, 12)
+  corner.Parent = badge
+  local stroke = Instance.new("UIStroke")
+  stroke.Color = Color3.fromRGB(255, 255, 255)
+  stroke.Thickness = 2
+  stroke.Transparency = 0.25
+  stroke.Parent = badge
+  local gradient = Instance.new("UIGradient")
+  gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, accent),
+    ColorSequenceKeypoint.new(1, accent:Lerp(UIStyleClient.Colors.Outline, 0.45)),
+  })
+  gradient.Rotation = 90
+  gradient.Parent = badge
+  local icon =
+    UIAssetClient.createIcon(badge, "Icon", nil, UDim2.new(0.08, 0, 0.08, 0), UDim2.new(0.84, 0, 0.84, 0), iconName)
+  icon.ZIndex = badge.ZIndex + 2
+  for _, child in ipairs(row:GetChildren()) do
+    if child:IsA("TextLabel") and child ~= badge then
+      child.Position = UDim2.new(0, 96, child.Position.Y.Scale, child.Position.Y.Offset)
+      child.Size = UDim2.new(1, -244, child.Size.Y.Scale, child.Size.Y.Offset)
+    end
+  end
+end
+
 local function createUpgradeRow(parent, definition, index)
   local level, cost, currentValue, nextValue = getUpgradeValues(definition)
   local maxLevel = CannonConfig.MaxLevels[definition.id]
@@ -383,7 +444,7 @@ local function createUpgradeRow(parent, definition, index)
   button.TextSize = 14
   button.Text = if not cost
     then "MAX"
-    elseif definition.id == "AutoFire" then "AKTIVIEREN"
+    elseif definition.id == "AutoFire" then "ACTIVATE"
     elseif latestState.coins < cost then "TOO EXPENSIVE"
     else "BUY"
   button.Active = canBuy
@@ -409,50 +470,109 @@ local function createUpgradeRow(parent, definition, index)
       purchaseUpgrade(definition.id)
     end
   end)
+  layoutRowWithIcon(row, definition.id, accentColor)
+end
+
+local function scaleLabel(label, minimum, maximum)
+  label.TextScaled = true
+  local constraint = Instance.new("UITextSizeConstraint")
+  constraint.MinTextSize = minimum
+  constraint.MaxTextSize = maximum
+  constraint.Parent = label
+  return label
 end
 
 local function createOfferRow(parent, offer, index)
   local canBuy = offer.configured == true and offer.available == true and not purchaseInFlight
   local accent = if canBuy
-    then Color3.fromRGB(52, 211, 153)
-    elseif offer.owned then Color3.fromRGB(39, 229, 242)
-    else Color3.fromRGB(100, 116, 139)
+    then Color3.fromRGB(115, 235, 75)
+    elseif offer.owned then Color3.fromRGB(65, 165, 255)
+    else Color3.fromRGB(110, 120, 145)
+  local iconAccent = if offer.id == "CombatBundle" or offer.id == "CoinBoost"
+    then UIStyleClient.Colors.Gold
+    elseif offer.id == "DamageBoost" then UIStyleClient.Colors.Red
+    elseif offer.id == "TeamSlotI" or offer.id == "TeamSlotII" then UIStyleClient.Colors.Cyan
+    elseif offer.id == "ServerLuckBoost" then UIStyleClient.Colors.Green
+    else UIStyleClient.Colors.Purple
   local row = Instance.new("Frame")
   row.Name = "Offer_" .. tostring(offer.id)
-  row.Size = UDim2.new(1, -8, 0, 116)
-  row.BackgroundColor3 = if index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
-  row.BackgroundTransparency = 0.1
+  row.Size = UDim2.new(1, 0, 0, 148)
+  row.BackgroundColor3 = UIStyleClient.Colors.InnerPanel
+  row.BackgroundTransparency = 0.05
   row.BorderSizePixel = 0
   row.LayoutOrder = index
   row.Parent = parent
   local corner = Instance.new("UICorner")
-  corner.CornerRadius = UDim.new(0, 10)
+  corner.CornerRadius = UDim.new(0, 12)
   corner.Parent = row
   local stroke = Instance.new("UIStroke")
   stroke.Color = accent
-  stroke.Transparency = 0.4
+  stroke.Thickness = 3
+  stroke.Transparency = 0.1
   stroke.Parent = row
+  local rowGradient = Instance.new("UIGradient")
+  rowGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, UIStyleClient.Colors.InnerPanel),
+    ColorSequenceKeypoint.new(1, UIStyleClient.Colors.InnerDark),
+  })
+  rowGradient.Rotation = 90
+  rowGradient.Parent = row
+
+  local badge = Instance.new("Frame")
+  badge.Name = "IconBadge"
+  badge.Position = UDim2.new(0, 10, 0, 10)
+  badge.Size = UDim2.new(0, 56, 0, 56)
+  badge.BackgroundColor3 = iconAccent
+  badge.BorderSizePixel = 0
+  badge.Parent = row
+  local badgeCorner = Instance.new("UICorner")
+  badgeCorner.CornerRadius = UDim.new(0, 12)
+  badgeCorner.Parent = badge
+  local badgeStroke = Instance.new("UIStroke")
+  badgeStroke.Color = Color3.fromRGB(255, 255, 255)
+  badgeStroke.Thickness = 2
+  badgeStroke.Transparency = 0.25
+  badgeStroke.Parent = badge
+  local badgeGradient = Instance.new("UIGradient")
+  badgeGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, iconAccent),
+    ColorSequenceKeypoint.new(1, iconAccent:Lerp(UIStyleClient.Colors.Outline, 0.45)),
+  })
+  badgeGradient.Rotation = 90
+  badgeGradient.Parent = badge
+  UIAssetClient.createIcon(
+    badge,
+    "Icon",
+    nil,
+    UDim2.new(0.08, 0, 0.08, 0),
+    UDim2.new(0.84, 0, 0.84, 0),
+    tostring(offer.id)
+  )
+
   local title = if offer.kind == "Pass" then "GAME PASS" else "DEV PRODUCT"
-  createTextLabel(
+  local nameLabel = createTextLabel(
     row,
     "Name",
-    string.format("%s  |  %s", offer.name, title),
-    UDim2.new(0, 12, 0, 7),
-    UDim2.new(1, -160, 0, 25),
-    16,
-    Enum.Font.GothamBold,
+    string.format("%s\n%s", offer.name, title),
+    UDim2.new(0, 74, 0, 8),
+    UDim2.new(1, -84, 0, 52),
+    14,
+    Enum.Font.FredokaOne,
     Color3.fromRGB(255, 255, 255)
   )
-  createTextLabel(
+  scaleLabel(nameLabel, 10, 14)
+  local descriptionLabel = createTextLabel(
     row,
     "Description",
     offer.description,
-    UDim2.new(0, 12, 0, 34),
-    UDim2.new(1, -160, 0, 34),
-    12,
+    UDim2.new(0, 10, 0, 66),
+    UDim2.new(1, -20, 0, 36),
+    11,
     Enum.Font.Gotham,
-    Color3.fromRGB(203, 213, 225)
+    Color3.fromRGB(185, 205, 245)
   )
+  scaleLabel(descriptionLabel, 8, 11)
+
   local statusText = reasonMessages[offer.reason] or tostring(offer.reason or "Unavailable")
   if not offer.configured then
     statusText = "Store ID 0 · ID MISSING · NotConfigured"
@@ -464,38 +584,43 @@ local function createOfferRow(parent, offer, index)
   if offer.count ~= nil then
     statusText = statusText .. string.format("  |  Count: %d", offer.count)
   end
-  createTextLabel(
+  local offerStatusLabel = createTextLabel(
     row,
     "Value",
     statusText,
-    UDim2.new(0, 12, 0, 70),
-    UDim2.new(1, -160, 0, 22),
-    12,
-    Enum.Font.GothamBold,
+    UDim2.new(0, 10, 0, 103),
+    UDim2.new(1, -116, 0, 18),
+    10,
+    Enum.Font.GothamBlack,
     accent
   )
+  offerStatusLabel.TextWrapped = false
+  scaleLabel(offerStatusLabel, 8, 10)
   local priceText = if offer.priceRobux
     then string.format("%d Robux", offer.priceRobux)
     else "Price in the Roblox Store"
-  createTextLabel(
+  local costLabel = createTextLabel(
     row,
     "Cost",
     priceText,
-    UDim2.new(0, 12, 0, 93),
-    UDim2.new(1, -160, 0, 18),
-    11,
-    Enum.Font.Gotham,
-    Color3.fromRGB(247, 200, 67)
+    UDim2.new(0, 10, 0, 122),
+    UDim2.new(1, -116, 0, 18),
+    10,
+    Enum.Font.GothamBlack,
+    Color3.fromRGB(255, 215, 65)
   )
+  costLabel.TextWrapped = false
+  scaleLabel(costLabel, 8, 10)
+
   local button = Instance.new("TextButton")
   button.Name = "BuyOffer_" .. tostring(offer.id)
-  button.AnchorPoint = Vector2.new(1, 0.5)
-  button.Position = UDim2.new(1, -12, 0.5, 0)
-  button.Size = UDim2.new(0, 128, 0, 42)
-  button.BackgroundColor3 = if canBuy then Color3.fromRGB(34, 197, 94) else Color3.fromRGB(100, 116, 139)
+  button.AnchorPoint = Vector2.new(1, 1)
+  button.Position = UDim2.new(1, -10, 1, -10)
+  button.Size = UDim2.new(0, 96, 0, 32)
+  button.BackgroundColor3 = if canBuy then Color3.fromRGB(115, 235, 75) else Color3.fromRGB(70, 78, 98)
   button.TextColor3 = Color3.fromRGB(255, 255, 255)
-  button.Font = Enum.Font.GothamBold
-  button.TextSize = 12
+  button.Font = Enum.Font.FredokaOne
+  button.TextSize = 11
   button.Text = if not offer.configured
     then "ID MISSING"
     elseif offer.owned then "ACTIVE"
@@ -506,7 +631,7 @@ local function createOfferRow(parent, offer, index)
   button.AutoButtonColor = canBuy
   button.Parent = row
   local buttonCorner = Instance.new("UICorner")
-  buttonCorner.CornerRadius = UDim.new(0, 8)
+  buttonCorner.CornerRadius = UDim.new(0, 10)
   buttonCorner.Parent = button
   button.Activated:Connect(function()
     if canBuy then
@@ -729,6 +854,7 @@ local function createPetSlotRow(parent, slotIndex, index)
       unlockPetSlot(slotIndex)
     end
   end)
+  layoutRowWithIcon(row, "PetSlots", accent)
 end
 
 local function renderMarketplaceContent()
@@ -736,22 +862,12 @@ local function renderMarketplaceContent()
     return
   end
   clearList()
+  configureMarketplaceLayout(activeTab == "Offers")
   updateTabButtons()
   if activeTab == "Offers" then
-    local refreshButton = Instance.new("TextButton")
-    refreshButton.Name = "RefreshMonetization"
-    refreshButton.Size = UDim2.new(1, -8, 0, 36)
-    refreshButton.BackgroundColor3 = Color3.fromRGB(29, 78, 216)
-    refreshButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-    refreshButton.Font = Enum.Font.GothamBold
-    refreshButton.TextSize = 13
-    refreshButton.Text = "REFRESH STATUS"
-    refreshButton.LayoutOrder = 0
-    refreshButton.Parent = list
-    refreshButton.Activated:Connect(function()
-      refreshCatalog(true)
-    end)
+    shopTools.Visible = true
     if not latestCatalog then
+      luckStatusLabel.Text = "Loading Catalog from the Server ..."
       local loading = createTextLabel(
         list,
         "CatalogLoading",
@@ -760,39 +876,30 @@ local function renderMarketplaceContent()
         UDim2.new(1, -8, 0, 48),
         14,
         Enum.Font.Gotham,
-        Color3.fromRGB(203, 213, 225)
+        Color3.fromRGB(185, 205, 245)
       )
       loading.LayoutOrder = 1
     else
-      local luckLabel = createTextLabel(
-        list,
-        "LuckStatus",
-        string.format(
-          "Boss Luck Lobby +%d/%d · your Boost %ds · Rarity +%d/%d · %ds",
-          latestCatalog.serverLuckStacks or 0,
-          latestCatalog.serverLuckCap or 0,
-          latestCatalog.serverLuckRemaining or 0,
-          latestCatalog.rarityLuckStacks or 0,
-          latestCatalog.rarityLuckCap or 0,
-          latestCatalog.rarityLuckRemaining or 0
-        ),
-        UDim2.new(),
-        UDim2.new(1, -8, 0, 42),
-        12,
-        Enum.Font.Gotham,
-        Color3.fromRGB(165, 180, 252)
+      luckStatusLabel.Text = string.format(
+        "Boss Luck Lobby +%d/%d · your Boost %ds · Rarity +%d/%d · %ds",
+        latestCatalog.serverLuckStacks or 0,
+        latestCatalog.serverLuckCap or 0,
+        latestCatalog.serverLuckRemaining or 0,
+        latestCatalog.rarityLuckStacks or 0,
+        latestCatalog.rarityLuckCap or 0,
+        latestCatalog.rarityLuckRemaining or 0
       )
-      luckLabel.LayoutOrder = 1
       local visibleIndex = 1
       for _, offer in ipairs(latestCatalog.offers) do
         if offer.visible ~= false then
-          visibleIndex += 1
           createOfferRow(list, offer, visibleIndex)
+          visibleIndex += 1
         end
       end
     end
     return
   end
+  shopTools.Visible = false
   if not latestState then
     coinsLabel.Text = "Coins: ..."
     return
@@ -856,12 +963,13 @@ end
 
 local function applyInterfaceMode()
   local shop = interfaceMode == "Shop"
-  titleLabel.Text = if shop then "ROBUX & PASSES" else "UPGRADES"
+  titleLabel.Text = if shop then "SHOP · ROBUX & PASSES" else "UPGRADE MARKET"
   for _, button in pairs(tabButtons) do
     button.Visible = not shop
   end
-  list.Position = UDim2.new(0, 16, 0, if shop then 114 else 156)
-  list.Size = UDim2.new(1, -32, 1, if shop then -150 else -192)
+  shopTools.Visible = shop
+  list.Position = UDim2.new(0, 16, 0, if shop then 186 else 156)
+  list.Size = UDim2.new(1, -32, 1, if shop then -222 else -192)
 end
 
 local function setOpen(open, mode)
@@ -986,7 +1094,7 @@ local function createInterface()
   titleLabel = createTextLabel(
     panel,
     "Title",
-    "UPGRADES",
+    "UPGRADE MARKET",
     UDim2.new(0, 16, 0, 12),
     UDim2.new(1, -90, 0, 34),
     22,
@@ -1037,6 +1145,47 @@ local function createInterface()
     )
   end
   updateTabButtons()
+
+  shopTools = Instance.new("Frame")
+  shopTools.Name = "ShopTools"
+  shopTools.Position = UDim2.new(0, 16, 0, 114)
+  shopTools.Size = UDim2.new(1, -32, 0, 64)
+  shopTools.BackgroundTransparency = 1
+  shopTools.BorderSizePixel = 0
+  shopTools.Visible = false
+  shopTools.Parent = panel
+  local refreshButton = Instance.new("TextButton")
+  refreshButton.Name = "RefreshMonetization"
+  refreshButton.Position = UDim2.new(0, 0, 0, 4)
+  refreshButton.Size = UDim2.new(0, 142, 0, 36)
+  refreshButton.BackgroundColor3 = UIStyleClient.Colors.Cyan
+  refreshButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+  refreshButton.Font = Enum.Font.FredokaOne
+  refreshButton.TextSize = 13
+  refreshButton.Text = "REFRESH STATUS"
+  refreshButton.Parent = shopTools
+  refreshButton:SetAttribute("UIThemeRole", "PrimaryBlue")
+  local refreshCorner = Instance.new("UICorner")
+  refreshCorner.CornerRadius = UDim.new(0, 10)
+  refreshCorner.Parent = refreshButton
+  local refreshStroke = Instance.new("UIStroke")
+  refreshStroke.Color = UIStyleClient.Colors.Outline
+  refreshStroke.Thickness = 3
+  refreshStroke.Parent = refreshButton
+  refreshButton.Activated:Connect(function()
+    refreshCatalog(true)
+  end)
+  luckStatusLabel = createTextLabel(
+    shopTools,
+    "LuckStatus",
+    "",
+    UDim2.new(0, 152, 0, 0),
+    UDim2.new(1, -152, 1, 0),
+    11,
+    Enum.Font.GothamBlack,
+    Color3.fromRGB(185, 205, 245)
+  )
+  luckStatusLabel.TextYAlignment = Enum.TextYAlignment.Center
 
   list = Instance.new("ScrollingFrame")
   list.Name = "UpgradeList"

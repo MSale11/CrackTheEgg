@@ -2,7 +2,7 @@
 
 ## Owner-freigegebener Umfang
 
-Die UI-Shell arrangiert das HUD nach den Referenzbildern und verwendet vorhandene Spieldaten. Nach dem Owner-Feedback heißen die sichtbaren Buttons **BAG**, **INDEX**, **QUESTS** und **SHOP**, die Navigation ist schmaler und die ehemaligen Quest-Platzhalter sind durch ein echtes System ersetzt. **Items** zeigt echte Trait-Items, Gems und Rarity-Shards. Der Index folgt verbindlich **PETS → REBIRTH → R1–R10**: aktuelle Meilensteine liegen im eigenen **REBIRTH**-Tab, R1–R10 zeigen echte Rebirth-Archive und nicht rekonstruierbare Runden vor v6 als **NOT RECORDED**. Die ToolToolbar und die Inventar-Bindung auf Taste 1 bleiben entfernt.
+Die UI-Shell arrangiert das HUD nach den Owner-Referenzbildern und verwendet vorhandene Spieldaten. Nach dem Owner-Feedback heißen die sichtbaren Buttons **BAG**, **INDEX**, **QUESTS** und **SHOP**, die Navigation ist quadratisch und die ehemaligen Quest-Platzhalter sind durch ein echtes System ersetzt. Der aktuelle verbindliche Glossy-Stil steht in [`reference_ui_v1.md`](reference_ui_v1.md). **Items** zeigt echte Trait-Items, Gems und Rarity-Shards. Der Index folgt verbindlich **PETS → REBIRTH → R1–R10**: aktuelle Meilensteine liegen im eigenen **REBIRTH**-Tab, R1–R10 zeigen echte Rebirth-Archive und nicht rekonstruierbare Runden vor v6 als **NOT RECORDED**. Die ToolToolbar und die Inventar-Bindung auf Taste 1 bleiben entfernt.
 
 ## Verbindliche Spieltext-Sprache
 
@@ -12,14 +12,14 @@ Alle sichtbaren Spieltexte verwenden Englisch, einschließlich Tooltips, Quests,
 
 | Bereich | Umsetzung |
 | --- | --- |
-| Oben mittig | Bestehende Boss-Healthbar mit Ei-Name, Tier, Schicht, Schicht-HP und Gesamt-HP bleibt erhalten. |
-| Oben rechts | Bestehende Coins-Anzeige mit echtem Coins-Icon; direkt darunter **GEMS** mit Gems-Icon und echtem Serverwert. Darunter ein grünes Panel mit weißem Rahmen für die persönliche nominale Turret- + Pet-DPS als **`/sec`** aus `StateChanged.dps`. |
-| Links | Vier rechteckige Buttons: **BAG**, **INDEX**, **QUESTS**, **SHOP** mit den Pack-Icons **Inventory**, **Leaderboard**, **Quests** und **Shop**. Maximalbreite **140 statt 156 Pixel**, Außenabstand 16, Button-Inset 2, Buttonhöhe 48, Abstand 8, Icon 34 und zentrierter Text 9–13 Pixel. |
+| Oben mittig | Schwebende Boss-Healthbar mit FredokaOne-Titel und Sparkles, Ei-Name, Tier, zentrierter Layer-Pill, pinkem HP-Verlauf, Schicht-HP und einzeiligen Gesamt-Stats. |
+| Oben rechts | Coins- und Gems-Pills mit prozeduralen Icons, echten Serverwerten und grünen Plus-Buttons, die nur den Shop öffnen. Darunter eine grüne DPS-Pill für die persönliche nominale Turret- + Pet-DPS als **`/sec`** aus `StateChanged.dps`. |
+| Links | Vier quadratische **76×76-Pixel-Buttons**: **BAG**, **INDEX**, **QUESTS**, **SHOP** mit prozeduralen Icons. Außenabstand 16, Button-Inset 0, Abstand 10, Icon-Höhe 70 %, Label-Höhe 30 % und zentrierter Text 9–14 Pixel. |
 | Unten mittig | Nur eine schmale Auto-Status-Textzeile ohne Panel, Werkzeug-Slots oder Input-Handler. |
-| Unten rechts | **Options** mit Settings-Icon öffnet das vorhandene Einstellungsfenster und ist vertikal von Auto-Status und Toasts getrennt. |
+| Unten rechts | Runder **Options**-Button mit prozeduralem Settings-Icon; er öffnet das vorhandene Einstellungsfenster und ist vertikal von Auto-Status und Toasts getrennt. |
 | Kompakt/Sitz | Navigation, Auto-Status und Options werden ausgeblendet. Im kompakten Modus erscheint `CompactNavigation`; Coins, Gems, DPS, Boss-HP und Turret-HUD bleiben sichtbar. |
 
-`HudShellClient` begrenzt die Breite über `InterfaceShellMath.getNavigationWidth` auf Viewportbreite minus zwei Außenabstände, skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln und reagiert auf `ViewportSize`-Änderungen. Zentrierte Labels mit `TextScaled` und 2 Pixel Button-Inset verhindern abgeschnittene rechte Ränder. Toasts liegen oberhalb von Auto-Status und Options.
+`HudShellClient` begrenzt die Breite über `InterfaceShellMath.getNavigationWidth` auf Viewportbreite minus zwei Außenabstände, skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln und reagiert auf `ViewportSize`-Änderungen. Zentrierte Labels mit `TextScaled` und 0 Pixel Button-Inset nutzen die volle Quadratbreite. Toasts liegen oberhalb von Auto-Status und Options.
 
 ## Daten und Tabs
 
@@ -35,14 +35,14 @@ Alle sichtbaren Spieltexte verwenden Englisch, einschließlich Tooltips, Quests,
 | Taste 1 | **Frei** und ohne Inventar-Bindung. Bag öffnet über **I**, Gamepad **Y**, den linken Button oder einen Pet-Sockel. Die Hotkeys **2 Markt, 3 Fusion, 4 Rebirth, 5 Index** bleiben unverändert. |
 | Marktplatz | **E** oder **2** öffnet in Stationsnähe ausschließlich **TURRET** und **PET SLOTS** über `MarketplaceClient.toggleNearby`. Kanonen- und Sockelkäufe prüfen Distanz, Kosten und Fortschritt serverseitig erneut. |
 | Recycler | Die eigenständige Station bei **X = −42,43 / Z = 67,43** liegt bei **135°** im Service-Kreis zwischen Marktplatz und Rebirth. E/Gamepad X öffnet **RECYCLING STATION**; `RecyclePet` akzeptiert nur noch Recycler-Nähe, nicht mehr den Marktplatz. |
-| Shop | Öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **ROBUX & PASSES** mit genau acht Offers aus Store v2, Ownership-Refresh und Store-Prompts. Alle Store-IDs sind vorerst 0; der Offers-Tab existiert nicht mehr im Marktplatz. |
+| Shop | Öffnet über `MarketplaceClient.toggleShop` ortsunabhängig **SHOP · ROBUX & PASSES** mit genau acht Offers aus Store v2 als zweispaltiges Grid, Ownership-Refresh und Store-Prompts. Alle Store-IDs sind vorerst 0; der Offers-Tab existiert nicht mehr im Marktplatz, dessen Titel **UPGRADE MARKET** lautet. |
 | Options | Verwendet das vorhandene Fenster für Animationen, Tooltips, kompaktes HUD, Kamera-/Steuerungshinweise und Credits. |
 
 Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `RequestState`, `InventoryChanged` und Quest-Snapshots. Quests können Coins, Shards und Gems belohnen; es wurde keine zusätzliche Währung erfunden. Die DPS-Anzeige verwendet ausschließlich `StateChanged.dps`: manuelle Turret-DPS plus gültig ausgerüstete Pet-DPS inklusive permanenter Rebirth-/Damage-Boosts, ohne situative Boni. Formations-, Währungs-, Monetarisierungs- und Kanonen-Upgrade-Änderungen aktualisieren sie über die vorhandenen Server-Broadcasts.
 
 ## Stil und Assets
 
-`UIStyleClient`, `HudShellClient` und `QuestClient` verwenden eine eigene Palette mit kräftigen Blau-, Pink-, Orange-, Gold- und Cyan-Verläufen, dunklen Konturen, abgerundeten Karten und konturierter Schrift. `UIAssetConfig` enthält acht Image-IDs, die direkt aus `Templates/ImageLabels` und `AssetIds` der owner-bereitgestellten `uiIcons.rbxm` verifiziert wurden:
+`UIThemeConfig` enthält die exakten Owner-RGB-Werte; `UIStyleClient` erzeugt daraus DarkWindow-/PrimaryBlue-/Action-Gradienten, BottomBevel, äußeren Rahmen, weißen Gloss-Rahmen, TopHighlight und Textkonturen. Titel verwenden FredokaOne, Stats GothamBlack. Dynamische Buttons und Frames aktualisieren ihre Gradienten bei neuen Hintergrundfarben, damit Auswahl- und Statusfarben nicht von einem alten `UIGradient` überdeckt werden. `UIAssetClient` erzeugt primär **28 prozedurale 128×128-EditableImage-Icons**. Die folgenden acht Image-IDs wurden direkt aus `Templates/ImageLabels` und `AssetIds` der owner-bereitgestellten `uiIcons.rbxm` verifiziert und bleiben ausschließlich als **PackFallback** erhalten:
 
 | Verwendung | Pack-Template | Image-ID |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 | Gems | Gems | `rbxassetid://108846984313264` |
 | Schließen-Buttons | Close | `rbxassetid://93352627659643` |
 
-`UIAssetClient` erzeugt nicht interaktive `ImageLabel` mit `ScaleType.Fit`; die bisherigen Buchstaben bleiben nur als Fallback bei fehlender Config erhalten. Die DemoGallery, ImageButtons und Skripte des Packs werden nicht geladen. Aus dem kostenpflichtigen Simulator-GUI-Pack werden weiterhin keine Dateien oder Runtime-IDs verwendet. Details und Rechte stehen in `docs/THIRD_PARTY_NOTICES.md`.
+`UIAssetClient` weist die prozeduralen Images über `AssetService:CreateEditableImage` und `Content.fromObject` nicht interaktiven `ImageLabel` mit `ScaleType.Fit` zu. Nur wenn Erzeugung oder Zuweisung fehlschlägt, wird die verifizierte Berry-ID verwendet; `IconSource` diagnostiziert `ProceduralEditableImage`, `PackFallback` oder `Unavailable`. `UIPetCardClient` ergänzt quadratische Rarity-Karten und Viewport-Portraits aus den vorhandenen Animal-Templates. Particles und PointLights werden nur in diesen UI-Portraits deaktiviert. Die DemoGallery, ImageButtons und Skripte des Berry-Packs werden nicht geladen. Es werden keine neuen Asset-IDs erfunden und keine Owner-Referenzpixel kopiert. Aus dem kostenpflichtigen Simulator-GUI-Pack werden weiterhin keine Dateien oder Runtime-IDs verwendet. Details und Rechte stehen in `docs/THIRD_PARTY_NOTICES.md` und `docs/reference_ui_v1.md`.
 
 ## Eingabe und Modul-Isolierung
 
@@ -66,7 +66,7 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 
 ## Bewusst offen
 
-1. Visuelle Abnahme aller Fenster, Tabs, Icons, Kontraste und Viewport-Größen in Roblox Studio auf Desktop, Mobile und Gamepad, insbesondere der rechten Navigationsränder und des ortsunabhängigen SHOP-Fensters.
+1. Visuelle Abnahme aller Fenster, Tabs, Icons, Kontraste und Viewport-Größen in Roblox Studio auf Desktop, Mobile und Gamepad. Dazu gehören die echte EditableImage-Darstellung, FredokaOne-Metriken, BottomBevel/ZIndex, Floating-Header, Grid-/Scroll-Layouts, Viewport-Kameras, rechte Navigationsränder und das ortsunabhängige SHOP-Fenster.
 2. Echte DataStore-Migration und Rejoin für v6 → v7 sowie die bewusst nicht rekonstruierbaren Index-Runden vor v6.
 3. Weitere Item-Arten; Trait-Items, Rarity-Shards und historische Rebirth-Snapshots sind bereits umgesetzt.
 4. Studio-QA der Marktplatz-Distanz-, Doppelklick- und Alternativfreischaltungen für `UpgradeCannon` und `UnlockSlot` sowie der Recycler-Ringposition, des freien Ei-Sektors, der zwei Marktplatz-Tabs und der ausschließlich recycler-nahen `RecyclePet`-Prüfung.
@@ -75,6 +75,6 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 
 ## Verifikation
 
-Der aktuelle Stand umfasst **248 bestandene Standalone-Tests**, **122 fehlerfrei kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei erlaubten Warnungen, StyLua und **450 auflösbare Requires ohne fehlende Referenz**. Das Remote-Wiring bleibt mit **40 Registries / 24 eingehend / 24 Guards / 16 ausgehend / 24 Client-Referenzen** grün. Der temporäre Test-Button bleibt vollständig entfernt. Interface-Tests sichern Navigationsbreite, die Reihenfolge **PETS → REBIRTH → R1–R10** und historische Zustände; `validate_english_game_text.py` prüft Source, Generator, Runtime und Built-Place. Die GDD-Completion- und Boss-Egg-Validatoren prüfen v7, Outbox, Archive, Slot-Alternativen, automatische Boss-Eier, Store v2, Marktplatz-Guards und Built-Place. Details und externe Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
+Der aktuelle Stand umfasst **254 bestandene Standalone-Tests**, **125 fehlerfrei kompilierte Luau-Dateien** einschließlich Tests/Skripten, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.680 erlaubten Warnungen, StyLua und **467 auflösbare Requires ohne fehlende Referenz**. Das Remote-Wiring bleibt mit **40 Registries / 24 eingehend / 24 Guards / 16 ausgehend / 24 Client-Referenzen** grün. Der temporäre Test-Button bleibt vollständig entfernt. Interface- und Theme-Tests sichern die 76×76-Navigation, exakte Referenzwerte, 28 eindeutige Icons und Aliase, die Reihenfolge **PETS → REBIRTH → R1–R10** und historische Zustände. `validate_reference_ui.py` prüft Theme, Style-Layer, Drawer-Vollständigkeit, Integrationen und optional den Built-Place vor und nach dem Rojo-Build in CI. `validate_english_game_text.py` prüft Source, Generator, Runtime und Built-Place. Die GDD-Completion- und Boss-Egg-Validatoren prüfen v7, Outbox, Archive, Slot-Alternativen, automatische Boss-Eier, Store v2, Marktplatz-Guards und Built-Place. Der Rojo-Build umfasst aktuell **11.205.290 Bytes**. Details und externe Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md) und [`reference_ui_v1.md`](reference_ui_v1.md).
 
 Die aktuellen Layout-Prüfungen bestehen: lokale Ellipsen mit **30 × 10 Studs Radius**, fünf Podesten links/rechts, **64,51 Studs** Ringbreite, Turret-Reihen **Z = −130, −90, 5 und 90** mit Spaltenabständen **120/120/180/120** und separate Bossplattform. Marketplace und Turret bleiben 2× skaliert; die HatchConsole verwendet **3×** und steht **16 Studs** auf der lokalen Ei-Achse vor dem Turret. Die orientierte Prüfung von **96 einzelnen Footprints** ergibt **1,832533 Studs** minimalen Eigenabstand, **8,417349 Studs** zwischen Spielern, **2,491070 Studs** Service-/Spielerabstand, **2,60875 Studs** Naturabstand und **167,768994 Studs** maximalen Flächenradius. Statische Welt, IndexWall-Schrift, Nature- und UI-Interaktionsprüfungen bestehen; diese Prüfungen ersetzen keine Studio- oder echte Mehrspieler-Abnahme. Details stehen in `tasks/ui-shell.md`, `tasks/quests.md` und `docs/nature_decor_v1.md`.

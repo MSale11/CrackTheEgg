@@ -241,7 +241,15 @@ local function updateFocusHighlight()
   if not selected or not selected:IsA("GuiButton") or not selected.Visible then
     return
   end
-  local stroke = selected:FindFirstChildOfClass("UIStroke")
+  local stroke = selected:FindFirstChild("SelectionFocusStroke") or selected:FindFirstChild("ReferenceOuterStroke")
+  if not stroke then
+    for _, child in ipairs(selected:GetChildren()) do
+      if child:IsA("UIStroke") and child.Name ~= "ReferenceGlossStroke" and child.Name ~= "ReferenceTextStroke" then
+        stroke = child
+        break
+      end
+    end
+  end
   local created = stroke == nil
   if created then
     stroke = Instance.new("UIStroke")

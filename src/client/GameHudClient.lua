@@ -335,15 +335,14 @@ local function updateBoss(state)
   local hp = tonumber(state.hp) or 0
   local maxHP = tonumber(state.maxHP) or 1
   local ratio = math.clamp(hp / maxHP, 0, 1)
-  local color = if ratio > 0.5 then C.Cyan elseif ratio > 0.25 then C.Gold else C.Red
   if bossFillGradient then
     bossFillGradient.Color = ColorSequence.new({
-      ColorSequenceKeypoint.new(0, color),
-      ColorSequenceKeypoint.new(1, color:Lerp(C.Panel, 0.35)),
+      ColorSequenceKeypoint.new(0, C.BossHP),
+      ColorSequenceKeypoint.new(1, C.BossHPBottom),
     })
   end
   local eggName = string.upper(tostring(state.eggName or "COLOSSUS EGG"))
-  bossTitle.Text = string.format("%s  ·  TIER %d", eggName, state.tier or 1)
+  bossTitle.Text = string.format("✦ %s  ·  TIER %d ✦", eggName, state.tier or 1)
   bossHpLabel.Text = string.format("%.0f / %.0f HP", hp, maxHP)
   bossLayerLabel.Text = string.format("LAYER %d/%d", state.layer or 0, state.layerCount or 0)
   local rewardText = if state.rewardTier
@@ -359,7 +358,7 @@ local function updateBoss(state)
   )
   tween(bossFill, FAST_TWEEN, {
     Size = UDim2.new(ratio, 0, 1, 0),
-    BackgroundColor3 = color,
+    BackgroundColor3 = C.BossHP,
   })
 end
 
@@ -398,111 +397,125 @@ end
 
 local function createMainInterface()
   local gui = makeScreen("ColossusHatchMainHUD", 10)
-  local cashPanel = makePanel(gui, "Cash", UDim2.new(1, -16, 0, 16), UDim2.new(0, 190, 0, 56), C.Panel, C.Gold)
+  local cashPanel = makePanel(gui, "Cash", UDim2.new(1, -16, 0, 12), UDim2.new(0, 230, 0, 56), C.Panel, C.Gold)
   cashPanel.AnchorPoint = Vector2.new(1, 0)
-  makeLabel(
-    cashPanel,
-    "Caption",
-    "COINS",
-    UDim2.new(0, 14, 0, 7),
-    UDim2.new(1, -64, 0, 16),
-    10,
-    Enum.Font.GothamBold,
-    C.Gold
-  )
+  local cashHeader = cashPanel:FindFirstChild("AccentHeader")
+  if cashHeader then
+    cashHeader.Visible = false
+  end
   cashLabel = makeLabel(
     cashPanel,
     "Value",
     "0",
-    UDim2.new(0, 14, 0, 24),
-    UDim2.new(1, -64, 0, 28),
+    UDim2.new(0.2, 0, 0, 0),
+    UDim2.new(0.56, 0, 1, 0),
     22,
-    Enum.Font.GothamBold,
+    Enum.Font.GothamBlack,
     C.Text
   )
-  local coinBadge = Instance.new("Frame")
-  coinBadge.Name = "CoinBadge"
-  coinBadge.BackgroundColor3 = C.Gold
-  coinBadge.BorderSizePixel = 0
-  coinBadge.Position = UDim2.new(1, -46, 0, 12)
-  coinBadge.Size = UDim2.new(0, 32, 0, 32)
-  coinBadge.Parent = cashPanel
-  addCorner(coinBadge, 8)
-  addStroke(coinBadge, C.Outline, 2)
-  if UIAssetClient.Icons.Coins then
-    local icon = UIAssetClient.createIcon(
-      coinBadge,
-      "Icon",
-      UIAssetClient.Icons.Coins,
-      UDim2.new(0.12, 0, 0.12, 0),
-      UDim2.new(0.76, 0, 0.76, 0)
-    )
-    icon.ZIndex = cashPanel.ZIndex + 1
-  else
-    local coinLetter =
-      makeLabel(coinBadge, "Letter", "C", UDim2.new(), UDim2.new(1, 0, 1, 0), 18, Enum.Font.GothamBold, C.Background)
-    coinLetter.TextXAlignment = Enum.TextXAlignment.Center
-    coinLetter.TextStrokeTransparency = 1
-  end
+  cashLabel.TextXAlignment = Enum.TextXAlignment.Center
+  cashLabel.TextWrapped = false
+  cashLabel.TextScaled = true
+  local coinIcon = UIAssetClient.createIcon(
+    cashPanel,
+    "CoinIcon",
+    UIAssetClient.Icons.Coins,
+    UDim2.new(0, -14, 0, 2),
+    UDim2.new(0, 52, 0, 52),
+    "Coins"
+  )
+  coinIcon.ZIndex = cashPanel.ZIndex + 3
+  local coinPlus = makeButton(cashPanel, "BuyCoins", "+", UDim2.new(1, -40, 0.5, 0), UDim2.new(0, 32, 0, 32), C.Green)
+  coinPlus.AnchorPoint = Vector2.new(1, 0.5)
+  coinPlus:SetAttribute("UIThemeRole", "ActionGreen")
+  coinPlus.Activated:Connect(openShop)
 
-  bossPanel = makePanel(gui, "BossHP", UDim2.new(0.5, 0, 0, 16), UDim2.new(0.34, 0, 0, 82), C.Panel, C.Cyan)
+  bossPanel = makePanel(gui, "BossHP", UDim2.new(0.5, 0, 0, 12), UDim2.new(0.42, 0, 0, 116), C.Panel, C.Cyan)
   bossPanel.AnchorPoint = Vector2.new(0.5, 0)
   bossPanel.Visible = false
   local bossConstraint = Instance.new("UISizeConstraint")
-  bossConstraint.MaxSize = Vector2.new(470, 82)
-  bossConstraint.MinSize = Vector2.new(300, 82)
+  bossConstraint.MaxSize = Vector2.new(520, 116)
+  bossConstraint.MinSize = Vector2.new(320, 116)
   bossConstraint.Parent = bossPanel
   bossTitle = makeLabel(
     bossPanel,
-    "Title",
-    "COLOSSUS EGG",
-    UDim2.new(0, 14, 0, 7),
-    UDim2.new(1, -200, 0, 22),
-    14,
-    Enum.Font.GothamBold,
+    "BossTitle",
+    "✦ COLOSSUS EGG ✦",
+    UDim2.new(0, 12, 0, 3),
+    UDim2.new(1, -24, 0, 28),
+    20,
+    Enum.Font.FredokaOne,
     C.Text
   )
-  bossHpLabel = makeLabel(
-    bossPanel,
-    "HP",
-    "0 / 0 HP",
-    UDim2.new(1, -186, 0, 7),
-    UDim2.new(0, 172, 0, 22),
-    13,
-    Enum.Font.GothamBold,
-    C.Text
-  )
-  bossHpLabel.TextXAlignment = Enum.TextXAlignment.Right
+  bossTitle.TextXAlignment = Enum.TextXAlignment.Center
+  bossTitle.TextWrapped = false
+  bossTitle.TextScaled = true
+
+  local layerPill = Instance.new("Frame")
+  layerPill.Name = "LayerPill"
+  layerPill.AnchorPoint = Vector2.new(0.5, 0)
+  layerPill.Position = UDim2.new(0.5, 0, 0, 33)
+  layerPill.Size = UDim2.new(0, 116, 0, 24)
+  layerPill.BackgroundColor3 = C.Cyan
+  layerPill.BorderSizePixel = 0
+  layerPill.Parent = bossPanel
+  addCorner(layerPill, 12)
+  addStroke(layerPill, C.Text, 2)
+  addGradient(layerPill, UIStyleClient.Gradients.PrimaryBlue[1], UIStyleClient.Gradients.PrimaryBlue[2])
+  bossLayerLabel =
+    makeLabel(layerPill, "Layer", "LAYER 0/0", UDim2.new(), UDim2.new(1, 0, 1, 0), 12, Enum.Font.GothamBlack, C.Text)
+  bossLayerLabel.TextXAlignment = Enum.TextXAlignment.Center
+  bossLayerLabel.TextWrapped = false
+
   local bar = Instance.new("Frame")
-  bar.BackgroundColor3 = C.Background
+  bar.Name = "HPBar"
+  bar.BackgroundColor3 = C.InnerDark
   bar.BorderSizePixel = 0
-  bar.Position = UDim2.new(0, 14, 0, 37)
-  bar.Size = UDim2.new(1, -28, 0, 18)
+  bar.Position = UDim2.new(0, 14, 0, 63)
+  bar.Size = UDim2.new(1, -28, 0, 25)
   bar.Parent = bossPanel
-  addCorner(bar, 8)
-  addStroke(bar, C.Outline, 1)
+  addCorner(bar, 13)
+  addStroke(bar, C.Outline, 2)
   bossFill = Instance.new("Frame")
-  bossFill.BackgroundColor3 = C.Cyan
+  bossFill.Name = "HPFill"
+  bossFill.BackgroundColor3 = C.BossHP
   bossFill.BorderSizePixel = 0
   bossFill.Size = UDim2.new(1, 0, 1, 0)
   bossFill.Parent = bar
-  addCorner(bossFill, 8)
-  bossFillGradient = addGradient(bossFill, C.Cyan, C.Cyan:Lerp(C.Panel, 0.35))
-  bossLayerLabel = makeLabel(
-    bar,
-    "Layer",
-    "LAYER 0/0",
-    UDim2.new(0, 8, 0, 0),
-    UDim2.new(1, -16, 1, 0),
+  addCorner(bossFill, 13)
+  bossFillGradient = addGradient(bossFill, C.BossHP, C.BossHPBottom)
+  bossHpLabel =
+    makeLabel(bar, "HP", "0 / 0 HP", UDim2.new(0, 8, 0, 0), UDim2.new(1, -16, 1, 0), 14, Enum.Font.GothamBlack, C.Text)
+  bossHpLabel.TextXAlignment = Enum.TextXAlignment.Center
+  bossHpLabel.TextWrapped = false
+  bossHpLabel.TextScaled = true
+  bossTotalLabel = makeLabel(
+    bossPanel,
+    "Total",
+    "",
+    UDim2.new(0, 12, 0, 92),
+    UDim2.new(1, -24, 0, 18),
     11,
-    Enum.Font.GothamBold,
-    C.Text
+    Enum.Font.GothamBlack,
+    C.Muted
   )
-  bossLayerLabel.TextXAlignment = Enum.TextXAlignment.Center
-  bossLayerLabel.TextStrokeColor3 = C.Background
-  bossLayerLabel.TextStrokeTransparency = 0.10
-  bossTotalLabel =
-    makeLabel(bossPanel, "Total", "", UDim2.new(0, 14, 0, 60), UDim2.new(1, -28, 0, 16), 11, Enum.Font.Gotham, C.Muted)
+  bossTotalLabel.TextXAlignment = Enum.TextXAlignment.Center
+  bossTotalLabel.TextWrapped = false
+  bossTotalLabel.TextScaled = true
+  local totalConstraint = Instance.new("UITextSizeConstraint")
+  totalConstraint.MinTextSize = 8
+  totalConstraint.MaxTextSize = 11
+  totalConstraint.Parent = bossTotalLabel
+
+  UIStyleClient.styleTree(gui, true)
+  UIStyleClient.stylePanel(bossPanel, C.Cyan, false)
+  UIStyleClient.stylePill(cashPanel, "ActionGold")
+  UIStyleClient.stylePill(coinPlus, "ActionGreen")
+  UIStyleClient.stylePill(layerPill, "PrimaryBlue")
+  local barCorner = bar:FindFirstChildOfClass("UICorner")
+  if barCorner then
+    barCorner.CornerRadius = UDim.new(0.5, 0)
+  end
 end
 
 local function createSettingsInterface()
@@ -518,7 +531,7 @@ local function createSettingsInterface()
   makeLabel(
     settingsPanel,
     "Title",
-    "EINSTELLUNGEN",
+    "OPTIONS",
     UDim2.new(0, 20, 0, 16),
     UDim2.new(1, -90, 0, 34),
     22,
@@ -591,7 +604,7 @@ local function createSettingsInterface()
   local credit = makeLabel(
     settingsPanel,
     "Credit",
-    "UIverse Main HUD Kit (Free) by BeePlayz000 · Simulator GUI Pack by Vexyron_PluginDev (style reference only).\nOriginal Luau implementation · no original scripts, decals, or asset files.",
+    "Berry Basic UI Pack (fallback icons) · Owner-provided simulator UI references.\nOriginal Luau implementation · procedural EditableImage icons · no reference pixels copied.",
     UDim2.new(0, 20, 0, 356),
     UDim2.new(1, -40, 0, 58),
     11,
@@ -599,6 +612,7 @@ local function createSettingsInterface()
     C.Gold
   )
   credit.TextYAlignment = Enum.TextYAlignment.Top
+  UIStyleClient.styleScreen(gui, settingsPanel, C.Purple)
 end
 
 local function createToastInterface()

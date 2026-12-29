@@ -1,0 +1,85 @@
+# Reference UI v1 – Glossy Simulator Style
+
+## Verbindliche Quelle und Scope
+
+Die drei owner-bereitgestellten Referenzbilder und die anschließende Owner-Spezifikation definieren den aktuellen visuellen Stil. Übernommen werden Farbwerte, Layer-Aufbau, Typografie und Layout-Ideen. **Nicht übernommen werden die Beispiel-Spielwerte der KI-Bilder**: kostenlose Fusion, aktuelle Trait-/Rarity-Kosten, acht Store-Angebote, DataStore v7, englische Spieltexte, Server-Guards und alle bestehenden Remote-Schemas bleiben unverändert. Es wurden keine Referenzpixel als UI-Hintergrund verwendet.
+
+Die zentrale Datenquelle ist [`src/shared/UIThemeConfig.lua`](../src/shared/UIThemeConfig.lua). Sie ist reine Luau-Datenlogik ohne Roblox-APIs und wird in den Standalone-Tests geprüft. [`src/client/UIStyleClient.lua`](../src/client/UIStyleClient.lua) wandelt die Werte in Roblox-`Color3`-, Gradient- und UI-Instanzen um.
+
+## Farbpalette
+
+| Rolle | Oben / Hauptfarbe | Unten / Bevel |
+| --- | --- | --- |
+| DarkWindow | `Color3.fromRGB(48, 56, 115)` | `Color3.fromRGB(28, 33, 74)` |
+| InnerPanel / InnerDark | `Color3.fromRGB(35, 42, 92)` | `Color3.fromRGB(22, 26, 58)` |
+| PrimaryBlue | `Color3.fromRGB(65, 165, 255)` | `Color3.fromRGB(28, 105, 225)` |
+| ActionGreen | `Color3.fromRGB(115, 235, 75)` | `Color3.fromRGB(45, 175, 40)`; Bevel `25, 110, 22` |
+| ActionGold | `Color3.fromRGB(255, 225, 75)` | `Color3.fromRGB(245, 145, 20)` |
+| ActionPurple | `Color3.fromRGB(195, 105, 255)` | `Color3.fromRGB(125, 45, 215)` |
+| ActionRed | `Color3.fromRGB(255, 95, 95)` | `Color3.fromRGB(205, 35, 45)` |
+| LockedGrey | `Color3.fromRGB(110, 120, 145)` | `Color3.fromRGB(70, 78, 98)` |
+| Boss HP | `Color3.fromRGB(255, 75, 145)` | `Color3.fromRGB(205, 35, 95)` |
+
+Weitere feste Werte sind SteelBlue `135, 175, 255`, Navy `18, 22, 48`, TextOutline `15, 18, 38`, GoldText `255, 215, 65`, Mint `85, 245, 195` und IceBlue `185, 205, 245`. Rarity-Karten verwenden Common `110, 120, 145`, Rare `45, 175, 40`, Epic `125, 45, 215`, Legendary `205, 35, 45`, Mythic `245, 145, 20` und Godly `85, 245, 195`.
+
+## Glossy-Layer und Typografie
+
+Jedes zentrale Fenster, jede Karte und jeder Button erhält über den gemeinsamen Styler:
+
+1. **BottomBevel:** ein gleich großer Frame mit 5 Pixeln Y-Offset und `ZIndex = parent.ZIndex - 1`; die Farbe wird von der aktuellen Hauptfarbe abgeleitet. Fenster verwenden `18, 22, 50`, grüne Aktionen `25, 110, 22`.
+2. **UICorner:** 18 Pixel für Fenster, 12 für Karten und 10 für Buttons/Tabs; Währungs-Pills und runde Close-Buttons verwenden `UDim.new(0.5, 0)`.
+3. **Doppelter Rahmen:** außen 3 Pixel Navy beziehungsweise 3,5 Pixel SteelBlue bei Fenstern; innen 2 Pixel Weiß mit `Transparency = 0.25` und `ApplyStrokeMode = Border`.
+4. **TopHighlight:** weißer Frame mit 92 % Breite, 22 % Höhe und `Transparency = 0.78`.
+
+Titel und Button-Labels verwenden **FredokaOne**, Zahlen und Stats **GothamBlack**, Fließtext weiterhin Gotham. Text erhält eine dunkle Kontur über `TextStroke` und einen kontextuellen `UIStroke`: 2 Pixel bei Titeln, 1,5 Pixel bei übrigen Texten. Die äußere Button-Stroke wird vor der Text-Stroke erzeugt, damit bestehende Fokus- und Statuslogik weiterhin den Button-Rahmen adressiert. `MenuInputClient` nutzt ausdrücklich `ReferenceOuterStroke` und erhält den Cyan-Gamepad-Fokus.
+
+Dynamische Buttons und Frames speichern ihren letzten Hintergrund. Bei Änderungen zwischen LockedGrey, ActionGreen, ActionGold, ActionRed oder Selection wird auch der Gradient aktualisiert; ein alter `UIGradient` überdeckt keine neue Zustandsfarbe mehr. Vorhandene individuelle Karten-Gradienten bleiben beim ersten Styling erhalten.
+
+## HUD und Fenster-Layout
+
+- **Navigation:** vier quadratische **76 × 76 Pixel** Buttons mit 10 Pixeln Abstand und 16 Pixeln Außenabstand. Icons belegen 70 % der Höhe, Labels die unteren 30 %. Die Breite bleibt über `InterfaceShellMath.getNavigationWidth` viewport-sicher.
+- **Currencies:** Coins und Gems sind rechtsbündige Pills mit überstehendem Icon links und grünem Plus-Button rechts. Beide Plus-Buttons öffnen ausschließlich den vorhandenen Shop; sie erzeugen keine Währung. Die DPS-Pill bleibt direkt darunter.
+- **Boss:** schwebender DarkWindow-Balken mit FredokaOne-Titel und Sparkles, zentrierter PrimaryBlue-`LAYER x/y`-Pill, pinkem HP-Verlauf und einzeiligen GothamBlack-Stats.
+- **Fenster:** PrimaryBlue-Floating-Header mit 52 Pixeln Höhe und −18 Pixeln Y-Offset, passendem prozeduralen Header-Icon sowie rundem rotem Close-Button an der oberen rechten Ecke.
+- **Pet-Karten:** quadratische Karten mit Rarity-Header, echtem Animal-Viewport, Variant-/Trait-Badges und dunkler Info-Leiste für Name, DPS und Aktion.
+- **Shop:** zweispaltiges `UIGridLayout` mit 148 Pixel hohen Offer-Karten. Refresh und Luck-Status liegen in einem separaten `ShopTools`-Bereich über dem Grid.
+- **Fusion:** Inventar-Grid rechts, drei vertikale Slots links und Ergebnisvorschau daneben. Drag-and-Drop und Auto-Select verwenden dieselben Auswahl-IDs wie zuvor.
+- **Rebirth:** rote Reset- und grüne Keep-Karten mit Warning-/Check-Icons; die bereite Hauptaktion ist gold, die finale Bestätigung rot.
+- **Index:** Milestone-Icons und echte Fortschrittsbalken; Collection und History zeigen kleine Animal-Portraits.
+
+## Prozedurale Icons und Fallbacks
+
+[`src/client/UIAssetClient.lua`](../src/client/UIAssetClient.lua) erzeugt **28 Icons mit 128 × 128 Pixeln** zur Laufzeit über `AssetService:CreateEditableImage`, `DrawCircle`, `DrawRectangle`, `DrawLine`, `DrawTriangle` und `Content.fromObject`. Die offizielle API-Verwendung ist in der Roblox-Dokumentation für [AssetService](https://create.roblox.com/docs/reference/engine/classes/AssetService) und [EditableImage](https://create.roblox.com/docs/reference/engine/classes/EditableImage) beschrieben.
+
+Enthalten sind Backpack, Collection, Quests, Shop, Options, Coins, Gems, Close, Fusion, Rebirth, Recycle, Cannon, FireRate, ShellBreaker, AutoTurret, PetSlots, CombatBundle, CoinBoost, DamageBoost, TeamSlot, Luck, Warning, Check, Lock, Star, Pet, Trait und Rarity. Aliase wie `Caliber → Cannon`, `AutoFire → AutoTurret` und die Luck-/TeamSlot-Offers werden in `UIAssetConfig` aufgelöst. `scripts/validate_reference_ui.py` vergleicht die Config-Liste vollständig mit den vorhandenen Drawern.
+
+Die acht verifizierten Berry-Pack-IDs bleiben ausschließlich als **PackFallback** erhalten, wenn die EditableImage-Erzeugung oder -Zuweisung fehlschlägt. Es werden keine neuen Asset-IDs erfunden und keine Uploads durchgeführt. Der Icon-Typ wird am ImageLabel als `IconSource = ProceduralEditableImage`, `PackFallback` oder `Unavailable` diagnostiziert.
+
+## Animal-Portraits
+
+`UIPetCardClient` clont vorhandene Templates aus `ReplicatedStorage.AssetPacks.AnimalTemplates` in ein `ViewportFrame` mit `WorldModel` und eigener Kamera. Variante und prozedurale Tints kommen aus `AnimalVariants`; Rarity, DPS, Trait und Equip-Status kommen aus dem Server-Snapshot. Legacy-Pets ohne Template und unentdeckte Index-Einträge erhalten einen prozeduralen Paw- beziehungsweise `?`-Fallback.
+
+Particles und PointLights werden **nur in den kleinen UI-Portraits** deaktiviert, um bei großen Inventaren keine vielen zusätzlichen Lichteffekte zu rendern. Die 3D-Welt-Pets und ihre Original-VFX bleiben unverändert. Die Portraits enthalten keine vorgetäuschten Pack-Animationen.
+
+## Verifikation
+
+Aktuell lokal verifiziert:
+
+- **254 Standalone-Tests**, davon fünf neue `UIThemeConfig`-Tests und ein erweiterter `UIAssetConfig`-Test.
+- **125 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, StyLua grün.
+- Selene **0 Errors** bei 2.680 erlaubten Warnungen.
+- **467 Requires ohne fehlende Referenz**; Remote-Wiring weiterhin **40 / 24 / 24 / 16 / 24**.
+- `REFERENCE_UI_OK version=1 colors=exact icons=28 navigation=76x76 grids=inventory,fusion,shop,recycle headers=floating built=true`.
+- Rojo-Build mit **11.205.290 Bytes**; English-, Leaderboard-, Boss-Egg- und GDD-Completion-Validatoren mit `built=true`, Animal-Scaling zusätzlich erfolgreich gegen denselben Built-Place.
+
+CI führt `python3 scripts/validate_reference_ui.py` vor dem Build und `python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx` nach dem Build aus.
+
+## Offene Abnahme
+
+Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben insbesondere die echte EditableImage-Darstellung auf der verwendeten Roblox-Version, Icon-Erkennbarkeit, FredokaOne-Textmetriken, Bevel-/ZIndex-Verhalten, Floating-Header-Überlappungen, Grid- und Scroll-Layouts auf Desktop/Mobile/Gamepad, Viewport-Kamerawinkel sowie Instance Count, Speicher und FPS mit großen Inventaren und mehreren Spielern. Statische und Built-Place-Prüfungen ersetzen diese visuelle und performancebezogene Abnahme nicht.
+
+Lokaler Build:
+
+```bash
+rojo build default.project.json -o ColossusHatch.rbxlx
+```

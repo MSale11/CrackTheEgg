@@ -13,6 +13,7 @@ local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local PetItemClient = require(script.Parent.PetItemClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIPetCardClient = require(script.Parent.UIPetCardClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local FusionClient = {}
@@ -143,7 +144,7 @@ end
 
 local function clearList()
   for _, child in ipairs(list:GetChildren()) do
-    if not child:IsA("UIListLayout") then
+    if not child:IsA("UIListLayout") and not child:IsA("UIGridLayout") then
       child:Destroy()
     end
   end
@@ -171,7 +172,7 @@ local function updateSelectionSummary()
   fuseButton.Active = ready
   fuseButton.Selectable = ready
   fuseButton.AutoButtonColor = ready
-  fuseButton.BackgroundColor3 = if ready then Color3.fromRGB(124, 58, 237) else Color3.fromRGB(71, 85, 105)
+  fuseButton.BackgroundColor3 = if ready then Color3.fromRGB(255, 225, 75) else Color3.fromRGB(70, 78, 98)
   fuseButton.Text = if fusionInFlight
     then "FUSION IN PROGRESS ..."
     elseif ready then "FUSE 3 PETS"
@@ -251,18 +252,32 @@ local function renderPreview()
     local uid = selectedUids[index]
     local pet = uid and findPet(uid) or nil
     local label = previewSlotLabels[index]
+    local previousPortrait = slot:FindFirstChild("PetViewport")
+    if previousPortrait then
+      previousPortrait:Destroy()
+    end
     if label then
       if pet then
+        UIPetCardClient.createPetViewport(
+          slot,
+          pet,
+          "PetViewport",
+          UDim2.new(0.08, 0, 0.04, 0),
+          UDim2.new(0.84, 0, 0.52, 0)
+        )
+        label.Position = UDim2.new(0.05, 0, 0.58, 0)
+        label.Size = UDim2.new(0.9, 0, 0.38, 0)
         label.Text = string.format(
-          "%d  %s\n%s · Tier %d\n%s · Trait: %s",
+          "%d %s\n%s · Tier %d\n%s",
           index,
           pet.displayName or pet.petId,
           pet.variant,
           pet.tier,
-          pet.rarity,
-          pet.trait or "None"
+          pet.rarity
         )
       else
+        label.Position = UDim2.new(0.04, 0, 0.04, 0)
+        label.Size = UDim2.new(0.92, 0, 0.92, 0)
         label.Text = string.format("%d\nEMPTY", index)
       end
     end
@@ -407,84 +422,30 @@ end
 local function createPetRow(parent, pet, index)
   local selected = selectedLookup[pet.uid] == true
   local equipped = pet.slotIndex ~= nil
-  local row = Instance.new("TextButton")
-  row.Name = "Pet_" .. pet.uid
-  row.Text = ""
-  row.AutoButtonColor = false
-  row.Size = UDim2.new(1, -8, 0, 76)
-  row.BackgroundColor3 = if selected
-    then Color3.fromRGB(76, 29, 149)
-    elseif index % 2 == 0 then Color3.fromRGB(30, 41, 59)
-    else Color3.fromRGB(15, 23, 42)
-  row.BackgroundTransparency = 0.08
-  row.BorderSizePixel = 0
-  row.LayoutOrder = index
-  row.Active = not equipped and not fusionInFlight
-  row.Selectable = row.Active
-  row.Parent = parent
-  local corner = Instance.new("UICorner")
-  corner.CornerRadius = UDim.new(0, 10)
-  corner.Parent = row
-  local stroke = Instance.new("UIStroke")
-  stroke.Color = if selected then Color3.fromRGB(247, 200, 67) else Color3.fromRGB(139, 92, 246)
-  stroke.Transparency = if selected then 0.1 else 0.5
-  stroke.Parent = row
-
-  local slotText = if equipped then string.format("Slot %d", pet.slotIndex) else "Inventory"
-  createTextLabel(
-    row,
-    "Name",
-    string.format("%s  |  %s  |  Tier %d", pet.displayName or pet.petId, pet.rarity, pet.tier),
-    UDim2.new(0, 12, 0, 7),
-    UDim2.new(1, -116, 0, 24),
-    15,
-    Enum.Font.GothamBold
-  )
-  createTextLabel(
-    row,
-    "Stats",
-    string.format(
-      "%s  |  %s  |  %s  |  Trait: %s\nDPS %.1f  |  Hit %.1f  |  %.2fs",
-      pet.variant,
-      pet.element,
-      slotText,
-      pet.trait or "None",
-      pet.dps or 0,
-      pet.damage or 0,
-      pet.attackInterval or 0
-    ),
-    UDim2.new(0, 12, 0, 33),
-    UDim2.new(1, -116, 0, 38),
-    11,
-    Enum.Font.Gotham,
-    Color3.fromRGB(203, 213, 225)
-  )
-  local action = createTextLabel(
-    row,
-    "Action",
-    if equipped then "EQUIPPED" elseif selected then "CLICK = REMOVE" else "DRAG / CLICK",
-    UDim2.new(1, -8, 0, 8),
-    UDim2.new(0, 104, 0, 20),
-    10,
-    Enum.Font.GothamBold,
-    if selected
-      then Color3.fromRGB(247, 200, 67)
-      elseif equipped then Color3.fromRGB(148, 163, 184)
-      else Color3.fromRGB(39, 229, 242)
-  )
-  action.AnchorPoint = Vector2.new(1, 0)
-  action.TextXAlignment = Enum.TextXAlignment.Right
-  row.InputBegan:Connect(function(input)
-    if row.Active then
+  local footerText = if equipped
+    then "EQUIPPED"
+    elseif selected then "CLICK = REMOVE"
+    else string.format("DPS %.1f · DRAG / CLICK", tonumber(pet.dps) or 0)
+  local card = UIPetCardClient.createCard(parent, pet, {
+    layoutOrder = index,
+    cellSize = 128,
+    selected = selected,
+    equipped = equipped,
+    active = not equipped and not fusionInFlight,
+    footerText = footerText,
+    footerColor = if selected then UIStyleClient.Colors.Gold else UIStyleClient.Colors.Muted,
+    onActivated = function()
+      if os.clock() >= suppressClickUntil then
+        selectPet(pet.uid, false)
+      end
+    end,
+  })
+  card.InputBegan:Connect(function(input)
+    if card.Active then
       beginPetDrag(pet, input)
     end
   end)
-  row.Activated:Connect(function()
-    if row.Active and os.clock() >= suppressClickUntil then
-      selectPet(pet.uid, false)
-    end
-  end)
-  return row
+  return card
 end
 
 local function renderFusionContent()
@@ -807,7 +768,7 @@ local function createInterface()
   previewSlotLabels = {}
   local inventoryPane = Instance.new("Frame")
   inventoryPane.Name = "InventoryPane"
-  inventoryPane.Position = UDim2.new(0, 18, 0, 204)
+  inventoryPane.Position = UDim2.new(0.52, 6, 0, 204)
   inventoryPane.Size = UDim2.new(0.48, -24, 1, -340)
   inventoryPane.BackgroundTransparency = 1
   inventoryPane.BorderSizePixel = 0
@@ -835,14 +796,11 @@ local function createInterface()
   list.AutomaticCanvasSize = Enum.AutomaticSize.Y
   list.CanvasSize = UDim2.new()
   list.Parent = inventoryPane
-  local layout = Instance.new("UIListLayout")
-  layout.Padding = UDim.new(0, 8)
-  layout.SortOrder = Enum.SortOrder.LayoutOrder
-  layout.Parent = list
+  UIPetCardClient.configureGrid(list, 128, 8)
 
   dropZone = Instance.new("Frame")
   dropZone.Name = "FusionDropZone"
-  dropZone.Position = UDim2.new(0.52, 6, 0, 204)
+  dropZone.Position = UDim2.new(0, 18, 0, 204)
   dropZone.Size = UDim2.new(0.48, -24, 1, -340)
   dropZone.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
   dropZone.BackgroundTransparency = 0.05
@@ -871,14 +829,14 @@ local function createInterface()
   local slotContainer = Instance.new("Frame")
   slotContainer.Name = "PreviewSlots"
   slotContainer.Position = UDim2.new(0, 12, 0, 46)
-  slotContainer.Size = UDim2.new(1, -24, 0, 112)
+  slotContainer.Size = UDim2.new(0.36, 0, 1, -112)
   slotContainer.BackgroundTransparency = 1
   slotContainer.BorderSizePixel = 0
   slotContainer.Parent = dropZone
   local slotLayout = Instance.new("UIListLayout")
-  slotLayout.FillDirection = Enum.FillDirection.Horizontal
+  slotLayout.FillDirection = Enum.FillDirection.Vertical
   slotLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-  slotLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+  slotLayout.VerticalAlignment = Enum.VerticalAlignment.Top
   slotLayout.Padding = UDim.new(0, 8)
   slotLayout.SortOrder = Enum.SortOrder.LayoutOrder
   slotLayout.Parent = slotContainer
@@ -890,7 +848,7 @@ local function createInterface()
   for index = 1, previewCount do
     local slot = Instance.new("Frame")
     slot.Name = "PreviewSlot_" .. tostring(index)
-    slot.Size = UDim2.new(0.3, -8, 1, 0)
+    slot.Size = UDim2.new(1, 0, 0.3, -8)
     slot.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
     slot.BorderSizePixel = 0
     slot.LayoutOrder = index
@@ -913,8 +871,13 @@ local function createInterface()
     label.TextWrapped = true
     label.TextXAlignment = Enum.TextXAlignment.Center
     label.TextYAlignment = Enum.TextYAlignment.Center
+    label.TextScaled = true
     label.Text = string.format("%d\nEMPTY", index)
     label.Parent = slot
+    local labelConstraint = Instance.new("UITextSizeConstraint")
+    labelConstraint.MinTextSize = 8
+    labelConstraint.MaxTextSize = 12
+    labelConstraint.Parent = label
     table.insert(previewSlots, slot)
     table.insert(previewSlotLabels, label)
   end
@@ -923,8 +886,8 @@ local function createInterface()
     dropZone,
     "ResultPreview",
     "RESULT\nDrag Pets into the preview",
-    UDim2.new(0, 12, 0, 172),
-    UDim2.new(1, -24, 0, 74),
+    UDim2.new(0.4, 0, 0, 46),
+    UDim2.new(0.58, 0, 0, 150),
     14,
     Enum.Font.GothamBold,
     Color3.fromRGB(148, 163, 184)
@@ -991,7 +954,7 @@ local function createInterface()
   fuseButton.AnchorPoint = Vector2.new(0, 1)
   fuseButton.Position = UDim2.new(0, 18, 1, -54)
   fuseButton.Size = UDim2.new(1, -36, 0, 40)
-  fuseButton.BackgroundColor3 = Color3.fromRGB(71, 85, 105)
+  fuseButton.BackgroundColor3 = Color3.fromRGB(70, 78, 98)
   fuseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   fuseButton.Font = Enum.Font.GothamBold
   fuseButton.TextSize = 16

@@ -1,6 +1,6 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **248 Standalone-Tests**.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **254 Standalone-Tests** und der owner-freigegebenen Reference-UI.
 
 ## Automatische Boss-Runde und Rewards
 
@@ -55,6 +55,14 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 - `scripts/validate_boss_egg_v7.py` prüft Offer-Liste, Gewichte, Damage-Schwellen, Luck-Caps, die 3–11-Layer-Staffel mit unveränderten Budgets, Migration und nach dem Build den Place-Inhalt.
 - `scripts/validate_leaderboard_display.py` prüft die **60 × 8 Studs** Station, **19 × 18 Studs** Panels, **2048 × 2048 CanvasSize**, `TextWrapped = false`, explizite Ein-Zeile-Formatierung und dieselben Eigenschaften im Built-Place. Der minimale Leaderboard-/Spielerabstand beträgt **2,491070 Studs**.
 
+## Reference-UI
+
+- `UIThemeConfig` und `UIStyleClient` setzen die exakten Owner-Farbwerte, BottomBevel, doppelten Rahmen, TopHighlights, FredokaOne/GothamBlack, Floating-Header und runden Close-Buttons um. Dynamische Gradienten folgen Auswahl- und Statusänderungen.
+- Die Navigation umfasst vier **76 × 76 Pixel** Buttons mit 10 Pixeln Abstand und 16 Pixeln Außenabstand. Coins/Gems verwenden Pills; der Boss nutzt eine Layer-Pill und pinken HP-Verlauf.
+- `UIAssetClient` erzeugt **28 prozedurale 128×128-EditableImage-Icons**. Die acht Berry-IDs bleiben nur Fallback; es gibt keine neuen Asset-IDs oder kopierten Referenzpixel.
+- `UIPetCardClient` liefert Rarity-Karten und Animal-Viewports für Bag, Fusion, Pet-Items, Recycling und Index. Der Shop nutzt ein zweispaltiges Grid. Spielmechanik, DataStore v7, Remotes und Server-Guards bleiben unverändert.
+- `scripts/validate_reference_ui.py` prüft Source und Built-Place und läuft in CI vor und nach dem Rojo-Build. Echte EditableImage-Darstellung, Layouts, Viewport-Kameras und Performance bleiben Studio-/Geräte-QA; Details stehen in [`reference_ui_v1.md`](reference_ui_v1.md).
+
 ## Gesamtabdeckung der GDD
 
 | GDD-Bereich | Code-Stand | Noch externe Abnahme/Entscheidung |
@@ -68,6 +76,7 @@ Aktiv sind genau acht Offers: `CombatBundle`, `CoinBoost`, `DamageBoost`, `TeamS
 | 10 Architektur | Shared-Logik, Schema-Guards, Session-Lock, Retry, BindToClose, Pooling und Telemetry | Echte DataStore-Fehlerfälle, Replikation, Instance Count und FPS |
 | 11 Release | Sprint-Code und statische CI einschließlich v7-Validator | **Blocker:** Store-Thumbnail/Icon-Upload, Promo-/Live-Ops-Entscheidung und Produktivfreigabe |
 | 3.11 Audio-Raumplanung | Keine Sound-Assets im Owner-Export; Mix-/Cap-Vorschlag vorbereitet | **Blocker:** freigegebene Sounds und Mix-Freigabe |
+| Reference-UI | Exakte Theme-Daten, Glossy-Layer, 76×76-Navigation, 28 prozedurale Icons, Rarity-Karten und Animal-Portraits | EditableImage-, Textmetrik-, Bevel-, Grid-, Viewport-, Geräte- und Performance-Abnahme |
 | Animal-Animationen | Export ohne Animation-Tracks; Idle ist prozedural | Visuelle Idle-/Skinning-/VFX-Abnahme und Performance |
 | Asset-Rechte | Herkunft und bisherige Hinweise dokumentiert | **Blocker:** kommerzielle Nutzung/Weitergabe des Animals Pack und abgeleiteter Templates |
 
@@ -78,14 +87,19 @@ Lokal prüfen:
 ```bash
 luau scripts/standalone-tests.lua
 python3 scripts/validate_remote_wiring.py
+python3 scripts/validate_english_game_text.py
+python3 scripts/validate_reference_ui.py
 python3 scripts/validate_boss_egg_v7.py
 python3 scripts/validate_leaderboard_display.py
 python3 scripts/validate_animal_scaling.py
 python3 assets/blender/create_static_stations.py
 rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
+python3 scripts/validate_english_game_text.py --place /tmp/ColossusHatch.rbxlx
+python3 scripts/validate_reference_ui.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_leaderboard_display.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_boss_egg_v7.py --place /tmp/ColossusHatch.rbxlx
 python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
+python3 scripts/validate_animal_scaling.py --place /tmp/ColossusHatch.rbxlx
 ```
 
-Aktuell gemessen: **248 Tests**, **122 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.528 erlaubten Warnungen, StyLua grün, **450 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.144.059 Bytes**. `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true` und `GDD_COMPLETION_OK ... built=true` bestätigen den gebauten Kandidat. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe sowie 1/2/4/8-Spieler-Läufe.
+Aktuell gemessen: **254 Tests**, **125 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 2.680 erlaubten Warnungen, StyLua grün, **467 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und Rojo-Build mit **11.205.290 Bytes**. `REFERENCE_UI_OK ... icons=28 navigation=76x76 ... built=true`, `ENGLISH_GAME_TEXT_OK ... built=true`, `LEADERBOARD_DISPLAY_OK ... built=true`, `BOSS_EGG_V7_OK ... built=true`, `ANIMAL_SCALING_OK` akzeptiert denselben Built-Place und `GDD_COMPLETION_OK ... built=true` bestätigt ihn ebenfalls. Nicht durch Linux-Tests ersetzbar sind Roblox Studio, physische Geräte, echte DataStores/Receipts, echte Gruppen- und Store-Aufrufe, Audio-Wiedergabe, die visuelle Reference-UI-/EditableImage-Abnahme sowie 1/2/4/8-Spieler-Läufe.
