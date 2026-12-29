@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -20,6 +21,7 @@ KEEP_CLASSES = {
     "Model",
     "Folder",
     "MeshPart",
+    "Bone",
     "Part",
     "SurfaceAppearance",
     "Attachment",
@@ -87,19 +89,6 @@ def set_property(item, name, tag, value):
     element.tag = tag
     element.set("name", name)
     element.text = value
-
-
-def normalize_mesh_initial_size(mesh):
-    size = property_element(mesh, "size")
-    if size is None:
-        raise RuntimeError(f"Missing mesh size for {property_text(mesh, 'Name')}")
-    initial_size = copy.deepcopy(size)
-    initial_size.set("name", "InitialSize")
-    container = properties(mesh)
-    previous = property_element(mesh, "InitialSize")
-    if previous is not None:
-        container.remove(previous)
-    container.insert(list(container).index(size) + 1, initial_size)
 
 
 def content_uri(item, name):
@@ -177,7 +166,6 @@ def sanitize_item(item, is_mesh=False, is_vfx_part=False):
         set_property(item, "CanCollide", "bool", "false")
         set_property(item, "CanQuery", "bool", "true")
         set_property(item, "CanTouch", "bool", "false")
-        set_property(item, "HasSkinnedMesh", "bool", "false")
     elif is_vfx_part:
         set_property(item, "Anchored", "bool", "true")
         set_property(item, "CanCollide", "bool", "false")
@@ -195,6 +183,7 @@ def extract_variant(model, variant):
     return {
         "MeshId": content_uri(mesh, "MeshContent"),
         "Size": vector(mesh, "size"),
+        "SourceScale": float(property_text(model, "ScaleFactor") or 1),
         "ColorMap": content_uri(appearance, "ColorMapContent") if appearance is not None else None,
         "RoughnessMap": content_uri(appearance, "RoughnessMapContent") if appearance is not None else None,
         "TexturePack": content_uri(appearance, "TexturePackContent") if appearance is not None else None,
@@ -240,6 +229,7 @@ def generate_config(catalog, procedural):
             for key in (
                 "MeshId",
                 "Size",
+                "SourceScale",
                 "ColorMap",
                 "RoughnessMap",
                 "TexturePack",
@@ -312,8 +302,6 @@ def main():
             model = copy.deepcopy(source_model)
             sanitize_item(model, is_mesh=False)
             mesh = model.find(".//Item[@class='MeshPart']")
-            normalize_mesh_initial_size(mesh)
-            set_property(model, "ScaleFactor", "float", "1")
             set_property(model, "PrimaryPart", "Ref", mesh.get("referent"))
             output_folder.append(model)
     procedural = {}
@@ -326,6 +314,7 @@ def main():
             procedural.setdefault(pet_id, {})[variant] = {
                 "MeshId": source["MeshId"],
                 "Size": source["Size"],
+                "SourceScale": source["SourceScale"],
                 "ColorMap": donor_entry["ColorMap"],
                 "RoughnessMap": donor_entry["RoughnessMap"],
                 "TexturePack": donor_entry["TexturePack"],
@@ -359,10 +348,19 @@ def main():
         meshes = [item for item in model.iter("Item") if item.get("class") == "MeshPart"]
         if len(meshes) != 1 or property_text(model, "PrimaryPart") != meshes[0].get("referent"):
             raise RuntimeError(f"Invalid PrimaryPart in {property_text(model, 'Name')}")
-        if property_text(model, "ScaleFactor") != "1":
-            raise RuntimeError(f"Unnormalized ScaleFactor in {property_text(model, 'Name')}")
-        if vector(meshes[0], "InitialSize") != vector(meshes[0], "size"):
-            raise RuntimeError(f"Unnormalized InitialSize in {property_text(model, 'Name')}")
+        scale = float(property_text(model, "ScaleFactor") or 0)
+        initial = vector(meshes[0], "InitialSize")
+        size = vector(meshes[0], "size")
+        if scale <= 0 or any(
+            not math.isclose(current, original * scale, rel_tol=1e-5, abs_tol=1e-5)
+            for current, original in zip(size, initial)
+        ):
+            raise RuntimeError(f"Invalid ScaleFactor/InitialSize relationship in {property_text(model, 'Name')}")
+        if property_text(meshes[0], "HasSkinnedMesh") != "true":
+            raise RuntimeError(f"Skinning metadata lost in {property_text(model, 'Name')}")
+    bone_count = sum(1 for item in output_root.iter("Item") if item.get("class") == "Bone")
+    if bone_count != 3563:
+        raise RuntimeError(f"Unexpected retained bone count: {bone_count}")
     ET.indent(output_root, space="  ")
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_bytes(ET.tostring(output_root, encoding="utf-8", xml_declaration=True) + b"\n")
@@ -380,7 +378,8 @@ def main():
         "pointLights": total_lights,
         "animationTracks": 0,
         "scripts": 0,
-        "removed": {"bones": 3563, "textures": 1200, "animationControllers": 161, "animators": 160},
+        "retainedBones": bone_count,
+        "removed": {"textures": 1200, "animationControllers": 161, "animators": 160},
         "proceduralVariants": {
             pet_id: sorted(variants) for pet_id, variants in procedural.items()
         },

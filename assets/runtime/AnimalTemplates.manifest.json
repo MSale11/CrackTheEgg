@@ -2,7 +2,7 @@
   "animalNames": 42,
   "animationTracks": 0,
   "enabledParticles": 692,
-  "outputSha256": "871fa0899f792c34b63f733f719618e31622233dbf02432ac4724161843b84a8",
+  "outputSha256": "3d302722a577d9f172b19bbd186a754c09dab008023eb20e6bd144fad53b9304",
   "particles": 771,
   "pointLights": 117,
   "proceduralDonors": {
@@ -24,9 +24,9 @@
   "removed": {
     "animationControllers": 161,
     "animators": 160,
-    "bones": 3563,
     "textures": 1200
   },
+  "retainedBones": 3563,
   "runtimeAnimation": "Procedural idle only; the source export contains no Animation tracks",
   "scripts": 0,
   "snailMaximum": "Diamond",

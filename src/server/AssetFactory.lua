@@ -582,15 +582,23 @@ local function colorFromArray(value)
   return Color3.new(value[1], value[2], value[3])
 end
 
-local function scaleImportedPet(model, mesh, definition, scale)
+local function scaleImportedPet(model, mesh, definition, scale, sourceScale)
   model.PrimaryPart = mesh
   local nativeSize = mesh.Size
+  local currentScale = sourceScale or model:GetScale()
   model:SetAttribute("NativeSize", nativeSize)
+  model:SetAttribute("SourceScale", currentScale)
   local nativeMaximum = math.max(nativeSize.X, nativeSize.Y, nativeSize.Z)
   local importedScale =
     assert(FormationMath.getImportedPetScale(nativeMaximum, definition.MinTier, scale), "Invalid imported pet scale")
-  model:ScaleTo(importedScale)
+  local canonicalScale = assert(
+    FormationMath.getCanonicalPetScale(currentScale, nativeMaximum, definition.MinTier, scale),
+    "Invalid canonical pet scale"
+  )
+  model:SetAttribute("CanonicalScale", canonicalScale)
+  model:ScaleTo(canonicalScale)
   mesh.Size = nativeSize * importedScale
+  model:SetAttribute("FinalSize", mesh.Size)
   return model
 end
 
@@ -663,7 +671,7 @@ local function createTemplatePet(petId, definition, variant, variantDefinition, 
   model:SetAttribute("ParticleCount", variantDefinition.ParticleCount or 0)
   model:SetAttribute("PointLightCount", variantDefinition.PointLightCount or 0)
   model:SetAttribute("VFXStatus", if variantDefinition.Procedural then "ProceduralRecolor" else "Imported")
-  return scaleImportedPet(model, mesh, definition, scale)
+  return scaleImportedPet(model, mesh, definition, scale, variantDefinition.SourceScale)
 end
 
 local function createImportedPet(petId, model, definition, variant, variantDefinition, scale)

@@ -88,6 +88,15 @@ function FormationMath.getImportedPetScale(nativeMaximum, minTier, scale)
   return factor * targetMaximum / maximum
 end
 
+function FormationMath.getCanonicalPetScale(currentScale, nativeMaximum, minTier, scale)
+  local current = finiteNumber(currentScale)
+  local relative = FormationMath.getImportedPetScale(nativeMaximum, minTier, scale)
+  if not current or current <= 0 or not relative or relative <= 0 then
+    return nil
+  end
+  return current * relative
+end
+
 function FormationMath.getPetCenterOffset(primaryHeight, slotsConfig)
   local height = finiteNumber(primaryHeight)
   if not height or height < 0 or type(slotsConfig) ~= "table" then

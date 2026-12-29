@@ -124,6 +124,10 @@ function AnimalCatalogSpec.run(EggTiers, AnimalVariants)
 				for _, variant in ipairs(EggTiers.VariantOrder) do
 					local asset = AnimalVariants.get(petId, variant)
 					if asset then
+						assert(type(asset.SourceScale) == "number" and asset.SourceScale > 0, "SourceScale " .. petId .. "/" .. variant)
+						if asset.Procedural then
+							assertEqual(asset.SourceScale, AnimalVariants.get(petId, "Diamond").SourceScale, "Procedural SourceScale " .. petId)
+						end
 						assertAssetId(asset.MeshId)
 						assertAssetId(asset.ColorMap)
 						assertAssetId(asset.RoughnessMap)

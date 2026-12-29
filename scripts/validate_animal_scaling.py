@@ -48,24 +48,34 @@ def check_templates():
     meshes = [item for item in root.iter("Item") if item.get("class") == "MeshPart"]
     if len(models) != 161 or len(meshes) != 161:
         raise ScalingError(f"expected 161 models/meshes, got {len(models)}/{len(meshes)}")
-    normalized = 0
+    validated = 0
+    bone_count = 0
     for model in models:
-        if property_text(model, "ScaleFactor") != "1":
-            raise ScalingError(f"unnormalized ScaleFactor on {property_text(model, 'Name')}")
+        scale = float(property_text(model, "ScaleFactor") or 0)
         model_meshes = [item for item in model.iter("Item") if item.get("class") == "MeshPart"]
         if len(model_meshes) != 1:
             raise ScalingError(f"invalid mesh count on {property_text(model, 'Name')}")
         mesh = model_meshes[0]
         initial = vector(mesh, "InitialSize")
         size = vector(mesh, "size")
-        if initial is None or size is None or any(not math.isclose(a, b, rel_tol=0, abs_tol=1e-6) for a, b in zip(initial, size)):
-            raise ScalingError(f"InitialSize/size mismatch on {property_text(model, 'Name')}")
-        normalized += 1
+        if scale <= 0 or initial is None or size is None or any(
+            not math.isclose(current, original * scale, rel_tol=1e-5, abs_tol=1e-5)
+            for current, original in zip(size, initial)
+        ):
+            raise ScalingError(f"Invalid ScaleFactor/InitialSize relationship on {property_text(model, 'Name')}")
+        if property_text(mesh, "HasSkinnedMesh") != "true":
+            raise ScalingError(f"Skinning metadata lost on {property_text(model, 'Name')}")
+        bone_count += sum(1 for item in model.iter("Item") if item.get("class") == "Bone")
+        validated += 1
+    if bone_count != 3563:
+        raise ScalingError(f"expected 3563 retained bones, got {bone_count}")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     digest = hashlib.sha256(TEMPLATE_PATH.read_bytes()).hexdigest()
     if manifest.get("outputSha256") != digest:
         raise ScalingError("AnimalTemplates manifest hash is stale")
-    return normalized
+    if manifest.get("retainedBones") != bone_count:
+        raise ScalingError("AnimalTemplates retained-bone manifest value is stale")
+    return validated, bone_count
 
 
 def check_runtime_guard():
@@ -77,12 +87,20 @@ def check_runtime_guard():
     if end < 0:
         raise ScalingError("scaleImportedPet end is missing")
     block = factory[start:end]
-    scale_call = block.find("model:ScaleTo(importedScale)")
+    scale_call = block.find("model:ScaleTo(canonicalScale)")
     size_guard = block.find("mesh.Size = nativeSize * importedScale")
     if scale_call < 0 or size_guard < 0 or size_guard < scale_call:
-        raise ScalingError("final AnimalMesh size guard is missing or runs before ScaleTo")
-    if "local nativeSize = mesh.Size" not in block:
-        raise ScalingError("native size capture is missing")
+        raise ScalingError("canonical ScaleTo or final AnimalMesh size guard is missing")
+    if (
+        "local nativeSize = mesh.Size" not in block
+        or "local currentScale = sourceScale or model:GetScale()" not in block
+        or "FormationMath.getCanonicalPetScale(currentScale, nativeMaximum, definition.MinTier, scale)" not in block
+        or "model:SetAttribute(\"SourceScale\", currentScale)" not in block
+        or "model:SetAttribute(\"CanonicalScale\", canonicalScale)" not in block
+        or "model:SetAttribute(\"FinalSize\", mesh.Size)" not in block
+        or "variantDefinition.SourceScale" not in factory
+    ):
+        raise ScalingError("native size, source scale, canonical scale, or final-size diagnostics are missing")
     config = CONFIG_PATH.read_text(encoding="utf-8")
     reveal = REVEAL_PATH.read_text(encoding="utf-8")
     if "PetVisualScale = 0.85 * 2.75" not in config or "SocketPetVisualScale = 0.12 * 2.75" not in config:
@@ -94,12 +112,15 @@ def check_runtime_guard():
 
 def main():
     try:
-        normalized = check_templates()
+        validated, bone_count = check_templates()
         check_runtime_guard()
     except (ScalingError, ET.ParseError, OSError, ValueError) as error:
         print(f"ANIMAL_SCALING_ERROR {error}")
         return 1
-    print(f"ANIMAL_SCALING_OK models=161 normalized={normalized} final_size_guard=true reveal_independent=true")
+    print(
+        f"ANIMAL_SCALING_OK models=161 scale_relations={validated} bones={bone_count} "
+        "relative_scale_guard=true final_size_guard=true diagnostics=true reveal_independent=true"
+    )
     return 0
 
 

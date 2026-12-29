@@ -120,6 +120,23 @@ function FormationMathSpec.run(FormationMath, GameConfig)
 		end
 	end
 
+	function tests.canonicalScalePreservesOriginalImportSize()
+		local currentScale = 0.00497989
+		local nativeMaximum = 2.1219053
+		local initialHeight = 426.09485
+		local nativeHeight = 2.1219053
+		local socketScale = GameConfig.Slots.SocketPetVisualScale
+		local relativeScale = FormationMath.getImportedPetScale(nativeMaximum, 1, socketScale)
+		local canonicalScale = FormationMath.getCanonicalPetScale(currentScale, nativeMaximum, 1, socketScale)
+		assertNear(canonicalScale, currentScale * relativeScale)
+		assertNear(initialHeight * canonicalScale, nativeHeight * relativeScale)
+		assertNear(initialHeight * canonicalScale, FormationMath.getPetFinalMaximum(1, socketScale))
+		assertEqual(FormationMath.getCanonicalPetScale(0, nativeMaximum, 1, socketScale), nil)
+		assertEqual(FormationMath.getCanonicalPetScale(-1, nativeMaximum, 1, socketScale), nil)
+		assertEqual(FormationMath.getCanonicalPetScale(currentScale, 0, 1, socketScale), nil)
+		assertEqual(FormationMath.getCanonicalPetScale(currentScale, nativeMaximum, 1, 0), nil)
+	end
+
 	function tests.socketPetCenterOffsetUsesVisibleMeshAndSocketLift()
 		local socketScale = GameConfig.Slots.SocketPetVisualScale
 		local nativeMaximum = 2.6279056

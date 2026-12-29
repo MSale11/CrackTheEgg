@@ -302,3 +302,19 @@ Die weiße Struktur wurde vom Owner als Hamster-Pet im Sockel identifiziert, nic
 - `tests/SocketScaleCatalog.spec.lua` prüft zusätzlich Base/Gold/Diamond/Rainbow des Hamsters gegen dieselbe native Diamond-Größe und das Sockel-Zielmaximum. Die bisherigen 42-Tiere-/167-Varianten-Prüfungen bleiben erhalten.
 
 **Aktuelle Verifikation:** **222 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Luau-LSP-Analyzer Exit `0`, Selene **0 Errors**, StyLua und Remote-Wiring grün sowie **435 Requires ohne fehlende Referenz**. `ANIMAL_SCALING_OK models=161 normalized=161 final_size_guard=true reveal_independent=true`; der Rojo-Build ist mit **7.998.577 Bytes** erfolgreich und enthält alle 161 normalisierten `InitialSize`-Werte. Die tatsächliche sichtbare Größe, VFX-Ausrichtung und Performance müssen weiterhin in Roblox Studio und auf realen Geräten abgenommen werden; die Linux-Sandbox kann diese Runtime-Prüfung nicht ersetzen.
+
+### 17.6 Originalgetreue Scale-Faktoren und Skinning-Bones
+
+Das nächste Owner-Screenshot zeigte weiterhin ein solides, überdimensionales Tier. Die Roblox-Dokumentation zu `Model:ScaleTo` und `MeshPart.HasSkinnedMesh` sowie die Source-Inventur zeigten zwei weitere Ursachen, die durch die vorherige Normalisierung nicht ausreichend abgedeckt waren:
+
+- `ScaleTo(newScaleFactor)` setzt einen **absoluten kanonischen Faktor relativ zur Größe bei Faktor 1**. Ein relativer Verkleinerungsfaktor `importedScale` darf daher nicht direkt übergeben werden, wenn das Template bereits `ScaleFactor = s` besitzt. Korrekt ist `canonicalScale = s × importedScale`.
+- Alle 161 Animal-Meshes haben `HasSkinnedMesh = true` und zusammen **3.563 Bones**. Das bisherige Entfernen der Bones und das Setzen von `HasSkinnedMesh = false` war nicht kompatibel mit dieser Asset-Struktur; die Eigenschaft wird von der Engine beim Laden automatisch aus den Mesh-Daten bestimmt.
+
+Die aktuelle Korrektur ersetzt den Mechanismus aus 17.5:
+
+- Der Generator erhält die originalen `ScaleFactor`-/`InitialSize`-Werte, alle Bones und `HasSkinnedMesh = true`. Entfernt werden weiterhin nur alte Texture-Instanzen, leere AnimationController/Animators und nicht benötigte Metadaten.
+- `AnimalVariants.lua` führt `SourceScale` je Variante; prozedurale Hamster-/Crab-Varianten erben den Diamond-Wert. `FormationMath.getCanonicalPetScale` berechnet `currentScale × importedScale`; Templates verwenden `SourceScale`, der neue AssetService-Fallback `model:GetScale()`.
+- Nach `ScaleTo(canonicalScale)` wird `AnimalMesh.Size = nativeSize × importedScale` gesetzt. `SourceScale`, `CanonicalScale`, `NativeSize` und `FinalSize` werden repliziert, damit der tatsächliche Runtime-Zustand in Studio ausgelesen werden kann.
+- `scripts/validate_animal_scaling.py` prüft jetzt 161 originale Scale-Beziehungen, 161 Skinning-Flags, 3.563 Bones, Manifest-Hash, kanonische Scale-Berechnung, FinalSize-Diagnose und unveränderte Reveal-Skalierung. `tests/FormationMath.spec.lua` enthält den originalen Hamster-Nachweis `426.09485 × (0.00497989 × importedScale) = 2.1219053 × importedScale`.
+
+**Verifikation des neuen Stands:** **223 Standalone-Tests**, **117 kompilierte Luau-Dateien**, Luau-LSP Exit `0`, Selene **0 Errors**, StyLua, Remote-Wiring und **435 Requires ohne fehlende Referenz** sind grün. `ANIMAL_SCALING_OK models=161 scale_relations=161 bones=3563 relative_scale_guard=true final_size_guard=true diagnostics=true reveal_independent=true`. Der Rojo-Build ist mit **11.098.366 Bytes** erfolgreich und enthält alle 3.563 Bones sowie die originalen Scale-Werte. Die höhere Template-Größe ist eine bewusste Korrektur zugunsten intakter Skinned Meshes; Instance Count, Replikation, Speicher und FPS bleiben eine offene Studio-/Mehrspieler-Abnahme. Auch die sichtbare Größe und VFX-Ausrichtung müssen nach diesem neuen Build erneut in Roblox Studio oder auf einem realen Gerät bestätigt werden.
