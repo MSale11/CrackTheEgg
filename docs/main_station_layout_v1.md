@@ -2,27 +2,30 @@
 
 ## Verbindlicher Umfang
 
-Dieser Stand setzt den unterbrochenen Hauptinsel- und Stationsumbau aus den Owner-Bildvorlagen als prozedurale Low-poly-Roblox-Geometrie um. Es werden keine Gemini-3D-Modelle, neuen Asset-IDs oder importierten Animationen vorgetäuscht. Die acht bereits freigegebenen äußeren Galerie-Inseln samt Brücken, die Boss-Plattform bei **Z = −330**, `Boss.VisualMultiplier = 20`, DataStore **v7**, Menüs, Prompts, Remotes, Server-Guards und Spielregeln bleiben unverändert.
+Dieser Stand setzt den Hauptinsel- und Stationsumbau aus den Owner-Bildvorlagen als prozedurale Low-poly-Roblox-Geometrie um. Layout **v5** reagiert auf das Owner-Feedback, dass das große runde Podest die Insel dominierte: Die runde Terrasse ist durch einen deutlich kleineren rechteckigen hinteren Steinhof ersetzt. Es werden keine Gemini-3D-Modelle, neuen Asset-IDs oder importierten Animationen vorgetäuscht. Die acht äußeren Galerie-Inseln samt Brücken, die Boss-Plattform bei **Z = −330**, `Boss.VisualMultiplier = 20`, DataStore **v7**, Menüs, Prompts, Remotes, Server-Guards, Monetarisierung und Spielregeln bleiben unverändert.
 
-## Hauptinsel und Spielerterrasse
+## Hauptinsel und rechteckiger Spielerhof
 
 `GameConfig.World.MainTerrace` und `GameConfig.Station` sind die autoritativen Werte. `assets/blender/create_runtime_platform.py` erzeugt daraus `StarterPlatform.model.json`; `StationLayoutMath.lua` verwendet dieselben Werte für Footprints und Tests.
 
 | Element | Verbindlicher Wert |
 | --- | --- |
-| Main Platform | Radius **180**, `PlatformTop` als PrimaryPart |
-| Terrasse | Zentrum **X = 0 / Z = −29**, Radius **151**, Oberkante **Y = 6** |
-| Spielerreihen | **Z = −96 und −16**, jeweils vier Pads |
+| Main Platform | Radius **180**, `PlatformTop` als PrimaryPart; unverändert |
+| Terrasse | Rechteck **266 × 134 Studs**, Zentrum **X = 0 / Z = −49**, Oberkante **Y = 6** |
+| Terrassengrenzen | Hinterkante **Z = −116**, Vorderkante **Z = 18**; vollständig innerhalb der Main Platform |
+| Terrassenbelag | `PlayerTerraceBase` **266 × 5,8 × 134**, `PlayerTerraceTop` **266 × 0,2 × 134**, beide `Shape = Block`; **50** Fliesen im 10×5-Raster |
+| Spielerreihen | **Z = −87 und −12**, jeweils vier Pads |
 | Pad-Spalten | **X = −100 / −33,333333 / 33,333333 / 100** |
-| Pad-Geometrie | `PlayerPad_01` bis `PlayerPad_08`, jeweils **0,12 × 64 × 64**, Beschriftung **P1–P8** |
-| Treppen | Mitte, links und rechts; je **6 Steps**, insgesamt **18** |
-| Mittlere Treppe | Breite **24**, Run **14** |
-| Seitentreppen | Winkel **±15°**, Breite **16**, Run **20** |
+| Pad-Geometrie | `PlayerPad_01` bis `PlayerPad_08`, jeweils **0,18 × 56 × 56**, Mitte **Y = 6,09**, Beschriftung **P1–P8** |
+| Treppen | Mitte, links und rechts an der Vorderkante; je **6 Steps**, insgesamt **18** |
+| Mittlere Treppe | X **0**, Breite **24**, Run **14**, Footprint-Mitte **Z = 25**, äußere Kante **Z = 32** |
+| Seitentreppen | X **±105**, Breite **16**, Run **20**, Footprint-Mitte **Z = 28**, äußere Kante **Z = 38** |
+| Geländer | **7** rechteckige Rim-Segmente und **7** Rail-Segmente mit Öffnungen für alle drei Treppen; **43 eindeutige Pfosten**, keine doppelten Eckpfosten |
 | Brunnen | **X = 0 / Z = 150**, Radius **12**, Becken, Wasser, Sockel und **8 Jets** |
-| Spawn | `StarterSpawn` bei **X = 0 / Y = 6,5 / Z = 20**, Size **6 × 1 × 6** |
-| Wege und Rand | **6** Stationswege, steinerne Terrasse, Geländer und `MainEdgeStone` mit Galerien-/Eier-Achs-Aussparungen |
+| Spawn | `StarterSpawn` bei **X = 0 / Y = 6,5 / Z = 10**, Size **6 × 1 × 6** |
+| Wege und Rand | **7** Wege einschließlich `Path_CenterStairs`; `MainEdgeStone` behält Galerien-/Eier-Achs-Aussparungen |
 
-Die höchste Spieler-Footprint-Ecke liegt **148,584311 Studs** vom Terrassenzentrum entfernt und damit innerhalb des Radius **151**. Die acht Formationen verwenden weiterhin lokale Ellipsen mit **26 × 10 Studs Radius**; bei `VisualScale = 2.75` beträgt die Reihenbreite einschließlich Podesten **56,51 Studs**.
+Alle Spieler-Footprints liegen vollständig innerhalb des Rechtecks. Ihre gemessenen Außengrenzen sind **X = −127,630167 bis 127,630167** und **Z = −105,299009 bis 2,744719**. Die höchste Terrassenecke liegt bei Radius **176,479461 < 180**. Die acht Formationen verwenden weiterhin lokale Ellipsen mit **26 × 10 Studs Radius**; bei `VisualScale = 2.75` beträgt die Reihenbreite einschließlich Podesten **56,51 Studs**. Der vordere Bereich um Brunnen und Spawn bleibt offen.
 
 ## Sechs Stationen
 
@@ -62,41 +65,45 @@ python3 scripts/validate_main_layout.py
 python3 scripts/validate_main_layout.py --place /tmp/ColossusHatch.rbxlx
 ```
 
-`BossPlatform.model.json` und `GalleryIslands.model.json` bleiben bei der Hauptinsel-Generierung byteidentisch. CI führt alle drei Generatoren aus, prüft `git diff --exit-code -- assets/runtime` und lässt den Main-Layout-Validator vor und nach dem Rojo-Build laufen.
+`BossPlatform.model.json` und `GalleryIslands.model.json` bleiben bei der Hauptinsel-Generierung byteidentisch. Ihre SHA-256-Hashes sind gegenüber dem vorherigen Commit unverändert. CI führt alle drei Generatoren aus, prüft `git diff --exit-code -- assets/runtime` und lässt den Main-Layout-Validator vor und nach dem Rojo-Build laufen.
 
 ## Gemessene Footprint-Abstände
 
-Die folgenden Werte sind orientierte Kantenabstände aus `StationLayoutMath`, keine Mittelpunktsabstände. Die Specs verlangen durchgehend positive Clearance.
+Die folgenden Werte sind orientierte Kantenabstände aus `StationLayoutMath`, keine Mittelpunktsabstände. Die Specs verlangen durchgehend positive Clearance. Die Terrasse wird separat auf Containment und Clearance geprüft, weil Spieler absichtlich auf ihr liegen.
 
 | Prüfung | Minimum / Maximum |
 | --- | ---: |
-| Maximaler Spieleradius | **166,037832** |
+| Maximaler Spieleradius | **160,188677** |
 | Maximaler Service- und Spieleradius | **176,615401** |
 | Maximaler Naturradius | **176,899315** ≤ RailClearance **177** |
-| Maximaler Terrassenradius der Spieler | **148,584311** ≤ **151** |
+| Maximaler Terrasseneckenradius | **176,479461** ≤ Main Platform **180** |
 | Eigene Formation | **1,441719** |
-| Verschiedene Spieler | **9,996321** |
+| Verschiedene Spieler | **9,994415** |
 | Service / Service | **4,000000** |
-| Service / Spieler | **42,856182** |
+| Service / Spieler | **39,015490** |
 | Service / Nature | **2,744199** |
-| Spieler / Nature | **26,701471** |
+| Spieler / Nature | **25,578957** |
 | Nature / Nature | **2,328750** |
 | Nature / World | **2,477074** |
-| Service / Main Structure | **12,218737** |
-| Spieler / Main Structure | **23,847578** |
-| Main Structure / Gallery Bridge | **6,568681** |
-| Gallery Bridge / Spieler | **24,581241** |
+| Service / Main Structure | **10,000000** |
+| Spieler / Main Structure | **11,673427** |
+| Main Structure / Main Structure | **5,000000** |
+| Service / Terrasse | **16,000000** |
+| Nature / Terrasse | **19,722954** |
+| Main Structure / Gallery Bridge | **16,879988** |
+| Terrasse / Gallery Bridge | **14,456369** |
+| Gallery Bridge / Spieler | **21,655553** |
 | Gallery Bridge / Service | **5,865989** |
 | Gallery Bridge / Nature | **2,311011** |
 
-Fountain und CenterStairs besitzen genau **2 Studs** Abstand. Der rechte Treppenfootprint liegt bei **X = 155,514058 / Z = 12,669866**. Der Eier-Sektor **220–320°** und die äußere Gallery-Geometrie bleiben unverändert.
+CenterStairs und StarterSpawn besitzen genau **5 Studs** Abstand. Der Eier-Sektor **220–320°** und die äußere Gallery-Geometrie bleiben unverändert.
 
 ## Verifikation und offene Studio-Abnahme
 
-Aktuell verifiziert sind **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **506 Requires ohne fehlende Referenz** und ein Rojo-Build mit **11.910.610 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün; die drei Runtime-Generatoren erzeugen ihre Dateien bei Wiederholung byteidentisch. `tests/StationLayoutMath.spec.lua` prüft Spielerorigins, Terrasse, Service-Footprints, Main Structures, Nature und Mehrspieler-Abstände; `tests/GalleryLayoutMath.spec.lua` prüft zusätzlich alle Brücken gegen das neue Layout. `scripts/validate_main_layout.py` prüft Source und Built-Place auf Modellmerkmale, Positionen, Prompt-Anzahl, fehlende physische Index-Galerie und PrimaryParts:
+Aktuell verifiziert sind **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **506 Requires ohne fehlende Referenz** und ein Rojo-Build mit **11.932.193 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün; die drei Runtime-Generatoren erzeugen ihre Dateien bei Wiederholung byteidentisch. `tests/StationLayoutMath.spec.lua` prüft Spielerorigins, rechteckige Terrasse, Service-Footprints, Main Structures, Nature und Mehrspieler-Abstände; `tests/GalleryLayoutMath.spec.lua` prüft zusätzlich alle Brücken gegen das neue Layout. `scripts/validate_main_layout.py` prüft Source und Built-Place auf Modellmerkmale, Positionen, rechteckige `Block`-Formen, eindeutige Rail-Pfosten, Prompt-Anzahl, fehlende physische Index-Galerie und PrimaryParts:
 
 ```text
-MAIN_LAYOUT_OK terrace=151 pads=8 steps=18 stations=6 fusion_inputs=3 market_stands=3 functional_stands=1 index_book=true primary_parts=7 built=true
+MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 stations=6 fusion_inputs=3 market_stands=3 functional_stands=1 index_book=true primary_parts=7 built=true
 ```
 
-Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben die optische Übereinstimmung mit den Bildvorlagen, Lesbarkeit der Schilder, Begehbarkeit von Terrasse/Treppen/Brunnen und allen Stationen, Kamera, Kollisionen, Prompt-Reichweiten, Sichtachsen, Mehrspieler-Verhalten, Instance Count, Speicher und FPS. Die statischen Tests ersetzen diese Abnahme nicht.
+Eine aus den generierten CFrames erzeugte Top-down-Skizze bestätigt den rechteckigen Hof, acht enthaltene Pads und den offenen Vordergrund; sie ist kein Roblox-Rendering. Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben die optische Übereinstimmung mit den Bildvorlagen, die wahrgenommene Größe des Hofs, Lesbarkeit der Schilder, Begehbarkeit von Terrasse/Treppen/Brunnen und allen Stationen, Kamera, Kollisionen, Prompt-Reichweiten, Sichtachsen, Mehrspieler-Verhalten, Instance Count, Speicher und FPS. Die statischen Tests ersetzen diese Abnahme nicht.

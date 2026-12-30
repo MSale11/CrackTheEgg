@@ -5,13 +5,14 @@ local GameConfig = {
     MainPlatformRadius = 180,
     MainTerrace = {
       CenterX = 0,
-      CenterZ = -29,
-      Radius = 151,
+      CenterZ = -49,
+      Width = 266,
+      Depth = 134,
       TopY = 6,
       CenterStairWidth = 24,
       CenterStairRun = 14,
       CenterStairSteps = 6,
-      SideStairAngle = 15,
+      SideStairOffsetX = 105,
       SideStairWidth = 16,
       SideStairRun = 20,
       SideStairSteps = 6,
@@ -20,7 +21,7 @@ local GameConfig = {
       FountainRadius = 12,
       SpawnX = 0,
       SpawnY = 6.5,
-      SpawnZ = 20,
+      SpawnZ = 10,
       SpawnSize = 6,
     },
     GalleryIslands = {
@@ -128,7 +129,7 @@ local GameConfig = {
   Station = {
     ColumnSpacing = 66.666667,
     ColumnPositions = { -100, -33.333333, 33.333333, 100 },
-    RowOffsets = { -96, -16 },
+    RowOffsets = { -87, -12 },
     PlatformY = 6,
   },
 

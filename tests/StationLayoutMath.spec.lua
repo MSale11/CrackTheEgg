@@ -126,7 +126,7 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
 
   function tests.playerOriginsUseConfiguredRows()
     local columns = { -100, -33.333333, 33.333333, 100 }
-    local rows = { -96, -16 }
+    local rows = { -87, -12 }
     for index = 0, GameConfig.MaxPlayers - 1 do
       local origin = StationLayoutMath.getPlayerOrigin(index, GameConfig.Station)
       assertNear(origin.X, columns[index % 4 + 1])
@@ -147,11 +147,12 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
     assertEqual(StationLayoutMath.getRingPosition(nil, 0), nil)
     assertEqual(StationLayoutMath.getRingPosition({ Radius = 0 }, 0), nil)
     assertEqual(StationLayoutMath.getPlayerFrame(0, GameConfig.Station, nil), nil)
-    assertEqual(StationLayoutMath.getPlayerFrame(0, GameConfig.Station, { X = -100, Z = -96 }), nil)
+    assertEqual(StationLayoutMath.getPlayerFrame(0, GameConfig.Station, { X = -100, Z = -87 }), nil)
     assertEqual(StationLayoutMath.getFormationPosition(nil, { X = 0, Y = 0, Z = 0 }), nil)
     assertEqual(StationLayoutMath.getConsolePosition(nil, GameConfig), nil)
     assertEqual(#StationLayoutMath.getPlayerFootprints(GameConfig), 0)
     assertEqual(#StationLayoutMath.getMainStructureFootprints(nil), 0)
+    assertEqual(StationLayoutMath.getTerraceFootprint(nil), nil)
   end
 
   function tests.ellipticalFormationsSurroundEachTurret()
@@ -202,8 +203,8 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
     local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
     local ownMinimum = getMinimumPairClearance(StationLayoutMath, players, "own")
     assertNear(ownMinimum.Distance, 1.441719, 0.0001)
-    assertEqual(ownMinimum.FirstId, "Player_2_Slot_8")
-    assertEqual(ownMinimum.SecondId, "Player_2_Slot_9")
+    assertEqual(ownMinimum.FirstId, "Player_3_Slot_8")
+    assertEqual(ownMinimum.SecondId, "Player_3_Slot_9")
     for playerIndex = 0, GameConfig.MaxPlayers - 1 do
       local slots = getPlayerParts(players, playerIndex, "Slot")
       local console = getPlayerParts(players, playerIndex, "Console")[1]
@@ -218,20 +219,27 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
   function tests.footprintsStayOnPlatformAndTerrace()
     local services = StationLayoutMath.getServiceFootprints(GameConfig)
     local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
-    assertNear(StationLayoutMath.getMaximumRadius(players), 166.037832, 0.0001)
+    assertNear(StationLayoutMath.getMaximumRadius(players), 160.188677, 0.0001)
     assertNear(StationLayoutMath.getMaximumRadius(joinGroups(services, players)), 176.615401, 0.0001)
     assert(StationLayoutMath.getMaximumRadius(joinGroups(services, players)) <= GameConfig.World.MainPlatformRadius)
-    local terrace = GameConfig.World.MainTerrace
-    local terraceMaximum = 0
+    local terrace = StationLayoutMath.getTerraceFootprint(GameConfig.World)
+    assert(terrace ~= nil)
+    assertNear(terrace.CenterX, 0)
+    assertNear(terrace.CenterZ, -49)
+    assertNear(terrace.HalfWidth, 133)
+    assertNear(terrace.HalfDepth, 67)
     for _, footprint in ipairs(players) do
       for _, corner in ipairs(StationLayoutMath.getCorners(footprint)) do
-        local deltaX = corner.X - terrace.CenterX
-        local deltaZ = corner.Z - terrace.CenterZ
-        terraceMaximum = math.max(terraceMaximum, math.sqrt(deltaX * deltaX + deltaZ * deltaZ))
+        assert(math.abs(corner.X - terrace.CenterX) <= terrace.HalfWidth)
+        assert(math.abs(corner.Z - terrace.CenterZ) <= terrace.HalfDepth)
       end
     end
-    assertNear(terraceMaximum, 148.584311, 0.0001)
-    assert(terraceMaximum <= terrace.Radius)
+    local terraceMaximum = 0
+    for _, corner in ipairs(StationLayoutMath.getCorners(terrace)) do
+      terraceMaximum = math.max(terraceMaximum, math.sqrt(corner.X * corner.X + corner.Z * corner.Z))
+    end
+    assertNear(terraceMaximum, 176.479461, 0.0001)
+    assert(terraceMaximum <= GameConfig.World.MainPlatformRadius)
     assertEqual(#services, 6)
     assertEqual(#players, GameConfig.MaxPlayers * (GameConfig.Slots.MaxSlots + 2))
   end
@@ -242,10 +250,10 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
     local crossPlayer = getMinimumPairClearance(StationLayoutMath, players, "cross")
     local servicePlayer = StationLayoutMath.getMinimumClearance(services, players)
     local serviceService = getMinimumPairClearance(StationLayoutMath, services)
-    assertNear(crossPlayer.Distance, 9.996321, 0.0001)
+    assertNear(crossPlayer.Distance, 9.994415, 0.0001)
     assertEqual(crossPlayer.FirstId, "Player_5_Slot_3")
     assertEqual(crossPlayer.SecondId, "Player_6_Slot_8")
-    assertNear(servicePlayer.Distance, 42.856182, 0.0001)
+    assertNear(servicePlayer.Distance, 39.015490, 0.0001)
     assertEqual(servicePlayer.FirstId, "Rebirth")
     assertEqual(servicePlayer.SecondId, "Player_7_Slot_5")
     assertNear(serviceService.Distance, 4, 0.0001)
@@ -290,6 +298,14 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
     assertEqual(worldMinimum.FirstId, "Bush_North_East")
     assertEqual(worldMinimum.SecondId, "Fountain")
     assert(worldMinimum.Distance >= NatureDecorConfig.MinimumWorldClearance)
+    local serviceNature = StationLayoutMath.getMinimumClearance(services, nature)
+    assertNear(serviceNature.Distance, 2.744199, 0.0001)
+    assertEqual(serviceNature.FirstId, "Leaderboard")
+    assertEqual(serviceNature.SecondId, "Bush_Northeast")
+    local playerNature = StationLayoutMath.getMinimumClearance(players, nature)
+    assertNear(playerNature.Distance, 25.578957, 0.0001)
+    assertEqual(playerNature.FirstId, "Player_4_Slot_8")
+    assertEqual(playerNature.SecondId, "Tree_Cherry_Southwest")
     assertNear(natureMinimum.Distance, 2.328750, 0.0001)
     assert(natureMinimum.Distance >= NatureDecorConfig.MinimumNatureClearance)
     local maximum = StationLayoutMath.getMaximumRadius(nature)
@@ -311,23 +327,38 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
     assertNear(byId.Fountain.CenterX, 0)
     assertNear(byId.Fountain.CenterZ, 150)
     assertNear(byId.Fountain.HalfWidth, 12)
-    assertNear(byId.CenterStairs.CenterZ, 129)
+    assertNear(byId.CenterStairs.CenterZ, 25)
     assertNear(byId.CenterStairs.HalfDepth, 7)
-    assertNear(byId.StarterSpawn.CenterZ, 20)
+    assertNear(byId.StarterSpawn.CenterZ, 10)
     assertNear(byId.StarterSpawn.HalfWidth, 3)
-    assertNear(byId.RightStairs.CenterX, 155.514058, 0.0001)
-    assertNear(byId.RightStairs.CenterZ, 12.669866, 0.0001)
+    assertNear(byId.RightStairs.CenterX, 105, 0.0001)
+    assertNear(byId.RightStairs.CenterZ, 28, 0.0001)
+    assertNear(byId.LeftStairs.CenterX, -105, 0.0001)
+    assertNear(byId.LeftStairs.CenterZ, 28, 0.0001)
     local internalMinimum = getMinimumPairClearance(StationLayoutMath, structures)
-    assertNear(internalMinimum.Distance, 2, 0.0001)
-    assertEqual(internalMinimum.FirstId, "Fountain")
-    assertEqual(internalMinimum.SecondId, "CenterStairs")
+    assertNear(internalMinimum.Distance, 5, 0.0001)
+    assertEqual(internalMinimum.FirstId, "CenterStairs")
+    assertEqual(internalMinimum.SecondId, "StarterSpawn")
     local services = StationLayoutMath.getServiceFootprints(GameConfig)
     local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
+    local nature = StationLayoutMath.getNatureFootprints(NatureDecorConfig)
     local serviceMinimum = StationLayoutMath.getMinimumClearance(services, structures)
-    assertNear(serviceMinimum.Distance, 12.218737, 0.0001)
-    assertEqual(serviceMinimum.FirstId, "Rebirth")
-    assertEqual(serviceMinimum.SecondId, "RightStairs")
-    assert(StationLayoutMath.getMinimumClearance(players, structures).Distance > 0)
+    assertNear(serviceMinimum.Distance, 10, 0.0001)
+    assertEqual(serviceMinimum.FirstId, "Fusion")
+    assertEqual(serviceMinimum.SecondId, "LeftStairs")
+    local playerMinimum = StationLayoutMath.getMinimumClearance(players, structures)
+    assertNear(playerMinimum.Distance, 11.673427, 0.0001)
+    assertEqual(playerMinimum.FirstId, "Player_6_Slot_7")
+    assertEqual(playerMinimum.SecondId, "StarterSpawn")
+    local terrace = StationLayoutMath.getTerraceFootprint(GameConfig.World)
+    local serviceTerrace = StationLayoutMath.getMinimumClearance(services, { terrace })
+    assertNear(serviceTerrace.Distance, 16, 0.0001)
+    assertEqual(serviceTerrace.FirstId, "Rebirth")
+    assertEqual(serviceTerrace.SecondId, "PlayerTerrace")
+    local natureTerrace = StationLayoutMath.getMinimumClearance(nature, { terrace })
+    assertNear(natureTerrace.Distance, 19.722954, 0.0001)
+    assertEqual(natureTerrace.FirstId, "Tree_Cherry_Southwest")
+    assertEqual(natureTerrace.SecondId, "PlayerTerrace")
     assert(StationLayoutMath.getMaximumRadius(structures) <= GameConfig.World.MainPlatformRadius)
   end
 

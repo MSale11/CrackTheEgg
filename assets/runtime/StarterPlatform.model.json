@@ -54,7 +54,7 @@
         "CFrame": [
           0,
           6.5,
-          20,
+          10,
           1,
           0,
           0,
@@ -159,19 +159,19 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
+          266,
           5.8,
-          302,
-          302
+          134
         ],
         "CFrame": [
           0,
           2.9,
-          -29,
-          0,
-          -1,
-          0,
+          -49,
           1,
           0,
+          0,
+          0,
+          1,
           0,
           0,
           0,
@@ -186,7 +186,7 @@
         "CanCollide": true,
         "CanQuery": true,
         "CanTouch": true,
-        "Shape": "Cylinder",
+        "Shape": "Block",
         "Material": "Rock"
       },
       "Children": []
@@ -196,19 +196,19 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
+          266,
           0.2,
-          302,
-          302
+          134
         ],
         "CFrame": [
           0,
           5.9,
-          -29,
-          0,
-          -1,
-          0,
+          -49,
           1,
           0,
+          0,
+          0,
+          1,
           0,
           0,
           0,
@@ -223,7 +223,1857 @@
         "CanCollide": true,
         "CanQuery": true,
         "CanTouch": true,
-        "Shape": "Cylinder",
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -119.7,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -93.1,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -66.5,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -39.89999999999999,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_5",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -13.299999999999997,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_6",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          13.300000000000011,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_7",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          39.900000000000006,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_8",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          66.5,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_9",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          93.10000000000002,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_1_10",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          119.70000000000002,
+          6.025,
+          -102.6,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -119.7,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -93.1,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -66.5,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -39.89999999999999,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_5",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -13.299999999999997,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_6",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          13.300000000000011,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_7",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          39.900000000000006,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_8",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          66.5,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_9",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          93.10000000000002,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_2_10",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          119.70000000000002,
+          6.025,
+          -75.8,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -119.7,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -93.1,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -66.5,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -39.89999999999999,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_5",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -13.299999999999997,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_6",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          13.300000000000011,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_7",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          39.900000000000006,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_8",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          66.5,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_9",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          93.10000000000002,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_3_10",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          119.70000000000002,
+          6.025,
+          -49.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -119.7,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -93.1,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -66.5,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -39.89999999999999,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_5",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -13.299999999999997,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_6",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          13.300000000000011,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_7",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          39.900000000000006,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_8",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          66.5,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_9",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          93.10000000000002,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_4_10",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          119.70000000000002,
+          6.025,
+          -22.200000000000003,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -119.7,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -93.1,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -66.5,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -39.89999999999999,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_5",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          -13.299999999999997,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_6",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          13.300000000000011,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_7",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          39.900000000000006,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_8",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          66.5,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_9",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          93.10000000000002,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.6039215686274509,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceTile_5_10",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          26.42,
+          0.05,
+          26.62
+        ],
+        "CFrame": [
+          119.70000000000002,
+          6.025,
+          4.6000000000000085,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5725490196078431,
+          0.5803921568627451,
+          0.611764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
         "Material": "Concrete"
       },
       "Children": []
@@ -233,23 +2083,652 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          27.186557426002672,
+          266,
           1,
           1.2
         ],
         "CFrame": [
-          150.5,
+          0,
           6.5,
-          -29.0,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Material": "Rock"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRail",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          266,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          0,
+          8.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -133.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -114.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -95.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -76.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -57.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -38.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -19.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
           0.0,
+          7.2,
+          -116.0,
+          1,
           0,
-          1.0,
+          0,
           0,
           1,
           0,
-          -1.0,
           0,
-          0.0
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          19.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          38.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          57.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          76.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          95.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          114.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          133.0,
+          7.2,
+          -116.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceStoneRim",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          1,
+          134
+        ],
+        "CFrame": [
+          -133.0,
+          6.5,
+          -49,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
         ],
         "Color": [
           0.5019607843137255,
@@ -266,6 +2745,43 @@
       "Children": []
     },
     {
+      "Name": "TerraceRail",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          134
+        ],
+        "CFrame": [
+          -133.0,
+          8.2,
+          -49,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
       "Name": "TerraceRailPost",
       "ClassName": "Part",
       "Properties": {
@@ -275,9 +2791,934 @@
           0.35
         ],
         "CFrame": [
-          150.5,
+          -133.0,
           7.2,
+          -96.85714285714286,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -133.0,
+          7.2,
+          -77.71428571428572,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -133.0,
+          7.2,
+          -58.57142857142857,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -133.0,
+          7.2,
+          -39.42857142857143,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -133.0,
+          7.2,
+          -20.285714285714292,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -133.0,
+          7.2,
+          -1.1428571428571388,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -133.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceStoneRim",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          1,
+          134
+        ],
+        "CFrame": [
+          133.0,
+          6.5,
+          -49,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Material": "Rock"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRail",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          134
+        ],
+        "CFrame": [
+          133.0,
+          8.2,
+          -49,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          133.0,
+          7.2,
+          -96.85714285714286,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          133.0,
+          7.2,
+          -77.71428571428572,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          133.0,
+          7.2,
+          -58.57142857142857,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          133.0,
+          7.2,
+          -39.42857142857143,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          133.0,
+          7.2,
+          -20.285714285714292,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          133.0,
+          7.2,
+          -1.1428571428571388,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          133.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceStoneRim",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          20.0,
+          1,
+          1.2
+        ],
+        "CFrame": [
+          -123.0,
+          6.5,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Material": "Rock"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRail",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          20.0,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -123.0,
+          8.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -113.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceStoneRim",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          85.0,
+          1,
+          1.2
+        ],
+        "CFrame": [
+          -54.5,
+          6.5,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Material": "Rock"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRail",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          85.0,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          -54.5,
+          8.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -97.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -80.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -63.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          -46.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
           -29.0,
+          7.2,
+          18.0,
           1,
           0,
           0,
@@ -303,27 +3744,27 @@
       "Children": []
     },
     {
-      "Name": "TerraceRail",
+      "Name": "TerraceRailPost",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
+          0.35,
+          2.4,
+          0.35
         ],
         "CFrame": [
-          150.5,
-          8.2,
-          -29.0,
-          0.0,
+          -12.0,
+          7.2,
+          18.0,
+          1,
           0,
-          1.0,
+          0,
           0,
           1,
           0,
-          -1.0,
           0,
-          0.0
+          0,
+          1
         ],
         "Color": [
           0.7058823529411765,
@@ -344,23 +3785,23 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          27.186557426002672,
+          85.0,
           1,
           1.2
         ],
         "CFrame": [
-          139.04386964294866,
+          54.5,
           6.5,
-          28.59385657094601,
-          0.3826834323650898,
+          18.0,
+          1,
           0,
-          0.9238795325112867,
+          0,
           0,
           1,
           0,
-          -0.9238795325112867,
           0,
-          0.3826834323650898
+          0,
+          1
         ],
         "Color": [
           0.5019607843137255,
@@ -377,18 +3818,18 @@
       "Children": []
     },
     {
-      "Name": "TerraceRailPost",
+      "Name": "TerraceRail",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.35,
-          2.4,
-          0.35
+          85.0,
+          0.25,
+          0.25
         ],
         "CFrame": [
-          139.04386964294866,
-          7.2,
-          28.59385657094601,
+          54.5,
+          8.2,
+          18.0,
           1,
           0,
           0,
@@ -414,27 +3855,212 @@
       "Children": []
     },
     {
-      "Name": "TerraceRail",
+      "Name": "TerraceRailPost",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
+          0.35,
+          2.4,
+          0.35
         ],
         "CFrame": [
-          139.04386964294866,
-          8.2,
-          28.59385657094601,
-          0.3826834323650898,
+          12.0,
+          7.2,
+          18.0,
+          1,
           0,
-          0.9238795325112867,
+          0,
           0,
           1,
           0,
-          -0.9238795325112867,
           0,
-          0.3826834323650898
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          29.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          46.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          63.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          80.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7058823529411765,
+          0.7294117647058823
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
+      },
+      "Children": []
+    },
+    {
+      "Name": "TerraceRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          2.4,
+          0.35
+        ],
+        "CFrame": [
+          97.0,
+          7.2,
+          18.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
         ],
         "Color": [
           0.7058823529411765,
@@ -455,23 +4081,23 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          27.186557426002672,
+          20.0,
           1,
           1.2
         ],
         "CFrame": [
-          125.13617665153306,
+          123.0,
           6.5,
-          54.613320069450126,
-          0.5555702330196022,
+          18.0,
+          1,
           0,
-          0.8314696123025452,
+          0,
           0,
           1,
           0,
-          -0.8314696123025452,
           0,
-          0.5555702330196022
+          0,
+          1
         ],
         "Color": [
           0.5019607843137255,
@@ -488,18 +4114,18 @@
       "Children": []
     },
     {
-      "Name": "TerraceRailPost",
+      "Name": "TerraceRail",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.35,
-          2.4,
-          0.35
+          20.0,
+          0.25,
+          0.25
         ],
         "CFrame": [
-          125.13617665153306,
-          7.2,
-          54.613320069450126,
+          123.0,
+          8.2,
+          18.0,
           1,
           0,
           0,
@@ -525,80 +4151,6 @@
       "Children": []
     },
     {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          125.13617665153306,
-          8.2,
-          54.613320069450126,
-          0.5555702330196022,
-          0,
-          0.8314696123025452,
-          0,
-          1,
-          0,
-          -0.8314696123025452,
-          0,
-          0.5555702330196022
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          106.41957056857541,
-          6.5,
-          77.4195705685754,
-          0.7071067811865475,
-          0,
-          0.7071067811865476,
-          0,
-          1,
-          0,
-          -0.7071067811865476,
-          0,
-          0.7071067811865475
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
       "Name": "TerraceRailPost",
       "ClassName": "Part",
       "Properties": {
@@ -608,9 +4160,9 @@
           0.35
         ],
         "CFrame": [
-          106.41957056857541,
+          113.0,
           7.2,
-          77.4195705685754,
+          18.0,
           1,
           0,
           0,
@@ -620,2818 +4172,6 @@
           0,
           0,
           1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          106.41957056857541,
-          8.2,
-          77.4195705685754,
-          0.7071067811865475,
-          0,
-          0.7071067811865476,
-          0,
-          1,
-          0,
-          -0.7071067811865476,
-          0,
-          0.7071067811865475
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          83.61332006945014,
-          6.5,
-          96.13617665153306,
-          0.8314696123025452,
-          0,
-          0.5555702330196023,
-          0,
-          1,
-          0,
-          -0.5555702330196023,
-          0,
-          0.8314696123025452
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          83.61332006945014,
-          7.2,
-          96.13617665153306,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          83.61332006945014,
-          8.2,
-          96.13617665153306,
-          0.8314696123025452,
-          0,
-          0.5555702330196023,
-          0,
-          1,
-          0,
-          -0.5555702330196023,
-          0,
-          0.8314696123025452
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          57.59385657094602,
-          6.5,
-          110.04386964294866,
-          0.9238795325112867,
-          0,
-          0.38268343236508984,
-          0,
-          1,
-          0,
-          -0.38268343236508984,
-          0,
-          0.9238795325112867
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          57.59385657094602,
-          7.2,
-          110.04386964294866,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          57.59385657094602,
-          8.2,
-          110.04386964294866,
-          0.9238795325112867,
-          0,
-          0.38268343236508984,
-          0,
-          1,
-          0,
-          -0.38268343236508984,
-          0,
-          0.9238795325112867
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          29.361093463427313,
-          6.5,
-          118.60818470068617,
-          0.9807852804032304,
-          0,
-          0.19509032201612833,
-          0,
-          1,
-          0,
-          -0.19509032201612833,
-          0,
-          0.9807852804032304
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          29.361093463427313,
-          7.2,
-          118.60818470068617,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          29.361093463427313,
-          8.2,
-          118.60818470068617,
-          0.9807852804032304,
-          0,
-          0.19509032201612833,
-          0,
-          1,
-          0,
-          -0.19509032201612833,
-          0,
-          0.9807852804032304
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -29.36109346342729,
-          6.5,
-          118.60818470068617,
-          0.9807852804032304,
-          0,
-          -0.1950903220161282,
-          0,
-          1,
-          0,
-          0.1950903220161282,
-          0,
-          0.9807852804032304
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -29.36109346342729,
-          7.2,
-          118.60818470068617,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -29.36109346342729,
-          8.2,
-          118.60818470068617,
-          0.9807852804032304,
-          0,
-          -0.1950903220161282,
-          0,
-          1,
-          0,
-          0.1950903220161282,
-          0,
-          0.9807852804032304
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -57.593856570946,
-          6.5,
-          110.04386964294866,
-          0.9238795325112867,
-          0,
-          -0.3826834323650897,
-          0,
-          1,
-          0,
-          0.3826834323650897,
-          0,
-          0.9238795325112867
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -57.593856570946,
-          7.2,
-          110.04386964294866,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -57.593856570946,
-          8.2,
-          110.04386964294866,
-          0.9238795325112867,
-          0,
-          -0.3826834323650897,
-          0,
-          1,
-          0,
-          0.3826834323650897,
-          0,
-          0.9238795325112867
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -83.61332006945014,
-          6.5,
-          96.13617665153303,
-          0.8314696123025451,
-          0,
-          -0.5555702330196023,
-          0,
-          1,
-          0,
-          0.5555702330196023,
-          0,
-          0.8314696123025451
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -83.61332006945014,
-          7.2,
-          96.13617665153303,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -83.61332006945014,
-          8.2,
-          96.13617665153303,
-          0.8314696123025451,
-          0,
-          -0.5555702330196023,
-          0,
-          1,
-          0,
-          0.5555702330196023,
-          0,
-          0.8314696123025451
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -106.4195705685754,
-          6.5,
-          77.41957056857541,
-          0.7071067811865476,
-          0,
-          -0.7071067811865475,
-          0,
-          1,
-          0,
-          0.7071067811865475,
-          0,
-          0.7071067811865476
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -106.4195705685754,
-          7.2,
-          77.41957056857541,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -106.4195705685754,
-          8.2,
-          77.41957056857541,
-          0.7071067811865476,
-          0,
-          -0.7071067811865475,
-          0,
-          1,
-          0,
-          0.7071067811865475,
-          0,
-          0.7071067811865476
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -125.13617665153308,
-          6.5,
-          54.613320069450126,
-          0.5555702330196022,
-          0,
-          -0.8314696123025453,
-          0,
-          1,
-          0,
-          0.8314696123025453,
-          0,
-          0.5555702330196022
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -125.13617665153308,
-          7.2,
-          54.613320069450126,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -125.13617665153308,
-          8.2,
-          54.613320069450126,
-          0.5555702330196022,
-          0,
-          -0.8314696123025453,
-          0,
-          1,
-          0,
-          0.8314696123025453,
-          0,
-          0.5555702330196022
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -139.04386964294866,
-          6.5,
-          28.59385657094603,
-          0.3826834323650899,
-          0,
-          -0.9238795325112867,
-          0,
-          1,
-          0,
-          0.9238795325112867,
-          0,
-          0.3826834323650899
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -139.04386964294866,
-          7.2,
-          28.59385657094603,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -139.04386964294866,
-          8.2,
-          28.59385657094603,
-          0.3826834323650899,
-          0,
-          -0.9238795325112867,
-          0,
-          1,
-          0,
-          0.9238795325112867,
-          0,
-          0.3826834323650899
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -150.5,
-          6.5,
-          -28.999999999999982,
-          1.2246467991473532e-16,
-          0,
-          -1.0,
-          0,
-          1,
-          0,
-          1.0,
-          0,
-          1.2246467991473532e-16
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -150.5,
-          7.2,
-          -28.999999999999982,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -150.5,
-          8.2,
-          -28.999999999999982,
-          1.2246467991473532e-16,
-          0,
-          -1.0,
-          0,
-          1,
-          0,
-          1.0,
-          0,
-          1.2246467991473532e-16
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -147.60818470068617,
-          6.5,
-          -58.361093463427316,
-          -0.19509032201612836,
-          0,
-          -0.9807852804032304,
-          0,
-          1,
-          0,
-          0.9807852804032304,
-          0,
-          -0.19509032201612836
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -147.60818470068617,
-          7.2,
-          -58.361093463427316,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -147.60818470068617,
-          8.2,
-          -58.361093463427316,
-          -0.19509032201612836,
-          0,
-          -0.9807852804032304,
-          0,
-          1,
-          0,
-          0.9807852804032304,
-          0,
-          -0.19509032201612836
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -139.04386964294866,
-          6.5,
-          -86.593856570946,
-          -0.38268343236508967,
-          0,
-          -0.9238795325112868,
-          0,
-          1,
-          0,
-          0.9238795325112868,
-          0,
-          -0.38268343236508967
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -139.04386964294866,
-          7.2,
-          -86.593856570946,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -139.04386964294866,
-          8.2,
-          -86.593856570946,
-          -0.38268343236508967,
-          0,
-          -0.9238795325112868,
-          0,
-          1,
-          0,
-          0.9238795325112868,
-          0,
-          -0.38268343236508967
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -125.13617665153306,
-          6.5,
-          -112.61332006945014,
-          -0.5555702330196023,
-          0,
-          -0.8314696123025452,
-          0,
-          1,
-          0,
-          0.8314696123025452,
-          0,
-          -0.5555702330196023
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -125.13617665153306,
-          7.2,
-          -112.61332006945014,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -125.13617665153306,
-          8.2,
-          -112.61332006945014,
-          -0.5555702330196023,
-          0,
-          -0.8314696123025452,
-          0,
-          1,
-          0,
-          0.8314696123025452,
-          0,
-          -0.5555702330196023
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -106.41957056857542,
-          6.5,
-          -135.4195705685754,
-          -0.7071067811865475,
-          0,
-          -0.7071067811865477,
-          0,
-          1,
-          0,
-          0.7071067811865477,
-          0,
-          -0.7071067811865475
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -106.41957056857542,
-          7.2,
-          -135.4195705685754,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -106.41957056857542,
-          8.2,
-          -135.4195705685754,
-          -0.7071067811865475,
-          0,
-          -0.7071067811865477,
-          0,
-          1,
-          0,
-          0.7071067811865477,
-          0,
-          -0.7071067811865475
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -83.61332006945013,
-          6.5,
-          -154.13617665153305,
-          -0.8314696123025452,
-          0,
-          -0.5555702330196022,
-          0,
-          1,
-          0,
-          0.5555702330196022,
-          0,
-          -0.8314696123025452
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -83.61332006945013,
-          7.2,
-          -154.13617665153305,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -83.61332006945013,
-          8.2,
-          -154.13617665153305,
-          -0.8314696123025452,
-          0,
-          -0.5555702330196022,
-          0,
-          1,
-          0,
-          0.5555702330196022,
-          0,
-          -0.8314696123025452
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -57.593856570945974,
-          6.5,
-          -168.04386964294866,
-          -0.9238795325112868,
-          0,
-          -0.3826834323650895,
-          0,
-          1,
-          0,
-          0.3826834323650895,
-          0,
-          -0.9238795325112868
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -57.593856570945974,
-          7.2,
-          -168.04386964294866,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -57.593856570945974,
-          8.2,
-          -168.04386964294866,
-          -0.9238795325112868,
-          0,
-          -0.3826834323650895,
-          0,
-          1,
-          0,
-          0.3826834323650895,
-          0,
-          -0.9238795325112868
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -29.361093463427363,
-          6.5,
-          -176.60818470068617,
-          -0.9807852804032303,
-          0,
-          -0.19509032201612866,
-          0,
-          1,
-          0,
-          0.19509032201612866,
-          0,
-          -0.9807852804032303
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -29.361093463427363,
-          7.2,
-          -176.60818470068617,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -29.361093463427363,
-          8.2,
-          -176.60818470068617,
-          -0.9807852804032303,
-          0,
-          -0.19509032201612866,
-          0,
-          1,
-          0,
-          0.19509032201612866,
-          0,
-          -0.9807852804032303
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          -2.7646401490751498e-14,
-          6.5,
-          -179.5,
-          -1.0,
-          0,
-          -1.8369701987210297e-16,
-          0,
-          1,
-          0,
-          1.8369701987210297e-16,
-          0,
-          -1.0
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          -2.7646401490751498e-14,
-          7.2,
-          -179.5,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          -2.7646401490751498e-14,
-          8.2,
-          -179.5,
-          -1.0,
-          0,
-          -1.8369701987210297e-16,
-          0,
-          1,
-          0,
-          1.8369701987210297e-16,
-          0,
-          -1.0
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          29.36109346342731,
-          6.5,
-          -176.60818470068617,
-          -0.9807852804032304,
-          0,
-          0.1950903220161283,
-          0,
-          1,
-          0,
-          -0.1950903220161283,
-          0,
-          -0.9807852804032304
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          29.36109346342731,
-          7.2,
-          -176.60818470068617,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          29.36109346342731,
-          8.2,
-          -176.60818470068617,
-          -0.9807852804032304,
-          0,
-          0.1950903220161283,
-          0,
-          1,
-          0,
-          -0.1950903220161283,
-          0,
-          -0.9807852804032304
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          57.593856570946045,
-          6.5,
-          -168.04386964294864,
-          -0.9238795325112866,
-          0,
-          0.38268343236509,
-          0,
-          1,
-          0,
-          -0.38268343236509,
-          0,
-          -0.9238795325112866
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          57.593856570946045,
-          7.2,
-          -168.04386964294864,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          57.593856570946045,
-          8.2,
-          -168.04386964294864,
-          -0.9238795325112866,
-          0,
-          0.38268343236509,
-          0,
-          1,
-          0,
-          -0.38268343236509,
-          0,
-          -0.9238795325112866
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          83.61332006945008,
-          6.5,
-          -154.1361766515331,
-          -0.8314696123025455,
-          0,
-          0.5555702330196018,
-          0,
-          1,
-          0,
-          -0.5555702330196018,
-          0,
-          -0.8314696123025455
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          83.61332006945008,
-          7.2,
-          -154.1361766515331,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          83.61332006945008,
-          8.2,
-          -154.1361766515331,
-          -0.8314696123025455,
-          0,
-          0.5555702330196018,
-          0,
-          1,
-          0,
-          -0.5555702330196018,
-          0,
-          -0.8314696123025455
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          106.41957056857538,
-          6.5,
-          -135.4195705685754,
-          -0.7071067811865477,
-          0,
-          0.7071067811865474,
-          0,
-          1,
-          0,
-          -0.7071067811865474,
-          0,
-          -0.7071067811865477
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          106.41957056857538,
-          7.2,
-          -135.4195705685754,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          106.41957056857538,
-          8.2,
-          -135.4195705685754,
-          -0.7071067811865477,
-          0,
-          0.7071067811865474,
-          0,
-          1,
-          0,
-          -0.7071067811865474,
-          0,
-          -0.7071067811865477
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          125.13617665153306,
-          6.5,
-          -112.61332006945013,
-          -0.5555702330196022,
-          0,
-          0.8314696123025452,
-          0,
-          1,
-          0,
-          -0.8314696123025452,
-          0,
-          -0.5555702330196022
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          125.13617665153306,
-          7.2,
-          -112.61332006945013,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          125.13617665153306,
-          8.2,
-          -112.61332006945013,
-          -0.5555702330196022,
-          0,
-          0.8314696123025452,
-          0,
-          1,
-          0,
-          -0.8314696123025452,
-          0,
-          -0.5555702330196022
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          139.04386964294866,
-          6.5,
-          -86.59385657094597,
-          -0.38268343236508956,
-          0,
-          0.9238795325112868,
-          0,
-          1,
-          0,
-          -0.9238795325112868,
-          0,
-          -0.38268343236508956
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          139.04386964294866,
-          7.2,
-          -86.59385657094597,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          139.04386964294866,
-          8.2,
-          -86.59385657094597,
-          -0.38268343236508956,
-          0,
-          0.9238795325112868,
-          0,
-          1,
-          0,
-          -0.9238795325112868,
-          0,
-          -0.38268343236508956
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceStoneRim",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          1,
-          1.2
-        ],
-        "CFrame": [
-          147.60818470068617,
-          6.5,
-          -58.36109346342737,
-          -0.19509032201612872,
-          0,
-          0.9807852804032303,
-          0,
-          1,
-          0,
-          -0.9807852804032303,
-          0,
-          -0.19509032201612872
-        ],
-        "Color": [
-          0.5019607843137255,
-          0.5098039215686274,
-          0.5411764705882353
-        ],
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Material": "Rock"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRailPost",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          0.35,
-          2.4,
-          0.35
-        ],
-        "CFrame": [
-          147.60818470068617,
-          7.2,
-          -58.36109346342737,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1
-        ],
-        "Color": [
-          0.7058823529411765,
-          0.7058823529411765,
-          0.7294117647058823
-        ],
-        "Anchored": true,
-        "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
-        "Shape": "Block",
-        "Material": "Concrete"
-      },
-      "Children": []
-    },
-    {
-      "Name": "TerraceRail",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          27.186557426002672,
-          0.25,
-          0.25
-        ],
-        "CFrame": [
-          147.60818470068617,
-          8.2,
-          -58.36109346342737,
-          -0.19509032201612872,
-          0,
-          0.9807852804032303,
-          0,
-          1,
-          0,
-          -0.9807852804032303,
-          0,
-          -0.19509032201612872
         ],
         "Color": [
           0.7058823529411765,
@@ -3452,14 +4192,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.12,
-          64,
-          64
+          0.18,
+          56,
+          56
         ],
         "CFrame": [
           -100,
-          6.06,
-          -96,
+          6.09,
+          -87,
           0,
           -1,
           0,
@@ -3471,9 +4211,9 @@
           1
         ],
         "Color": [
-          0.27450980392156865,
-          0.3215686274509804,
-          0.4117647058823529
+          0.4117647058823529,
+          0.43137254901960786,
+          0.49019607843137253
         ],
         "Anchored": true,
         "CanCollide": false,
@@ -3546,14 +4286,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -71.0,
+          -74.5,
           6.35,
-          -96.0,
+          -87.0,
           1,
           0,
           0,
@@ -3583,14 +4323,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -74.88526329025127,
+          -77.91635220349681,
           6.35,
-          -81.5,
+          -74.25,
           1,
           0,
           0,
@@ -3620,14 +4360,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -85.5,
+          -87.25,
           6.35,
-          -70.88526329025129,
+          -64.91635220349681,
           1,
           0,
           0,
@@ -3657,14 +4397,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           -100.0,
           6.35,
-          -67.0,
+          -61.5,
           1,
           0,
           0,
@@ -3694,14 +4434,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -114.5,
+          -112.75,
           6.35,
-          -70.88526329025127,
+          -64.91635220349681,
           1,
           0,
           0,
@@ -3731,14 +4471,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -125.11473670974873,
+          -122.08364779650319,
           6.35,
-          -81.5,
+          -74.25,
           1,
           0,
           0,
@@ -3768,14 +4508,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -129.0,
+          -125.5,
           6.35,
-          -96.0,
+          -87.0,
           1,
           0,
           0,
@@ -3805,14 +4545,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -125.11473670974873,
+          -122.08364779650319,
           6.35,
-          -110.49999999999999,
+          -99.75,
           1,
           0,
           0,
@@ -3842,14 +4582,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -114.50000000000001,
+          -112.75000000000001,
           6.35,
-          -121.11473670974871,
+          -109.08364779650319,
           1,
           0,
           0,
@@ -3879,14 +4619,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           -100.0,
           6.35,
-          -125.0,
+          -112.5,
           1,
           0,
           0,
@@ -3916,14 +4656,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -85.5,
+          -87.25,
           6.35,
-          -121.11473670974871,
+          -109.08364779650319,
           1,
           0,
           0,
@@ -3953,14 +4693,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -74.88526329025129,
+          -77.91635220349681,
           6.35,
-          -110.50000000000001,
+          -99.75000000000001,
           1,
           0,
           0,
@@ -3990,14 +4730,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.12,
-          64,
-          64
+          0.18,
+          56,
+          56
         ],
         "CFrame": [
           -33.333333,
-          6.06,
-          -96,
+          6.09,
+          -87,
           0,
           -1,
           0,
@@ -4009,9 +4749,9 @@
           1
         ],
         "Color": [
-          0.27450980392156865,
-          0.3215686274509804,
-          0.4117647058823529
+          0.4117647058823529,
+          0.43137254901960786,
+          0.49019607843137253
         ],
         "Anchored": true,
         "CanCollide": false,
@@ -4084,14 +4824,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -4.333333000000003,
+          -7.833333000000003,
           6.35,
-          -96.0,
+          -87.0,
           1,
           0,
           0,
@@ -4121,14 +4861,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -8.21859629025128,
+          -11.249685203496817,
           6.35,
-          -81.5,
+          -74.25,
           1,
           0,
           0,
@@ -4158,14 +4898,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -18.833333,
+          -20.583333,
           6.35,
-          -70.88526329025129,
+          -64.91635220349681,
           1,
           0,
           0,
@@ -4195,14 +4935,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           -33.333333,
           6.35,
-          -67.0,
+          -61.5,
           1,
           0,
           0,
@@ -4232,14 +4972,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -47.833332999999996,
+          -46.083332999999996,
           6.35,
-          -70.88526329025127,
+          -64.91635220349681,
           1,
           0,
           0,
@@ -4269,14 +5009,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -58.44806970974872,
+          -55.41698079650319,
           6.35,
-          -81.5,
+          -74.25,
           1,
           0,
           0,
@@ -4306,14 +5046,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -62.333333,
+          -58.833333,
           6.35,
-          -96.0,
+          -87.0,
           1,
           0,
           0,
@@ -4343,14 +5083,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -58.44806970974873,
+          -55.416980796503196,
           6.35,
-          -110.49999999999999,
+          -99.75,
           1,
           0,
           0,
@@ -4380,14 +5120,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -47.83333300000002,
+          -46.08333300000001,
           6.35,
-          -121.11473670974871,
+          -109.08364779650319,
           1,
           0,
           0,
@@ -4417,14 +5157,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           -33.33333300000001,
           6.35,
-          -125.0,
+          -112.5,
           1,
           0,
           0,
@@ -4454,14 +5194,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -18.833333,
+          -20.583333,
           6.35,
-          -121.11473670974871,
+          -109.08364779650319,
           1,
           0,
           0,
@@ -4491,14 +5231,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -8.218596290251291,
+          -11.249685203496824,
           6.35,
-          -110.50000000000001,
+          -99.75000000000001,
           1,
           0,
           0,
@@ -4528,14 +5268,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.12,
-          64,
-          64
+          0.18,
+          56,
+          56
         ],
         "CFrame": [
           33.333333,
-          6.06,
-          -96,
+          6.09,
+          -87,
           0,
           -1,
           0,
@@ -4547,9 +5287,9 @@
           1
         ],
         "Color": [
-          0.27450980392156865,
-          0.3215686274509804,
-          0.4117647058823529
+          0.4117647058823529,
+          0.43137254901960786,
+          0.49019607843137253
         ],
         "Anchored": true,
         "CanCollide": false,
@@ -4622,14 +5362,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          62.333333,
+          58.833333,
           6.35,
-          -96.0,
+          -87.0,
           1,
           0,
           0,
@@ -4659,14 +5399,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          58.44806970974872,
+          55.41698079650319,
           6.35,
-          -81.5,
+          -74.25,
           1,
           0,
           0,
@@ -4696,14 +5436,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          47.83333300000001,
+          46.08333300000001,
           6.35,
-          -70.88526329025129,
+          -64.91635220349681,
           1,
           0,
           0,
@@ -4733,14 +5473,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           33.333333,
           6.35,
-          -67.0,
+          -61.5,
           1,
           0,
           0,
@@ -4770,14 +5510,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          18.83333300000001,
+          20.58333300000001,
           6.35,
-          -70.88526329025127,
+          -64.91635220349681,
           1,
           0,
           0,
@@ -4807,14 +5547,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          8.21859629025128,
+          11.249685203496817,
           6.35,
-          -81.5,
+          -74.25,
           1,
           0,
           0,
@@ -4844,14 +5584,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          4.333333000000003,
+          7.833333000000003,
           6.35,
-          -96.0,
+          -87.0,
           1,
           0,
           0,
@@ -4881,14 +5621,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          8.218596290251277,
+          11.249685203496814,
           6.35,
-          -110.49999999999999,
+          -99.75,
           1,
           0,
           0,
@@ -4918,14 +5658,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          18.83333299999999,
+          20.583332999999993,
           6.35,
-          -121.11473670974871,
+          -109.08364779650319,
           1,
           0,
           0,
@@ -4955,14 +5695,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           33.333332999999996,
           6.35,
-          -125.0,
+          -112.5,
           1,
           0,
           0,
@@ -4992,14 +5732,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          47.83333300000001,
+          46.08333300000001,
           6.35,
-          -121.11473670974871,
+          -109.08364779650319,
           1,
           0,
           0,
@@ -5029,14 +5769,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          58.448069709748715,
+          55.41698079650318,
           6.35,
-          -110.50000000000001,
+          -99.75000000000001,
           1,
           0,
           0,
@@ -5066,14 +5806,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.12,
-          64,
-          64
+          0.18,
+          56,
+          56
         ],
         "CFrame": [
           100,
-          6.06,
-          -96,
+          6.09,
+          -87,
           0,
           -1,
           0,
@@ -5085,9 +5825,9 @@
           1
         ],
         "Color": [
-          0.27450980392156865,
-          0.3215686274509804,
-          0.4117647058823529
+          0.4117647058823529,
+          0.43137254901960786,
+          0.49019607843137253
         ],
         "Anchored": true,
         "CanCollide": false,
@@ -5160,14 +5900,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          129.0,
+          125.5,
           6.35,
-          -96.0,
+          -87.0,
           1,
           0,
           0,
@@ -5197,14 +5937,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          125.11473670974873,
+          122.08364779650319,
           6.35,
-          -81.5,
+          -74.25,
           1,
           0,
           0,
@@ -5234,14 +5974,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          114.5,
+          112.75,
           6.35,
-          -70.88526329025129,
+          -64.91635220349681,
           1,
           0,
           0,
@@ -5271,14 +6011,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           100.0,
           6.35,
-          -67.0,
+          -61.5,
           1,
           0,
           0,
@@ -5308,14 +6048,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          85.5,
+          87.25,
           6.35,
-          -70.88526329025127,
+          -64.91635220349681,
           1,
           0,
           0,
@@ -5345,14 +6085,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          74.88526329025127,
+          77.91635220349681,
           6.35,
-          -81.5,
+          -74.25,
           1,
           0,
           0,
@@ -5382,14 +6122,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          71.0,
+          74.5,
           6.35,
-          -96.0,
+          -87.0,
           1,
           0,
           0,
@@ -5419,14 +6159,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          74.88526329025127,
+          77.91635220349681,
           6.35,
-          -110.49999999999999,
+          -99.75,
           1,
           0,
           0,
@@ -5456,14 +6196,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          85.49999999999999,
+          87.24999999999999,
           6.35,
-          -121.11473670974871,
+          -109.08364779650319,
           1,
           0,
           0,
@@ -5493,14 +6233,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           100.0,
           6.35,
-          -125.0,
+          -112.5,
           1,
           0,
           0,
@@ -5530,14 +6270,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          114.5,
+          112.75,
           6.35,
-          -121.11473670974871,
+          -109.08364779650319,
           1,
           0,
           0,
@@ -5567,14 +6307,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          125.11473670974871,
+          122.08364779650319,
           6.35,
-          -110.50000000000001,
+          -99.75000000000001,
           1,
           0,
           0,
@@ -5604,14 +6344,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.12,
-          64,
-          64
+          0.18,
+          56,
+          56
         ],
         "CFrame": [
           -100,
-          6.06,
-          -16,
+          6.09,
+          -12,
           0,
           -1,
           0,
@@ -5623,9 +6363,9 @@
           1
         ],
         "Color": [
-          0.27450980392156865,
-          0.3215686274509804,
-          0.4117647058823529
+          0.4117647058823529,
+          0.43137254901960786,
+          0.49019607843137253
         ],
         "Anchored": true,
         "CanCollide": false,
@@ -5698,14 +6438,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -71.0,
+          -74.5,
           6.35,
-          -16.0,
+          -12.0,
           1,
           0,
           0,
@@ -5735,14 +6475,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -74.88526329025127,
+          -77.91635220349681,
           6.35,
-          -1.5000000000000018,
+          0.7499999999999982,
           1,
           0,
           0,
@@ -5772,14 +6512,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -85.5,
+          -87.25,
           6.35,
-          9.114736709748719,
+          10.083647796503183,
           1,
           0,
           0,
@@ -5809,14 +6549,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           -100.0,
           6.35,
-          13.0,
+          13.5,
           1,
           0,
           0,
@@ -5846,14 +6586,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -114.5,
+          -112.75,
           6.35,
-          9.114736709748723,
+          10.083647796503186,
           1,
           0,
           0,
@@ -5883,14 +6623,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -125.11473670974873,
+          -122.08364779650319,
           6.35,
-          -1.5000000000000018,
+          0.7499999999999982,
           1,
           0,
           0,
@@ -5920,14 +6660,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -129.0,
+          -125.5,
           6.35,
-          -15.999999999999996,
+          -11.999999999999996,
           1,
           0,
           0,
@@ -5957,14 +6697,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -125.11473670974873,
+          -122.08364779650319,
           6.35,
-          -30.499999999999993,
+          -24.749999999999993,
           1,
           0,
           0,
@@ -5994,14 +6734,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -114.50000000000001,
+          -112.75000000000001,
           6.35,
-          -41.11473670974871,
+          -34.08364779650318,
           1,
           0,
           0,
@@ -6031,14 +6771,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           -100.0,
           6.35,
-          -45.0,
+          -37.5,
           1,
           0,
           0,
@@ -6068,14 +6808,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -85.5,
+          -87.25,
           6.35,
-          -41.11473670974872,
+          -34.083647796503186,
           1,
           0,
           0,
@@ -6105,14 +6845,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -74.88526329025129,
+          -77.91635220349681,
           6.35,
-          -30.500000000000014,
+          -24.75000000000001,
           1,
           0,
           0,
@@ -6142,14 +6882,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.12,
-          64,
-          64
+          0.18,
+          56,
+          56
         ],
         "CFrame": [
           -33.333333,
-          6.06,
-          -16,
+          6.09,
+          -12,
           0,
           -1,
           0,
@@ -6161,9 +6901,9 @@
           1
         ],
         "Color": [
-          0.27450980392156865,
-          0.3215686274509804,
-          0.4117647058823529
+          0.4117647058823529,
+          0.43137254901960786,
+          0.49019607843137253
         ],
         "Anchored": true,
         "CanCollide": false,
@@ -6236,14 +6976,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -4.333333000000003,
+          -7.833333000000003,
           6.35,
-          -16.0,
+          -12.0,
           1,
           0,
           0,
@@ -6273,14 +7013,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -8.21859629025128,
+          -11.249685203496817,
           6.35,
-          -1.5000000000000018,
+          0.7499999999999982,
           1,
           0,
           0,
@@ -6310,14 +7050,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -18.833333,
+          -20.583333,
           6.35,
-          9.114736709748719,
+          10.083647796503183,
           1,
           0,
           0,
@@ -6347,14 +7087,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           -33.333333,
           6.35,
-          13.0,
+          13.5,
           1,
           0,
           0,
@@ -6384,14 +7124,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -47.833332999999996,
+          -46.083332999999996,
           6.35,
-          9.114736709748723,
+          10.083647796503186,
           1,
           0,
           0,
@@ -6421,14 +7161,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -58.44806970974872,
+          -55.41698079650319,
           6.35,
-          -1.5000000000000018,
+          0.7499999999999982,
           1,
           0,
           0,
@@ -6458,14 +7198,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -62.333333,
+          -58.833333,
           6.35,
-          -15.999999999999996,
+          -11.999999999999996,
           1,
           0,
           0,
@@ -6495,14 +7235,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -58.44806970974873,
+          -55.416980796503196,
           6.35,
-          -30.499999999999993,
+          -24.749999999999993,
           1,
           0,
           0,
@@ -6532,14 +7272,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -47.83333300000002,
+          -46.08333300000001,
           6.35,
-          -41.11473670974871,
+          -34.08364779650318,
           1,
           0,
           0,
@@ -6569,14 +7309,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           -33.33333300000001,
           6.35,
-          -45.0,
+          -37.5,
           1,
           0,
           0,
@@ -6606,14 +7346,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -18.833333,
+          -20.583333,
           6.35,
-          -41.11473670974872,
+          -34.083647796503186,
           1,
           0,
           0,
@@ -6643,14 +7383,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          -8.218596290251291,
+          -11.249685203496824,
           6.35,
-          -30.500000000000014,
+          -24.75000000000001,
           1,
           0,
           0,
@@ -6680,14 +7420,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.12,
-          64,
-          64
+          0.18,
+          56,
+          56
         ],
         "CFrame": [
           33.333333,
-          6.06,
-          -16,
+          6.09,
+          -12,
           0,
           -1,
           0,
@@ -6699,9 +7439,9 @@
           1
         ],
         "Color": [
-          0.27450980392156865,
-          0.3215686274509804,
-          0.4117647058823529
+          0.4117647058823529,
+          0.43137254901960786,
+          0.49019607843137253
         ],
         "Anchored": true,
         "CanCollide": false,
@@ -6774,14 +7514,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          62.333333,
+          58.833333,
           6.35,
-          -16.0,
+          -12.0,
           1,
           0,
           0,
@@ -6811,14 +7551,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          58.44806970974872,
+          55.41698079650319,
           6.35,
-          -1.5000000000000018,
+          0.7499999999999982,
           1,
           0,
           0,
@@ -6848,14 +7588,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          47.83333300000001,
+          46.08333300000001,
           6.35,
-          9.114736709748719,
+          10.083647796503183,
           1,
           0,
           0,
@@ -6885,14 +7625,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           33.333333,
           6.35,
-          13.0,
+          13.5,
           1,
           0,
           0,
@@ -6922,14 +7662,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          18.83333300000001,
+          20.58333300000001,
           6.35,
-          9.114736709748723,
+          10.083647796503186,
           1,
           0,
           0,
@@ -6959,14 +7699,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          8.21859629025128,
+          11.249685203496817,
           6.35,
-          -1.5000000000000018,
+          0.7499999999999982,
           1,
           0,
           0,
@@ -6996,14 +7736,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          4.333333000000003,
+          7.833333000000003,
           6.35,
-          -15.999999999999996,
+          -11.999999999999996,
           1,
           0,
           0,
@@ -7033,14 +7773,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          8.218596290251277,
+          11.249685203496814,
           6.35,
-          -30.499999999999993,
+          -24.749999999999993,
           1,
           0,
           0,
@@ -7070,14 +7810,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          18.83333299999999,
+          20.583332999999993,
           6.35,
-          -41.11473670974871,
+          -34.08364779650318,
           1,
           0,
           0,
@@ -7107,14 +7847,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           33.333332999999996,
           6.35,
-          -45.0,
+          -37.5,
           1,
           0,
           0,
@@ -7144,14 +7884,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          47.83333300000001,
+          46.08333300000001,
           6.35,
-          -41.11473670974872,
+          -34.083647796503186,
           1,
           0,
           0,
@@ -7181,14 +7921,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          58.448069709748715,
+          55.41698079650318,
           6.35,
-          -30.500000000000014,
+          -24.75000000000001,
           1,
           0,
           0,
@@ -7218,14 +7958,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.12,
-          64,
-          64
+          0.18,
+          56,
+          56
         ],
         "CFrame": [
           100,
-          6.06,
-          -16,
+          6.09,
+          -12,
           0,
           -1,
           0,
@@ -7237,9 +7977,9 @@
           1
         ],
         "Color": [
-          0.27450980392156865,
-          0.3215686274509804,
-          0.4117647058823529
+          0.4117647058823529,
+          0.43137254901960786,
+          0.49019607843137253
         ],
         "Anchored": true,
         "CanCollide": false,
@@ -7312,14 +8052,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          129.0,
+          125.5,
           6.35,
-          -16.0,
+          -12.0,
           1,
           0,
           0,
@@ -7349,14 +8089,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          125.11473670974873,
+          122.08364779650319,
           6.35,
-          -1.5000000000000018,
+          0.7499999999999982,
           1,
           0,
           0,
@@ -7386,14 +8126,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          114.5,
+          112.75,
           6.35,
-          9.114736709748719,
+          10.083647796503183,
           1,
           0,
           0,
@@ -7423,14 +8163,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           100.0,
           6.35,
-          13.0,
+          13.5,
           1,
           0,
           0,
@@ -7460,14 +8200,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          85.5,
+          87.25,
           6.35,
-          9.114736709748723,
+          10.083647796503186,
           1,
           0,
           0,
@@ -7497,14 +8237,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          74.88526329025127,
+          77.91635220349681,
           6.35,
-          -1.5000000000000018,
+          0.7499999999999982,
           1,
           0,
           0,
@@ -7534,14 +8274,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          71.0,
+          74.5,
           6.35,
-          -15.999999999999996,
+          -11.999999999999996,
           1,
           0,
           0,
@@ -7571,14 +8311,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          74.88526329025127,
+          77.91635220349681,
           6.35,
-          -30.499999999999993,
+          -24.749999999999993,
           1,
           0,
           0,
@@ -7608,14 +8348,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          85.49999999999999,
+          87.24999999999999,
           6.35,
-          -41.11473670974871,
+          -34.08364779650318,
           1,
           0,
           0,
@@ -7645,14 +8385,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
           100.0,
           6.35,
-          -45.0,
+          -37.5,
           1,
           0,
           0,
@@ -7682,14 +8422,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          114.5,
+          112.75,
           6.35,
-          -41.11473670974872,
+          -34.083647796503186,
           1,
           0,
           0,
@@ -7719,14 +8459,14 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.65,
-          0.65,
-          0.65
+          0.55,
+          0.55,
+          0.55
         ],
         "CFrame": [
-          125.11473670974871,
+          122.08364779650319,
           6.35,
-          -30.500000000000014,
+          -24.75000000000001,
           1,
           0,
           0,
@@ -7761,18 +8501,18 @@
           2.3833333333333333
         ],
         "CFrame": [
-          1.0031898363015402e-14,
-          0.5,
-          134.83333333333334,
-          1.0,
           0,
-          6.123233995736766e-17,
+          0.5,
+          30.833333333333332,
+          1,
+          0,
+          0,
           0,
           1,
           0,
-          -6.123233995736766e-17,
           0,
-          1.0
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -7798,18 +8538,18 @@
           2.3833333333333333
         ],
         "CFrame": [
-          9.889022903114877e-15,
-          1.0,
-          132.5,
-          1.0,
           0,
-          6.123233995736766e-17,
+          1.0,
+          28.5,
+          1,
+          0,
+          0,
           0,
           1,
           0,
-          -6.123233995736766e-17,
           0,
-          1.0
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -7835,18 +8575,18 @@
           2.3833333333333333
         ],
         "CFrame": [
-          9.746147443214351e-15,
-          1.5,
-          130.16666666666666,
-          1.0,
           0,
-          6.123233995736766e-17,
+          1.5,
+          26.166666666666664,
+          1,
+          0,
+          0,
           0,
           1,
           0,
-          -6.123233995736766e-17,
           0,
-          1.0
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -7872,18 +8612,18 @@
           2.3833333333333333
         ],
         "CFrame": [
-          9.603271983313829e-15,
-          2.0,
-          127.83333333333334,
-          1.0,
           0,
-          6.123233995736766e-17,
+          2.0,
+          23.833333333333332,
+          1,
+          0,
+          0,
           0,
           1,
           0,
-          -6.123233995736766e-17,
           0,
-          1.0
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -7909,18 +8649,18 @@
           2.3833333333333333
         ],
         "CFrame": [
-          9.460396523413303e-15,
-          2.5,
-          125.5,
-          1.0,
           0,
-          6.123233995736766e-17,
+          2.5,
+          21.5,
+          1,
+          0,
+          0,
           0,
           1,
           0,
-          -6.123233995736766e-17,
           0,
-          1.0
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -7946,18 +8686,18 @@
           2.3833333333333333
         ],
         "CFrame": [
-          9.317521063512778e-15,
-          3.0,
-          123.16666666666666,
-          1.0,
           0,
-          6.123233995736766e-17,
+          3.0,
+          19.166666666666664,
+          1,
+          0,
+          0,
           0,
           1,
           0,
-          -6.123233995736766e-17,
           0,
-          1.0
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -7983,18 +8723,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          163.56343991828226,
+          105,
           0.5,
-          14.826691637360184,
-          0.25881904510252074,
+          36.333333333333336,
+          1,
           0,
-          0.9659258262890683,
+          0,
           0,
           1,
           0,
-          -0.9659258262890683,
           0,
-          0.25881904510252074
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8020,18 +8760,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          160.34368716398535,
+          105,
           1.0,
-          13.963961487018445,
-          0.25881904510252074,
+          33.0,
+          1,
           0,
-          0.9659258262890683,
+          0,
           0,
           1,
           0,
-          -0.9659258262890683,
           0,
-          0.25881904510252074
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8057,18 +8797,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          157.12393440968845,
+          105,
           1.5,
-          13.101231336676705,
-          0.25881904510252074,
+          29.666666666666664,
+          1,
           0,
-          0.9659258262890683,
+          0,
           0,
           1,
           0,
-          -0.9659258262890683,
           0,
-          0.25881904510252074
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8094,18 +8834,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          153.90418165539157,
+          105,
           2.0,
-          12.238501186334972,
-          0.25881904510252074,
+          26.333333333333332,
+          1,
           0,
-          0.9659258262890683,
+          0,
           0,
           1,
           0,
-          -0.9659258262890683,
           0,
-          0.25881904510252074
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8131,18 +8871,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          150.68442890109466,
+          105,
           2.5,
-          11.375771035993239,
-          0.25881904510252074,
+          23.0,
+          1,
           0,
-          0.9659258262890683,
+          0,
           0,
           1,
           0,
-          -0.9659258262890683,
           0,
-          0.25881904510252074
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8168,18 +8908,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          147.46467614679776,
+          105,
           3.0,
-          10.513040885651499,
-          0.25881904510252074,
+          19.666666666666664,
+          1,
           0,
-          0.9659258262890683,
+          0,
           0,
           1,
           0,
-          -0.9659258262890683,
           0,
-          0.25881904510252074
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8205,18 +8945,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          -163.56343991828223,
+          -105,
           0.5,
-          14.826691637360227,
-          0.258819045102521,
+          36.333333333333336,
+          1,
           0,
-          -0.9659258262890682,
+          0,
           0,
           1,
           0,
-          0.9659258262890682,
           0,
-          0.258819045102521
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8242,18 +8982,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          -160.34368716398532,
+          -105,
           1.0,
-          13.963961487018487,
-          0.258819045102521,
+          33.0,
+          1,
           0,
-          -0.9659258262890682,
+          0,
           0,
           1,
           0,
-          0.9659258262890682,
           0,
-          0.258819045102521
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8279,18 +9019,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          -157.12393440968842,
+          -105,
           1.5,
-          13.101231336676747,
-          0.258819045102521,
+          29.666666666666664,
+          1,
           0,
-          -0.9659258262890682,
+          0,
           0,
           1,
           0,
-          0.9659258262890682,
           0,
-          0.258819045102521
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8316,18 +9056,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          -153.90418165539154,
+          -105,
           2.0,
-          12.238501186335014,
-          0.258819045102521,
+          26.333333333333332,
+          1,
           0,
-          -0.9659258262890682,
+          0,
           0,
           1,
           0,
-          0.9659258262890682,
           0,
-          0.258819045102521
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8353,18 +9093,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          -150.68442890109463,
+          -105,
           2.5,
-          11.375771035993282,
-          0.258819045102521,
+          23.0,
+          1,
           0,
-          -0.9659258262890682,
+          0,
           0,
           1,
           0,
-          0.9659258262890682,
           0,
-          0.258819045102521
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8390,18 +9130,18 @@
           3.3833333333333333
         ],
         "CFrame": [
-          -147.46467614679773,
+          -105,
           3.0,
-          10.513040885651542,
-          0.258819045102521,
+          19.666666666666664,
+          1,
           0,
-          -0.9659258262890682,
+          0,
           0,
           1,
           0,
-          0.9659258262890682,
           0,
-          0.258819045102521
+          0,
+          1
         ],
         "Color": [
           0.5686274509803921,
@@ -8905,6 +9645,43 @@
         "Shape": "Ball",
         "Material": "Neon",
         "Transparency": 0.2
+      },
+      "Children": []
+    },
+    {
+      "Name": "Path_CenterStairs",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          8,
+          0.08,
+          118.0
+        ],
+        "CFrame": [
+          0.0,
+          0.04,
+          91.0,
+          -1.0,
+          0,
+          6.123233995736766e-17,
+          0,
+          1,
+          0,
+          -6.123233995736766e-17,
+          0,
+          -1.0
+        ],
+        "Color": [
+          0.6823529411764706,
+          0.6470588235294118,
+          0.5686274509803921
+        ],
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Material": "Concrete"
       },
       "Children": []
     },
@@ -9469,10 +10246,16 @@
       "Bool": true
     },
     "LayoutVersion": {
-      "Float64": 4
+      "Float64": 5
     },
     "TerraceTopY": {
       "Float64": 6
+    },
+    "TerraceWidth": {
+      "Float64": 266
+    },
+    "TerraceDepth": {
+      "Float64": 134
     },
     "Rojo_Target_PrimaryPart": "StarterPlatformPrimaryPart"
   }

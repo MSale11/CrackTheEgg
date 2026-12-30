@@ -34,7 +34,7 @@ Jedes `GalleryIsland_<nn>` enthält genau zwei Parts:
 
 Die Brücke beginnt bei Radius **172** und damit **8 Studs innerhalb** der 180-Studs-Main-Insel. Sie endet bei Radius **233** und damit **8 Studs innerhalb** der Satelliteninsel. Ihr Mittelpunkt liegt bei Radius **202,5**. Durch die Überlappung auf beiden Seiten existiert keine Sprungkante oder Lücke beim Betreten.
 
-Die aktuellen maximalen Radien betragen **166,037832 Studs** für Spieler, **176,615401 Studs** für Service/Spieler und **176,899315 Studs** für Nature. Einzelne Footprints reichen daher über den radialen Brückenbeginn bei **172 Studs** hinaus; eine rein radiale Freigabe wäre nicht aussagekräftig. Die Tests prüfen deshalb jeden orientierten Brücken-Footprint gegen alle Spieler-, Stations-, Main-Structure- und Nature-Footprints. Der kleinste gemessene Abstand beträgt **2,311011 Studs** zwischen GalleryBridge_04 und Bush_North_West.
+Die aktuellen maximalen Radien betragen **160,188677 Studs** für Spieler, **176,615401 Studs** für Service/Spieler und **176,899315 Studs** für Nature. Einzelne Footprints reichen daher über den radialen Brückenbeginn bei **172 Studs** hinaus; eine rein radiale Freigabe wäre nicht aussagekräftig. Die Tests prüfen deshalb jeden orientierten Brücken-Footprint gegen alle Spieler-, Stations-, Main-Structure-, Terrassen- und Nature-Footprints. Der kleinste gemessene Abstand bleibt **2,311011 Studs** zwischen GalleryBridge_04 und Bush_North_West; Terrasse und GalleryBridge_08 haben **14,456369 Studs** Abstand.
 
 Jedes Modell trägt `GalleryIndex`, `Angle`, `StaticWorld = true` und `ReservedForGallery = true`. Diese Attribute reservieren lediglich den späteren Verwendungszweck und weisen noch keinem Spieler eine Insel zu.
 
@@ -71,11 +71,11 @@ python3 scripts/validate_main_layout.py --place /tmp/ColossusHatch.rbxlx
 
 ## Gesamtverifikation
 
-Aktuell lokal verifiziert: **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 erlaubte Warnungen / 0 Parse Errors**, StyLua Exit `0` und **506 Requires ohne fehlende Referenz** (`274` script-relative / `232` shared / `20` client-init). Remote-Wiring bleibt **40 / 24 / 24 / 16 / 24**. Alle **16 Source-Validatoren** und **15 place-fähigen Repository-Validatoren** sind grün. Sämtliche Runtime-Dateien sind nach erneuter Generierung byteidentisch. Der Rojo-Build umfasst **11.910.610 Bytes**.
+Aktuell lokal verifiziert: **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 erlaubte Warnungen / 0 Parse Errors**, StyLua Exit `0` und **506 Requires ohne fehlende Referenz** (`274` script-relative / `232` shared / `20` client-init). Remote-Wiring bleibt **40 / 24 / 24 / 16 / 24**. Alle **16 Source-Validatoren** und **15 place-fähigen Repository-Validatoren** sind grün. Sämtliche Runtime-Dateien sind nach erneuter Generierung byteidentisch. Der Rojo-Build umfasst **11.932.193 Bytes**.
 
 ```text
 GALLERY_ISLANDS_OK islands=8 bridges=8 orbit=270 platform_radius=45 bridge_length=61 egg_gap=100 clear_egg_gap=100.811864 min_island_gap=3.770016 min_boss_clearance=169.466747 built=true
-MAIN_LAYOUT_OK terrace=151 pads=8 steps=18 stations=6 fusion_inputs=3 market_stands=3 functional_stands=1 index_book=true primary_parts=7 built=true
+MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 stations=6 fusion_inputs=3 market_stands=3 functional_stands=1 index_book=true primary_parts=7 built=true
 ```
 
 Offen bleibt die echte Studio-Abnahme: alle acht Brücken in beide Richtungen begehen, Kanten und Kamera prüfen, die freie Eier-Achse sichtbar kontrollieren und mit mehreren Spielern auf Kollisionen, Fallsicherheit und FPS achten. Linux-Tests und Rojo ersetzen diese Begehung nicht.

@@ -161,17 +161,32 @@ function StationLayoutMath.getServiceFootprints(config)
   return footprints
 end
 
-function StationLayoutMath.getMainStructureFootprints(config)
+function StationLayoutMath.getTerraceFootprint(config)
   local terrace = type(config) == "table" and config.MainTerrace or nil
   if type(terrace) ~= "table" then
-    return {}
+    return nil
   end
   local centerX = finiteNumber(terrace.CenterX) or 0
   local centerZ = finiteNumber(terrace.CenterZ)
-  local radius = finiteNumber(terrace.Radius)
+  local width = finiteNumber(terrace.Width)
+  local depth = finiteNumber(terrace.Depth)
+  if not centerZ or not width or width <= 0 or not depth or depth <= 0 then
+    return nil
+  end
+  return makeFootprint("PlayerTerrace", "MainStructure", centerX, centerZ, 1, 0, 0, 1, width / 2, depth / 2)
+end
+
+function StationLayoutMath.getMainStructureFootprints(config)
+  local terrace = type(config) == "table" and config.MainTerrace or nil
+  local terraceFootprint = StationLayoutMath.getTerraceFootprint(config)
+  if type(terrace) ~= "table" or not terraceFootprint then
+    return {}
+  end
+  local centerX = terraceFootprint.CenterX
+  local frontZ = terraceFootprint.CenterZ + terraceFootprint.HalfDepth
   local centerWidth = finiteNumber(terrace.CenterStairWidth)
   local centerRun = finiteNumber(terrace.CenterStairRun)
-  local sideAngle = finiteNumber(terrace.SideStairAngle) or 15
+  local sideOffsetX = finiteNumber(terrace.SideStairOffsetX)
   local sideWidth = finiteNumber(terrace.SideStairWidth)
   local sideRun = finiteNumber(terrace.SideStairRun)
   local fountainX = finiteNumber(terrace.FountainX)
@@ -181,13 +196,12 @@ function StationLayoutMath.getMainStructureFootprints(config)
   local spawnZ = finiteNumber(terrace.SpawnZ)
   local spawnSize = finiteNumber(terrace.SpawnSize)
   if
-    not centerZ
-    or not radius
-    or radius <= 0
-    or not centerWidth
+    not centerWidth
     or centerWidth <= 0
     or not centerRun
     or centerRun <= 0
+    or not sideOffsetX
+    or sideOffsetX < 0
     or not sideWidth
     or sideWidth <= 0
     or not sideRun
@@ -209,7 +223,7 @@ function StationLayoutMath.getMainStructureFootprints(config)
       "CenterStairs",
       "MainStructure",
       centerX,
-      centerZ + radius + centerRun / 2,
+      frontZ + centerRun / 2,
       1,
       0,
       0,
@@ -219,22 +233,18 @@ function StationLayoutMath.getMainStructureFootprints(config)
     ),
     makeFootprint("StarterSpawn", "MainStructure", spawnX, spawnZ, 1, 0, 0, 1, spawnSize / 2, spawnSize / 2),
   }
-  for _, angle in ipairs({ sideAngle, 180 - sideAngle }) do
-    local radians = math.rad(angle)
-    local cosine = math.cos(radians)
-    local sine = math.sin(radians)
-    local centerRadius = radius + sideRun / 2
+  for _, side in ipairs({ -1, 1 }) do
     table.insert(
       footprints,
       makeFootprint(
-        if angle == sideAngle then "RightStairs" else "LeftStairs",
+        if side > 0 then "RightStairs" else "LeftStairs",
         "MainStructure",
-        centerX + cosine * centerRadius,
-        centerZ + sine * centerRadius,
-        -sine,
-        cosine,
-        cosine,
-        sine,
+        centerX + side * sideOffsetX,
+        frontZ + sideRun / 2,
+        1,
+        0,
+        0,
+        1,
         sideWidth / 2,
         sideRun / 2
       )

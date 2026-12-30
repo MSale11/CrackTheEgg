@@ -73,16 +73,16 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 | RecycleStation | X = 50 / Z = 136 |
 | RebirthStation | X = 140 / Z = 50 |
 | IndexWall | X = −50 / Z = 136 |
-| Terrasse | Zentrum X = 0 / Z = −29; Radius 151; Top Y = 6 |
-| Turret-Reihen | Z = −96 und −16; X = −100 / −33,333333 / 33,333333 / 100 |
+| Terrasse | Rechteck 266 × 134; Zentrum X = 0 / Z = −49; Top Y = 6 |
+| Turret-Reihen | Z = −87 und −12; X = −100 / −33,333333 / 33,333333 / 100 |
 | Pet-Formationen | Lokale 26 × 10 Studs Ellipse um jeden Turret; fünf Podeste links und fünf rechts |
 | Brunnen | X = 0 / Z = 150; Radius 12 |
 
 `StationLayoutMath` prüft orientierte Rechtecke einschließlich **96 einzelner Spieler-Footprints** (pro Spieler zehn Podeste, eine HatchConsole und ein Turret), sechs Service-Footprints, fünf Main Structures, 25 Nature-Footprints und acht Gallery-Bridges. Aktuelle Messwerte:
 
-- Minimaler Abstand innerhalb einer Formation: **1,441719 Studs** zwischen Player_2_Slot_8 und Player_2_Slot_9.
-- Minimaler Abstand zwischen verschiedenen Spielern: **9,996321 Studs** zwischen Player_5_Slot_3 und Player_6_Slot_8.
-- Minimaler Service-/Spielerabstand: **42,856182 Studs** zwischen Rebirth und Player_7_Slot_5.
+- Minimaler Abstand innerhalb einer Formation: **1,441719 Studs** zwischen Player_3_Slot_8 und Player_3_Slot_9.
+- Minimaler Abstand zwischen verschiedenen Spielern: **9,994415 Studs** zwischen Player_5_Slot_3 und Player_6_Slot_8.
+- Minimaler Service-/Spielerabstand: **39,015490 Studs** zwischen Rebirth und Player_7_Slot_5.
 - Minimaler Service-/Service-Abstand: **4 Studs** zwischen Marketplace und PetIndex.
 - Minimaler Service-/Nature-Abstand: **2,744199 Studs** zwischen Leaderboard und Bush_Northeast.
 - Minimaler Natur-/World-Abstand: **2,477074 Studs** zwischen Bush_North_East und Fountain.
@@ -90,7 +90,7 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 - Minimaler Gallery-Bridge-/Nature-Abstand: **2,311011 Studs** zwischen GalleryBridge_04 und Bush_North_West.
 - Maximaler Naturradius: **176,899315 Studs**, innerhalb `RailClearanceRadius = 177`.
 - Maximaler Service-/Spieler-Flächenradius: **176,615401 Studs** bei 180 Studs Plattformradius.
-- Maximaler Terrassenradius der Spieler: **148,584311 Studs** innerhalb Radius 151.
+- Terrasse: sämtliche Spieler-Footprints liegen innerhalb des Rechtecks; die höchste Terrassenecke liegt bei **176,479461 Studs** innerhalb der 180-Studs-Main-Platform. Nature/Terrasse haben mindestens **19,722954 Studs** Abstand.
 - Die Formationen sind einschließlich Podesten **56,51 Studs** breit. Die 3× HatchConsole steht 16 Studs auf der lokalen Ei-Achse vor dem jeweiligen Turret.
 - Der Viertelkreis **225°–315°** zum Ei bleibt frei von Service-Stationen und Natur; der größere Gallery-Eiersektor **220–320°** bleibt ebenfalls frei.
 
@@ -98,7 +98,7 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 - **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **506 Requires ohne fehlende Referenz** (`274` script-relative / `232` shared / `20` client-init).
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`. Hauptinsel, Stationen und Nature sind nach wiederholter Generierung byteidentisch.
-- Rojo 7.8.1: Build erfolgreich mit **11.910.610 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 built=true` und `GALLERY_ISLANDS_OK ... built=true`.
+- Rojo 7.8.1: Build erfolgreich mit **11.932.193 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 built=true` und `GALLERY_ISLANDS_OK ... built=true`.
 - Die erzeugte XML wird statisch auf Referenzen, PrimaryParts und Kollisionsflags geprüft. Das tatsächliche Öffnen, die Union-Darstellung und das Laufzeitverhalten in Roblox Studio bleiben separate Abnahmenpunkte.
 
 ## Offene Abnahme

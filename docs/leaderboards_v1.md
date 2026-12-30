@@ -33,12 +33,12 @@ Für die Session-Tafel zählen Kanonen- und Pet-Schaden einschließlich tatsäch
 
 ## Layout-Abstand
 
-Die Station überdeckt keine Spielerformation, andere Service-Station, Main Structure oder Nature-Deko. Der kleinste Service-/Spielerabstand beträgt **42,856182 Studs** zwischen **Rebirth und `Player_7_Slot_5`**, der kleinste Service-/Service-Abstand **4 Studs** zwischen Marketplace und Pet Index und der kleinste Service-/Nature-Abstand **2,744199 Studs** zwischen Leaderboard und Bush_Northeast. Verschiedene Spieler bleiben mindestens **9,996321 Studs** getrennt; der maximale Service-/Spieleradius beträgt **176,615401 Studs** bei 180 Studs Plattformradius.
+Die Station überdeckt keine Spielerformation, andere Service-Station, Main Structure oder Nature-Deko. Der kleinste Service-/Spielerabstand beträgt **39,015490 Studs** zwischen **Rebirth und `Player_7_Slot_5`**, der kleinste Service-/Service-Abstand **4 Studs** zwischen Marketplace und Pet Index und der kleinste Service-/Nature-Abstand **2,744199 Studs** zwischen Leaderboard und Bush_Northeast. Verschiedene Spieler bleiben mindestens **9,994415 Studs** getrennt; der maximale Service-/Spieleradius beträgt **176,615401 Studs** bei 180 Studs Plattformradius.
 
 ## Persistenz und Verifikation
 
 Die Session-Schadenstabelle liegt ausschließlich in `LeaderboardService` und erzeugt keine Schema-Erweiterung. `totalHatches` und `highestEggTier` verwenden die vorhandenen Felder des **DataStore-Schemas v7** und den vorhandenen Save-Prozess.
 
-Aktuell lokal verifiziert: **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 3.022 erlaubten Warnungen, StyLua und **506 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.910.610 Bytes**; `LEADERBOARD_DISPLAY_OK width=54 depth=38 panel=15x16 canvas=512 wrapped=false explicit_lines=true built=true` und `MAIN_LAYOUT_OK ... primary_parts=7 built=true` bestätigen den gebauten Stand.
+Aktuell lokal verifiziert: **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 3.022 erlaubten Warnungen, StyLua und **506 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.932.193 Bytes**; `LEADERBOARD_DISPLAY_OK width=54 depth=38 panel=15x16 canvas=512 wrapped=false explicit_lines=true built=true` und `MAIN_LAYOUT_OK ... primary_parts=7 built=true` bestätigen den gebauten Stand.
 
 Offen bleiben der echte Roblox-Studio-Test für Lesbarkeit, Blickwinkel, lange DisplayNames, volle Acht-Einträge-Listen und Aktualisierungssichtbarkeit sowie 1/2/4/8-Spieler-Tests für Ranking, Disconnect/Rejoin, Remote-Spam und Gleichstände. Die Linux-Sandbox ersetzt diese visuelle Abnahme nicht.

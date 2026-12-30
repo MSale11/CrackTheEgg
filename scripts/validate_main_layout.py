@@ -18,14 +18,14 @@ STATIONS = {
 }
 MODEL_NAMES = ("StarterPlatform", *STATIONS)
 PAD_POSITIONS = (
-    (-100, 6.06, -96),
-    (-33.333333, 6.06, -96),
-    (33.333333, 6.06, -96),
-    (100, 6.06, -96),
-    (-100, 6.06, -16),
-    (-33.333333, 6.06, -16),
-    (33.333333, 6.06, -16),
-    (100, 6.06, -16),
+    (-100, 6.09, -87),
+    (-33.333333, 6.09, -87),
+    (33.333333, 6.09, -87),
+    (100, 6.09, -87),
+    (-100, 6.09, -12),
+    (-33.333333, 6.09, -12),
+    (33.333333, 6.09, -12),
+    (100, 6.09, -12),
 )
 
 
@@ -87,7 +87,11 @@ def check_features(label, names, classes, errors):
             require(errors, names[name] == 1, f"{prefix}: missing {name}")
         require(errors, names["FountainJet"] == 8, f"{prefix}: expected 8 fountain jets")
         require(errors, classes["SpawnLocation"] == 1, f"{prefix}: expected one SpawnLocation")
-        for path in ("Marketplace", "Fusion", "Recycle", "Rebirth", "Index", "Leaderboard"):
+        require(errors, sum(count for name, count in names.items() if name.startswith("TerraceTile_")) == 50, f"{prefix}: expected 50 terrace tiles")
+        require(errors, names["TerraceStoneRim"] == 7, f"{prefix}: expected seven rectangular rim segments")
+        require(errors, names["TerraceRail"] == 7, f"{prefix}: expected seven rectangular rail segments")
+        require(errors, names["TerraceRailPost"] == 43, f"{prefix}: expected 43 unique rectangular rail posts")
+        for path in ("CenterStairs", "Marketplace", "Fusion", "Recycle", "Rebirth", "Index", "Leaderboard"):
             require(errors, names[f"Path_{path}"] == 1, f"{prefix}: missing Path_{path}")
     elif label == "Marketplace":
         for name in ("MarketplaceCounter", "MarketplaceSideCounter_Left", "MarketplaceSideCounter_Right"):
@@ -148,11 +152,14 @@ def check_source(errors):
     config = (ROOT / "src/shared/GameConfig.lua").read_text(encoding="utf-8")
     for snippet in (
         "MainPlatformRadius = 180",
-        "CenterZ = -29",
-        "Radius = 151",
+        "CenterZ = -49",
+        "Width = 266",
+        "Depth = 134",
         "TopY = 6",
+        "SideStairOffsetX = 105",
+        "SpawnZ = 10",
         "ColumnPositions = { -100, -33.333333, 33.333333, 100 }",
-        "RowOffsets = { -96, -16 }",
+        "RowOffsets = { -87, -12 }",
         "Position = { X = -90, Y = 0, Z = 90 }",
         "Position = { X = -140, Y = 0, Z = 50 }",
         "Position = { X = 50, Y = 0, Z = 136 }",
@@ -220,23 +227,34 @@ def check_source(errors):
 
     starter = models.get("StarterPlatform")
     if starter:
+        starter_attributes = json_attributes(starter)
+        require(errors, attribute_value(starter_attributes, "LayoutVersion") == 5, "StarterPlatform: LayoutVersion must be 5")
+        require(errors, attribute_value(starter_attributes, "TerraceWidth") == 266, "StarterPlatform: TerraceWidth mismatch")
+        require(errors, attribute_value(starter_attributes, "TerraceDepth") == 134, "StarterPlatform: TerraceDepth mismatch")
         nodes, _, _ = json_inventory(starter)
         by_name = {}
         for item in nodes:
             by_name.setdefault(item.get("Name"), []).append(item)
         top = by_name["PlayerTerraceTop"][0]
-        close_vector(errors, top["Properties"]["CFrame"], (0, 5.9, -29), "Terrace top position")
-        close_vector(errors, top["Properties"]["Size"], (0.2, 302, 302), "Terrace top size")
+        require(errors, top["Properties"].get("Shape") == "Block", "Terrace top must be rectangular")
+        close_vector(errors, top["Properties"]["CFrame"], (0, 5.9, -49), "Terrace top position")
+        close_vector(errors, top["Properties"]["Size"], (266, 0.2, 134), "Terrace top size")
+        base = by_name["PlayerTerraceBase"][0]
+        require(errors, base["Properties"].get("Shape") == "Block", "Terrace base must be rectangular")
+        close_vector(errors, base["Properties"]["CFrame"], (0, 2.9, -49), "Terrace base position")
+        close_vector(errors, base["Properties"]["Size"], (266, 5.8, 134), "Terrace base size")
+        rail_post_positions = [tuple(item["Properties"]["CFrame"][:3]) for item in by_name["TerraceRailPost"]]
+        require(errors, len(set(rail_post_positions)) == len(rail_post_positions), "StarterPlatform: duplicate terrace rail posts")
         platform = by_name["PlatformTop"][0]
         close_vector(errors, platform["Properties"]["Size"], (2, 360, 360), "Main platform size")
         spawn = by_name["StarterSpawn"][0]
-        close_vector(errors, spawn["Properties"]["CFrame"], (0, 6.5, 20), "StarterSpawn position")
+        close_vector(errors, spawn["Properties"]["CFrame"], (0, 6.5, 10), "StarterSpawn position")
         close_vector(errors, spawn["Properties"]["Size"], (6, 1, 6), "StarterSpawn size")
         for index, expected in enumerate(PAD_POSITIONS, 1):
             suffix = f"{index:02d}"
             pad = by_name[f"PlayerPad_{suffix}"][0]
             close_vector(errors, pad["Properties"]["CFrame"], expected, f"PlayerPad_{suffix} position")
-            close_vector(errors, pad["Properties"]["Size"], (0.12, 64, 64), f"PlayerPad_{suffix} size")
+            close_vector(errors, pad["Properties"]["Size"], (0.18, 56, 56), f"PlayerPad_{suffix} size")
             label = next(item for item in walk_json(by_name[f"PlayerPadLabel_{suffix}"][0]) if item.get("ClassName") == "TextLabel")
             require(errors, label.get("Properties", {}).get("Text") == f"P{index}", f"PlayerPadLabel_{suffix}: wrong label")
 
@@ -320,7 +338,10 @@ def check_built(errors, place):
             close_vector(errors, xml_frame(base), expected, f"built {label} base position")
             for attribute in (b"StaticWorld", b"StationType"):
                 require(errors, attribute in attributes, f"built {label}: serialized attribute {attribute.decode()} missing")
-        if label == "IndexWall":
+        if label == "StarterPlatform":
+            for attribute in (b"LayoutVersion", b"TerraceWidth", b"TerraceDepth"):
+                require(errors, attribute in attributes, f"built StarterPlatform: serialized attribute {attribute.decode()} missing")
+        elif label == "IndexWall":
             texts = [node.text or "" for node in model.findall(".//Properties/string[@name='Text']")]
             require(errors, not any("Collection 0 / 0" in text or "Rebirth 0 / 0" in text for text in texts), "built IndexWall: old world progress text remains")
             require(errors, b"PhysicalPetGallery" in attributes, "built IndexWall: PhysicalPetGallery attribute missing")
@@ -340,10 +361,17 @@ def check_built(errors, place):
         for index, expected in enumerate(PAD_POSITIONS, 1):
             pad = by_name[f"PlayerPad_{index:02d}"][0]
             close_vector(errors, xml_frame(pad), expected, f"built PlayerPad_{index:02d} position")
-            close_vector(errors, xml_vector(pad, "size"), (0.12, 64, 64), f"built PlayerPad_{index:02d} size")
-        close_vector(errors, xml_frame(by_name["PlayerTerraceTop"][0]), (0, 5.9, -29), "built terrace top position")
-        close_vector(errors, xml_vector(by_name["PlayerTerraceTop"][0], "size"), (0.2, 302, 302), "built terrace top size")
-        close_vector(errors, xml_frame(by_name["StarterSpawn"][0]), (0, 6.5, 20), "built StarterSpawn position")
+            close_vector(errors, xml_vector(pad, "size"), (0.18, 56, 56), f"built PlayerPad_{index:02d} size")
+        for name in ("PlayerTerraceTop", "PlayerTerraceBase"):
+            shape = by_name[name][0].find("./Properties/token[@name='shape']")
+            require(errors, shape is not None and shape.text == "1", f"built {name}: shape must be Block")
+        close_vector(errors, xml_frame(by_name["PlayerTerraceTop"][0]), (0, 5.9, -49), "built terrace top position")
+        close_vector(errors, xml_vector(by_name["PlayerTerraceTop"][0], "size"), (266, 0.2, 134), "built terrace top size")
+        close_vector(errors, xml_frame(by_name["PlayerTerraceBase"][0]), (0, 2.9, -49), "built terrace base position")
+        close_vector(errors, xml_vector(by_name["PlayerTerraceBase"][0], "size"), (266, 5.8, 134), "built terrace base size")
+        rail_post_positions = [xml_frame(item) for item in by_name["TerraceRailPost"]]
+        require(errors, len(set(rail_post_positions)) == len(rail_post_positions), "built StarterPlatform: duplicate terrace rail posts")
+        close_vector(errors, xml_frame(by_name["StarterSpawn"][0]), (0, 6.5, 10), "built StarterSpawn position")
     prompts = sum(len(model.findall(".//Item[@class='ProximityPrompt']")) for models in direct.values() for model in models)
     require(errors, prompts == 5, f"built place: expected five station prompts, got {prompts}")
 
@@ -362,7 +390,7 @@ def main():
             print(f"MAIN_LAYOUT_ERROR {error}")
         return 1
     print(
-        "MAIN_LAYOUT_OK terrace=151 pads=8 steps=18 stations=6 fusion_inputs=3 "
+        "MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 stations=6 fusion_inputs=3 "
         f"market_stands=3 functional_stands=1 index_book=true primary_parts=7 built={str(args.place is not None).lower()}"
     )
     return 0

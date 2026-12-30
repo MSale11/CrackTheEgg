@@ -75,12 +75,15 @@ def section_numbers(section, key):
 
 TERRACE_CENTER_X = section_number(TERRACE_SECTION, "CenterX")
 TERRACE_CENTER_Z = section_number(TERRACE_SECTION, "CenterZ")
-TERRACE_RADIUS = section_number(TERRACE_SECTION, "Radius")
+TERRACE_WIDTH = section_number(TERRACE_SECTION, "Width")
+TERRACE_DEPTH = section_number(TERRACE_SECTION, "Depth")
+TERRACE_FRONT_Z = TERRACE_CENTER_Z + TERRACE_DEPTH / 2
+TERRACE_BACK_Z = TERRACE_CENTER_Z - TERRACE_DEPTH / 2
 TERRACE_TOP_Y = section_number(TERRACE_SECTION, "TopY")
 CENTER_STAIR_WIDTH = section_number(TERRACE_SECTION, "CenterStairWidth")
 CENTER_STAIR_RUN = section_number(TERRACE_SECTION, "CenterStairRun")
 CENTER_STAIR_STEPS = int(section_number(TERRACE_SECTION, "CenterStairSteps"))
-SIDE_STAIR_ANGLE = section_number(TERRACE_SECTION, "SideStairAngle")
+SIDE_STAIR_OFFSET_X = section_number(TERRACE_SECTION, "SideStairOffsetX")
 SIDE_STAIR_WIDTH = section_number(TERRACE_SECTION, "SideStairWidth")
 SIDE_STAIR_RUN = section_number(TERRACE_SECTION, "SideStairRun")
 SIDE_STAIR_STEPS = int(section_number(TERRACE_SECTION, "SideStairSteps"))
@@ -172,110 +175,154 @@ def path_between(name, start, finish, width=8):
     return item
 
 
-def staircase(prefix, angle):
-    radians = math.radians(angle)
-    cosine = math.cos(radians)
-    sine = math.sin(radians)
+def staircase(prefix):
     is_center = prefix == "CenterStairs"
     run = CENTER_STAIR_RUN if is_center else SIDE_STAIR_RUN
     width = CENTER_STAIR_WIDTH if is_center else SIDE_STAIR_WIDTH
     steps = CENTER_STAIR_STEPS if is_center else SIDE_STAIR_STEPS
+    center_x = TERRACE_CENTER_X if is_center else TERRACE_CENTER_X + (SIDE_STAIR_OFFSET_X if prefix == "RightStairs" else -SIDE_STAIR_OFFSET_X)
     step_depth = run / steps
     children = []
     for index in range(1, steps + 1):
         height = TERRACE_TOP_Y * index / steps
-        radius = TERRACE_RADIUS + run - (index - 0.5) * step_depth
         position = (
-            TERRACE_CENTER_X + cosine * radius,
+            center_x,
             height / 2,
-            TERRACE_CENTER_Z + sine * radius,
+            TERRACE_FRONT_Z + run - (index - 0.5) * step_depth,
         )
-        item = part(
-            f"{prefix}_Step_{index:02d}",
-            "Block",
-            (width, height, step_depth + 0.05),
-            position,
-            (145, 145, 150),
-            True,
-            extra={"Material": "Concrete"},
+        children.append(
+            part(
+                f"{prefix}_Step_{index:02d}",
+                "Block",
+                (width, height, step_depth + 0.05),
+                position,
+                (145, 145, 150),
+                True,
+                extra={"Material": "Concrete"},
+            )
         )
-        item["Properties"]["CFrame"] = radial_cframe(position, angle)
-        children.append(item)
     return children
 
 
-def main_layout_children():
+def terrace_rail(center_x, center_z, length, axis):
+    horizontal = axis == "X"
+    rim_size = (length, 1, 1.2) if horizontal else (1.2, 1, length)
+    rail_size = (length, 0.25, 0.25) if horizontal else (0.25, 0.25, length)
     children = [
         part(
-            "PlayerTerraceBase",
-            "Cylinder",
-            (TERRACE_TOP_Y - 0.2, TERRACE_RADIUS * 2, TERRACE_RADIUS * 2),
-            (TERRACE_CENTER_X, (TERRACE_TOP_Y - 0.2) / 2, TERRACE_CENTER_Z),
-            (105, 108, 116),
-            True,
-            True,
-            extra={"Material": "Rock"},
-        ),
-        part(
-            "PlayerTerraceTop",
-            "Cylinder",
-            (0.2, TERRACE_RADIUS * 2, TERRACE_RADIUS * 2),
-            (TERRACE_CENTER_X, TERRACE_TOP_Y - 0.1, TERRACE_CENTER_Z),
-            (154, 154, 160),
-            True,
-            True,
-            extra={"Material": "Concrete"},
-        ),
-    ]
-    segment_count = 32
-    segment_length = math.tau * (TERRACE_RADIUS - 0.5) / segment_count * 0.92
-    for index in range(segment_count):
-        angle = index * 360 / segment_count
-        if (
-            abs((angle - 90 + 180) % 360 - 180) < 7
-            or abs((angle - SIDE_STAIR_ANGLE + 180) % 360 - 180) < 6
-            or abs((angle - (180 - SIDE_STAIR_ANGLE) + 180) % 360 - 180) < 6
-        ):
-            continue
-        radians = math.radians(angle)
-        cosine = math.cos(radians)
-        sine = math.sin(radians)
-        radius = TERRACE_RADIUS - 0.5
-        x = TERRACE_CENTER_X + cosine * radius
-        z = TERRACE_CENTER_Z + sine * radius
-        rim = part(
             "TerraceStoneRim",
             "Block",
-            (segment_length, 1, 1.2),
-            (x, TERRACE_TOP_Y + 0.5, z),
+            rim_size,
+            (center_x, TERRACE_TOP_Y + 0.5, center_z),
             (128, 130, 138),
             True,
             extra={"Material": "Rock"},
-        )
-        rim["Properties"]["CFrame"] = radial_cframe((x, TERRACE_TOP_Y + 0.5, z), angle)
-        children.append(rim)
+        ),
+        part(
+            "TerraceRail",
+            "Block",
+            rail_size,
+            (center_x, TERRACE_TOP_Y + 2.2, center_z),
+            (180, 180, 186),
+            False,
+            extra={"Material": "Concrete"},
+        ),
+    ]
+    post_count = max(2, math.ceil(length / 20) + 1)
+    for index in range(post_count):
+        offset = -length / 2 + length * index / (post_count - 1)
         children.append(
             part(
                 "TerraceRailPost",
                 "Block",
                 (0.35, 2.4, 0.35),
-                (x, TERRACE_TOP_Y + 1.2, z),
+                (
+                    center_x + (offset if horizontal else 0),
+                    TERRACE_TOP_Y + 1.2,
+                    center_z + (0 if horizontal else offset),
+                ),
                 (180, 180, 186),
                 False,
                 extra={"Material": "Concrete"},
             )
         )
-        rail = part(
-            "TerraceRail",
+    return children
+
+
+def main_layout_children():
+    half_width = TERRACE_WIDTH / 2
+    children = [
+        part(
+            "PlayerTerraceBase",
             "Block",
-            (segment_length, 0.25, 0.25),
-            (x, TERRACE_TOP_Y + 2.2, z),
-            (180, 180, 186),
-            False,
+            (TERRACE_WIDTH, TERRACE_TOP_Y - 0.2, TERRACE_DEPTH),
+            (TERRACE_CENTER_X, (TERRACE_TOP_Y - 0.2) / 2, TERRACE_CENTER_Z),
+            (105, 108, 116),
+            True,
+            extra={"Material": "Rock"},
+        ),
+        part(
+            "PlayerTerraceTop",
+            "Block",
+            (TERRACE_WIDTH, 0.2, TERRACE_DEPTH),
+            (TERRACE_CENTER_X, TERRACE_TOP_Y - 0.1, TERRACE_CENTER_Z),
+            (154, 154, 160),
+            True,
             extra={"Material": "Concrete"},
-        )
-        rail["Properties"]["CFrame"] = radial_cframe((x, TERRACE_TOP_Y + 2.2, z), angle)
-        children.append(rail)
+        ),
+    ]
+    tile_width = TERRACE_WIDTH / 10
+    tile_depth = TERRACE_DEPTH / 5
+    for row in range(5):
+        for column in range(10):
+            children.append(
+                part(
+                    f"TerraceTile_{row + 1}_{column + 1}",
+                    "Block",
+                    (tile_width - 0.18, 0.05, tile_depth - 0.18),
+                    (
+                        TERRACE_CENTER_X - half_width + (column + 0.5) * tile_width,
+                        TERRACE_TOP_Y + 0.025,
+                        TERRACE_BACK_Z + (row + 0.5) * tile_depth,
+                    ),
+                    (154, 154, 160) if (row + column) % 2 == 0 else (146, 148, 156),
+                    False,
+                    extra={"Material": "Concrete"},
+                )
+            )
+    children.extend(terrace_rail(TERRACE_CENTER_X, TERRACE_BACK_Z, TERRACE_WIDTH, "X"))
+    for side in (-1, 1):
+        children.extend(terrace_rail(TERRACE_CENTER_X + side * half_width, TERRACE_CENTER_Z, TERRACE_DEPTH, "Z"))
+    front_segments = (
+        (
+            TERRACE_CENTER_X - half_width,
+            TERRACE_CENTER_X - SIDE_STAIR_OFFSET_X - SIDE_STAIR_WIDTH / 2,
+        ),
+        (
+            TERRACE_CENTER_X - SIDE_STAIR_OFFSET_X + SIDE_STAIR_WIDTH / 2,
+            TERRACE_CENTER_X - CENTER_STAIR_WIDTH / 2,
+        ),
+        (
+            TERRACE_CENTER_X + CENTER_STAIR_WIDTH / 2,
+            TERRACE_CENTER_X + SIDE_STAIR_OFFSET_X - SIDE_STAIR_WIDTH / 2,
+        ),
+        (
+            TERRACE_CENTER_X + SIDE_STAIR_OFFSET_X + SIDE_STAIR_WIDTH / 2,
+            TERRACE_CENTER_X + half_width,
+        ),
+    )
+    for start, finish in front_segments:
+        children.extend(terrace_rail((start + finish) / 2, TERRACE_FRONT_Z, finish - start, "X"))
+    rail_post_positions = set()
+    unique_children = []
+    for child in children:
+        if child["Name"] == "TerraceRailPost":
+            position = tuple(child["Properties"]["CFrame"][:3])
+            if position in rail_post_positions:
+                continue
+            rail_post_positions.add(position)
+        unique_children.append(child)
+    children = unique_children
     player_index = 0
     for z in PLAYER_ROWS:
         for x in PLAYER_COLUMNS:
@@ -283,9 +330,9 @@ def main_layout_children():
             pad = part(
                 f"PlayerPad_{player_index:02d}",
                 "Cylinder",
-                (0.12, 64, 64),
-                (x, PLAYER_Y + 0.06, z),
-                (70, 82, 105),
+                (0.18, 56, 56),
+                (x, PLAYER_Y + 0.09, z),
+                (105, 110, 125),
                 False,
                 True,
                 extra={"Material": "Metal"},
@@ -298,16 +345,16 @@ def main_layout_children():
                     part(
                         f"PlayerPadLight_{player_index:02d}",
                         "Ball",
-                        (0.65, 0.65, 0.65),
-                        (x + math.cos(angle) * 29, PLAYER_Y + 0.35, z + math.sin(angle) * 29),
+                        (0.55, 0.55, 0.55),
+                        (x + math.cos(angle) * 25.5, PLAYER_Y + 0.35, z + math.sin(angle) * 25.5),
                         (95, 225, 255) if light_index % 2 == 0 else (255, 215, 95),
                         False,
                         extra={"Material": "Neon"},
                     )
                 )
-    children.extend(staircase("CenterStairs", 90))
-    children.extend(staircase("RightStairs", SIDE_STAIR_ANGLE))
-    children.extend(staircase("LeftStairs", 180 - SIDE_STAIR_ANGLE))
+    children.extend(staircase("CenterStairs"))
+    children.extend(staircase("RightStairs"))
+    children.extend(staircase("LeftStairs"))
     children.extend([
         part(
             "FountainBase",
@@ -374,6 +421,7 @@ def main_layout_children():
         )
     fountain = (FOUNTAIN_X, FOUNTAIN_Z)
     for name, target in (
+        ("Path_CenterStairs", (0, TERRACE_FRONT_Z + CENTER_STAIR_RUN)),
         ("Path_Marketplace", (-90, 112)),
         ("Path_Leaderboard", (90, 112)),
         ("Path_Index", (-50, 158)),
@@ -604,8 +652,10 @@ main_path = write_model(
     platform_children(MAIN_RADIUS, include_spawn=True),
     {
         "WorldPositioned": {"Bool": True},
-        "LayoutVersion": {"Float64": 4},
+        "LayoutVersion": {"Float64": 5},
         "TerraceTopY": {"Float64": TERRACE_TOP_Y},
+        "TerraceWidth": {"Float64": TERRACE_WIDTH},
+        "TerraceDepth": {"Float64": TERRACE_DEPTH},
     },
     primary_part="PlatformTop",
 )
@@ -641,6 +691,20 @@ for prefix in ("CenterStairs", "RightStairs", "LeftStairs"):
     assert len([name for name in main_names if name.startswith(prefix + "_Step_")]) == 6
 assert "PlayerTerraceTop" in main_names
 assert "FountainWater" in main_names
+terrace_top = next(child for child in main["Children"] if child["Name"] == "PlayerTerraceTop")
+assert terrace_top["Properties"]["Shape"] == "Block"
+assert terrace_top["Properties"]["Size"] == [TERRACE_WIDTH, 0.2, TERRACE_DEPTH]
+for x in (TERRACE_CENTER_X - TERRACE_WIDTH / 2, TERRACE_CENTER_X + TERRACE_WIDTH / 2):
+    for z in (TERRACE_BACK_Z, TERRACE_FRONT_Z):
+        assert math.hypot(x, z) <= MAIN_RADIUS
+assert len([name for name in main_names if name.startswith("TerraceTile_")]) == 50
+assert len([name for name in main_names if name.startswith("Path_")]) == 7
+rail_posts = [child for child in main["Children"] if child["Name"] == "TerraceRailPost"]
+assert len(rail_posts) == 43
+assert len({tuple(child["Properties"]["CFrame"][:3]) for child in rail_posts}) == len(rail_posts)
+for index in range(1, 9):
+    pad = next(child for child in main["Children"] if child["Name"] == f"PlayerPad_{index:02d}")
+    assert pad["Properties"]["Size"] == [0.18, 56, 56]
 assert main["attributes"]["WorldPositioned"] == {"Bool": True}
 assert main["attributes"]["Rojo_Target_PrimaryPart"] == "StarterPlatformPrimaryPart"
 assert main_top["attributes"]["Rojo_Id"] == "StarterPlatformPrimaryPart"
@@ -675,8 +739,8 @@ for index, (model, angle) in enumerate(zip(gallery["Children"], GALLERY_ANGLES),
     assert math.isclose(rotation[8], math.sin(radians), abs_tol=1e-9)
 print(f"RUNTIME_PLATFORMS_OK {main_path} {boss_path}")
 print(
-    f"MAIN_LAYOUT_OK terrace_radius={TERRACE_RADIUS} terrace_top={TERRACE_TOP_Y} "
-    f"player_pads=8 staircases=3 fountain=true layout_version=4"
+    f"MAIN_LAYOUT_OK terrace={TERRACE_WIDTH}x{TERRACE_DEPTH} terrace_top={TERRACE_TOP_Y} "
+    f"player_pads=8 pad_diameter=56 staircases=3 fountain=true layout_version=5"
 )
 print(
     f"GALLERY_ISLANDS_GENERATED_OK islands=8 bridges=8 orbit={GALLERY_ORBIT_RADIUS} "
