@@ -992,3 +992,13 @@ Lokal verifiziert sind weiterhin **332 Standalone-Tests**, **143 Syntaxdateien**
 ### 51.2 Gate-Auswirkung
 
 Die Entscheidungen sind in `docs/owner_checklist_v1.md`, `docs/release_readiness_v1.md`, `docs/store_presence_v1.md`, `docs/gdd_completion_v1.md` und `README.md` synchronisiert. Spielcode, Runtime-Assets, Store-IDs und produktive Konfiguration wurden nicht verändert. Die **6 Release-Gate-Unit-Tests** bleiben grün. Der Gate-Lauf mit dem vorhandenen Place meldet jetzt **`RELEASE_GATE_SUMMARY ready=false blocked=7`**: Store-IDs, Live-Gruppentest, Store-Produkte/-Preise, Audio-Assets/Rechte, Asset-Rechte, Studio-/Geräte-QA und Store-Upload. Der Promo-Punkt blockiert nicht mehr.
+
+## 52. Release-Gate-Härtung für alte Index-Runden
+
+### 52.1 Neue verbindliche Owner-Prüfung
+
+Owner-Checklistenpunkt **7b** macht den bisher nur dokumentierten offenen Scope-Punkt zu einer echten Gate-Bedingung. Für nicht rekonstruierbare Pet-Index-Runden vor DataStore v6 muss der Owner entweder **`NOT RECORDED` für den Launch akzeptieren** oder die betroffene alte Index-Historie vor dem Launch ausblenden/zurückbauen. Es werden keine historischen Daten erfunden; die aktuelle Sammlung und neu ab DataStore v6 aufgezeichnete R1–R10-Archive bleiben unberührt.
+
+### 52.2 Tests und aktueller Gate-Stand
+
+`scripts/release_gate.py` erkennt Checklistenpunkt `7b` und meldet bei fehlender Entscheidung `legacy_index_scope_decision`. Ein neuer Regressionstest prüft genau diesen Fall bei bereits erledigtem Promo-Punkt; insgesamt bestehen jetzt **7 Release-Gate-Unit-Tests**. Der aktuelle Lauf meldet **`RELEASE_GATE_SUMMARY ready=false blocked=8`**: Store-IDs, Live-Gruppentest, Store-Produkte/-Preise, Audio-Assets/Rechte, Asset-Rechte, Studio-/Geräte-QA, Store-Upload und Legacy-Index-Scope. Der Anstieg von sieben auf acht Blocker kommt ausschließlich daher, dass der zuvor nicht vom Gate kontrollierte Alt-Index-Punkt jetzt sichtbar mitgezählt wird. Spielcode und Runtime-Assets bleiben unverändert.

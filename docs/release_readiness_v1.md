@@ -16,10 +16,10 @@ Das Gate prüft:
 
 - genau die acht bekannten Offers mit jeweils einem `StoreId`-Eintrag,
 - ausschließlich positive und unter den konfigurierten Offers eindeutige IDs,
-- die Owner-Nachweise für Live-Gruppentest, Store-Produkte/-Preise, Audio/Mix, Asset-Rechte, Studio-/Geräte-QA, Store-Upload und Promo-/Live-Ops-Entscheidung,
+- die Owner-Nachweise für Live-Gruppentest, Store-Produkte/-Preise, Audio/Mix, Asset-Rechte, Studio-/Geräte-QA, Store-Upload, Promo-/Live-Ops-Entscheidung und den Umgang mit alten `NOT RECORDED`-Index-Runden,
 - eine vorhandene, nicht leere Place-Datei.
 
-Aktuell endet der Gate-Aufruf absichtlich mit Exit `1` und `RELEASE_GATE_SUMMARY ready=false blocked=7`. Enthalten sind die nicht konfigurierten Store-IDs sowie die offenen Nachweise für Live-Gruppentest, Store-Produkte/-Preise, Audio-Assets/Rechte, Asset-Rechte, Studio-/Geräte-QA und Store-Upload. Die Promo-/Live-Ops-Entscheidung ist mit **„ohne Promo-Codes starten“** bereits dokumentiert und blockiert nicht mehr. Erst `RELEASE_GATE_SUMMARY ready=true blocked=0` erlaubt den letzten Owner-Schritt. Der abschließende Merge und die Veröffentlichung selbst sind bewusst **keine** Vorbedingung des Gates, sondern der danach auszuführende Owner-Beschluss.
+Aktuell endet der Gate-Aufruf absichtlich mit Exit `1` und `RELEASE_GATE_SUMMARY ready=false blocked=8`. Enthalten sind die nicht konfigurierten Store-IDs sowie die offenen Nachweise für Live-Gruppentest, Store-Produkte/-Preise, Audio-Assets/Rechte, Asset-Rechte, Studio-/Geräte-QA, Store-Upload und die Launch-Entscheidung zu alten `NOT RECORDED`-Index-Runden. Die Promo-/Live-Ops-Entscheidung ist mit **„ohne Promo-Codes starten“** bereits dokumentiert und blockiert nicht mehr. Die zuvor nur dokumentierte Alt-Index-Entscheidung wird seit der Gate-Härtung ausdrücklich mitgeprüft. Erst `RELEASE_GATE_SUMMARY ready=true blocked=0` erlaubt den letzten Owner-Schritt. Der abschließende Merge und die Veröffentlichung selbst sind bewusst **keine** Vorbedingung des Gates, sondern der danach auszuführende Owner-Beschluss.
 
 Die abgehakten Owner-Punkte sind eine Attestierung und ersetzen keine Belege. Zu jedem Haken müssen das QA-Ergebnis, Gerät, Place-Version, relevante Output-Fehler oder die Lizenz-/Store-Referenz vorliegen. Das Gate wird nicht als blockierender Standard-CI-Validator ausgeführt, solange externe Punkte offen sind; seine Unit-Tests laufen dagegen in CI.
 
@@ -34,7 +34,7 @@ Die abgehakten Owner-Punkte sind eine Attestierung und ersetzen keine Belege. Zu
 | Audio | Musik, Combo- und Turret-Sounds sowie owner-akzeptierter Mix-Vorschlag | Vier fehlende Effekt-Sounds und Rechte, Verdrahtung mit den akzeptierten Werten sowie Geräte-Test |
 | Rechte | Herkunft und vorhandene Lizenzhinweise dokumentiert | Schriftliche kommerzielle Freigabe insbesondere für Animals Pack und Musik |
 | Daten und Co-op | Schema v7, Migrationen, Outbox, Guards und Pooling | Echte DataStores, Rejoin, 1/2/4/8 Spieler und Performance |
-| Launch | Release-Gate, QA-Plan, Store-Entwürfe und dokumentierter Verzicht auf Promo-Codes | Grüner Gate, Owner-Merge und Veröffentlichung |
+| Launch | Release-Gate, QA-Plan, Store-Entwürfe und dokumentierter Verzicht auf Promo-Codes | Entscheidung zu alten `NOT RECORDED`-Index-Runden, grüner Gate, Owner-Merge und Veröffentlichung |
 
 Details stehen in der [Owner-Checkliste](owner_checklist_v1.md), der [GDD-Abdeckung](gdd_completion_v1.md) und den [Store-Texten](store_presence_v1.md).
 

@@ -22,6 +22,7 @@ REQUIRED_CHECKLIST = {
     "5": "studio_and_device_qa",
     "6": "store_presence_upload",
     "7": "promo_live_ops_decision",
+    "7b": "legacy_index_scope_decision",
 }
 
 
@@ -42,7 +43,7 @@ def read_offer_store_ids(text):
 
 
 def read_checklist(text):
-    pattern = re.compile(r"- \[(?P<state>[ xX])\]\s+\*\*(?P<item>1b|[2-8])\.")
+    pattern = re.compile(r"- \[(?P<state>[ xX])\]\s+\*\*(?P<item>1b|7b|[2-8])\.")
     return {match.group("item"): match.group("state").lower() == "x" for match in pattern.finditer(text)}
 
 

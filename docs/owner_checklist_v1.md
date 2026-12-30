@@ -37,6 +37,7 @@ Ziel: Du lieferst nur Dinge, die technisch oder rechtlich von außen kommen müs
 > Der konkrete Store-Umfang wird erst nach abgeschlossener Store- und Geräte-QA veröffentlicht.
 
 - [x] **7. Promo-/Live-Ops-Umfang entschieden: ohne Promo-Codes starten.** `HATCH100` und `TEAM250` werden für diesen Launch nicht implementiert; Store- und Promo-Texte enthalten keine Codes. Spätere Live-Ops- oder Code-Anpassungen erfolgen über einen separaten Change mit serverseitiger Einlösung, Schema, Contracts, Missbrauchsschutz und Tests.
+- [ ] **7b. Umgang mit nicht rekonstruierbaren Index-Runden vor DataStore v6 entscheiden.** Alte Runden können nicht nachträglich erraten werden. Entscheide entweder, **`NOT RECORDED` für den Launch zu akzeptieren**, oder die betroffene Index-Historie vor dem Launch auszublenden/zurückzubauen. Die aktuelle Sammlung und neu ab DataStore v6 aufgezeichnete R1–R10-Archive bleiben davon unberührt; es werden keine historischen Daten erfunden.
 - [ ] **8. Erst nach grüner CI und abgeschlossener QA selbst mergen und veröffentlichen.** Den finalen Rojo-Build und die Freigabecheckliste liefere ich dir. Den Merge nach `main` und die produktive Veröffentlichung führe ich nicht stillschweigend aus.
 
 ## Vorbereitete QA für dich
