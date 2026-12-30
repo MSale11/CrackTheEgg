@@ -19,7 +19,7 @@ Das Gate prüft:
 - die Owner-Nachweise für Live-Gruppentest, Store-Produkte/-Preise, Audio/Mix, Asset-Rechte, Studio-/Geräte-QA, Store-Upload und Promo-/Live-Ops-Entscheidung,
 - eine vorhandene, nicht leere Place-Datei.
 
-Aktuell endet der Gate-Aufruf absichtlich mit Exit `1` und `RELEASE_GATE_SUMMARY ready=false`. Erst `RELEASE_GATE_SUMMARY ready=true blocked=0` erlaubt den letzten Owner-Schritt. Der abschließende Merge und die Veröffentlichung selbst sind bewusst **keine** Vorbedingung des Gates, sondern der danach auszuführende Owner-Beschluss.
+Aktuell endet der Gate-Aufruf absichtlich mit Exit `1` und `RELEASE_GATE_SUMMARY ready=false blocked=7`. Enthalten sind die nicht konfigurierten Store-IDs sowie die offenen Nachweise für Live-Gruppentest, Store-Produkte/-Preise, Audio-Assets/Rechte, Asset-Rechte, Studio-/Geräte-QA und Store-Upload. Die Promo-/Live-Ops-Entscheidung ist mit **„ohne Promo-Codes starten“** bereits dokumentiert und blockiert nicht mehr. Erst `RELEASE_GATE_SUMMARY ready=true blocked=0` erlaubt den letzten Owner-Schritt. Der abschließende Merge und die Veröffentlichung selbst sind bewusst **keine** Vorbedingung des Gates, sondern der danach auszuführende Owner-Beschluss.
 
 Die abgehakten Owner-Punkte sind eine Attestierung und ersetzen keine Belege. Zu jedem Haken müssen das QA-Ergebnis, Gerät, Place-Version, relevante Output-Fehler oder die Lizenz-/Store-Referenz vorliegen. Das Gate wird nicht als blockierender Standard-CI-Validator ausgeführt, solange externe Punkte offen sind; seine Unit-Tests laufen dagegen in CI.
 
@@ -31,31 +31,28 @@ Die abgehakten Owner-Punkte sind eine Attestierung und ersetzen keine Belege. Zu
 | Store-Grafiken | Eigene reproduzierbare Icon-/Thumbnail-Drafts mit DRAFT-Markierung | Owner-Freigabe oder echte Screenshots, Upload und Store-Seitenprüfung |
 | Store-Texte | Englische Kurz-/Vollbeschreibung und Promo-Vorlagen | Freigabe erst nach bestätigtem Feature-Umfang |
 | Monetarisierung | Acht Offers, Server-Logik, Receipts und deaktivierte ID-0-Buttons | Echte IDs, Preise, Trial-/Refund-Regeln und Live-Käufe |
-| Audio | Musik, Combo- und Turret-Sounds sowie Mix-Vorschlag | Vier fehlende Effekt-Sounds, Rechte, finaler Mix und Geräte-Test |
+| Audio | Musik, Combo- und Turret-Sounds sowie owner-akzeptierter Mix-Vorschlag | Vier fehlende Effekt-Sounds und Rechte, Verdrahtung mit den akzeptierten Werten sowie Geräte-Test |
 | Rechte | Herkunft und vorhandene Lizenzhinweise dokumentiert | Schriftliche kommerzielle Freigabe insbesondere für Animals Pack und Musik |
 | Daten und Co-op | Schema v7, Migrationen, Outbox, Guards und Pooling | Echte DataStores, Rejoin, 1/2/4/8 Spieler und Performance |
-| Launch | Release-Gate, QA-Plan und Store-Entwürfe | Promo-Entscheidung, grüner Gate, Owner-Merge und Veröffentlichung |
+| Launch | Release-Gate, QA-Plan, Store-Entwürfe und dokumentierter Verzicht auf Promo-Codes | Grüner Gate, Owner-Merge und Veröffentlichung |
 
 Details stehen in der [Owner-Checkliste](owner_checklist_v1.md), der [GDD-Abdeckung](gdd_completion_v1.md) und den [Store-Texten](store_presence_v1.md).
 
-## Scope-Entscheidungen vor dem Launch
+## Verbindliche Launch-Scope-Entscheidungen
 
-Diese Punkte sind keine stillschweigend fertigen Features:
-
-- Die acht Galerie-Inseln sind Graybox-Plattformen mit Brücken, aber ohne Ownership, Galerien oder Pet-Showcases.
-- Der Animal-Export enthält keine Animation-Tracks; Idle wird prozedural erzeugt.
-- Nicht rekonstruierbare Pet-Index-Runden vor DataStore v6 bleiben als `NOT RECORDED` gekennzeichnet.
-- Fein-Balancing, FTUE und Store-Preise benötigen echte Playtests beziehungsweise Owner-Entscheidungen.
-
-Der Owner muss diese Grenzen für den Launch akzeptieren oder einen erweiterten Scope ausdrücklich beauftragen.
+- **Graybox-Inseln akzeptiert:** Die acht äußeren Inseln bleiben optionale Erkundungspunkte mit Brücken, aber ohne Ownership, Galerien oder Pet-Showcases. Diese nicht vorhandenen Features werden nicht im Store versprochen; spätere Galerien sind ein separater Post-Launch-Scope.
+- **Prozedurales Animal-Idle akzeptiert:** Der Export enthält weiterhin keine Animation-Tracks. Der prozedurale Idle-Stand wird nach visueller und Performance-QA für den Launch verwendet; echte Tracks sind optional für später.
+- **Audio-Mix akzeptiert:** Impact 0,35/maximal 6, Kristall 0,45/maximal 4, Weakspot 0,55/maximal 4 und Hatch 0,70/maximal 1 sind verbindliche Vorgaben. Assets, Rechte, Verdrahtung und Geräte-Abnahme bleiben offen.
+- **Promo-Verzicht entschieden:** Der Launch startet ohne `HATCH100`, `TEAM250` oder andere Codes.
+- **Weiterhin offen:** Nicht rekonstruierbare Pet-Index-Runden vor DataStore v6 bleiben als `NOT RECORDED` gekennzeichnet; hierfür fehlt noch die ausdrückliche Launch-Entscheidung. Fein-Balancing, FTUE und Store-Preise benötigen echte Playtests beziehungsweise Owner-Entscheidungen.
 
 ## Release-Reihenfolge
 
-1. Fehlende Store-, Audio-, Rechte- und Scope-Angaben liefern.
+1. Fehlende Store-, Audio-, Rechte- und verbleibende Scope-Angaben liefern.
 2. Daraus resultierende Code-, Config-, Test- und Doku-Änderungen über normale Branches/PRs umsetzen.
 3. Vollständige CI und finalen Rojo-Build ausführen.
 4. Studio-, Geräte-, DataStore-, Mehrspieler-, Gruppen- und Store-QA mit Belegen abschließen.
-5. Store-Grafiken/Texte freigeben und hochladen; Promo-/Live-Ops-Entscheidung umsetzen oder ausdrücklich verwerfen.
+5. Store-Grafiken/Texte freigeben und hochladen; der Promo-Verzicht ist bereits dokumentiert und erfordert keine Code-Umsetzung.
 6. Release-Gate mit dem finalen Place auf `ready=true blocked=0` bringen.
 7. Erst danach ausdrückliche Owner-Freigabe für Merge und produktive Veröffentlichung einholen.
 

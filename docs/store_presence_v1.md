@@ -66,7 +66,7 @@ Diese Texte sind Vorlagen und dürfen vor der Owner-Freigabe nicht gepostet werd
 
 ## Promo-Codes und Live-Ops
 
-Der bisherige Vorschlag `HATCH100` und `TEAM250` ist **nicht implementiert**. Bis zur Owner-Entscheidung enthalten Store- und Promo-Texte keine Codes. Bei „ohne Promo-Codes starten“ bleibt das so; bei Zustimmung werden serverseitige Einlösung, Schema, Contracts, Missbrauchsschutz und Tests als separater Change umgesetzt.
+Der Owner hat sich ausdrücklich für **„ohne Promo-Codes starten“** entschieden. `HATCH100` und `TEAM250` werden für diesen Launch nicht implementiert; Store- und Promo-Texte enthalten keine Codes. Spätere Live-Ops- oder Code-Anpassungen erfolgen über einen separaten Change mit serverseitiger Einlösung, Schema, Contracts, Missbrauchsschutz und Tests.
 
 ## Upload- und Freigabe-Checkliste
 
@@ -75,5 +75,5 @@ Der bisherige Vorschlag `HATCH100` und `TEAM250` ist **nicht implementiert**. Bi
 - [ ] Aktuelle Formate, Abmessungen und Inhaltsregeln im Roblox Creator Dashboard prüfen.
 - [ ] Icon und Thumbnails im eigenen Roblox-Account hochladen.
 - [ ] Store-Seite auf Desktop und Mobile kontrollieren.
-- [ ] Promo-/Live-Ops-Entscheidung dokumentieren.
+- [x] Promo-/Live-Ops-Entscheidung dokumentiert: **ohne Promo-Codes starten**.
 - [ ] Erst nach `RELEASE_GATE_SUMMARY ready=true blocked=0` veröffentlichen.

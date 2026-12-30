@@ -978,3 +978,17 @@ Unter `assets/store/` liegen ein eigener **512 × 512 Icon-Draft** und ein **192
 `scripts/release_gate.py` prüft die acht namentlich bekannten Offers auf positive, eindeutige Store-IDs, die externen Owner-Nachweise und einen nicht leeren finalen Place-Build. **`tests/test_release_gate.py` enthält 6 bestandene Unit-Tests** und ist in CI eingebunden; CI prüft außerdem die reproduzierbare Store-Artwork-Generierung und setzt `PYTHONDONTWRITEBYTECODE=1`, damit keine Cache-Ordner in den Rojo-Build gelangen.
 
 Lokal verifiziert sind weiterhin **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **17 Source-** und **16 Built-Place-Validatoren** sowie **11.964.789 Bytes**. Der Gate-Lauf mit diesem Place endet erwartungsgemäß mit **`RELEASE_GATE_SUMMARY ready=false blocked=8`**: Store-IDs, Live-Gruppentest, Store-Produkte/-Preise, Audio/Mix, Asset-Rechte, Studio-/Geräte-QA, Store-Upload und Promo-/Live-Ops-Entscheidung. Erst `ready=true blocked=0` und eine anschließende ausdrückliche Owner-Freigabe erlauben Merge und produktive Veröffentlichung.
+
+## 51. Verbindliche Launch-Entscheidungen des Owners
+
+### 51.1 Umfang und Vorgaben
+
+1. **Promo-Codes:** Der Launch startet ausdrücklich **ohne Promo-Codes**. `HATCH100` und `TEAM250` werden nicht implementiert; Owner-Checklistenpunkt 7 ist damit erledigt. Spätere Codes oder Live-Ops erfordern einen separaten Change mit serverseitiger Einlösung, Schema, Contracts, Missbrauchsschutz und Tests.
+2. **Galerie-Inseln:** Die acht äußeren Inseln werden als **Graybox-Erkundungsumfang** akzeptiert. Ownership, Galerien und Pet-Showcases sind nicht Bestandteil dieses Launch und werden nicht im Store versprochen; ein späterer Ausbau bleibt separater Scope.
+3. **Animal-Idle:** Das vorhandene **prozedurale Idle** wird nach visueller und Performance-QA für den Launch akzeptiert. Echte Animation-Tracks sind optional für eine spätere Erweiterung.
+4. **Audio-Mix:** Verbindlich akzeptiert sind **Impact 0,35/maximal 6**, **Kristall 0,45/maximal 4**, **Weakspot 0,55/maximal 4** und **Hatch 0,70/maximal 1**. Die vier Sound-Assets/IDs, ihre Nutzungsrechte, Verdrahtung und Geräte-Abnahme bleiben offen.
+5. **Weiterhin offen:** Für nicht rekonstruierbare Pet-Index-Runden vor DataStore v6 mit `NOT RECORDED` fehlt noch eine ausdrückliche Launch-Entscheidung. Balancing, FTUE und Store-Preise bleiben ebenfalls von Playtests beziehungsweise Owner-Entscheidungen abhängig.
+
+### 51.2 Gate-Auswirkung
+
+Die Entscheidungen sind in `docs/owner_checklist_v1.md`, `docs/release_readiness_v1.md`, `docs/store_presence_v1.md`, `docs/gdd_completion_v1.md` und `README.md` synchronisiert. Spielcode, Runtime-Assets, Store-IDs und produktive Konfiguration wurden nicht verändert. Die **6 Release-Gate-Unit-Tests** bleiben grün. Der Gate-Lauf mit dem vorhandenen Place meldet jetzt **`RELEASE_GATE_SUMMARY ready=false blocked=7`**: Store-IDs, Live-Gruppentest, Store-Produkte/-Preise, Audio-Assets/Rechte, Asset-Rechte, Studio-/Geräte-QA und Store-Upload. Der Promo-Punkt blockiert nicht mehr.
