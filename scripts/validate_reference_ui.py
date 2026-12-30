@@ -113,9 +113,9 @@ def check_style(errors):
             "constraint.MinTextSize = if tab then 11 else 10",
             "constraint.MaxTextSize = if tab then 18 else 14",
             "local function applyButtonTextContrast",
-            "InterfaceShellMath.getContrastingTextRole()",
+            "button.TextColor3 = C.Text",
             "button.TextStrokeColor3 = C.Outline",
-            "button.TextStrokeTransparency = 0",
+            "button.TextStrokeTransparency = 1",
             "function UIStyleClient.refreshTextContrast",
             "buttonBackgrounds[button] ~= current",
             "frameBackgrounds[frame]",
@@ -208,12 +208,18 @@ def check_integrations(errors):
             "specialMesh.VertexColor",
             "StaticSpecialMesh",
             "Enum.Material.SmoothPlastic",
-            "LightEnergy = 1.25",
+            "viewport.Ambient = Color3.fromRGB(255, 255, 255)",
+            "viewport.LightColor = Color3.fromRGB(255, 255, 255)",
+            "sourceMesh.TextureID",
             "ImageColor3",
             "function UIPetCardClient.createCard",
             "function UIPetCardClient.createPetViewport",
         ],
     )
+    pet_card = read("src/client/UIPetCardClient.lua")
+    for forbidden in ("viewport.LightEnergy", "sourceMesh.TextureId"):
+        if forbidden in pet_card:
+            errors.append(f"UIPetCardClient: invalid runtime property remains: {forbidden}")
     require(
         errors,
         "src/client/HudShellClient.lua",
@@ -559,6 +565,9 @@ def check_built(errors, place):
     ]:
         if snippet not in text:
             errors.append(f"Built place: missing {snippet}")
+    for forbidden in ("viewport.LightEnergy", "sourceMesh.TextureId"):
+        if forbidden in text:
+            errors.append(f"Built place: invalid runtime property remains: {forbidden}")
 
 
 def main():

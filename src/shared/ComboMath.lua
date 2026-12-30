@@ -112,34 +112,6 @@ function ComboMath.smoothFraction(current, target, deltaTime, config)
   return math.lerp(safeCurrent, safeTarget, alpha)
 end
 
-function ComboMath.getViewportBottomOffset(elementHeight, bottomMargin)
-  return math.max(0, finiteNumber(elementHeight) or 0) + math.max(0, finiteNumber(bottomMargin) or 0)
-end
-
-function ComboMath.getComboBarWidth(viewportWidth, widthScale, minWidth, maxWidth)
-  local maximum = math.max(0, finiteNumber(maxWidth) or 640)
-  local minimum = math.min(maximum, math.max(0, finiteNumber(minWidth) or 340))
-  local width = math.max(0, finiteNumber(viewportWidth) or 0) * (finiteNumber(widthScale) or 0.46)
-  return math.clamp(width, minimum, maximum)
-end
-
-function ComboMath.getAbsoluteFitDelta(
-  actualX,
-  actualY,
-  actualWidth,
-  actualHeight,
-  targetCenterX,
-  targetBottomY,
-  deadzone
-)
-  local centerX = (finiteNumber(actualX) or 0) + (finiteNumber(actualWidth) or 0) / 2
-  local bottomY = (finiteNumber(actualY) or 0) + (finiteNumber(actualHeight) or 0)
-  local deltaX = (finiteNumber(targetCenterX) or centerX) - centerX
-  local deltaY = (finiteNumber(targetBottomY) or bottomY) - bottomY
-  local threshold = math.max(0, finiteNumber(deadzone) or 0.5)
-  return if math.abs(deltaX) > threshold then deltaX else 0, if math.abs(deltaY) > threshold then deltaY else 0
-end
-
 function ComboMath.shouldShowHud(combo, remaining, seated, active, interfaceSuspended, hudVisible)
   return ComboMath.normalizeCombo(combo) > 0
     and (finiteNumber(remaining) or 0) > 0

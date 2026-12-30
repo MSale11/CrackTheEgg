@@ -330,15 +330,14 @@ local function styleText(instance, button)
 end
 
 local function applyButtonTextContrast(button)
-  local role = InterfaceShellMath.getContrastingTextRole()
   local tab = string.match(button.Name, "^Tab_") ~= nil
   if tab then
     button.ZIndex = math.max(button.ZIndex, 4)
   end
-  button.TextColor3 = if tab or role ~= "Dark" then C.Text else C.Outline
+  button.TextColor3 = C.Text
   button.TextTransparency = 0
   button.TextStrokeColor3 = C.Outline
-  button.TextStrokeTransparency = 0
+  button.TextStrokeTransparency = 1
   local textStroke = button:FindFirstChild("ReferenceTextStroke")
   if textStroke then
     textStroke.Enabled = false

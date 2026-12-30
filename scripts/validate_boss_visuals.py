@@ -27,7 +27,6 @@ REQUIRED = {
     ],
     "src/shared/ComboMath.lua": [
         "function ComboMath.isTrailSpeed",
-        "function ComboMath.getViewportBottomOffset",
         "function ComboMath.getArmorPlateCount",
         "⚡ %.1fx SPIN",
     ],
@@ -141,10 +140,8 @@ REQUIRED = {
         "ComboHudClient.renderState(state)",
     ],
     "src/client/ComboHudClient.lua": [
-        "comboPanel.Position = UDim2.new(0.5, 0, 1, -120)",
+        "comboPanel.Position = UDim2.new(0.5, 0, 1, -28)",
         "comboPanel.Size = UDim2.new(0.46, 0, 0, 92)",
-        "local function fitComboBarToViewport()",
-        "local offset = ComboMath.getViewportBottomOffset(height, 28)",
         'createStroke(comboPanel, "OuterGold", 3',
         "statsLabel.Font = Enum.Font.FredokaOne",
         '"TimerTick_"',

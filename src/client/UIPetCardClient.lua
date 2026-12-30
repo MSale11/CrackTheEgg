@@ -83,7 +83,7 @@ local function createStaticPortraitMesh(model, definition)
   if type(meshId) ~= "string" or meshId == "" then
     return nil
   end
-  local textureId = definition and definition.ColorMap or sourceMesh.TextureId
+  local textureId = definition and definition.ColorMap or sourceMesh.TextureID
   if type(textureId) ~= "string" then
     textureId = ""
   end
@@ -169,7 +169,6 @@ local function buildPetViewport(parent, pet, name, position, size)
   viewport.Size = size
   viewport.Ambient = Color3.fromRGB(255, 255, 255)
   viewport.LightColor = Color3.fromRGB(255, 255, 255)
-  viewport.LightEnergy = 1.25
   viewport.LightDirection = Vector3.new(-1, -2, -1).Unit
   viewport.ZIndex = parent.ZIndex + 1
   viewport:SetAttribute("PortraitError", nil)

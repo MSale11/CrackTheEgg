@@ -718,7 +718,7 @@ local function createTabButton(parent, tab, text, position)
   button.Text = text
   button.TextColor3 = UIStyleClient.Colors.Text
   button.TextStrokeColor3 = UIStyleClient.Colors.Outline
-  button.TextStrokeTransparency = 0
+  button.TextStrokeTransparency = 1
   button.Parent = parent
   local corner = Instance.new("UICorner")
   corner.CornerRadius = UDim.new(0, 8)

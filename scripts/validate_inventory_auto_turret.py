@@ -59,6 +59,9 @@ def check_source(errors):
             "specialMesh.MeshId = meshId",
             "specialMesh.TextureId = textureId",
             "specialMesh.VertexColor",
+            "sourceMesh.TextureID",
+            "viewport.Ambient = Color3.fromRGB(255, 255, 255)",
+            "viewport.LightColor = Color3.fromRGB(255, 255, 255)",
             "portrait.PrimaryPart = mesh",
             "mesh.Size = Vector3.new(definition.Size[1], definition.Size[2], definition.Size[3])",
             "mesh.CFrame = CFrame.new()",
@@ -71,12 +74,12 @@ def check_source(errors):
     style = read("src/client/UIStyleClient.lua")
     contrast = style.split("local function applyButtonTextContrast", 1)[1].split("local function styleButton", 1)[0]
     for snippet in (
+        "button.TextColor3 = C.Text",
         "button.TextTransparency = 0",
-        "button.TextStrokeTransparency = 0",
+        "button.TextStrokeTransparency = 1",
         "textStroke.Enabled = false",
         "local tab = string.match(button.Name, \"^Tab_\") ~= nil",
         "button.ZIndex = math.max(button.ZIndex, 4)",
-        "if tab or role ~= \"Dark\" then C.Text else C.Outline",
     ):
         if snippet not in contrast:
             errors.append(f"UIStyleClient: final button contrast missing {snippet!r}")
