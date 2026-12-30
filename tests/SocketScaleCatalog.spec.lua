@@ -24,7 +24,9 @@ function SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, Gam
   function tests.everyCatalogVariantFitsSocketAndUsesVisibleMeshHeight()
     local socketScale = GameConfig.Slots.SocketPetVisualScale
     local previousScale = 0.12 * GameConfig.Slots.VisualScale
-    local ringDiameter = 2 * (0.64 + 0.10 / 2) * GameConfig.Slots.VisualScale
+    local widthLimit = FormationMath.getSocketWidthLimit(GameConfig.Slots)
+    local overhangLimit = FormationMath.getSocketOverhangLimit(GameConfig.Slots)
+    local neighborDistance = FormationMath.getMinimumNeighborDistance(GameConfig.Slots)
     local anchorY = 0.45 * GameConfig.Slots.VisualScale
     local expectedBottom = anchorY + GameConfig.Slots.SocketPetLift * GameConfig.Slots.VisualScale
     local petCount = 0
@@ -49,13 +51,16 @@ function SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, Gam
               FormationMath.getPetFinalMaximum(definition.MinTier, socketScale),
               label .. " maximum"
             )
-            assertTrue(finalMaximum < ringDiameter * 0.40, label .. " exceeds socket ring")
+            assertTrue(finalMaximum <= widthLimit, label .. " exceeds podium overhang width")
+            local overhang = FormationMath.getSocketOverhang(finalMaximum, GameConfig.Slots)
+            assertTrue(overhang ~= nil and overhang <= overhangLimit, label .. " exceeds per-side overhang")
+            assertTrue(finalMaximum < neighborDistance, label .. " overlaps neighboring podium")
             local previousImportedScale =
               FormationMath.getImportedPetScale(nativeMaximum, definition.MinTier, previousScale)
             assertNear(
               finalMaximum,
-              nativeMaximum * previousImportedScale * 1.575,
-              label .. " 1.575x increase"
+              nativeMaximum * previousImportedScale * 6.818181818181818,
+              label .. " socket scale increase"
             )
 
             local primaryHeight = size[2] * importedScale
@@ -71,7 +76,10 @@ function SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, Gam
 
     assertEqual(petCount, 42)
     assertEqual(variantCount, 167)
-    assertNear(socketScale, 0.51975)
+    assertNear(socketScale, 2.25)
+    assertNear(widthLimit, 6.765)
+    assertNear(overhangLimit, 1.1275)
+    assertNear(neighborDistance, 7.694538191799162)
     assertNear(expectedBottom, 1.65)
     assertNear(GameConfig.Slots.PetVisualScale, 2.3375)
     assertNear(GameConfig.Slots.PetLift, 0.60)

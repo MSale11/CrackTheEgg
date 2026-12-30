@@ -81,6 +81,10 @@ local function createStaticPortraitMesh(model, definition)
     return nil
   end
   local relativeCFrame = model:GetPivot():ToObjectSpace(sourceMesh.CFrame)
+  local sourceScale = definition and definition.SourceScale or model:GetScale()
+  if type(sourceScale) ~= "number" or sourceScale <= 0 then
+    return nil
+  end
   local meshId = definition and definition.MeshId or sourceMesh.MeshId
   if type(meshId) ~= "string" or meshId == "" then
     return nil
@@ -114,9 +118,11 @@ local function createStaticPortraitMesh(model, definition)
   specialMesh.MeshType = Enum.MeshType.FileMesh
   specialMesh.MeshId = meshId
   specialMesh.TextureId = textureId
+  specialMesh.Scale = Vector3.new(sourceScale, sourceScale, sourceScale)
+  specialMesh.Offset = sourceMesh.PivotOffset.Position
   specialMesh.VertexColor = Vector3.new(tint.R, tint.G, tint.B)
   specialMesh.Parent = mesh
-  return mesh
+  return mesh, specialMesh
 end
 
 local function getViewportAspectRatio(viewport, size)
@@ -140,8 +146,8 @@ local function getViewportAspectRatio(viewport, size)
 end
 
 local function framePortrait(viewport, model, definition, aspectRatio)
-  local mesh = createStaticPortraitMesh(model, definition)
-  if not mesh then
+  local mesh, specialMesh = createStaticPortraitMesh(model, definition)
+  if not mesh or not specialMesh then
     return false
   end
   local portrait = Instance.new("Model")
@@ -151,16 +157,23 @@ local function framePortrait(viewport, model, definition, aspectRatio)
   portrait.Parent = model.Parent
   model:Destroy()
   local bounds, boundingSize = portrait:GetBoundingBox()
-  local target = bounds.Position
-  local direction = Vector3.new(0.85, 0.35, 1).Unit
+  local portraitSize = { boundingSize.X, boundingSize.Y, boundingSize.Z }
+  local focusOffset = PortraitMath.getFaceFocusOffset(portraitSize)
+  if not focusOffset then
+    return false
+  end
+  local target = bounds.Position + Vector3.new(focusOffset[1], focusOffset[2], focusOffset[3])
+  local cameraDirection = PortraitMath.CameraDirection
+  local direction = Vector3.new(cameraDirection[1], cameraDirection[2], cameraDirection[3]).Unit
   local fieldOfView = 32
   local distance = PortraitMath.getCameraDistance(
-    { boundingSize.X, boundingSize.Y, boundingSize.Z },
+    portraitSize,
     { direction.X, direction.Y, direction.Z },
     fieldOfView,
     aspectRatio,
     0.82,
-    1.5
+    1.5,
+    focusOffset
   )
   if not distance then
     return false
@@ -175,6 +188,9 @@ local function framePortrait(viewport, model, definition, aspectRatio)
   viewport:SetAttribute("PortraitDistance", distance)
   viewport:SetAttribute("PortraitAspectRatio", aspectRatio)
   viewport:SetAttribute("PortraitMargin", 0.82)
+  viewport:SetAttribute("PortraitFocusOffset", Vector3.new(focusOffset[1], focusOffset[2], focusOffset[3]))
+  viewport:SetAttribute("PortraitMeshScale", specialMesh.Scale)
+  viewport:SetAttribute("PortraitMeshOffset", specialMesh.Offset)
   return true
 end
 

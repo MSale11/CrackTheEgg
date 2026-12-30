@@ -92,6 +92,17 @@ def check_style(errors):
             "ReferenceFloatingHeader",
             "ReferenceOuterStroke",
             "ReferenceTextStroke",
+            "ReferenceButtonLabel",
+            "local buttonLabelSync = setmetatable({}, { __mode = \"k\" })",
+            "local function clearNativeButtonText(button)",
+            "local function ensureExternalButtonLabel(button)",
+            "if string.match(button.Name, \"Close\") or hasCustomButtonContent(button) then",
+            "button:GetPropertyChangedSignal(\"Text\"):Connect(function()",
+            "if buttonLabelSync[button] then",
+            "label.TextColor3 = C.Text",
+            "label.TextTransparency = 0",
+            "label.TextStrokeTransparency = 1",
+            "label.ZIndex = button.ZIndex + 2",
             "bevel.ZIndex = instance.ZIndex - 1",
             "Enum.Font.FredokaOne",
             "Enum.Font.GothamBlack",
@@ -205,7 +216,10 @@ def check_integrations(errors):
             "Instance.new(\"SpecialMesh\")",
             "specialMesh.MeshId = meshId",
             "specialMesh.TextureId = textureId",
+            "specialMesh.Scale = Vector3.new(sourceScale, sourceScale, sourceScale)",
+            "specialMesh.Offset = sourceMesh.PivotOffset.Position",
             "specialMesh.VertexColor",
+            "PortraitMath.getFaceFocusOffset(portraitSize)",
             "StaticSpecialMesh",
             "Enum.Material.SmoothPlastic",
             "viewport.Ambient = Color3.fromRGB(255, 255, 255)",
@@ -463,6 +477,9 @@ def check_menu_wide_layout(errors):
             "viewport:SetAttribute(\"PortraitDistance\", distance)",
             "viewport:SetAttribute(\"PortraitAspectRatio\", aspectRatio)",
             "viewport:SetAttribute(\"PortraitMargin\", 0.82)",
+            "viewport:SetAttribute(\"PortraitFocusOffset\"",
+            "viewport:SetAttribute(\"PortraitMeshScale\", specialMesh.Scale)",
+            "viewport:SetAttribute(\"PortraitMeshOffset\", specialMesh.Offset)",
             "constraint.MinTextSize = 9",
         ],
     )
@@ -558,6 +575,10 @@ def check_built(errors, place):
         "PortraitDistance",
         "PortraitAspectRatio",
         "PortraitMargin",
+        "PortraitFocusOffset",
+        "PortraitMeshScale",
+        "PortraitMeshOffset",
+        "ReferenceButtonLabel",
         "PortraitMath",
         "card.ZIndex = parent.ZIndex + 1",
         "SpecialMesh",
@@ -599,7 +620,7 @@ def main():
     print(
         f"REFERENCE_UI_OK version=2 colors=exact icons={icon_count} navigation=76x76 "
         f"grids=inventory,fusion,shop,recycle headers=floating quest_tabs=4 contrast=white refit=true "
-        f"menu_coverage=8 card_layers=true inventory_bottom=true content_safe=true static_portrait=true built={str(built).lower()}"
+        f"menu_coverage=8 card_layers=true inventory_bottom=true content_safe=true external_labels=true static_portrait=true mesh_scale=true face_focus=true built={str(built).lower()}"
     )
     return 0
 

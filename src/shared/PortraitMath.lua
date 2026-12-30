@@ -1,9 +1,13 @@
 local PortraitMath = {}
 
-local DEFAULT_DIRECTION = { 0.85, 0.35, 1 }
+local DEFAULT_DIRECTION = { 0.35, 0.18, 1 }
 local DEFAULT_FIELD_OF_VIEW = 32
 local DEFAULT_MARGIN = 0.82
 local DEFAULT_MINIMUM_DISTANCE = 1.5
+local FACE_HEIGHT_OFFSET = 0.18
+local FACE_FORWARD_OFFSET = 0.24
+
+PortraitMath.CameraDirection = DEFAULT_DIRECTION
 
 local function finiteNumber(value)
   local number = tonumber(value)
@@ -42,7 +46,19 @@ local function normalize(vector)
   return { x / length, y / length, z / length }
 end
 
-function PortraitMath.getCameraDistance(size, direction, fieldOfView, aspectRatio, margin, minimumDistance)
+function PortraitMath.getFaceFocusOffset(size)
+  if type(size) ~= "table" then
+    return nil
+  end
+  local y = finiteNumber(size[2])
+  local z = finiteNumber(size[3])
+  if y == nil or y <= 0 or z == nil or z <= 0 then
+    return nil
+  end
+  return { 0, y * FACE_HEIGHT_OFFSET, z * FACE_FORWARD_OFFSET }
+end
+
+function PortraitMath.getCameraDistance(size, direction, fieldOfView, aspectRatio, margin, minimumDistance, focusOffset)
   if type(size) ~= "table" then
     return nil
   end
@@ -73,6 +89,19 @@ function PortraitMath.getCameraDistance(size, direction, fieldOfView, aspectRati
   if cameraDirection == nil then
     return nil
   end
+  local shiftedFocus = nil
+  if focusOffset ~= nil then
+    if type(focusOffset) ~= "table" then
+      return nil
+    end
+    local x = finiteNumber(focusOffset[1])
+    local y = finiteNumber(focusOffset[2])
+    local z = finiteNumber(focusOffset[3])
+    if x == nil or y == nil or z == nil then
+      return nil
+    end
+    shiftedFocus = { x, y, z }
+  end
   local forward = { -cameraDirection[1], -cameraDirection[2], -cameraDirection[3] }
   local right = cross(forward, { 0, 1, 0 })
   if math.sqrt(dot(right, right)) <= 0.000001 then
@@ -100,6 +129,11 @@ function PortraitMath.getCameraDistance(size, direction, fieldOfView, aspectRati
           ySign * dimensions[2] / 2,
           zSign * dimensions[3] / 2,
         }
+        if shiftedFocus then
+          corner[1] -= shiftedFocus[1]
+          corner[2] -= shiftedFocus[2]
+          corner[3] -= shiftedFocus[3]
+        end
         local x = dot(corner, right)
         local y = dot(corner, up)
         local z = dot(corner, cameraDirection)

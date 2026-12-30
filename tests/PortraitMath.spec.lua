@@ -29,7 +29,7 @@ local function normalize(vector)
 	return { vector[1] / length, vector[2] / length, vector[3] / length }
 end
 
-local function assertProjectsInsideMargin(size, direction, fov, aspect, margin, distance)
+local function assertProjectsInsideMargin(size, direction, fov, aspect, margin, distance, focusOffset)
 	local cameraDirection = normalize(direction)
 	local forward = { -cameraDirection[1], -cameraDirection[2], -cameraDirection[3] }
 	local right = normalize(cross(forward, { 0, 1, 0 }))
@@ -40,6 +40,11 @@ local function assertProjectsInsideMargin(size, direction, fov, aspect, margin, 
 		for _, ySign in ipairs({ -1, 1 }) do
 			for _, zSign in ipairs({ -1, 1 }) do
 				local corner = { xSign * size[1] / 2, ySign * size[2] / 2, zSign * size[3] / 2 }
+				if focusOffset then
+					corner[1] -= focusOffset[1]
+					corner[2] -= focusOffset[2]
+					corner[3] -= focusOffset[3]
+				end
 				local depth = distance - dot(corner, cameraDirection)
 				assert(depth > 0, "corner must remain in front of the camera")
 				assert(math.abs(dot(corner, right)) <= depth * horizontalTangent * margin + 0.0001, "horizontal crop")
@@ -79,6 +84,21 @@ function PortraitMathSpec.run(PortraitMath, EggTiers, AnimalVariants)
 		assertNear(distance, PortraitMath.getCameraDistance(size, explicitDirection, 32, aspect, 0.82, 1.5))
 	end
 
+	function tests.goldfishFaceFocusKeepsTheWholeMeshInsideTheFrame()
+		local size = { 2.0359275, 2.0407372, 2.6279056 }
+		local focusOffset = PortraitMath.getFaceFocusOffset(size)
+		assertNear(focusOffset[1], 0)
+		assertNear(focusOffset[2], 0.367333296)
+		assertNear(focusOffset[3], 0.630697344)
+		local direction = PortraitMath.CameraDirection
+		local aspect = 0.88 / 0.54
+		local distance = PortraitMath.getCameraDistance(size, direction, 32, aspect, 0.82, 1.5, focusOffset)
+		assert(distance > 0, "Goldfish face-focus distance")
+		assertProjectsInsideMargin(size, direction, 32, aspect, 0.82, distance, focusOffset)
+		assertEqual(PortraitMath.getFaceFocusOffset({ 1, 0, 1 }), nil)
+		assertEqual(PortraitMath.getFaceFocusOffset(nil), nil)
+	end
+
 	function tests.narrowViewportsIncreaseDistanceInsteadOfCroppingWidth()
 		local size = { 6, 2, 2 }
 		local direction = { 0, 0, 1 }
@@ -97,7 +117,7 @@ function PortraitMathSpec.run(PortraitMath, EggTiers, AnimalVariants)
 
 	function tests.everyCatalogVariantFitsCardAndListViewports()
 		local aspects = { 0.88 / 0.54, 0.84 / 0.52, 1, 0.65 }
-		local direction = { 0.85, 0.35, 1 }
+		local direction = PortraitMath.CameraDirection
 		local petCount = 0
 		local variantCount = 0
 		for petId, definition in pairs(EggTiers.Pets) do
@@ -107,10 +127,11 @@ function PortraitMathSpec.run(PortraitMath, EggTiers, AnimalVariants)
 					local asset = AnimalVariants.get(petId, variant)
 					if asset then
 						variantCount += 1
+						local focusOffset = PortraitMath.getFaceFocusOffset(asset.Size)
 						for _, aspect in ipairs(aspects) do
-							local distance = PortraitMath.getCameraDistance(asset.Size, direction, 32, aspect, 0.82, 1.5)
+							local distance = PortraitMath.getCameraDistance(asset.Size, direction, 32, aspect, 0.82, 1.5, focusOffset)
 							assert(distance, petId .. ":" .. variant .. " distance")
-							assertProjectsInsideMargin(asset.Size, direction, 32, aspect, 0.82, distance)
+							assertProjectsInsideMargin(asset.Size, direction, 32, aspect, 0.82, distance, focusOffset)
 						end
 					end
 				end
@@ -130,6 +151,7 @@ function PortraitMathSpec.run(PortraitMath, EggTiers, AnimalVariants)
 		assertEqual(PortraitMath.getCameraDistance({ 1, 2, 2 }, { 0, 0, 1 }, 32, 1, 0, 1.5), nil)
 		assertEqual(PortraitMath.getCameraDistance({ 1, 2, 2 }, { 0, 0, 1 }, 32, 1, 1.1, 1.5), nil)
 		assertEqual(PortraitMath.getCameraDistance({ 1, 2, 2 }, { 0, 0, 1 }, 32, 1, 0.82, -1), nil)
+		assertEqual(PortraitMath.getCameraDistance({ 1, 2, 2 }, { 0, 0, 1 }, 32, 1, 0.82, 1.5, { 0, 0 }), nil)
 	end
 
 	function tests.topDownDirectionUsesStableFallbackBasis()

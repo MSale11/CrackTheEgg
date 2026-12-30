@@ -47,6 +47,7 @@ local buttonBackgrounds = setmetatable({}, { __mode = "k" })
 local styledFrames = setmetatable({}, { __mode = "k" })
 local frameBackgrounds = setmetatable({}, { __mode = "k" })
 local fittedPanels = setmetatable({}, { __mode = "k" })
+local buttonLabelSync = setmetatable({}, { __mode = "k" })
 
 local function isFocused(instance)
   return GuiService.SelectedObject == instance
@@ -331,6 +332,66 @@ local function styleText(instance, button)
   end
 end
 
+local function hasCustomButtonContent(button)
+  for _, child in ipairs(button:GetChildren()) do
+    if child:IsA("GuiObject") and not isStyleHelper(child) then
+      return true
+    end
+  end
+  return false
+end
+
+local function clearNativeButtonText(button)
+  buttonLabelSync[button] = true
+  button.Text = ""
+  buttonLabelSync[button] = nil
+end
+
+local function ensureExternalButtonLabel(button)
+  local existing = button:FindFirstChild("ReferenceButtonLabel")
+  if string.match(button.Name, "Close") or hasCustomButtonContent(button) then
+    if existing then
+      existing.Visible = false
+    end
+    return nil
+  end
+  local label = existing
+  if not label then
+    label = Instance.new("TextLabel")
+    label.Name = "ReferenceButtonLabel"
+    label.BackgroundTransparency = 1
+    label.BorderSizePixel = 0
+    label.Position = UDim2.new()
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.Active = false
+    label.Text = ""
+    label.Visible = false
+    label.Parent = button
+  end
+  if button.Text ~= "" then
+    label.Text = button.Text
+    label.Visible = true
+    clearNativeButtonText(button)
+  end
+  if not button:GetAttribute("ReferenceButtonLabelConnected") then
+    button:SetAttribute("ReferenceButtonLabelConnected", true)
+    button:GetPropertyChangedSignal("Text"):Connect(function()
+      if buttonLabelSync[button] then
+        return
+      end
+      local text = button.Text
+      if text == "" then
+        label.Visible = false
+        return
+      end
+      label.Text = text
+      label.Visible = true
+      clearNativeButtonText(button)
+    end)
+  end
+  return label
+end
+
 local function applyButtonTextContrast(button)
   local tab = string.match(button.Name, "^Tab_") ~= nil
   if tab then
@@ -343,6 +404,34 @@ local function applyButtonTextContrast(button)
   local textStroke = button:FindFirstChild("ReferenceTextStroke")
   if textStroke then
     textStroke.Enabled = false
+  end
+  local label = ensureExternalButtonLabel(button)
+  if label then
+    label.Font = Enum.Font.GothamBlack
+    label.TextScaled = button.TextScaled
+    label.TextSize = button.TextSize
+    label.TextWrapped = button.TextWrapped
+    label.TextXAlignment = button.TextXAlignment
+    label.TextYAlignment = button.TextYAlignment
+    label.RichText = button.RichText
+    label.TextColor3 = C.Text
+    label.TextTransparency = 0
+    label.TextStrokeColor3 = C.Outline
+    label.TextStrokeTransparency = 1
+    label.ZIndex = button.ZIndex + 2
+    local constraint = label:FindFirstChildOfClass("UITextSizeConstraint")
+    if not constraint then
+      constraint = Instance.new("UITextSizeConstraint")
+      constraint.Parent = label
+    end
+    local nativeConstraint = button:FindFirstChildOfClass("UITextSizeConstraint")
+    if nativeConstraint then
+      constraint.MinTextSize = nativeConstraint.MinTextSize
+      constraint.MaxTextSize = nativeConstraint.MaxTextSize
+    else
+      constraint.MinTextSize = if tab then 11 else 10
+      constraint.MaxTextSize = if tab then 18 else 14
+    end
   end
 end
 

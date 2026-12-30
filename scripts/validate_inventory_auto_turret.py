@@ -58,6 +58,8 @@ def check_source(errors):
             "Instance.new(\"SpecialMesh\")",
             "specialMesh.MeshId = meshId",
             "specialMesh.TextureId = textureId",
+            "specialMesh.Scale = Vector3.new(sourceScale, sourceScale, sourceScale)",
+            "specialMesh.Offset = sourceMesh.PivotOffset.Position",
             "specialMesh.VertexColor",
             "sourceMesh.TextureID",
             "viewport.Ambient = Color3.fromRGB(255, 255, 255)",
@@ -67,9 +69,14 @@ def check_source(errors):
             "local relativeCFrame = model:GetPivot():ToObjectSpace(sourceMesh.CFrame)",
             "mesh.CFrame = relativeCFrame",
             "portrait:GetBoundingBox()",
+            "PortraitMath.getFaceFocusOffset(portraitSize)",
+            "local cameraDirection = PortraitMath.CameraDirection",
             "PortraitMath.getCameraDistance(",
             "viewport:SetAttribute(\"PortraitAspectRatio\", aspectRatio)",
             "viewport:SetAttribute(\"PortraitMargin\", 0.82)",
+            "viewport:SetAttribute(\"PortraitFocusOffset\"",
+            "viewport:SetAttribute(\"PortraitMeshScale\", specialMesh.Scale)",
+            "viewport:SetAttribute(\"PortraitMeshOffset\", specialMesh.Offset)",
             "worldModel:Destroy()",
             "viewport:SetAttribute(\"PortraitSource\", \"AnimalTemplate\")",
             "viewport:SetAttribute(\"PortraitMaterial\", \"StaticSpecialMesh\")",
@@ -226,6 +233,11 @@ def check_built(errors, place):
         "isNearPetSlot",
         "specialMesh.MeshId = meshId",
         "specialMesh.TextureId = textureId",
+        "specialMesh.Scale = Vector3.new(sourceScale, sourceScale, sourceScale)",
+        "specialMesh.Offset = sourceMesh.PivotOffset.Position",
+        "PortraitFocusOffset",
+        "PortraitMeshScale",
+        "PortraitMeshOffset",
         "StaticSpecialMesh",
         "hasContent",
         "textStroke.Enabled = false",
@@ -259,7 +271,7 @@ def main():
             print(f"INVENTORY_AUTO_TURRET_ERROR {error}")
         return 1
     print(
-        "INVENTORY_AUTO_TURRET_OK podium_context=true portrait_mesh=true white_tabs=true "
+        "INVENTORY_AUTO_TURRET_OK podium_context=true portrait_mesh=true mesh_scale=true face_focus=true white_tabs=true "
         f"auto_levels=6 speed_total=true speed_level_one_included=true content_safe=true static_portrait=true templates=goldfish+owl built={str(built).lower()}"
     )
     return 0
