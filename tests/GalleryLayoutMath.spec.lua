@@ -148,7 +148,7 @@ function GalleryLayoutMathSpec.run(GalleryLayoutMath, GameConfig, StationLayoutM
       table.insert(bridgeFootprints, GalleryLayoutMath.getBridgeFootprint(index, config, GameConfig.World.MainPlatformRadius))
     end
     local structureMinimum = StationLayoutMath.getMinimumClearance(structures, bridgeFootprints)
-    assertNear(structureMinimum.Distance, 16.879988, 0.0001)
+    assertNear(structureMinimum.Distance, 50.175335, 0.0001)
     assertEqual(structureMinimum.FirstId, "Fountain")
     assertEqual(structureMinimum.SecondId, "GalleryBridge_04")
     local terraceMinimum = StationLayoutMath.getMinimumClearance({ terrace }, bridgeFootprints)

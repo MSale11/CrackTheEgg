@@ -67,9 +67,9 @@ end
 function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath)
   local tests = {}
   local entries = {
-    { config = "Leaderboards", id = "Leaderboard", x = 90, z = 90, centerZ = 96 },
+    { config = "Leaderboards", id = "Leaderboard", x = 65, z = 65, centerZ = 71 },
     { config = "FusionStation", id = "Fusion", x = -140, z = 50, centerZ = 56 },
-    { config = "Marketplace", id = "Marketplace", x = -90, z = 90, centerZ = 96 },
+    { config = "Marketplace", id = "Marketplace", x = -65, z = 65, centerZ = 71 },
     { config = "RecycleStation", id = "Recycle", x = 50, z = 136, centerZ = 142 },
     { config = "RebirthStation", id = "Rebirth", x = 140, z = 50, centerZ = 56 },
     { config = "PetIndexStation", id = "PetIndex", x = -50, z = 136, centerZ = 142 },
@@ -256,7 +256,7 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
     assertNear(servicePlayer.Distance, 39.015490, 0.0001)
     assertEqual(servicePlayer.FirstId, "Rebirth")
     assertEqual(servicePlayer.SecondId, "Player_7_Slot_5")
-    assertNear(serviceService.Distance, 4, 0.0001)
+    assertNear(serviceService.Distance, 29, 0.0001)
     assertEqual(serviceService.FirstId, "Marketplace")
     assertEqual(serviceService.SecondId, "PetIndex")
   end
@@ -275,7 +275,7 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
     assert(leaderboard ~= nil)
     assertNear(leaderboard.HalfWidth, 27)
     assertNear(leaderboard.HalfDepth, 19)
-    assertNear(leaderboard.CenterZ, 96)
+    assertNear(leaderboard.CenterZ, 71)
     assertEqual(GameConfig.Leaderboards.MaxEntries, 8)
     local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
     local nature = StationLayoutMath.getNatureFootprints(NatureDecorConfig)
@@ -294,14 +294,14 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
     local worldMinimum = StationLayoutMath.getMinimumClearance(nature, joinGroups(services, players, structures))
     local natureMinimum = getMinimumPairClearance(StationLayoutMath, nature)
     assertEqual(#nature, #NatureDecorConfig.Placements)
-    assertNear(worldMinimum.Distance, 2.477074, 0.0001)
-    assertEqual(worldMinimum.FirstId, "Bush_North_East")
-    assertEqual(worldMinimum.SecondId, "Fountain")
+    assertNear(worldMinimum.Distance, 2.95, 0.0001)
+    assertEqual(worldMinimum.FirstId, "Bush_West")
+    assertEqual(worldMinimum.SecondId, "Fusion")
     assert(worldMinimum.Distance >= NatureDecorConfig.MinimumWorldClearance)
     local serviceNature = StationLayoutMath.getMinimumClearance(services, nature)
-    assertNear(serviceNature.Distance, 2.744199, 0.0001)
-    assertEqual(serviceNature.FirstId, "Leaderboard")
-    assertEqual(serviceNature.SecondId, "Bush_Northeast")
+    assertNear(serviceNature.Distance, 2.95, 0.0001)
+    assertEqual(serviceNature.FirstId, "Fusion")
+    assertEqual(serviceNature.SecondId, "Bush_West")
     local playerNature = StationLayoutMath.getMinimumClearance(players, nature)
     assertNear(playerNature.Distance, 25.578957, 0.0001)
     assertEqual(playerNature.FirstId, "Player_4_Slot_8")
@@ -325,7 +325,7 @@ function StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorCon
       byId[structure.Id] = structure
     end
     assertNear(byId.Fountain.CenterX, 0)
-    assertNear(byId.Fountain.CenterZ, 150)
+    assertNear(byId.Fountain.CenterZ, 110)
     assertNear(byId.Fountain.HalfWidth, 12)
     assertNear(byId.CenterStairs.CenterZ, 25)
     assertNear(byId.CenterStairs.HalfDepth, 7)

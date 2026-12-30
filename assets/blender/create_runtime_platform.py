@@ -73,6 +73,20 @@ def section_numbers(section, key):
     return [number_value(value.strip()) for value in match.group(1).split(",")]
 
 
+def station_front(section, distance=22):
+    match = re.search(rf"\n  {re.escape(section)} = \{{\n(.*?)\n  \}},", CONFIG_TEXT, re.DOTALL)
+    if not match:
+        raise RuntimeError(f"Missing station config: {section}")
+    body = match.group(1)
+    position = re.search(r"Position = \{ X = (-?[0-9.]+), Y = (-?[0-9.]+), Z = (-?[0-9.]+) \}", body)
+    rotation = re.search(r"\bRotationY = (-?[0-9.]+)", body)
+    if not position or not rotation:
+        raise RuntimeError(f"Missing station position or rotation: {section}")
+    x, _, z = (float(value) for value in position.groups())
+    radians = math.radians(float(rotation.group(1)))
+    return (x - math.sin(radians) * distance, z - math.cos(radians) * distance)
+
+
 TERRACE_CENTER_X = section_number(TERRACE_SECTION, "CenterX")
 TERRACE_CENTER_Z = section_number(TERRACE_SECTION, "CenterZ")
 TERRACE_WIDTH = section_number(TERRACE_SECTION, "Width")
@@ -90,6 +104,9 @@ SIDE_STAIR_STEPS = int(section_number(TERRACE_SECTION, "SideStairSteps"))
 FOUNTAIN_X = section_number(TERRACE_SECTION, "FountainX")
 FOUNTAIN_Z = section_number(TERRACE_SECTION, "FountainZ")
 FOUNTAIN_RADIUS = section_number(TERRACE_SECTION, "FountainRadius")
+FOUNTAIN_PLAZA_RADIUS = section_number(TERRACE_SECTION, "FountainPlazaRadius")
+BRANCH_PATH_WIDTH = section_number(TERRACE_SECTION, "BranchPathWidth")
+CROSS_PATH_WIDTH = section_number(TERRACE_SECTION, "CrossPathWidth")
 SPAWN_X = section_number(TERRACE_SECTION, "SpawnX")
 SPAWN_Y = section_number(TERRACE_SECTION, "SpawnY")
 SPAWN_Z = section_number(TERRACE_SECTION, "SpawnZ")
@@ -164,13 +181,13 @@ def text_surface(name, text, face="Top"):
     }
 
 
-def path_between(name, start, finish, width=8):
+def path_between(name, start, finish, width=8, y=0.04):
     delta_x = finish[0] - start[0]
     delta_z = finish[1] - start[1]
     length = math.hypot(delta_x, delta_z)
     angle = math.degrees(math.atan2(delta_z, delta_x))
-    position = ((start[0] + finish[0]) / 2, 0.04, (start[1] + finish[1]) / 2)
-    item = part(name, "Block", (width, 0.08, length), position, (174, 165, 145), False, extra={"Material": "Concrete"})
+    position = ((start[0] + finish[0]) / 2, y, (start[1] + finish[1]) / 2)
+    item = part(name, "Block", (width, 0.08, length), position, (174, 172, 164), False, extra={"Material": "Concrete"})
     item["Properties"]["CFrame"] = radial_cframe(position, angle)
     return item
 
@@ -419,17 +436,76 @@ def main_layout_children():
                 extra={"Material": "Neon", "Transparency": 0.2},
             )
         )
-    fountain = (FOUNTAIN_X, FOUNTAIN_Z)
-    for name, target in (
-        ("Path_CenterStairs", (0, TERRACE_FRONT_Z + CENTER_STAIR_RUN)),
-        ("Path_Marketplace", (-90, 112)),
-        ("Path_Leaderboard", (90, 112)),
-        ("Path_Index", (-50, 158)),
-        ("Path_Recycle", (50, 158)),
-        ("Path_Fusion", (-140, 72)),
-        ("Path_Rebirth", (140, 72)),
-    ):
-        children.append(path_between(name, fountain, target))
+    center_path_start = (TERRACE_CENTER_X, TERRACE_FRONT_Z + CENTER_STAIR_RUN)
+    cross_back_z = TERRACE_FRONT_Z + SIDE_STAIR_RUN + 10
+    cross_front_z = FOUNTAIN_Z
+    marketplace_front = station_front("Marketplace")
+    leaderboard_front = station_front("Leaderboards")
+    path_specs = (
+        ("Path_CenterStairs", center_path_start, (FOUNTAIN_X, FOUNTAIN_Z), CENTER_STAIR_WIDTH),
+        (
+            "Path_CrossBack",
+            (TERRACE_CENTER_X - SIDE_STAIR_OFFSET_X, cross_back_z),
+            (TERRACE_CENTER_X + SIDE_STAIR_OFFSET_X, cross_back_z),
+            CROSS_PATH_WIDTH,
+        ),
+        (
+            "Path_CrossFront",
+            (marketplace_front[0], cross_front_z),
+            (leaderboard_front[0], cross_front_z),
+            CROSS_PATH_WIDTH,
+        ),
+        (
+            "Path_Marketplace",
+            (marketplace_front[0], cross_front_z),
+            marketplace_front,
+            BRANCH_PATH_WIDTH,
+        ),
+        (
+            "Path_Leaderboard",
+            (leaderboard_front[0], cross_front_z),
+            leaderboard_front,
+            BRANCH_PATH_WIDTH,
+        ),
+        (
+            "Path_Index",
+            (FOUNTAIN_X - FOUNTAIN_RADIUS, FOUNTAIN_Z + FOUNTAIN_RADIUS),
+            station_front("PetIndexStation"),
+            BRANCH_PATH_WIDTH,
+        ),
+        (
+            "Path_Recycle",
+            (FOUNTAIN_X + FOUNTAIN_RADIUS, FOUNTAIN_Z + FOUNTAIN_RADIUS),
+            station_front("RecycleStation"),
+            BRANCH_PATH_WIDTH,
+        ),
+        (
+            "Path_Fusion",
+            (TERRACE_CENTER_X - SIDE_STAIR_OFFSET_X, cross_back_z),
+            station_front("FusionStation"),
+            SIDE_STAIR_WIDTH,
+        ),
+        (
+            "Path_Rebirth",
+            (TERRACE_CENTER_X + SIDE_STAIR_OFFSET_X, cross_back_z),
+            station_front("RebirthStation"),
+            SIDE_STAIR_WIDTH,
+        ),
+    )
+    children.append(
+        part(
+            "FountainPlaza",
+            "Cylinder",
+            (0.04, FOUNTAIN_PLAZA_RADIUS * 2, FOUNTAIN_PLAZA_RADIUS * 2),
+            (FOUNTAIN_X, 0.02, FOUNTAIN_Z),
+            (174, 172, 164),
+            False,
+            True,
+            extra={"Material": "Concrete"},
+        )
+    )
+    for index, (name, start, finish, width) in enumerate(path_specs):
+        children.append(path_between(name, start, finish, width, round(0.06 + index * 0.01, 2)))
     for index in range(24):
         angle = index * 15
         if any(abs((angle - gallery_angle + 180) % 360 - 180) < 6 for gallery_angle in GALLERY_ANGLES):
@@ -652,10 +728,14 @@ main_path = write_model(
     platform_children(MAIN_RADIUS, include_spawn=True),
     {
         "WorldPositioned": {"Bool": True},
-        "LayoutVersion": {"Float64": 5},
+        "LayoutVersion": {"Float64": 6},
         "TerraceTopY": {"Float64": TERRACE_TOP_Y},
         "TerraceWidth": {"Float64": TERRACE_WIDTH},
         "TerraceDepth": {"Float64": TERRACE_DEPTH},
+        "FountainZ": {"Float64": FOUNTAIN_Z},
+        "FountainPlazaRadius": {"Float64": FOUNTAIN_PLAZA_RADIUS},
+        "BranchPathWidth": {"Float64": BRANCH_PATH_WIDTH},
+        "CrossPathWidth": {"Float64": CROSS_PATH_WIDTH},
     },
     primary_part="PlatformTop",
 )
@@ -698,7 +778,13 @@ for x in (TERRACE_CENTER_X - TERRACE_WIDTH / 2, TERRACE_CENTER_X + TERRACE_WIDTH
     for z in (TERRACE_BACK_Z, TERRACE_FRONT_Z):
         assert math.hypot(x, z) <= MAIN_RADIUS
 assert len([name for name in main_names if name.startswith("TerraceTile_")]) == 50
-assert len([name for name in main_names if name.startswith("Path_")]) == 7
+assert len([name for name in main_names if name.startswith("Path_")]) == 9
+plaza = next(child for child in main["Children"] if child["Name"] == "FountainPlaza")
+assert plaza["Properties"]["Size"] == [0.04, FOUNTAIN_PLAZA_RADIUS * 2, FOUNTAIN_PLAZA_RADIUS * 2]
+assert plaza["Properties"]["CFrame"][:3] == [FOUNTAIN_X, 0.02, FOUNTAIN_Z]
+paths = [child for child in main["Children"] if child["Name"].startswith("Path_")]
+assert len({child["Properties"]["CFrame"][1] for child in paths}) == len(paths)
+assert next(child for child in paths if child["Name"] == "Path_CenterStairs")["Properties"]["Size"][0] == CENTER_STAIR_WIDTH
 rail_posts = [child for child in main["Children"] if child["Name"] == "TerraceRailPost"]
 assert len(rail_posts) == 43
 assert len({tuple(child["Properties"]["CFrame"][:3]) for child in rail_posts}) == len(rail_posts)
@@ -740,7 +826,7 @@ for index, (model, angle) in enumerate(zip(gallery["Children"], GALLERY_ANGLES),
 print(f"RUNTIME_PLATFORMS_OK {main_path} {boss_path}")
 print(
     f"MAIN_LAYOUT_OK terrace={TERRACE_WIDTH}x{TERRACE_DEPTH} terrace_top={TERRACE_TOP_Y} "
-    f"player_pads=8 pad_diameter=56 staircases=3 fountain=true layout_version=5"
+    f"player_pads=8 pad_diameter=56 staircases=3 paths=9 plaza={FOUNTAIN_PLAZA_RADIUS} fountain_z={FOUNTAIN_Z} layout_version=6"
 )
 print(
     f"GALLERY_ISLANDS_GENERATED_OK islands=8 bridges=8 orbit={GALLERY_ORBIT_RADIUS} "

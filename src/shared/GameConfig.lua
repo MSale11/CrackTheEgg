@@ -17,8 +17,11 @@ local GameConfig = {
       SideStairRun = 20,
       SideStairSteps = 6,
       FountainX = 0,
-      FountainZ = 150,
+      FountainZ = 110,
       FountainRadius = 12,
+      FountainPlazaRadius = 26,
+      BranchPathWidth = 18,
+      CrossPathWidth = 26,
       SpawnX = 0,
       SpawnY = 6.5,
       SpawnZ = 10,
@@ -170,7 +173,7 @@ local GameConfig = {
   },
 
   Marketplace = {
-    Position = { X = -90, Y = 0, Z = 90 },
+    Position = { X = -65, Y = 0, Z = 65 },
     VisualScale = 1,
     PromptDistance = 16,
     RotationY = 180,
@@ -201,7 +204,7 @@ local GameConfig = {
   },
 
   Leaderboards = {
-    Position = { X = 90, Y = 0, Z = 90 },
+    Position = { X = 65, Y = 0, Z = 65 },
     RefreshInterval = 0.5,
     MaxEntries = 8,
     RotationY = 180,

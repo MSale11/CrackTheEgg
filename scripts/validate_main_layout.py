@@ -9,12 +9,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIONS = {
-    "Marketplace": ("Marketplace.model.json", "MarketplaceBase", (-90, 0.2, 90)),
+    "Marketplace": ("Marketplace.model.json", "MarketplaceBase", (-65, 0.2, 65)),
     "FusionStation": ("FusionStation.model.json", "FusionStationBase", (-140, 0.5, 50)),
     "RecycleStation": ("RecycleStation.model.json", "RecycleStationBase", (50, 0.3, 136)),
     "RebirthStation": ("RebirthStation.model.json", "RebirthStationBase", (140, 0.5, 50)),
     "IndexWall": ("IndexWall.model.json", "IndexWallBase", (-50, 0.5, 136)),
-    "Leaderboard": ("Leaderboard.model.json", "LeaderboardBase", (90, 0.5, 90)),
+    "Leaderboard": ("Leaderboard.model.json", "LeaderboardBase", (65, 0.5, 65)),
 }
 MODEL_NAMES = ("StarterPlatform", *STATIONS)
 PAD_POSITIONS = (
@@ -27,6 +27,17 @@ PAD_POSITIONS = (
     (33.333333, 6.09, -12),
     (100, 6.09, -12),
 )
+PATHS = {
+    "Path_CenterStairs": ((0, 0.06, 71), (24, 0.08, 78)),
+    "Path_CrossBack": ((0, 0.07, 48), (26, 0.08, 210)),
+    "Path_CrossFront": ((0, 0.08, 110), (26, 0.08, 130)),
+    "Path_Marketplace": ((-65, 0.09, 98.5), (18, 0.08, 23)),
+    "Path_Leaderboard": ((65, 0.10, 98.5), (18, 0.08, 23)),
+    "Path_Index": ((-31, 0.11, 140), (18, 0.08, math.sqrt(38**2 + 36**2))),
+    "Path_Recycle": ((31, 0.12, 140), (18, 0.08, math.sqrt(38**2 + 36**2))),
+    "Path_Fusion": ((-122.5, 0.13, 60), (16, 0.08, math.sqrt(35**2 + 24**2))),
+    "Path_Rebirth": ((122.5, 0.14, 60), (16, 0.08, math.sqrt(35**2 + 24**2))),
+}
 
 
 def require(errors, condition, message):
@@ -91,8 +102,9 @@ def check_features(label, names, classes, errors):
         require(errors, names["TerraceStoneRim"] == 7, f"{prefix}: expected seven rectangular rim segments")
         require(errors, names["TerraceRail"] == 7, f"{prefix}: expected seven rectangular rail segments")
         require(errors, names["TerraceRailPost"] == 43, f"{prefix}: expected 43 unique rectangular rail posts")
-        for path in ("CenterStairs", "Marketplace", "Fusion", "Recycle", "Rebirth", "Index", "Leaderboard"):
-            require(errors, names[f"Path_{path}"] == 1, f"{prefix}: missing Path_{path}")
+        require(errors, names["FountainPlaza"] == 1, f"{prefix}: missing FountainPlaza")
+        for path in PATHS:
+            require(errors, names[path] == 1, f"{prefix}: missing {path}")
     elif label == "Marketplace":
         for name in ("MarketplaceCounter", "MarketplaceSideCounter_Left", "MarketplaceSideCounter_Right"):
             require(errors, names[name] == 1, f"{prefix}: missing {name}")
@@ -157,15 +169,19 @@ def check_source(errors):
         "Depth = 134",
         "TopY = 6",
         "SideStairOffsetX = 105",
+        "FountainZ = 110",
+        "FountainPlazaRadius = 26",
+        "BranchPathWidth = 18",
+        "CrossPathWidth = 26",
         "SpawnZ = 10",
         "ColumnPositions = { -100, -33.333333, 33.333333, 100 }",
         "RowOffsets = { -87, -12 }",
-        "Position = { X = -90, Y = 0, Z = 90 }",
+        "Position = { X = -65, Y = 0, Z = 65 }",
         "Position = { X = -140, Y = 0, Z = 50 }",
         "Position = { X = 50, Y = 0, Z = 136 }",
         "Position = { X = 140, Y = 0, Z = 50 }",
         "Position = { X = -50, Y = 0, Z = 136 }",
-        "Position = { X = 90, Y = 0, Z = 90 }",
+        "Position = { X = 65, Y = 0, Z = 65 }",
     ):
         require(errors, snippet in config, f"GameConfig.lua: missing {snippet!r}")
     require(errors, "Recycle = 135" not in config, "GameConfig.lua: old recycle ring angle remains")
@@ -228,9 +244,13 @@ def check_source(errors):
     starter = models.get("StarterPlatform")
     if starter:
         starter_attributes = json_attributes(starter)
-        require(errors, attribute_value(starter_attributes, "LayoutVersion") == 5, "StarterPlatform: LayoutVersion must be 5")
+        require(errors, attribute_value(starter_attributes, "LayoutVersion") == 6, "StarterPlatform: LayoutVersion must be 6")
         require(errors, attribute_value(starter_attributes, "TerraceWidth") == 266, "StarterPlatform: TerraceWidth mismatch")
         require(errors, attribute_value(starter_attributes, "TerraceDepth") == 134, "StarterPlatform: TerraceDepth mismatch")
+        require(errors, attribute_value(starter_attributes, "FountainZ") == 110, "StarterPlatform: FountainZ mismatch")
+        require(errors, attribute_value(starter_attributes, "FountainPlazaRadius") == 26, "StarterPlatform: FountainPlazaRadius mismatch")
+        require(errors, attribute_value(starter_attributes, "BranchPathWidth") == 18, "StarterPlatform: BranchPathWidth mismatch")
+        require(errors, attribute_value(starter_attributes, "CrossPathWidth") == 26, "StarterPlatform: CrossPathWidth mismatch")
         nodes, _, _ = json_inventory(starter)
         by_name = {}
         for item in nodes:
@@ -245,6 +265,15 @@ def check_source(errors):
         close_vector(errors, base["Properties"]["Size"], (266, 5.8, 134), "Terrace base size")
         rail_post_positions = [tuple(item["Properties"]["CFrame"][:3]) for item in by_name["TerraceRailPost"]]
         require(errors, len(set(rail_post_positions)) == len(rail_post_positions), "StarterPlatform: duplicate terrace rail posts")
+        fountain = by_name["FountainBase"][0]
+        close_vector(errors, fountain["Properties"]["CFrame"], (0, 0.3, 110), "Fountain position")
+        plaza = by_name["FountainPlaza"][0]
+        close_vector(errors, plaza["Properties"]["CFrame"], (0, 0.02, 110), "Fountain plaza position")
+        close_vector(errors, plaza["Properties"]["Size"], (0.04, 52, 52), "Fountain plaza size")
+        for name, (position, size) in PATHS.items():
+            path = by_name[name][0]
+            close_vector(errors, path["Properties"]["CFrame"], position, f"{name} position")
+            close_vector(errors, path["Properties"]["Size"], size, f"{name} size")
         platform = by_name["PlatformTop"][0]
         close_vector(errors, platform["Properties"]["Size"], (2, 360, 360), "Main platform size")
         spawn = by_name["StarterSpawn"][0]
@@ -339,7 +368,15 @@ def check_built(errors, place):
             for attribute in (b"StaticWorld", b"StationType"):
                 require(errors, attribute in attributes, f"built {label}: serialized attribute {attribute.decode()} missing")
         if label == "StarterPlatform":
-            for attribute in (b"LayoutVersion", b"TerraceWidth", b"TerraceDepth"):
+            for attribute in (
+                b"LayoutVersion",
+                b"TerraceWidth",
+                b"TerraceDepth",
+                b"FountainZ",
+                b"FountainPlazaRadius",
+                b"BranchPathWidth",
+                b"CrossPathWidth",
+            ):
                 require(errors, attribute in attributes, f"built StarterPlatform: serialized attribute {attribute.decode()} missing")
         elif label == "IndexWall":
             texts = [node.text or "" for node in model.findall(".//Properties/string[@name='Text']")]
@@ -371,6 +408,13 @@ def check_built(errors, place):
         close_vector(errors, xml_vector(by_name["PlayerTerraceBase"][0], "size"), (266, 5.8, 134), "built terrace base size")
         rail_post_positions = [xml_frame(item) for item in by_name["TerraceRailPost"]]
         require(errors, len(set(rail_post_positions)) == len(rail_post_positions), "built StarterPlatform: duplicate terrace rail posts")
+        close_vector(errors, xml_frame(by_name["FountainBase"][0]), (0, 0.3, 110), "built Fountain position")
+        close_vector(errors, xml_frame(by_name["FountainPlaza"][0]), (0, 0.02, 110), "built FountainPlaza position")
+        close_vector(errors, xml_vector(by_name["FountainPlaza"][0], "size"), (0.04, 52, 52), "built FountainPlaza size")
+        for name, (position, size) in PATHS.items():
+            path = by_name[name][0]
+            close_vector(errors, xml_frame(path), position, f"built {name} position")
+            close_vector(errors, xml_vector(path, "size"), size, f"built {name} size")
         close_vector(errors, xml_frame(by_name["StarterSpawn"][0]), (0, 6.5, 10), "built StarterSpawn position")
     prompts = sum(len(model.findall(".//Item[@class='ProximityPrompt']")) for models in direct.values() for model in models)
     require(errors, prompts == 5, f"built place: expected five station prompts, got {prompts}")
@@ -390,8 +434,8 @@ def main():
             print(f"MAIN_LAYOUT_ERROR {error}")
         return 1
     print(
-        "MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 stations=6 fusion_inputs=3 "
-        f"market_stands=3 functional_stands=1 index_book=true primary_parts=7 built={str(args.place is not None).lower()}"
+        "MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 paths=9 plaza=26 cross=26 stations=6 fusion_inputs=3 "
+        f"market_stands=3 functional_stands=1 index_book=true primary_parts=7 layout_version=6 built={str(args.place is not None).lower()}"
     )
     return 0
 

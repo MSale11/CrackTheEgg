@@ -67,25 +67,25 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 | Element | Position |
 | --- | --- |
-| Leaderboard | X = 90 / Z = 90 |
+| Leaderboard | X = 65 / Z = 65 |
 | FusionStation | X = −140 / Z = 50 |
-| Marketplace | X = −90 / Z = 90 |
+| Marketplace | X = −65 / Z = 65 |
 | RecycleStation | X = 50 / Z = 136 |
 | RebirthStation | X = 140 / Z = 50 |
 | IndexWall | X = −50 / Z = 136 |
 | Terrasse | Rechteck 266 × 134; Zentrum X = 0 / Z = −49; Top Y = 6 |
 | Turret-Reihen | Z = −87 und −12; X = −100 / −33,333333 / 33,333333 / 100 |
 | Pet-Formationen | Lokale 26 × 10 Studs Ellipse um jeden Turret; fünf Podeste links und fünf rechts |
-| Brunnen | X = 0 / Z = 150; Radius 12 |
+| Brunnen | X = 0 / Z = 110; Radius 12; Plaza Radius 26 |
 
 `StationLayoutMath` prüft orientierte Rechtecke einschließlich **96 einzelner Spieler-Footprints** (pro Spieler zehn Podeste, eine HatchConsole und ein Turret), sechs Service-Footprints, fünf Main Structures, 25 Nature-Footprints und acht Gallery-Bridges. Aktuelle Messwerte:
 
 - Minimaler Abstand innerhalb einer Formation: **1,441719 Studs** zwischen Player_3_Slot_8 und Player_3_Slot_9.
 - Minimaler Abstand zwischen verschiedenen Spielern: **9,994415 Studs** zwischen Player_5_Slot_3 und Player_6_Slot_8.
 - Minimaler Service-/Spielerabstand: **39,015490 Studs** zwischen Rebirth und Player_7_Slot_5.
-- Minimaler Service-/Service-Abstand: **4 Studs** zwischen Marketplace und PetIndex.
-- Minimaler Service-/Nature-Abstand: **2,744199 Studs** zwischen Leaderboard und Bush_Northeast.
-- Minimaler Natur-/World-Abstand: **2,477074 Studs** zwischen Bush_North_East und Fountain.
+- Minimaler Service-/Service-Abstand: **29 Studs** zwischen Marketplace und PetIndex.
+- Minimaler Service-/Nature-Abstand: **2,950000 Studs** zwischen Fusion und Bush_West.
+- Minimaler Natur-/World-Abstand: **2,950000 Studs** zwischen Bush_West und Fusion.
 - Minimaler Nature-/Nature-Abstand: **2,328750 Studs** zwischen Flower_Market_East_A und Flower_Market_East_B.
 - Minimaler Gallery-Bridge-/Nature-Abstand: **2,311011 Studs** zwischen GalleryBridge_04 und Bush_North_West.
 - Maximaler Naturradius: **176,899315 Studs**, innerhalb `RailClearanceRadius = 177`.
@@ -98,7 +98,7 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 - **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **506 Requires ohne fehlende Referenz** (`274` script-relative / `232` shared / `20` client-init).
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`. Hauptinsel, Stationen und Nature sind nach wiederholter Generierung byteidentisch.
-- Rojo 7.8.1: Build erfolgreich mit **11.932.193 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 built=true` und `GALLERY_ISLANDS_OK ... built=true`.
+- Rojo 7.8.1: Build erfolgreich mit **11.935.454 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=6 built=true` und `GALLERY_ISLANDS_OK ... built=true`.
 - Die erzeugte XML wird statisch auf Referenzen, PrimaryParts und Kollisionsflags geprüft. Das tatsächliche Öffnen, die Union-Darstellung und das Laufzeitverhalten in Roblox Studio bleiben separate Abnahmenpunkte.
 
 ## Offene Abnahme

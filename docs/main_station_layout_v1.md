@@ -2,7 +2,7 @@
 
 ## Verbindlicher Umfang
 
-Dieser Stand setzt den Hauptinsel- und Stationsumbau aus den Owner-Bildvorlagen als prozedurale Low-poly-Roblox-Geometrie um. Layout **v5** reagiert auf das Owner-Feedback, dass das große runde Podest die Insel dominierte: Die runde Terrasse ist durch einen deutlich kleineren rechteckigen hinteren Steinhof ersetzt. Es werden keine Gemini-3D-Modelle, neuen Asset-IDs oder importierten Animationen vorgetäuscht. Die acht äußeren Galerie-Inseln samt Brücken, die Boss-Plattform bei **Z = −330**, `Boss.VisualMultiplier = 20`, DataStore **v7**, Menüs, Prompts, Remotes, Server-Guards, Monetarisierung und Spielregeln bleiben unverändert.
+Dieser Stand setzt den Hauptinsel- und Stationsumbau aus den Owner-Bildvorlagen als prozedurale Low-poly-Roblox-Geometrie um. Layout **v6** behält den vom Owner bestätigten rechteckigen hinteren Steinhof aus v5 bei und korrigiert jetzt Wege und Stationsanordnung: Marketplace und Leaderboard rücken zur Mittelachse, der Brunnen liegt hinter Index/Recycler, und neun Segmente bilden einen zusammenhängenden Steinplatz statt schmaler Sternstrahlen. Es werden keine Gemini-3D-Modelle, neuen Asset-IDs oder importierten Animationen vorgetäuscht. Die acht äußeren Galerie-Inseln samt Brücken, die Boss-Plattform bei **Z = −330**, `Boss.VisualMultiplier = 20`, DataStore **v7**, Menüs, Prompts, Remotes, Server-Guards, Monetarisierung und Spielregeln bleiben unverändert.
 
 ## Hauptinsel und rechteckiger Spielerhof
 
@@ -21,9 +21,11 @@ Dieser Stand setzt den Hauptinsel- und Stationsumbau aus den Owner-Bildvorlagen 
 | Mittlere Treppe | X **0**, Breite **24**, Run **14**, Footprint-Mitte **Z = 25**, äußere Kante **Z = 32** |
 | Seitentreppen | X **±105**, Breite **16**, Run **20**, Footprint-Mitte **Z = 28**, äußere Kante **Z = 38** |
 | Geländer | **7** rechteckige Rim-Segmente und **7** Rail-Segmente mit Öffnungen für alle drei Treppen; **43 eindeutige Pfosten**, keine doppelten Eckpfosten |
-| Brunnen | **X = 0 / Z = 150**, Radius **12**, Becken, Wasser, Sockel und **8 Jets** |
+| Brunnen | **X = 0 / Z = 110**, Radius **12**, Becken, Wasser, Sockel und **8 Jets**; `FountainPlaza` mit Radius **26** |
 | Spawn | `StarterSpawn` bei **X = 0 / Y = 6,5 / Z = 10**, Size **6 × 1 × 6** |
-| Wege und Rand | **7** Wege einschließlich `Path_CenterStairs`; `MainEdgeStone` behält Galerien-/Eier-Achs-Aussparungen |
+| Wege und Rand | **9** verbundene Segmente: Mittelachse **24**, hintere/vordere Querachse je **26**, Stationszweige **18**, Seitentreppen-Zugänge **16 Studs** breit; unterschiedliche Y-Lagen vermeiden koplanares Flackern; `MainEdgeStone` behält Galerien-/Eier-Achs-Aussparungen |
+
+Das Wegnetz besteht aus `Path_CenterStairs`, `Path_CrossBack`, `Path_CrossFront`, je einem Stationsanschluss für Marketplace/Leaderboard/Index/Recycler sowie den Seitenzugängen `Path_Fusion` und `Path_Rebirth`. Die hintere Querachse bei **Z = 48** überlappt die Seitentreppen um **3 Studs**. Die vordere Querachse liegt auf der Brunnenmitte **Z = 110**; Marketplace und Leaderboard werden über sichtbare rechtwinklige Verbinder bei **X = ±65** angeschlossen. Index und Recycler liegen mit ihren Footprint-Mitten bei **Z = 142** vor dem Brunnen. `LayoutVersion = 6`, `FountainZ`, `FountainPlazaRadius`, `BranchPathWidth = 18` und `CrossPathWidth = 26` werden im Built-Place repliziert.
 
 Alle Spieler-Footprints liegen vollständig innerhalb des Rechtecks. Ihre gemessenen Außengrenzen sind **X = −127,630167 bis 127,630167** und **Z = −105,299009 bis 2,744719**. Die höchste Terrassenecke liegt bei Radius **176,479461 < 180**. Die acht Formationen verwenden weiterhin lokale Ellipsen mit **26 × 10 Studs Radius**; bei `VisualScale = 2.75` beträgt die Reihenbreite einschließlich Podesten **56,51 Studs**. Der vordere Bereich um Brunnen und Spawn bleibt offen.
 
@@ -33,14 +35,14 @@ Alle Stationen sind statische Rojo-Modelle unter `Workspace/ColossusHatch-World`
 
 | Station | Basisposition X / Z | Footprint-Mitte X / Z | Width × Depth | Zugang und Modell |
 | --- | --- | --- | --- | --- |
-| Marketplace | **−90 / 90** | **−90 / 96** | **52 × 42** | Prompt **16**; drei Stände, nur `MarketplaceCounter` ist funktional, beide `MarketplaceSideCounter_*` sind Dekor |
+| Marketplace | **−65 / 65** | **−65 / 71** | **52 × 42** | Prompt **16**; drei Stände, nur `MarketplaceCounter` ist funktional, beide `MarketplaceSideCounter_*` sind Dekor |
 | Fusion | **−140 / 50** | **−140 / 56** | **34 × 42** | Prompt **8**; genau **3** Input-Pylone und Anker plus `FusionCauldron`, `FusionResult` und Konsole |
 | Recycle | **50 / 136** | **50 / 142** | **36 × 42** | Prompt **8**; Machine Body, Hopper, Förderband, drei Zahnräder, Sammelbehälter und grüner Core |
 | Rebirth | **140 / 50** | **140 / 56** | **34 × 44** | Prompt **8**; Steinportal, Arch, Flügel, Cyan-/Violett-Core, Kristalle und Treppen |
 | Pet Index | **−50 / 136** | **−50 / 142** | **32 × 42** | Prompt **8**; aufgeschlagenes Buch und Hologramm öffnen ausschließlich das bestehende Menü |
-| Leaderboard | **90 / 90** | **90 / 96** | **54 × 38** | passiv, kein Prompt; Steinplattform, Treppen, Geländer, drei Tafeln, Sign, Crown und dreiteiliges Podest |
+| Leaderboard | **65 / 65** | **65 / 71** | **54 × 38** | passiv, kein Prompt; Steinplattform, Treppen, Geländer, drei Tafeln, Sign, Crown und dreiteiliges Podest |
 
-Alle Service-Footprints verwenden `OffsetZ = −6` und `RotationY = 180`; dadurch liegt ihre vollständige Mitte jeweils **6 Studs** hinter der Basisposition. Die Footprints enthalten Grundplatte, Treppen und Interaktionsfläche, nicht nur die sichtbare Basis.
+Alle Service-Footprints verwenden `OffsetZ = −6` und `RotationY = 180`; dadurch liegt ihre vollständige Mitte jeweils **6 Studs in positive Z-Richtung** von der Basisposition. Die Footprints enthalten Grundplatte, Treppen und Interaktionsfläche, nicht nur die sichtbare Basis.
 
 ### Marketplace und Fusion
 
@@ -79,18 +81,18 @@ Die folgenden Werte sind orientierte Kantenabstände aus `StationLayoutMath`, ke
 | Maximaler Terrasseneckenradius | **176,479461** ≤ Main Platform **180** |
 | Eigene Formation | **1,441719** |
 | Verschiedene Spieler | **9,994415** |
-| Service / Service | **4,000000** |
+| Service / Service | **29,000000** |
 | Service / Spieler | **39,015490** |
-| Service / Nature | **2,744199** |
+| Service / Nature | **2,950000** |
 | Spieler / Nature | **25,578957** |
 | Nature / Nature | **2,328750** |
-| Nature / World | **2,477074** |
+| Nature / World | **2,950000** |
 | Service / Main Structure | **10,000000** |
 | Spieler / Main Structure | **11,673427** |
 | Main Structure / Main Structure | **5,000000** |
 | Service / Terrasse | **16,000000** |
 | Nature / Terrasse | **19,722954** |
-| Main Structure / Gallery Bridge | **16,879988** |
+| Main Structure / Gallery Bridge | **50,175335** |
 | Terrasse / Gallery Bridge | **14,456369** |
 | Gallery Bridge / Spieler | **21,655553** |
 | Gallery Bridge / Service | **5,865989** |
@@ -100,10 +102,10 @@ CenterStairs und StarterSpawn besitzen genau **5 Studs** Abstand. Der Eier-Sekto
 
 ## Verifikation und offene Studio-Abnahme
 
-Aktuell verifiziert sind **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **506 Requires ohne fehlende Referenz** und ein Rojo-Build mit **11.932.193 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün; die drei Runtime-Generatoren erzeugen ihre Dateien bei Wiederholung byteidentisch. `tests/StationLayoutMath.spec.lua` prüft Spielerorigins, rechteckige Terrasse, Service-Footprints, Main Structures, Nature und Mehrspieler-Abstände; `tests/GalleryLayoutMath.spec.lua` prüft zusätzlich alle Brücken gegen das neue Layout. `scripts/validate_main_layout.py` prüft Source und Built-Place auf Modellmerkmale, Positionen, rechteckige `Block`-Formen, eindeutige Rail-Pfosten, Prompt-Anzahl, fehlende physische Index-Galerie und PrimaryParts:
+Aktuell verifiziert sind **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **506 Requires ohne fehlende Referenz** und ein Rojo-Build mit **11.935.454 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün; die drei Runtime-Generatoren erzeugen ihre Dateien bei Wiederholung byteidentisch. `tests/StationLayoutMath.spec.lua` prüft Spielerorigins, rechteckige Terrasse, Service-Footprints, Main Structures, Nature und Mehrspieler-Abstände; `tests/GalleryLayoutMath.spec.lua` prüft zusätzlich alle Brücken gegen das neue Layout. `scripts/validate_main_layout.py` prüft Source und Built-Place auf Modellmerkmale, Positionen, rechteckige `Block`-Formen, eindeutige Rail-Pfosten, alle neun Weg-Positionen und -Größen, den Brunnenplatz, Prompt-Anzahl, fehlende physische Index-Galerie und PrimaryParts:
 
 ```text
-MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 stations=6 fusion_inputs=3 market_stands=3 functional_stands=1 index_book=true primary_parts=7 built=true
+MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 paths=9 plaza=26 cross=26 stations=6 fusion_inputs=3 market_stands=3 functional_stands=1 index_book=true primary_parts=7 layout_version=6 built=true
 ```
 
-Eine aus den generierten CFrames erzeugte Top-down-Skizze bestätigt den rechteckigen Hof, acht enthaltene Pads und den offenen Vordergrund; sie ist kein Roblox-Rendering. Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben die optische Übereinstimmung mit den Bildvorlagen, die wahrgenommene Größe des Hofs, Lesbarkeit der Schilder, Begehbarkeit von Terrasse/Treppen/Brunnen und allen Stationen, Kamera, Kollisionen, Prompt-Reichweiten, Sichtachsen, Mehrspieler-Verhalten, Instance Count, Speicher und FPS. Die statischen Tests ersetzen diese Abnahme nicht.
+Eine aus den generierten CFrames erzeugte Top-down-Skizze bestätigt den rechteckigen Hof, acht enthaltene Pads und alle neun Wegesegmente als zusammenhängendes Netz einschließlich der Marketplace-/Leaderboard-Verbinder; sie ist kein Roblox-Rendering. Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben die optische Übereinstimmung mit den Bildvorlagen, die wahrgenommene Größe des Hofs, Lesbarkeit der Schilder, Begehbarkeit von Terrasse/Treppen/Brunnen und allen Stationen, Kamera, Kollisionen, Prompt-Reichweiten, Sichtachsen, Mehrspieler-Verhalten, Instance Count, Speicher und FPS. Die statischen Tests ersetzen diese Abnahme nicht.
