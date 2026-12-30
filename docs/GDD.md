@@ -964,3 +964,17 @@ Dieser Nachtrag ändert ausschließlich die Anzeigereihenfolge im **TURRET**-Tab
 ### 49.2 Regressionen und offene Abnahme
 
 `scripts/validate_inventory_auto_turret.py` vergleicht die komplette Upgrade-Reihenfolge in Source und Built-Place mit der verbindlichen Liste und meldet `auto_order=damage_speed_first`. Lokal verifiziert sind **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 Warnungen / 0 Parse Errors**, StyLua Exit `0`, alle **17 Source-Validatoren** und **16 Built-Place-Validatoren** sowie ein Rojo-Build mit **11.964.789 Bytes**. Die sichtbare Scroll- und Fokusreihenfolge auf Desktop, Mobile und Gamepad bleibt eine Roblox-Studio-/Geräte-Abnahme.
+
+## 50. Release-Vorbereitung – Store-Entwürfe und verbindliches Freigabe-Gate
+
+### 50.1 Vorbereitete Artefakte
+
+Unter `assets/store/` liegen ein eigener **512 × 512 Icon-Draft** und ein **1920 × 1080 Thumbnail-Draft**. `assets/store/create_store_artwork.py` erzeugt beide PNG-Dateien ausschließlich mit der Python-Standardbibliothek aus eigenen geometrischen Formen und einem eigenen Bitmap-Font. Wiederholte Läufe sind byteidentisch; die sichtbar als **DRAFT** markierten Bilder wurden zusätzlich visuell auf Lesbarkeit, Safe-Areas und Überschneidungen geprüft. Sie enthalten keine Pack-Screenshots und sind noch keine Store-Freigabe.
+
+`docs/store_presence_v1.md` enthält englische Kurz-/Vollbeschreibung und Promo-Vorlagen ohne erfundene Codes oder Release-Termine. `docs/release_readiness_v1.md` definiert die Launch-Reihenfolge, externe Nachweise und den Umgang mit späteren Anpassungen. Die Galerie-Inseln bleiben Graybox ohne Ownership/Showcases, Animal-Idle bleibt prozedural und nicht rekonstruierbare alte Index-Runden bleiben `NOT RECORDED`; diese Scope-Grenzen benötigen eine ausdrückliche Launch-Entscheidung.
+
+### 50.2 Release-Gate und verbleibende Blocker
+
+`scripts/release_gate.py` prüft die acht namentlich bekannten Offers auf positive, eindeutige Store-IDs, die externen Owner-Nachweise und einen nicht leeren finalen Place-Build. **`tests/test_release_gate.py` enthält 6 bestandene Unit-Tests** und ist in CI eingebunden; CI prüft außerdem die reproduzierbare Store-Artwork-Generierung und setzt `PYTHONDONTWRITEBYTECODE=1`, damit keine Cache-Ordner in den Rojo-Build gelangen.
+
+Lokal verifiziert sind weiterhin **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **17 Source-** und **16 Built-Place-Validatoren** sowie **11.964.789 Bytes**. Der Gate-Lauf mit diesem Place endet erwartungsgemäß mit **`RELEASE_GATE_SUMMARY ready=false blocked=8`**: Store-IDs, Live-Gruppentest, Store-Produkte/-Preise, Audio/Mix, Asset-Rechte, Studio-/Geräte-QA, Store-Upload und Promo-/Live-Ops-Entscheidung. Erst `ready=true blocked=0` und eine anschließende ausdrückliche Owner-Freigabe erlauben Merge und produktive Veröffentlichung.

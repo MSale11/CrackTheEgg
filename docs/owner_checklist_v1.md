@@ -28,7 +28,7 @@ Ziel: Du lieferst nur Dinge, die technisch oder rechtlich von außen kommen müs
 ### P1 – Abnahme und Veröffentlichung
 
 - [ ] **5. Die vorbereitete QA unten in Roblox Studio und auf echten Geräten ausführen.** Du musst keinen Testplan erstellen. Melde nur Schritt, Soll-/Ist-Ergebnis, Gerät, Place-Version und relevante Output-Fehler; Fehleranalyse und Fixes übernehme ich.
-- [ ] **6. Store-Präsenz hochladen und freigeben.** Icon, Thumbnails und die endgültige Veröffentlichung liegen in deinem Roblox-Account. Den folgenden Text habe ich bereits vorbereitet; Icon-/Thumbnail-Entwürfe und kurze Promo-Texte erstelle ich ebenfalls, du lädst nur die freigegebenen Ergebnisse hoch:
+- [ ] **6. Store-Präsenz hochladen und freigeben.** Icon, Thumbnails und die endgültige Veröffentlichung liegen in deinem Roblox-Account. Die noch nicht freigegebenen [Icon-](../assets/store/icon-draft.png) und [Thumbnail-Entwürfe](../assets/store/thumbnail-draft.png) sowie die [Store-Texte und Promo-Vorlagen](store_presence_v1.md) sind vorbereitet. Den folgenden Textentwurf habe ich bereits vorbereitet:
 
 > **COLOSSUS HATCH – Eier knacken. Pets sammeln. Im Team stark werden.**
 >

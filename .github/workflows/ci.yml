@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONDONTWRITEBYTECODE: 1
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -129,12 +132,20 @@ jobs:
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
 
+      - name: Test release gate
+        run: python3 -m unittest tests/test_release_gate.py -v
+
       - name: Check static world generation
         run: |
           python3 assets/blender/create_runtime_platform.py
           python3 assets/blender/create_static_stations.py
           python3 assets/blender/create_nature_decor.py
           git diff --exit-code -- assets/runtime
+
+      - name: Check store artwork generation
+        run: |
+          python3 assets/store/create_store_artwork.py
+          git diff --exit-code -- assets/store/icon-draft.png assets/store/thumbnail-draft.png
 
       - name: Build place with Rojo
         run: rojo build default.project.json -o /tmp/ColossusHatch.rbxlx
