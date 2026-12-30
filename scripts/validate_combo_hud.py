@@ -11,9 +11,16 @@ REQUIRED = {
         "comboGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling",
         "comboGui.DisplayOrder = 31",
         'comboPanel.Name = "ComboBar"',
-        "comboPanel.AnchorPoint = Vector2.new(0.5, 1)",
-        "comboPanel.Position = UDim2.new(0.5, 0, 1, -28)",
+        "comboPanel.AnchorPoint = Vector2.new(0.5, 0)",
+        "comboPanel.Position = UDim2.new(0.5, 0, 1, -120)",
         "comboPanel.Size = UDim2.new(0.46, 0, 0, 92)",
+        "local function fitComboBarToViewport()",
+        "local height = comboPanel.AbsoluteSize.Y",
+        "local offset = ComboMath.getViewportBottomOffset(height, 28)",
+        "local position = UDim2.new(0.5, 0, 1, -offset)",
+        "fitComboBarToViewport()",
+        'comboGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitComboBarToViewport)',
+        'comboPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitComboBarToViewport)',
         "comboPanel.BackgroundColor3 = Color3.fromRGB(42, 26, 66)",
         "comboPanel.BorderSizePixel = 0",
         "createCorner(comboPanel, 16)",
@@ -130,6 +137,7 @@ REQUIRED = {
     ],
     "src/shared/ComboMath.lua": [
         "function ComboMath.smoothFraction",
+        "function ComboMath.getViewportBottomOffset",
         "function ComboMath.shouldShowHud",
         "ComboMath.normalizeCombo(combo) > 0",
         "(finiteNumber(remaining) or 0) > 0",
@@ -144,6 +152,7 @@ REQUIRED = {
         "function tests.comboHudVisibilityRequiresActiveComboAndTime()",
         "function tests.comboRichTextMatchesHudContract()",
         "ComboMath.getRemainingFraction(2, config, 4)",
+        "ComboMath.getViewportBottomOffset(92, 28)",
     ],
 }
 
@@ -166,6 +175,8 @@ FORBIDDEN = {
 BUILT_REQUIRED = (
     "ComboHudGui",
     "ComboBar",
+    "fitComboBarToViewport",
+    "AbsoluteSize",
     "OuterGold",
     "InnerBevel",
     "InnerHighlight",
@@ -231,7 +242,7 @@ def main() -> int:
         return 1
     print(
         "COMBO_HUD_OK hierarchy=ComboHudGui/ComboBar rich_text=true clip_timer=true "
-        "smooth=true hit_pop=true low_time=true zero_hidden=true api=true "
+        "smooth=true hit_pop=true low_time=true zero_hidden=true api=true viewport_safe=true "
         f"ticks=7 sparkles=4 procedural=true built={str(built).lower()}"
     )
     return 0

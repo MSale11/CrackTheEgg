@@ -112,6 +112,10 @@ function ComboMath.smoothFraction(current, target, deltaTime, config)
   return math.lerp(safeCurrent, safeTarget, alpha)
 end
 
+function ComboMath.getViewportBottomOffset(elementHeight, bottomMargin)
+  return math.max(0, finiteNumber(elementHeight) or 0) + math.max(0, finiteNumber(bottomMargin) or 0)
+end
+
 function ComboMath.shouldShowHud(combo, remaining, seated, active, interfaceSuspended, hudVisible)
   return ComboMath.normalizeCombo(combo) > 0
     and (finiteNumber(remaining) or 0) > 0

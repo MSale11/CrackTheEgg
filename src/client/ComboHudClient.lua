@@ -46,6 +46,21 @@ local function getRemaining(now)
   return math.max(0, comboTimeRemaining - (currentTime - comboTimerUpdatedAt))
 end
 
+local function fitComboBarToViewport()
+  if not comboPanel then
+    return
+  end
+  local height = comboPanel.AbsoluteSize.Y
+  if height <= 0 then
+    height = 92
+  end
+  local offset = ComboMath.getViewportBottomOffset(height, 28)
+  local position = UDim2.new(0.5, 0, 1, -offset)
+  if comboPanel.Position ~= position then
+    comboPanel.Position = position
+  end
+end
+
 local function cancelComboTween()
   comboTweenVersion += 1
   if comboTween then
@@ -175,6 +190,7 @@ function ComboHudClient.updateTimer(now, deltaTime)
   if not comboPanel or not comboState then
     return
   end
+  fitComboBarToViewport()
   local currentTime = finiteNumber(now, os.clock())
   local remaining = getRemaining(currentTime)
   local target = ComboMath.getRemainingFraction(remaining, comboConfig, comboMaxTime)
@@ -254,8 +270,8 @@ local function createInterface()
 
   comboPanel = Instance.new("Frame")
   comboPanel.Name = "ComboBar"
-  comboPanel.AnchorPoint = Vector2.new(0.5, 1)
-  comboPanel.Position = UDim2.new(0.5, 0, 1, -28)
+  comboPanel.AnchorPoint = Vector2.new(0.5, 0)
+  comboPanel.Position = UDim2.new(0.5, 0, 1, -120)
   comboPanel.Size = UDim2.new(0.46, 0, 0, 92)
   comboPanel.BackgroundColor3 = Color3.fromRGB(42, 26, 66)
   comboPanel.BackgroundTransparency = 0
@@ -436,6 +452,9 @@ local function createInterface()
   timerTextConstraint.Parent = comboTimerLabel
 
   createSparkles(comboPanel)
+  fitComboBarToViewport()
+  comboGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitComboBarToViewport)
+  comboPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitComboBarToViewport)
 end
 
 function ComboHudClient.init()

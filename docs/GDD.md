@@ -764,3 +764,20 @@ Dieser Abschnitt ersetzt ausschließlich die ältere Bottom-Combo-Pill und ihre 
 Lokal verifiziert sind **307 Standalone-Tests**, **136 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei **3.036 erlaubten Warnungen** und 0 Parse Errors, StyLua Exit `0`, **502 Requires ohne fehlende Referenz**, unverändertes Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.357.107 Bytes**. Alle **14 Source-Validatoren** und **13 place-fähigen Repository-Validatoren** sind grün, einschließlich `COMBO_HUD_OK hierarchy=ComboHudGui/ComboBar rich_text=true clip_timer=true smooth=true hit_pop=true low_time=true zero_hidden=true api=true ticks=7 sparkles=4 procedural=true built=true`.
 
 Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben die tatsächliche RichText-/FredokaOne-Lesbarkeit, Doppelrahmen- und ZIndex-Darstellung, Clip-Timer mit runden Endkappen, Sparkles, Hit-Pop, Low-Time-Puls, Fade bei x0/Timeout, Interface-Protection, Weakspot-Ringe sowie FPS und Instance Count auf Desktop, Mobile und Gamepad und in echten Mehrspieler-Läufen. Statische Tests und Rojo beweisen diese visuelle, interaktive und performancebezogene Qualität nicht.
+
+## 38. Sprint-Update – ComboBar vollständig im Viewport
+
+### 38.1 Verbindlicher aktueller Stand
+
+Dieser Abschnitt korrigiert die Positionierung aus Abschnitt 37. Der Owner-Screenshot zeigte nur noch die obere Goldkante am unteren Bildrand. Alle übrigen ComboBar-Inhalte, Sichtbarkeitsregeln und Server-Mechaniken bleiben unverändert.
+
+1. **Explizite Oberkanten-Position:** `ComboBar.AnchorPoint` ist jetzt `(0.5, 0)` statt `(0.5, 1)`. Die initiale Position lautet `(0.5, 0, 1, -120)` für 92 Pixel Höhe plus 28 Pixel Bottom-Margin.
+2. **Dynamische Bottom-Berechnung:** `fitComboBarToViewport` liest die tatsächliche `AbsoluteSize.Y` und berechnet den Offset über `ComboMath.getViewportBottomOffset(height, 28)`. Die Position lautet damit **ViewportBottom − 28 − tatsächliche Höhe**. Bei nicht messbarer Höhe dient 92 als sicherer Fallback.
+3. **Nachführung während aller Tweens:** Die Funktion läuft bei `AbsoluteSize`-Änderungen von ScreenGui und ComboBar sowie in `RenderStepped`. Dadurch bleiben Hit-Pop, Entrance und Fade innerhalb des Viewports; die Leiste kann nicht mehr nur mit ihrer Oberkante am unteren Rand stehen.
+4. **Regressionsschutz:** Die vorhandenen ComboMath-Tests prüfen zusätzlich `92 + 28 = 120`, den Fallback bei Höhe 0 und die Begrenzung negativer Eingaben, ohne die Anzahl der Testfunktionen zu verändern. `scripts/validate_combo_hud.py` verlangt die dynamische Positionslogik in Source und Built-Place und meldet `viewport_safe=true`.
+
+### 38.2 Regressionen und offene Abnahme
+
+Lokal verifiziert sind **307 Standalone-Tests**, **136 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei **3.037 erlaubten Warnungen** und 0 Parse Errors, StyLua Exit `0`, **502 Requires ohne fehlende Referenz**, unverändertes Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.358.054 Bytes**. Alle **14 Source-Validatoren** und **13 place-fähigen Repository-Validatoren** sind grün, einschließlich `COMBO_HUD_OK ... viewport_safe=true ... built=true`.
+
+Roblox Studio und physische Geräte sind weiterhin erforderlich, um die tatsächlich sichtbare Unterkante, den 28-Pixel-Abstand und das Verhalten während Hit-Pop/Fade sowie bei verschiedenen Viewport-Größen zu bestätigen. Statische Tests und Rojo beweisen die reale Darstellung nicht.

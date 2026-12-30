@@ -114,6 +114,9 @@ function ComboMathSpec.run(ComboMath, GameConfig)
 	end
 
 	function tests.comboHudVisibilityRequiresActiveComboAndTime()
+		assertNear(ComboMath.getViewportBottomOffset(92, 28), 120)
+		assertNear(ComboMath.getViewportBottomOffset(0, 28), 28)
+		assertNear(ComboMath.getViewportBottomOffset(-5, -2), 0)
 		assertEqual(ComboMath.shouldShowHud(0, 3, true, true, false, true), false)
 		assertEqual(ComboMath.shouldShowHud(2, 0, true, true, false, true), false)
 		assertEqual(ComboMath.shouldShowHud(2, 1, true, true, false, true), true)
