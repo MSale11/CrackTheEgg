@@ -1,6 +1,7 @@
 local ComboHudClient = {}
 
 local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -30,6 +31,8 @@ local comboHiding = false
 local hudVisible = true
 local interfaceSuspended = false
 local renderConnection
+local fitFrame = 0
+local lastFitFrame = -1
 local weakspotTimerRings = {}
 local weakspotTimerKey = ""
 
@@ -46,19 +49,81 @@ local function getRemaining(now)
   return math.max(0, comboTimeRemaining - (currentTime - comboTimerUpdatedAt))
 end
 
+local function setFitAttribute(name, value)
+  if comboPanel:GetAttribute(name) ~= value then
+    comboPanel:SetAttribute(name, value)
+  end
+end
+
+local function getSafeArea()
+  local camera = workspace.CurrentCamera
+  local viewport = camera and camera.ViewportSize or comboGui.AbsoluteSize
+  local ok, area = pcall(function()
+    return GuiService:GetInsetArea(Enum.ScreenInsets.DeviceSafeInsets)
+  end)
+  if ok and area and area.Width > 0 and area.Height > 0 then
+    return area, "DeviceSafeInsets"
+  end
+  local topLeft, bottomRight = GuiService:GetGuiInset()
+  local width = math.max(1, viewport.X - topLeft.X - bottomRight.X)
+  local height = math.max(1, viewport.Y - topLeft.Y - bottomRight.Y)
+  return Rect.new(0, 0, width, height), "CoreUISafeInsetsFallback"
+end
+
 local function fitComboBarToViewport()
-  if not comboPanel then
+  if not comboPanel or not comboGui or fitFrame == lastFitFrame then
     return
   end
-  local height = comboPanel.AbsoluteSize.Y
-  if height <= 0 then
-    height = 92
+  lastFitFrame = fitFrame
+  local area, source = getSafeArea()
+  local targetWidth = ComboMath.getComboBarWidth(area.Width, 0.46, 340, 640)
+  if comboPanel.Size.X.Scale ~= 0 or math.abs(comboPanel.Size.X.Offset - targetWidth) > 0.01 then
+    comboPanel.Size = UDim2.new(0, targetWidth, comboPanel.Size.Y.Scale, comboPanel.Size.Y.Offset)
   end
-  local offset = ComboMath.getViewportBottomOffset(height, 28)
-  local position = UDim2.new(0.5, 0, 1, -offset)
-  if comboPanel.Position ~= position then
-    comboPanel.Position = position
+  local targetCenterX = (area.Min.X + area.Max.X) / 2
+  local targetBottomY = area.Max.Y - 28
+  local actualPosition = comboPanel.AbsolutePosition
+  local actualSize = comboPanel.AbsoluteSize
+  local actualCenterX = actualPosition.X + actualSize.X / 2
+  local actualBottomY = actualPosition.Y + actualSize.Y
+  local deltaX = 0
+  local deltaY = 0
+  if comboPanel.Visible and actualSize.X > 0 and actualSize.Y > 0 then
+    deltaX, deltaY = ComboMath.getAbsoluteFitDelta(
+      actualPosition.X,
+      actualPosition.Y,
+      actualSize.X,
+      actualSize.Y,
+      targetCenterX,
+      targetBottomY,
+      0.5
+    )
+    if deltaX ~= 0 or deltaY ~= 0 then
+      local current = comboPanel.Position
+      comboPanel.Position =
+        UDim2.new(current.X.Scale, current.X.Offset + deltaX, current.Y.Scale, current.Y.Offset + deltaY)
+    end
+  else
+    local height = if actualSize.Y > 0 then actualSize.Y else 92
+    local offset = ComboMath.getViewportBottomOffset(height, 28)
+    local position = UDim2.new(0.5, 0, 1, -offset)
+    if comboPanel.Position ~= position then
+      comboPanel.Position = position
+    end
   end
+  setFitAttribute("FitState", if comboPanel.Visible then "AbsoluteBounds" else "Fallback")
+  setFitAttribute("FitSource", source)
+  setFitAttribute("FitAreaWidth", area.Width)
+  setFitAttribute("FitAreaHeight", area.Height)
+  setFitAttribute("FitTargetCenterX", targetCenterX)
+  setFitAttribute("FitTargetBottomY", targetBottomY)
+  setFitAttribute("FitActualCenterX", actualCenterX)
+  setFitAttribute("FitActualBottomY", actualBottomY)
+  setFitAttribute("FitDeltaX", deltaX)
+  setFitAttribute("FitDeltaY", deltaY)
+  setFitAttribute("FitPositionX", comboPanel.Position.X.Offset)
+  setFitAttribute("FitPositionY", comboPanel.Position.Y.Offset)
+  setFitAttribute("FitCameraMode", tostring(Players.LocalPlayer.CameraMode))
 end
 
 local function cancelComboTween()
@@ -455,6 +520,11 @@ local function createInterface()
   fitComboBarToViewport()
   comboGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitComboBarToViewport)
   comboPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitComboBarToViewport)
+  GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(fitComboBarToViewport)
+  local camera = workspace.CurrentCamera
+  if camera then
+    camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitComboBarToViewport)
+  end
 end
 
 function ComboHudClient.init()
@@ -464,6 +534,7 @@ function ComboHudClient.init()
   createInterface()
   if not renderConnection then
     renderConnection = RunService.RenderStepped:Connect(function(deltaTime)
+      fitFrame += 1
       ComboHudClient.updateTimer(os.clock(), deltaTime)
     end)
   end

@@ -15,12 +15,23 @@ REQUIRED = {
         "comboPanel.Position = UDim2.new(0.5, 0, 1, -120)",
         "comboPanel.Size = UDim2.new(0.46, 0, 0, 92)",
         "local function fitComboBarToViewport()",
-        "local height = comboPanel.AbsoluteSize.Y",
+        "fitFrame == lastFitFrame",
+        "fitFrame += 1",
+        "GuiService:GetInsetArea(Enum.ScreenInsets.DeviceSafeInsets)",
+        "ComboMath.getComboBarWidth(area.Width, 0.46, 340, 640)",
+        "local actualPosition = comboPanel.AbsolutePosition",
+        "local actualSize = comboPanel.AbsoluteSize",
+        "ComboMath.getAbsoluteFitDelta(",
         "local offset = ComboMath.getViewportBottomOffset(height, 28)",
         "local position = UDim2.new(0.5, 0, 1, -offset)",
+        'setFitAttribute("FitActualBottomY", actualBottomY)',
+        'setFitAttribute("FitDeltaY", deltaY)',
+        'setFitAttribute("FitCameraMode", tostring(Players.LocalPlayer.CameraMode))',
         "fitComboBarToViewport()",
         'comboGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitComboBarToViewport)',
         'comboPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitComboBarToViewport)',
+        'GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(fitComboBarToViewport)',
+        'camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitComboBarToViewport)',
         "comboPanel.BackgroundColor3 = Color3.fromRGB(42, 26, 66)",
         "comboPanel.BorderSizePixel = 0",
         "createCorner(comboPanel, 16)",
@@ -138,6 +149,8 @@ REQUIRED = {
     "src/shared/ComboMath.lua": [
         "function ComboMath.smoothFraction",
         "function ComboMath.getViewportBottomOffset",
+        "function ComboMath.getComboBarWidth",
+        "function ComboMath.getAbsoluteFitDelta",
         "function ComboMath.shouldShowHud",
         "ComboMath.normalizeCombo(combo) > 0",
         "(finiteNumber(remaining) or 0) > 0",
@@ -150,9 +163,12 @@ REQUIRED = {
     "tests/ComboMath.spec.lua": [
         "function tests.comboFractionSmoothingIsBounded()",
         "function tests.comboHudVisibilityRequiresActiveComboAndTime()",
+        "function tests.comboHudAbsoluteFitUsesRenderedBounds()",
         "function tests.comboRichTextMatchesHudContract()",
         "ComboMath.getRemainingFraction(2, config, 4)",
         "ComboMath.getViewportBottomOffset(92, 28)",
+        "ComboMath.getAbsoluteFitDelta(250, 500, 300, 92, 400, 528, 0.5)",
+        "ComboMath.getComboBarWidth(642, 0.46, 340, 640)",
     ],
 }
 
@@ -177,6 +193,11 @@ BUILT_REQUIRED = (
     "ComboBar",
     "fitComboBarToViewport",
     "AbsoluteSize",
+    "AbsolutePosition",
+    "GetInsetArea",
+    "getAbsoluteFitDelta",
+    "FitActualBottomY",
+    "FitCameraMode",
     "OuterGold",
     "InnerBevel",
     "InnerHighlight",
@@ -243,6 +264,7 @@ def main() -> int:
     print(
         "COMBO_HUD_OK hierarchy=ComboHudGui/ComboBar rich_text=true clip_timer=true "
         "smooth=true hit_pop=true low_time=true zero_hidden=true api=true viewport_safe=true "
+        "absolute_fit=true inset_aware=true diagnostics=true "
         f"ticks=7 sparkles=4 procedural=true built={str(built).lower()}"
     )
     return 0
