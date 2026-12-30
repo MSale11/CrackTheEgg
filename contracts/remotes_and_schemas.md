@@ -21,7 +21,7 @@ Status: **verbindlicher Ist-Zustand**. Authoritative Definitionen stehen in `src
 | `EquipPet` | Function | `{ petUid: string, slotIndex?: integer >= 1 }` | `{ ok, slotIndex?, reason? }` |
 | `UnequipPet` | Function | `{ petUid: string }` | `{ ok, reason? }` |
 | `AutoEquipBest` | Function | `{}` | `{ ok, equippedCount?, targetElement?, reason? }` |
-| `UnlockSlot` | Function | `{ slotIndex: integer >= 1 }` | `{ ok, slotIndex?, cost?, coinCost?, passUnlocked?, requirementType?, requirements?, reason?, required?, rebirthRequired? }`; `cost` ist die tatsächliche Zahlung, `coinCost` der konfigurierte Coin-Preis; Nähe zum Marketplace **oder zum ausgewählten eigenen Pet-Sockel** ist erforderlich |
+| `UnlockSlot` | Function | `{ slotIndex: integer >= 1 }` | `{ ok, slotIndex?, cost?, coinCost?, passUnlocked?, requirementType?, requirements?, reason?, required?, rebirthRequired? }`; `cost` ist die tatsächliche Zahlung, `coinCost` der konfigurierte Coin-Preis; Nähe zum Marketplace **oder zum ausgewählten eigenen Pet-Sockel** ist erforderlich. Sockel 2/3 akzeptieren ausschließlich **250/750 Coins**, dort gilt `cost = coinCost` und kein Layer-Break- oder 0-Coin-Gratisweg |
 | `RequestInventory` | Function | `{}` | `{ ok, inventory?: InventorySnapshot, reason? }` |
 | `RequestState` | Function | `{}` | `StateSnapshot` |
 | `RequestRebirthStatus` | Function | `{}` | Status mit Rebirths, Hatches, Coins, Kosten, Multiplikatoren und Zyklus-/Pending-Flags |

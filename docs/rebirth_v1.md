@@ -68,10 +68,10 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `ArchiveFailed`, `Unavai
 
 ## Slot-Freischaltungen
 
-- Slots **2/3** akzeptieren 250/750 Coins **oder 1/3 Layer-Breaks**; Slots **4–6** ihre Hatch-Meilensteine **10/35/75 oder Rebirth 1**.
+- Slots **2/3** akzeptieren ausschließlich **250/750 Coins**; Slots **4–6** ihre Hatch-Meilensteine **10/35/75 oder Rebirth 1**. Layer-Breaks schalten Sockel 2/3 nicht mehr frei.
 - Slot **7** akzeptiert Rebirth 2, **1 Quest-Claim oder eine serverseitig verifizierte Gruppe**; Slot **8** Rebirth 2, **3 Quest-Claims oder Gruppe**. Slots **9/10** bleiben bei Rebirth 4/6.
-- `totalLayerBreaks` und `totalQuestClaims` sind lebenslang und bleiben bei Rebirth erhalten. Eine erfüllte Gratisalternative ersetzt die Coin-Zahlung.
-- Für den Gratisweg darf nur `unlocked + 1` freigeschaltet werden. `UnlockSlot` prüft Marktplatznähe, Reihenfolge und alle Alternativen erneut in der Servermutation. `GroupId = 153704805` aktiviert die Gruppenalternative für die bestätigte Community **CrackTheEgg**; der echte Mitgliedschaftstest bleibt als Live-QA offen.
+- `totalLayerBreaks` und `totalQuestClaims` sind lebenslang und bleiben bei Rebirth erhalten. `totalLayerBreaks` dient weiter Belohnungen und Quests, aber nicht mehr den Sockeln 2/3. Bei den übrigen Sockeln ersetzt eine erfüllte Gratisalternative die Coin-Zahlung.
+- Für jeden Fortschrittsweg darf nur `unlocked + 1` freigeschaltet werden. `UnlockSlot` prüft Marketplace-Nähe oder die Nähe zum ausgewählten eigenen Sockel sowie Reihenfolge und alle Bedingungen erneut in der Servermutation. `GroupId = 153704805` aktiviert die Gruppenalternative für die bestätigte Community **CrackTheEgg**; der echte Mitgliedschaftstest bleibt als Live-QA offen.
 - `TeamSlotI` und `TeamSlotII` ergänzen nur noch gesperrte Sockel von 9/10 in `availableSlots`, ohne `slots.unlocked` zu verändern. Bereits durch Rebirth freie Sockel werden übersprungen; die Produktdetails stehen in `docs/monetization_v1.md`.
 
 ## Station und Bestätigungsfenster

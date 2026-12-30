@@ -14,8 +14,8 @@ REQUIRED = {
         "GroupId = 153704805",
         "Recycle = 135",
         "Position = { X = -42.43, Y = 0, Z = 67.43 }",
-        '{ Type = "LayerBreaks", Value = 1 }',
-        '{ Type = "LayerBreaks", Value = 3 }',
+        '{ Type = "Coins", Value = 250 }',
+        '{ Type = "Coins", Value = 750 }',
         '{ Type = "QuestClaims", Value = 1 }',
         '{ Type = "QuestClaims", Value = 3 }',
         '{ Type = "Group" }',
@@ -139,6 +139,12 @@ REQUIRED = {
         "REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH",
         "local tabCount = #InterfaceShellMath.QuestTabs",
     ],
+    "tests/PetCombatMath.spec.lua": [
+        "function tests.layerBreaksNoLongerUnlockEarlySlots()",
+        "function tests.slotProgressTextShowsOnlyCoinsForEarlySlots()",
+        'assertEqual(PetCombatMath.getSlotUnlockText(2, GameConfig), "250 Coins")',
+        'assertEqual(PetCombatMath.getSlotUnlockText(3, GameConfig), "750 Coins")',
+    ],
     "scripts/standalone-tests.lua": [
         "HatchRewardMathSpec.run(HatchRewardMath)",
     ],
@@ -164,6 +170,13 @@ FORBIDDEN = {
     "src/shared/GameConfig.lua": [
         "MarketplaceDistance = 16",
         "GroupId = 0",
+        '{ Type = "LayerBreaks", Value = 1 }',
+        '{ Type = "LayerBreaks", Value = 3 }',
+    ],
+    "tests/PetCombatMath.spec.lua": [
+        "250 Coins or 1 Layer-Break",
+        "750 Coins or 3 Layer-Breaks",
+        "function tests.layerBreakAlternativesReplaceCoinCostsAndFreeProgressWins()",
     ],
     "src/shared/InterfaceShellMath.lua": [
         '{ Id = "Recycle", Label = "RECYCLE" }',
@@ -258,6 +271,8 @@ def main() -> int:
                 "comboTimeRemaining",
                 "Recycle = 135",
                 "GroupId = 153704805",
+                '{ Type = "Coins", Value = 250 }',
+                '{ Type = "Coins", Value = 750 }',
                 "Position = { X = -42.43, Y = 0, Z = 67.43 }",
                 "RECYCLING STATION",
             ):
@@ -270,6 +285,8 @@ def main() -> int:
                 "MARKTPLATZ · RECYCLING",
                 "MarketplaceDistance = 16",
                 "GroupId = 0",
+                '{ Type = "LayerBreaks", Value = 1 }',
+                '{ Type = "LayerBreaks", Value = 3 }',
                 "RebirthConfig.MaxRebirths + 2",
                 "local function renderMilestones()",
                 "Cost: 0 Coins",
@@ -283,7 +300,7 @@ def main() -> int:
             print(f"GDD_COMPLETION_ERROR {error}")
         return 1
     print(
-        "GDD_COMPLETION_OK version=7 slot_alternatives=true reward_outbox=true "
+        "GDD_COMPLETION_OK version=7 early_slots_coins_only=true slot_alternatives=true reward_outbox=true "
         "history=true rotation=true marketplace_guards=true group_configured=true recycle_ring=true marketplace_tabs=2 "
         f"built={str(built).lower()}"
     )

@@ -1,6 +1,6 @@
 # GDD-Abdeckung und Release-Blocker v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **301 Standalone-Tests**, der owner-freigegebenen Reference-UI, der Combo-Rotation, der raycast-ausgerichteten Armor-Oberfläche, der einheitlichen Menü-Lesbarkeit, robusten Pet-Karten und lesbaren Leaderboards.
+Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten Code von externer Abnahme. Historische Sprint-Abschnitte bleiben unverändert. Der aktuelle Stand ist **DataStore v7** mit **304 Standalone-Tests**, der owner-freigegebenen Reference-UI, der Combo-Rotation, der raycast-ausgerichteten Armor-Oberfläche, der einheitlichen Menü-Lesbarkeit, robusten Pet-Karten und lesbaren Leaderboards.
 
 ## Automatische Boss-Runde und Rewards
 
@@ -15,13 +15,13 @@ Verbindliche Quelle ist [`GDD.md`](GDD.md); dieser Abriss trennt implementierten
 
 ## Slot-Progression und TeamSlot-Produkte
 
-`GameConfig.Slots.UnlockRequirements` bleibt die autoritative Alternativliste. Erfüllte kostenlose Alternativen haben Vorrang vor einer Coin-Zahlung.
+`GameConfig.Slots.UnlockRequirements` bleibt die autoritative Bedingungsliste. Sockel 2/3 akzeptieren ausschließlich Coins; bei den übrigen Sockeln haben erfüllte kostenlose Alternativen weiterhin Vorrang vor einer Coin-Zahlung.
 
-| Sockel | Implementierte Alternativen |
+| Sockel | Implementierte Bedingung(en) |
 | --- | --- |
 | 1 | Erster Hatch, automatisch belegt |
-| 2 | 250 Coins **oder** 1 Layer-Break |
-| 3 | 750 Coins **oder** 3 Layer-Breaks |
+| 2 | Ausschließlich 250 Coins |
+| 3 | Ausschließlich 750 Coins |
 | 4–6 | 10/35/75 lebenslange Hatches **oder** Rebirth 1 |
 | 7 | Rebirth 2 **oder** 1 Quest-Claim **oder** verifizierte Gruppenmitgliedschaft |
 | 8 | Rebirth 2 **oder** 3 Quest-Claims **oder** verifizierte Gruppenmitgliedschaft |

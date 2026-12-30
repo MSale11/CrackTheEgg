@@ -248,11 +248,9 @@ local GameConfig = {
     UnlockRequirements = {
       [2] = {
         { Type = "Coins", Value = 250 },
-        { Type = "LayerBreaks", Value = 1 },
       },
       [3] = {
         { Type = "Coins", Value = 750 },
-        { Type = "LayerBreaks", Value = 3 },
       },
       [4] = {
         { Type = "Hatches", Value = 10 },
