@@ -1,4 +1,5 @@
 import argparse
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,13 +55,17 @@ def check_source(errors):
         errors,
         "src/client/UIPetCardClient.lua",
         [
-            "mesh.TextureContent = Content.fromUri(definition.ColorMap)",
+            "Instance.new(\"SpecialMesh\")",
+            "specialMesh.MeshId = meshId",
+            "specialMesh.TextureId = textureId",
+            "specialMesh.VertexColor",
             "portrait.PrimaryPart = mesh",
             "mesh.Size = Vector3.new(definition.Size[1], definition.Size[2], definition.Size[3])",
             "mesh.CFrame = CFrame.new()",
             "portrait:GetBoundingBox()",
             "worldModel:Destroy()",
             "viewport:SetAttribute(\"PortraitSource\", \"AnimalTemplate\")",
+            "viewport:SetAttribute(\"PortraitMaterial\", \"StaticSpecialMesh\")",
         ],
     )
     style = read("src/client/UIStyleClient.lua")
@@ -69,9 +74,19 @@ def check_source(errors):
         "button.TextTransparency = 0",
         "button.TextStrokeTransparency = 0",
         "textStroke.Enabled = false",
+        "local tab = string.match(button.Name, \"^Tab_\") ~= nil",
+        "button.ZIndex = math.max(button.ZIndex, 4)",
+        "if tab or role ~= \"Dark\" then C.Text else C.Outline",
     ):
         if snippet not in contrast:
             errors.append(f"UIStyleClient: final button contrast missing {snippet!r}")
+    for snippet in (
+        "local function hasContent(instance)",
+        "child:IsA(\"GuiObject\") and not isStyleHelper(child)",
+        "highlight.Visible = not instance:IsA(\"TextButton\") and not hasContent(instance)",
+    ):
+        if snippet not in style:
+            errors.append(f"UIStyleClient: content-safe highlight missing {snippet!r}")
     for relative in (
         "src/client/InventoryClient.lua",
         "src/client/MarketplaceClient.lua",
@@ -159,11 +174,53 @@ def check_source(errors):
     )
 
 
+def check_template_tree(errors, path, label):
+    def item_name(item):
+        properties = item.find("Properties")
+        name = properties.find("string[@name='Name']") if properties is not None else None
+        return name.text if name is not None else None
+
+    try:
+        root = ET.parse(path).getroot()
+    except (ET.ParseError, OSError) as error:
+        errors.append(f"{label}: unable to inspect AnimalTemplates: {error}")
+        return
+    base = next(
+        (
+            item
+            for item in root.iter("Item")
+            if item.get("class") == "Folder" and item_name(item) == "BaseAnimals"
+        ),
+        None,
+    )
+    if base is None:
+        errors.append(f"{label}: BaseAnimals folder is missing")
+        return
+    for pet_id in ("Goldfish", "Owl"):
+        model = next((item for item in base.findall("Item") if item_name(item) == pet_id), None)
+        if model is None:
+            errors.append(f"{label}: {pet_id} Base template is missing")
+            continue
+        mesh = next((item for item in model.iter("Item") if item_name(item) == "AnimalMesh"), None)
+        if mesh is None:
+            errors.append(f"{label}: {pet_id} AnimalMesh is missing")
+            continue
+        properties = mesh.find("Properties")
+        skinned = properties.find("bool[@name='HasSkinnedMesh']") if properties is not None else None
+        if skinned is None or skinned.text != "true":
+            errors.append(f"{label}: {pet_id} no longer covers the skinned-mesh portrait case")
+        if not any(item.get("class") == "Bone" for item in model.iter("Item")):
+            errors.append(f"{label}: {pet_id} skeleton is missing from the template fixture")
+
+
 def check_built(errors, place):
     text = Path(place).read_text(errors="replace")
     for snippet in (
         "isNearPetSlot",
-        "Content.fromUri(definition.ColorMap)",
+        "specialMesh.MeshId = meshId",
+        "specialMesh.TextureId = textureId",
+        "StaticSpecialMesh",
+        "hasContent",
         "textStroke.Enabled = false",
         "AutoFireDamageMultipliers",
         "AutoFireSpeedMultipliers",
@@ -177,6 +234,7 @@ def check_built(errors, place):
     for snippet in ("AutoFireStatMultiplier", "getAutoFireStatMultiplier", "Damage/Speed"):
         if snippet in text:
             errors.append(f"Built place: forbidden legacy Auto-Turret path {snippet!r}")
+    check_template_tree(errors, Path(place), "built place")
 
 
 def main():
@@ -185,6 +243,7 @@ def main():
     args = parser.parse_args()
     errors = []
     check_source(errors)
+    check_template_tree(errors, ROOT / "assets/runtime/AnimalTemplates.rbxmx", "source")
     built = args.place is not None
     if built:
         check_built(errors, args.place)
@@ -194,7 +253,7 @@ def main():
         return 1
     print(
         "INVENTORY_AUTO_TURRET_OK podium_context=true portrait_mesh=true white_tabs=true "
-        f"auto_levels=6 speed_total=true speed_level_one_included=true built={str(built).lower()}"
+        f"auto_levels=6 speed_total=true speed_level_one_included=true content_safe=true static_portrait=true templates=goldfish+owl built={str(built).lower()}"
     )
     return 0
 

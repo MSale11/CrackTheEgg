@@ -74,25 +74,32 @@ local function findTemplate(petId, variant)
   return folder and folder:FindFirstChild(petId) or nil
 end
 
-local function preparePortraitModel(model, definition)
-  local mesh = model:FindFirstChild("AnimalMesh", true)
-  if not mesh then
+local function createStaticPortraitMesh(model, definition)
+  local sourceMesh = model:FindFirstChild("AnimalMesh", true)
+  if not sourceMesh then
     return nil
+  end
+  local meshId = definition and definition.MeshId or sourceMesh.MeshId
+  if type(meshId) ~= "string" or meshId == "" then
+    return nil
+  end
+  local textureId = definition and definition.ColorMap or sourceMesh.TextureId
+  if type(textureId) ~= "string" then
+    textureId = ""
   end
   local tint = Color3.fromRGB(255, 255, 255)
   if definition and definition.Procedural and type(definition.Tint) == "table" then
     tint = Color3.new(definition.Tint[1], definition.Tint[2], definition.Tint[3])
   end
-  local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
-  if definition and type(definition.ColorMap) == "string" then
-    mesh.TextureContent = Content.fromUri(definition.ColorMap)
-  elseif appearance then
-    mesh.TextureContent = appearance.ColorMapContent
+  local mesh = Instance.new("Part")
+  mesh.Name = "AnimalMesh"
+  if definition and type(definition.Size) == "table" then
+    mesh.Size = Vector3.new(definition.Size[1], definition.Size[2], definition.Size[3])
+  else
+    mesh.Size = sourceMesh.Size
   end
-  for _, child in ipairs(mesh:GetChildren()) do
-    child:Destroy()
-  end
-  mesh.Color = tint
+  mesh.CFrame = CFrame.new()
+  mesh.Color = Color3.fromRGB(255, 255, 255)
   mesh.Material = Enum.Material.SmoothPlastic
   mesh.Transparency = 0
   mesh.CastShadow = false
@@ -100,11 +107,18 @@ local function preparePortraitModel(model, definition)
   mesh.CanCollide = false
   mesh.CanQuery = false
   mesh.CanTouch = false
+  local specialMesh = Instance.new("SpecialMesh")
+  specialMesh.Name = "PortraitSpecialMesh"
+  specialMesh.MeshType = Enum.MeshType.FileMesh
+  specialMesh.MeshId = meshId
+  specialMesh.TextureId = textureId
+  specialMesh.VertexColor = Vector3.new(tint.R, tint.G, tint.B)
+  specialMesh.Parent = mesh
   return mesh
 end
 
 local function framePortrait(viewport, model, definition)
-  local mesh = preparePortraitModel(model, definition)
+  local mesh = createStaticPortraitMesh(model, definition)
   if not mesh then
     return false
   end
@@ -112,10 +126,6 @@ local function framePortrait(viewport, model, definition)
   portrait.Name = "PetPortrait"
   mesh.Parent = portrait
   portrait.PrimaryPart = mesh
-  if definition and type(definition.Size) == "table" then
-    mesh.Size = Vector3.new(definition.Size[1], definition.Size[2], definition.Size[3])
-  end
-  mesh.CFrame = CFrame.new()
   portrait.Parent = model.Parent
   model:Destroy()
   local bounds, boundingSize = portrait:GetBoundingBox()
@@ -182,7 +192,7 @@ local function buildPetViewport(parent, pet, name, position, size)
     local definition = AnimalVariants.get(pet.petId, variant)
     if framePortrait(viewport, model, definition) then
       viewport:SetAttribute("PortraitSource", "AnimalTemplate")
-      viewport:SetAttribute("PortraitMaterial", "ColorMapOnly")
+      viewport:SetAttribute("PortraitMaterial", "StaticSpecialMesh")
       return viewport
     end
     worldModel:Destroy()

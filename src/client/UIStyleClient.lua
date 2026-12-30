@@ -185,6 +185,15 @@ local function ensureBevel(instance, radius)
   return bevel
 end
 
+local function hasContent(instance)
+  for _, child in ipairs(instance:GetChildren()) do
+    if child:IsA("GuiObject") and not isStyleHelper(child) then
+      return true
+    end
+  end
+  return false
+end
+
 local function ensureHighlight(instance)
   local metrics = UIThemeConfig.Metrics
   local highlight = instance:FindFirstChild("ReferenceTopHighlight")
@@ -197,7 +206,7 @@ local function ensureHighlight(instance)
   end
   highlight.BackgroundColor3 = C.Text
   highlight.BackgroundTransparency = metrics.HighlightTransparency
-  highlight.Visible = not instance:IsA("TextButton")
+  highlight.Visible = not instance:IsA("TextButton") and not hasContent(instance)
   highlight.Position = UDim2.new((1 - metrics.HighlightWidthScale) / 2, 0, 0.04, 0)
   highlight.Size = UDim2.new(metrics.HighlightWidthScale, 0, metrics.HighlightHeightScale, 0)
   highlight.ZIndex = instance.ZIndex + 1
@@ -322,7 +331,11 @@ end
 
 local function applyButtonTextContrast(button)
   local role = InterfaceShellMath.getContrastingTextRole()
-  button.TextColor3 = if role == "Dark" then C.Outline else C.Text
+  local tab = string.match(button.Name, "^Tab_") ~= nil
+  if tab then
+    button.ZIndex = math.max(button.ZIndex, 4)
+  end
+  button.TextColor3 = if tab or role ~= "Dark" then C.Text else C.Outline
   button.TextTransparency = 0
   button.TextStrokeColor3 = C.Outline
   button.TextStrokeTransparency = 0
@@ -333,6 +346,9 @@ local function applyButtonTextContrast(button)
 end
 
 local function styleButton(button, normalizeColors)
+  if string.match(button.Name, "^Tab_") ~= nil then
+    button.ZIndex = math.max(button.ZIndex, 4)
+  end
   UIAssetClient.styleCloseButton(button)
   ensureCorner(button, UIThemeConfig.Radii.Button)
   button.BorderSizePixel = 0

@@ -101,7 +101,11 @@ def check_style(errors):
             "function UIStyleClient.getRarityColor",
             "function UIStyleClient.fitPanelToViewport",
             "stroke.Enabled = not button",
-            "highlight.Visible = not instance:IsA(\"TextButton\")",
+            "local function hasContent(instance)",
+            "child:IsA(\"GuiObject\") and not isStyleHelper(child)",
+            "highlight.Visible = not instance:IsA(\"TextButton\") and not hasContent(instance)",
+            "button.ZIndex = math.max(button.ZIndex, 4)",
+            "local tab = string.match(button.Name, \"^Tab_\") ~= nil",
             "ensureTextStroke(instance, title, button)",
             'local tab = string.match(instance.Name, "^Tab_") ~= nil',
             'local claim = string.match(instance.Name, "^Claim_") ~= nil',
@@ -198,8 +202,11 @@ def check_integrations(errors):
             "AnimalTemplates",
             "PortraitSource",
             "PortraitMaterial",
-            "ColorMapContent",
-            "TextureContent",
+            "Instance.new(\"SpecialMesh\")",
+            "specialMesh.MeshId = meshId",
+            "specialMesh.TextureId = textureId",
+            "specialMesh.VertexColor",
+            "StaticSpecialMesh",
             "Enum.Material.SmoothPlastic",
             "LightEnergy = 1.25",
             "ImageColor3",
@@ -540,7 +547,9 @@ def check_built(errors, place):
         "PortraitError",
         "PortraitBounds",
         "card.ZIndex = parent.ZIndex + 1",
-        "ColorMapContent",
+        "SpecialMesh",
+        "StaticSpecialMesh",
+        "hasContent",
         "PortraitMaterial",
         "PetViewport",
         "ShopTools",
@@ -574,7 +583,7 @@ def main():
     print(
         f"REFERENCE_UI_OK version=2 colors=exact icons={icon_count} navigation=76x76 "
         f"grids=inventory,fusion,shop,recycle headers=floating quest_tabs=4 contrast=white refit=true "
-        f"menu_coverage=8 card_layers=true inventory_bottom=true built={str(built).lower()}"
+        f"menu_coverage=8 card_layers=true inventory_bottom=true content_safe=true static_portrait=true built={str(built).lower()}"
     )
     return 0
 
