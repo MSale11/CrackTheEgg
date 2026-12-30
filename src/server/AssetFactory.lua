@@ -1797,7 +1797,26 @@ function AssetFactory.createHatchConsole(scale)
   return model
 end
 
+local function cloneStationTemplate(name)
+  local assetPacks = ReplicatedStorage:FindFirstChild("AssetPacks")
+  local templates = assetPacks and assetPacks:FindFirstChild("StationTemplates")
+  local template = templates and templates:FindFirstChild(name)
+  if not template then
+    return nil
+  end
+  local clone = template:Clone()
+  clone.Name = name
+  return clone
+end
+
 function AssetFactory.createMarketplace(scale)
+  local template = cloneStationTemplate("Marketplace")
+  if template then
+    if scale and scale ~= 1 then
+      template:ScaleTo(scale)
+    end
+    return template
+  end
   local model = Instance.new("Model")
   model.Name = "Marketplace"
   local base = block(
@@ -1875,6 +1894,10 @@ function AssetFactory.createMarketplace(scale)
 end
 
 function AssetFactory.createFusionStation()
+  local template = cloneStationTemplate("FusionStation")
+  if template then
+    return template
+  end
   local model = Instance.new("Model")
   model.Name = "FusionStation"
   model:SetAttribute("StationType", "Fusion")
@@ -1974,6 +1997,10 @@ function AssetFactory.createFusionStation()
 end
 
 function AssetFactory.createRecycleStation()
+  local template = cloneStationTemplate("RecycleStation")
+  if template then
+    return template
+  end
   local model = Instance.new("Model")
   model.Name = "RecycleStation"
   model:SetAttribute("StationType", "Recycle")
@@ -2036,6 +2063,10 @@ function AssetFactory.createRecycleStation()
 end
 
 function AssetFactory.createRebirthStation()
+  local template = cloneStationTemplate("RebirthStation")
+  if template then
+    return template
+  end
   local model = Instance.new("Model")
   model.Name = "RebirthStation"
   model:SetAttribute("StationType", "Rebirth")
@@ -2109,86 +2140,40 @@ function AssetFactory.createRebirthStation()
   return model
 end
 
-function AssetFactory.createIndexWall(petIds)
+function AssetFactory.createIndexWall(_petIds)
+  local template = cloneStationTemplate("IndexWall")
+  if template then
+    return template
+  end
   local model = Instance.new("Model")
   model.Name = "IndexWall"
   model:SetAttribute("StationType", "PetIndex")
+  model:SetAttribute("PhysicalPetGallery", false)
   local base =
-    block(model, "IndexWallBase", Vector3.new(36, 0.6, 8), Vector3.new(0, 0.3, 0), C.Navy, Enum.Material.Metal, 0, true)
-  for _, side in ipairs({ -1, 1 }) do
-    block(model, "IndexWallPost", Vector3.new(0.6, 12, 0.6), Vector3.new(side * 16, 6, 1), C.Gold, Enum.Material.Metal)
-  end
-  block(model, "IndexWallPanel", Vector3.new(34, 10, 0.8), Vector3.new(0, 6.5, 1.5), C.Navy, Enum.Material.Metal)
-  local sign = block(
+    block(model, "IndexWallBase", Vector3.new(32, 1, 30), Vector3.new(0, 0.5, 0), C.Navy, Enum.Material.Rock, 0, true)
+  block(model, "IndexBookPedestal", Vector3.new(11, 4, 9), Vector3.new(0, 3, 2), C.Gold, Enum.Material.Wood, 0, true)
+  block(
     model,
-    "IndexWallSign",
-    Vector3.new(32, 8.5, 0.12),
-    Vector3.new(0, 6.5, 1.02),
-    C.Blue,
-    Enum.Material.Neon,
-    0.25
+    "IndexBookPage_Left",
+    Vector3.new(7, 0.55, 10),
+    Vector3.new(-3.5, 5.5, 2),
+    C.White,
+    Enum.Material.SmoothPlastic
   )
-  local signGui = Instance.new("SurfaceGui")
-  signGui.Name = "IndexWallSignText"
-  signGui.Face = Enum.NormalId.Front
-  signGui.CanvasSize = Vector2.new(1024, 256)
-  signGui.Parent = sign
-  local title = Instance.new("TextLabel")
-  title.Name = "IndexWallTitle"
-  title.BackgroundTransparency = 1
-  title.Position = UDim2.new(0, 0, 0, 0)
-  title.Size = UDim2.new(1, 0, 0.2, 0)
-  title.Font = Enum.Font.GothamBold
-  title.TextScaled = false
-  title.TextSize = 48
-  title.TextColor3 = C.Gold
-  title.TextStrokeColor3 = C.Navy
-  title.TextStrokeTransparency = 0.15
-  title.Text = "PET INDEX · HATCH COLLECTION"
-  title.Parent = signGui
-  local progress = Instance.new("TextLabel")
-  progress.Name = "IndexWallProgress"
-  progress.BackgroundTransparency = 1
-  progress.Position = UDim2.new(0, 0, 0.82, 0)
-  progress.Size = UDim2.new(1, 0, 0.16, 0)
-  progress.Font = Enum.Font.GothamBold
-  progress.TextScaled = false
-  progress.TextSize = 36
-  progress.TextColor3 = C.Cyan
-  progress.TextStrokeColor3 = C.Navy
-  progress.TextStrokeTransparency = 0.15
-  progress.Text = "Collection 0 / 0 · Rebirth 0 / 0"
-  progress.Parent = signGui
-  local columnCount = math.min(#petIds, 18)
-  local rowCount = if columnCount > 0 then math.ceil(#petIds / columnCount) else 0
-  local compact = #petIds > 18
-  local socketSize = if compact then 1.5 else 2.3
-  local spacingX = if compact then 1.8 else 2.8
-  local spacingY = 1.9
-  for index, petId in ipairs(petIds) do
-    local row = math.floor((index - 1) / columnCount)
-    local column = (index - 1) % columnCount
-    local itemsInRow = math.min(columnCount, #petIds - row * columnCount)
-    local x = (column - (itemsInRow - 1) / 2) * spacingX
-    local y = 6.1 + (row - (rowCount - 1) / 2) * spacingY
-    local socket = block(
-      model,
-      string.format("IndexPetSocket_%02d", index),
-      Vector3.new(socketSize, socketSize, 0.25),
-      Vector3.new(x, y, 0.75),
-      C.Purple,
-      Enum.Material.Neon,
-      0.35
-    )
-    socket:SetAttribute("PetId", petId)
-    anchor(model, string.format("IndexPetAnchor_%02d", index), Vector3.new(x, y, 0.45))
-  end
+  block(
+    model,
+    "IndexBookPage_Right",
+    Vector3.new(7, 0.55, 10),
+    Vector3.new(3.5, 5.5, 2),
+    C.White,
+    Enum.Material.SmoothPlastic
+  )
   block(
     model,
     "IndexWallConsole",
-    Vector3.new(8, 2.2, 2),
-    Vector3.new(0, 1.4, -5.5),
-    C.Blue,
+    Vector3.new(7, 2.2, 2),
+    Vector3.new(0, 1.6, -10),
+    C.Navy,
     Enum.Material.Metal,
     0,
     true
@@ -2196,23 +2181,23 @@ function AssetFactory.createIndexWall(petIds)
   block(
     model,
     "IndexWallConsoleScreen",
-    Vector3.new(7, 1.2, 0.18),
-    Vector3.new(0, 1.7, -6.55),
-    C.Gold,
+    Vector3.new(6.1, 1.25, 0.18),
+    Vector3.new(0, 1.8, -11.05),
+    C.Cyan,
     Enum.Material.Neon
   )
-  anchor(model, "IndexWallAnchor", Vector3.new(0, 1.5, -7))
+  anchor(model, "IndexWallAnchor", Vector3.new(0, 1.5, -12))
   model.PrimaryPart = base
   return model
 end
 
 local function createLeaderboardPanel(model, boardName, title, x, accent)
-  block(model, boardName, Vector3.new(19, 18, 0.8), Vector3.new(x, 9.6, 1.5), C.Navy, Enum.Material.Metal)
+  block(model, boardName, Vector3.new(15, 16, 0.8), Vector3.new(x, 9.5, 2), C.Navy, Enum.Material.Metal)
   local sign = block(
     model,
     boardName .. "Text",
-    Vector3.new(18.2, 17.2, 0.12),
-    Vector3.new(x, 9.6, 1.02),
+    Vector3.new(14.2, 15.2, 0.12),
+    Vector3.new(x, 9.5, 1.52),
     accent,
     Enum.Material.Neon,
     0.1
@@ -2258,34 +2243,31 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
 end
 
 function AssetFactory.createLeaderboard()
+  local template = cloneStationTemplate("Leaderboard")
+  if template then
+    return template
+  end
   local model = Instance.new("Model")
   model.Name = "Leaderboard"
   model:SetAttribute("StationType", "Leaderboard")
   local base = block(
     model,
     "LeaderboardBase",
-    Vector3.new(60, 0.6, 8),
-    Vector3.new(0, 0.3, 0),
+    Vector3.new(54, 1, 26),
+    Vector3.new(0, 0.5, 0),
     C.Navy,
     Enum.Material.Metal,
     0,
     true
   )
   for _, side in ipairs({ -1, 1 }) do
-    block(
-      model,
-      "LeaderboardPost",
-      Vector3.new(0.6, 19.5, 0.6),
-      Vector3.new(side * 28, 9.75, 1),
-      C.Gold,
-      Enum.Material.Metal
-    )
+    block(model, "LeaderboardPost", Vector3.new(1, 18, 1), Vector3.new(side * 25, 10.2, 2), C.Gold, Enum.Material.Metal)
   end
-  block(model, "LeaderboardRoof", Vector3.new(60, 0.6, 2), Vector3.new(0, 19.2, 1), C.Purple, Enum.Material.Metal)
-  createLeaderboardPanel(model, "DamageBoard", "TOP BOSS DAMAGE · SESSION", -20, C.Orange)
+  block(model, "LeaderboardRoof", Vector3.new(54, 0.8, 3), Vector3.new(0, 19, 2), C.Purple, Enum.Material.Metal)
+  createLeaderboardPanel(model, "DamageBoard", "TOP BOSS DAMAGE · SESSION", -17, C.Orange)
   createLeaderboardPanel(model, "HatchBoard", "TOTAL HATCHES", 0, C.Cyan)
-  createLeaderboardPanel(model, "TierBoard", "HIGHEST EGG TIER", 20, C.Purple)
-  anchor(model, "LeaderboardAnchor", Vector3.new(0, 1.5, -4))
+  createLeaderboardPanel(model, "TierBoard", "HIGHEST EGG TIER", 17, C.Purple)
+  anchor(model, "LeaderboardAnchor", Vector3.new(0, 1.5, -10))
   model.PrimaryPart = base
   return model
 end
@@ -2359,6 +2341,10 @@ local function createPlatform(name, radius, topColor, accentColor, material, wit
 end
 
 function AssetFactory.createStarterPlatform(radius)
+  local template = cloneStationTemplate("StarterPlatform")
+  if template then
+    return template
+  end
   return createPlatform("StarterPlatform", radius or 100, C.Grass, C.Cyan, Enum.Material.Grass, true)
 end
 

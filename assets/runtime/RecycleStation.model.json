@@ -7,30 +7,30 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          14,
-          0.6,
-          10
+          36,
+          0.6000000000000001,
+          30
         ],
         "CFrame": [
-          -42.43,
-          0.3,
-          67.43,
-          0.8463795353875868,
+          50.0,
+          0.30000000000000004,
+          136.0,
+          -1.0,
           0.0,
-          -0.5325802118715008,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          0.532580211871501,
+          -1.2246467991473532e-16,
           0.0,
-          0.8463795353875867
+          -1.0
         ],
         "Color": [
-          0.09019607843137255,
-          0.13725490196078433,
-          0.23529411764705882
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
         ],
-        "Material": "Metal",
+        "Material": "Rock",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": true,
@@ -50,32 +50,492 @@
       }
     },
     {
+      "Name": "RecycleStationTop",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          36,
+          0.2,
+          30
+        ],
+        "CFrame": [
+          50.0,
+          0.7000000000000001,
+          136.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleStation_Step_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.2,
+          1.55
+        ],
+        "CFrame": [
+          50.0,
+          0.1,
+          156.25,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleStation_Step_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.4,
+          1.55
+        ],
+        "CFrame": [
+          50.0,
+          0.2,
+          154.75,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleStation_Step_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.6000000000000001,
+          1.55
+        ],
+        "CFrame": [
+          50.0,
+          0.30000000000000004,
+          153.25,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleStation_Step_4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.8,
+          1.55
+        ],
+        "CFrame": [
+          50.0,
+          0.4,
+          151.75,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleMachineBody",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          16,
+          7,
+          12
+        ],
+        "CFrame": [
+          50.0,
+          4.3,
+          134.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleMachineTop",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          17,
+          0.6,
+          13
+        ],
+        "CFrame": [
+          50.0,
+          8.1,
+          134.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHopperBase",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          8,
+          1,
+          8
+        ],
+        "CFrame": [
+          50.0,
+          8.8,
+          134.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleChimney",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          6,
+          1.5,
+          1.5
+        ],
+        "CFrame": [
+          45.0,
+          11.0,
+          133.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleChimneyRim",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          2,
+          2
+        ],
+        "CFrame": [
+          45.0,
+          14.1,
+          133.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
       "Name": "RecycleConsole",
       "ClassName": "Part",
       "Properties": {
         "Size": [
           7,
           2.2,
-          1.8
+          2
         ],
         "CFrame": [
-          -40.56596925844975,
-          1.7,
-          64.46767162614346,
-          0.8463795353875868,
+          41.0,
+          1.9,
+          146.0,
+          -1.0,
           0.0,
-          -0.5325802118715008,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          0.532580211871501,
+          -1.2246467991473532e-16,
           0.0,
-          0.8463795353875867
+          -1.0
         ],
         "Color": [
-          0.2,
-          0.2901960784313726,
-          0.47058823529411764
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
         ],
         "Material": "Metal",
         "Transparency": 0,
@@ -122,23 +582,23 @@
           0.18
         ],
         "CFrame": [
-          -40.060018057171824,
-          2.0,
-          63.663611067525245,
-          0.8463795353875868,
+          41.0,
+          2.1,
+          147.05,
+          -1.0,
           0.0,
-          -0.5325802118715008,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          0.532580211871501,
+          -1.2246467991473532e-16,
           0.0,
-          0.8463795353875867
+          -1.0
         ],
         "Color": [
-          0.15294117647058825,
-          0.8980392156862745,
-          0.9490196078431372
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
         ],
         "Material": "Neon",
         "Transparency": 0,
@@ -163,28 +623,28 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          2.4,
-          2.4,
-          2.4
+          4,
+          4,
+          4
         ],
         "CFrame": [
-          -43.22887031780725,
-          2.1,
-          68.69956930308139,
+          50.0,
+          4.5,
+          140.5,
+          -1.0,
           0.0,
-          -0.8463795353875868,
-          -0.5325802118715008,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          -0.532580211871501,
-          0.8463795353875867
+          -1.0
         ],
         "Color": [
-          0.5450980392156862,
-          0.3607843137254902,
-          0.9647058823529412
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
         ],
         "Material": "Neon",
         "Transparency": 0.2,
@@ -192,7 +652,7 @@
         "CanCollide": false,
         "CanQuery": true,
         "CanTouch": true,
-        "Shape": "Cylinder",
+        "Shape": "Ball",
         "Attributes": {
           "BaseTransparency": {
             "Float64": 0.2
@@ -214,18 +674,18 @@
           0.25
         ],
         "CFrame": [
-          -39.7670989406425,
-          1.5,
-          63.19810232306207,
-          0.8463795353875868,
+          41.0,
+          2.0,
+          148.0,
+          -1.0,
           0.0,
-          -0.5325802118715008,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          0.532580211871501,
+          -1.2246467991473532e-16,
           0.0,
-          0.8463795353875867
+          -1.0
         ],
         "Color": [
           1.0,
@@ -251,27 +711,2557 @@
       "Children": []
     },
     {
+      "Name": "RecycleHopperWall",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.6,
+          4,
+          8
+        ],
+        "CFrame": [
+          54.0,
+          10.5,
+          134.0,
+          -0.9510565162951535,
+          -0.3090169943749474,
+          1.2246467991473532e-16,
+          -0.3090169943749474,
+          0.9510565162951535,
+          0.0,
+          -1.1647083184890923e-16,
+          -3.78436673043415e-17,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHopperWall",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          8,
+          4,
+          0.6
+        ],
+        "CFrame": [
+          50.0,
+          10.5,
+          138.0,
+          -0.9510565162951535,
+          0.3090169943749474,
+          1.2246467991473532e-16,
+          0.3090169943749474,
+          0.9510565162951535,
+          0.0,
+          -1.1647083184890923e-16,
+          3.78436673043415e-17,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHopperWall",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.6,
+          4,
+          8
+        ],
+        "CFrame": [
+          46.0,
+          10.5,
+          134.0,
+          -0.9510565162951535,
+          0.3090169943749474,
+          1.2246467991473532e-16,
+          0.3090169943749474,
+          0.9510565162951535,
+          0.0,
+          -1.1647083184890923e-16,
+          3.78436673043415e-17,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHopperWall",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          8,
+          4,
+          0.6
+        ],
+        "CFrame": [
+          50.0,
+          10.5,
+          130.0,
+          -0.9510565162951535,
+          -0.3090169943749474,
+          1.2246467991473532e-16,
+          -0.3090169943749474,
+          0.9510565162951535,
+          0.0,
+          -1.1647083184890923e-16,
+          -3.78436673043415e-17,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGear_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          4.8,
+          4.8,
+          0.8
+        ],
+        "CFrame": [
+          54.0,
+          4.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          51.6,
+          4.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          52.30294372515228,
+          6.197056274847714,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          54.0,
+          6.9,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          55.69705627484771,
+          6.197056274847714,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          56.4,
+          4.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          55.69705627484771,
+          2.8029437251522857,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          54.0,
+          2.1,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          52.30294372515229,
+          2.8029437251522857,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGear_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3.6,
+          3.6,
+          0.8
+        ],
+        "CFrame": [
+          49.0,
+          5.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          47.2,
+          5.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          47.72720779386422,
+          6.772792206135786,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          49.0,
+          7.3,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          50.27279220613578,
+          6.772792206135786,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          50.8,
+          5.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          50.27279220613578,
+          4.227207793864214,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          49.0,
+          3.7,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          47.72720779386422,
+          4.227207793864214,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGear_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2.8,
+          2.8,
+          0.8
+        ],
+        "CFrame": [
+          46.0,
+          3.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          44.6,
+          3.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          45.010050506338835,
+          4.489949493661166,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          46.0,
+          4.9,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          46.989949493661165,
+          4.489949493661166,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          47.4,
+          3.5,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          46.989949493661165,
+          2.5100505063388336,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          46.0,
+          2.1,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGearTooth_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.65,
+          0.65,
+          0.7
+        ],
+        "CFrame": [
+          45.010050506338835,
+          2.5100505063388328,
+          140.3,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleConveyor",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.8,
+          4
+        ],
+        "CFrame": [
+          38.0,
+          1.4,
+          135.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleConveyorRoller",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          0.8,
+          4.2
+        ],
+        "CFrame": [
+          43.0,
+          1.8,
+          135.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.7647058823529411,
+          0.803921568627451,
+          0.8431372549019608
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          43.0,
+          2.5,
+          135.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9215686274509803,
+          0.29411764705882354,
+          0.29411764705882354
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleConveyorRoller",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          0.8,
+          4.2
+        ],
+        "CFrame": [
+          41.0,
+          1.8,
+          135.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.7647058823529411,
+          0.803921568627451,
+          0.8431372549019608
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          41.0,
+          2.5,
+          135.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.15294117647058825,
+          0.8980392156862745,
+          0.9490196078431372
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleConveyorRoller",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          0.8,
+          4.2
+        ],
+        "CFrame": [
+          39.0,
+          1.8,
+          135.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.7647058823529411,
+          0.803921568627451,
+          0.8431372549019608
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          39.0,
+          2.5,
+          135.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleConveyorRoller",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          0.8,
+          4.2
+        ],
+        "CFrame": [
+          37.0,
+          1.8,
+          135.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.7647058823529411,
+          0.803921568627451,
+          0.8431372549019608
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          37.0,
+          2.5,
+          135.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleConveyorRoller",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          0.8,
+          4.2
+        ],
+        "CFrame": [
+          35.0,
+          1.8,
+          135.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.7647058823529411,
+          0.803921568627451,
+          0.8431372549019608
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          35.0,
+          2.5,
+          135.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleConveyorRoller",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          0.8,
+          4.2
+        ],
+        "CFrame": [
+          33.0,
+          1.8,
+          135.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.7647058823529411,
+          0.803921568627451,
+          0.8431372549019608
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          33.0,
+          2.5,
+          135.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBin",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          8,
+          4,
+          6
+        ],
+        "CFrame": [
+          60.0,
+          2.8,
+          143.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBinScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "CFrame": [
+          62.0,
+          5.0,
+          144.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.15294117647058825,
+          0.8980392156862745,
+          0.9490196078431372
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBinScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "CFrame": [
+          60.6,
+          5.0,
+          143.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBinScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "CFrame": [
+          59.199999999999996,
+          5.0,
+          144.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBinScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "CFrame": [
+          57.8,
+          5.0,
+          143.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBinScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "CFrame": [
+          62.0,
+          6.0,
+          144.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.15294117647058825,
+          0.8980392156862745,
+          0.9490196078431372
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBinScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "CFrame": [
+          60.6,
+          6.0,
+          143.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBinScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "CFrame": [
+          59.199999999999996,
+          6.0,
+          144.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleBinScrap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "CFrame": [
+          57.8,
+          6.0,
+          143.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5450980392156862,
+          0.3607843137254902,
+          0.9647058823529412
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGreenPipe",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          8.0
+        ],
+        "CFrame": [
+          58.0,
+          4.0,
+          138.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleGreenPipe",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          5.0
+        ],
+        "CFrame": [
+          55.5,
+          4.0,
+          142.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
       "Name": "RecycleSign",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          10,
-          1.8,
-          0.35
+          13,
+          2.4,
+          0.45
         ],
         "CFrame": [
-          -40.56596925844975,
-          4.6,
-          64.46767162614346,
-          0.8463795353875868,
+          50.0,
+          7.0,
+          141.0,
+          -1.0,
           0.0,
-          -0.5325802118715008,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          0.532580211871501,
+          -1.2246467991473532e-16,
           0.0,
-          0.8463795353875867
+          -1.0
         ],
         "Color": [
           0.09019607843137255,
@@ -308,11 +3298,11 @@
               "Properties": {
                 "BackgroundTransparency": 1,
                 "Font": "GothamBold",
-                "Text": "RECYCLE\nPETS → RARITY-SHARDS",
+                "Text": "RECYCLER\nPETS → RARITY-SHARDS",
                 "TextColor3": [
-                  0.9686274509803922,
-                  0.7843137254901961,
-                  0.2627450980392157
+                  0.3137254901960784,
+                  0.9215686274509803,
+                  0.5098039215686274
                 ],
                 "TextScaled": true,
                 "TextWrapped": true,
@@ -342,6 +3332,972 @@
           ]
         }
       ]
+    },
+    {
+      "Name": "RecycleHazard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.25,
+          0.6
+        ],
+        "CFrame": [
+          65.0,
+          1.0,
+          146.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHazard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.25,
+          0.6
+        ],
+        "CFrame": [
+          65.0,
+          1.0,
+          141.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHazard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.25,
+          0.6
+        ],
+        "CFrame": [
+          65.0,
+          1.0,
+          136.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHazard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.25,
+          0.6
+        ],
+        "CFrame": [
+          65.0,
+          1.0,
+          131.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHazard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.25,
+          0.6
+        ],
+        "CFrame": [
+          35.0,
+          1.0,
+          146.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHazard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.25,
+          0.6
+        ],
+        "CFrame": [
+          35.0,
+          1.0,
+          141.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHazard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.25,
+          0.6
+        ],
+        "CFrame": [
+          35.0,
+          1.0,
+          136.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecycleHazard",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.25,
+          0.6
+        ],
+        "CFrame": [
+          35.0,
+          1.0,
+          131.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePad",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.12,
+          5,
+          5
+        ],
+        "CFrame": [
+          50.0,
+          0.08000000000000002,
+          160.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0.25,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.25
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          47.75,
+          0.18,
+          160.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          48.05144284148501,
+          0.18,
+          158.875,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          48.875,
+          0.18,
+          158.05144284148503,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          50.0,
+          0.18,
+          157.75,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          51.125,
+          0.18,
+          158.05144284148503,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          51.94855715851499,
+          0.18,
+          158.875,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          52.25,
+          0.18,
+          160.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          51.94855715851499,
+          0.18,
+          161.125,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          51.125,
+          0.18,
+          161.94855715851497,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          50.0,
+          0.18,
+          162.25,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          48.875,
+          0.18,
+          161.94855715851497,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "RecyclePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          48.05144284148501,
+          0.18,
+          161.125,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3137254901960784,
+          0.9215686274509803,
+          0.5098039215686274
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
     }
   ],
   "attributes": {
@@ -349,6 +4305,9 @@
       "String": "Recycle"
     },
     "StaticWorld": {
+      "Bool": true
+    },
+    "WorldPositioned": {
       "Bool": true
     },
     "Rojo_Target_PrimaryPart": "RecycleStationPrimaryPart"

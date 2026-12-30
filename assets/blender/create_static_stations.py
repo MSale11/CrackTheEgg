@@ -15,6 +15,19 @@ COLORS = {
     "White": (255, 255, 255),
     "Purple": (139, 92, 246),
     "Magenta": (244, 114, 208),
+    "Stone": (128, 130, 138),
+    "StoneLight": (180, 182, 190),
+    "StoneDark": (75, 78, 88),
+    "Wood": (156, 102, 55),
+    "WoodDark": (91, 57, 35),
+    "WoodLight": (205, 155, 95),
+    "Cream": (255, 244, 214),
+    "Water": (55, 205, 255),
+    "Green": (80, 235, 130),
+    "Red": (235, 75, 75),
+    "Yellow": (255, 215, 75),
+    "Silver": (195, 205, 215),
+    "Bronze": (205, 125, 65),
 }
 
 IDENTITY = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
@@ -27,6 +40,13 @@ def rgb(name):
 
 def multiply(a, b):
     return tuple(tuple(sum(a[row][k] * b[k][column] for k in range(3)) for column in range(3)) for row in range(3))
+
+
+def rotation_y(angle):
+    radians = math.radians(angle)
+    cosine = math.cos(radians)
+    sine = math.sin(radians)
+    return ((cosine, 0.0, sine), (0.0, 1.0, 0.0), (-sine, 0.0, cosine))
 
 
 def look_rotation(origin, target=(0, 0, 0)):
@@ -149,8 +169,8 @@ def part(name, size, local_position, color, material="Metal", transparency=0, co
     )
 
 
-def block(name, size, position, color, material="Metal", transparency=0, collidable=False):
-    return part(name, size, position, color, material, transparency, collidable)
+def block(name, size, position, color, material="Metal", transparency=0, collidable=False, local_rotation=IDENTITY):
+    return part(name, size, position, color, material, transparency, collidable, "Block", local_rotation)
 
 
 def cylinder(name, size, position, color, material="Metal", transparency=0, collidable=False, upright=False):
@@ -165,10 +185,10 @@ def anchor(name, position):
     return part(name, (0.25, 0.25, 0.25), position, "White", "SmoothPlastic", 1, False, "Block", IDENTITY, True)
 
 
-def ring(children, radius, y, count, size, color):
+def ring(children, radius, y, count, size, color, center_x=0, center_z=0):
     for index in range(count):
         angle = index * math.tau / count
-        children.append(block("EnergyNode", (size, size, size), (math.cos(angle) * radius, y, math.sin(angle) * radius), color, "Neon"))
+        children.append(block("EnergyNode", (size, size, size), (center_x + math.cos(angle) * radius, y, center_z + math.sin(angle) * radius), color, "Neon"))
 
 
 def text_label(name, text, color="White", position=None, size=None, scaled=True, wrapped=False, bold=True, align_x="Center", align_y="Center", text_size=None, stroke_transparency=0.2):
@@ -218,7 +238,10 @@ def prompt(name, action, object_text, distance, gamepad=False, clickable=False):
 
 
 def finalize(model, position, base_local_y, rotate=False):
-    rotation = look_rotation(position, (0, position[1], 0)) if rotate else IDENTITY
+    if isinstance(rotate, bool):
+        rotation = look_rotation(position, (0, position[1], 0)) if rotate else IDENTITY
+    else:
+        rotation = rotate
     pivot = (position[0], position[1], position[2])
     local_pivot = (0, base_local_y, 0)
 
@@ -261,167 +284,362 @@ def set_primary_part(model, base_name):
     base["attributes"] = base_attributes
 
 
-def marketplace():
+def z_rotation(angle):
+    radians = math.radians(angle)
+    cosine = math.cos(radians)
+    sine = math.sin(radians)
+    return ((cosine, -sine, 0.0), (sine, cosine, 0.0), (0.0, 0.0, 1.0))
+
+
+def platform(prefix, width, depth, height=1.2, color_name="Stone"):
+    base_height = height - 0.2
     children = [
-        block("MarketplaceBase", (10, 0.5, 7), (0, 0.25, 0), "Navy", collidable=True),
-        block("MarketplaceCounter", (8, 1.4, 1.8), (0, 1.2, -2.2), "Purple", collidable=True),
-        block("MarketplaceCounterTop", (8.6, 0.25, 2.2), (0, 2.025, -2.2), "Gold", collidable=True),
+        block(prefix + "Base", (width, base_height, depth), (0, base_height / 2, 0), color_name, "Rock", collidable=True),
+        block(prefix + "Top", (width, 0.2, depth), (0, height - 0.1, 0), "StoneLight", "Concrete", collidable=True),
     ]
+    for index in range(1, 5):
+        step_height = height * index / 4
+        z = -depth / 2 - 6 + (index - 0.5) * 1.5
+        children.append(
+            block(
+                f"{prefix}_Step_{index}",
+                (min(width - 4, 12), step_height, 1.55),
+                (0, step_height / 2, z),
+                "Stone",
+                "Concrete",
+                collidable=True,
+            )
+        )
+    return children, base_height / 2
+
+
+def railings(prefix, width, depth, height):
+    children = []
     for side in (-1, 1):
-        children.append(block("MarketplacePost", (0.35, 5.5, 0.35), (side * 4.5, 3, 2.4), "Blue", collidable=True))
-    children.extend([
-        block("MarketplaceRoof", (10, 0.45, 7), (0, 5.75, 0), "Purple"),
-        block("MarketplaceSign", (7, 1.2, 0.3), (0, 4.6, -2.8), "Navy"),
-        block("MarketplaceSignGlow", (6.4, 0.18, 0.12), (0, 4.6, -3), "Cyan", "Neon"),
-        anchor("MarketplaceAnchor", (0, 2.5, -3.2)),
-    ])
-    sign = next(child for child in children if child["Name"] == "MarketplaceSign")
-    sign["Children"].append(surface_gui("MarketplaceSignText", [text_label("TextLabel", "MARKETPLACE", "Gold", size=(1, 0, 1, 0))]))
-    for index in range(-2, 3):
-        children.append(block("MarketplaceCoin", (0.55, 0.55, 0.18), (index * 1.1, 3.55, -2.95), "Gold", "Neon"))
-    counter = next(child for child in children if child["Name"] == "MarketplaceCounter")
-    counter["Children"].append(prompt("MarketplacePrompt", "Open Marketplace", "Cannon Upgrades", config_number("Marketplace", "PromptDistance", 8)))
-    model = instance("Marketplace", "Model", children=children, attrs={"StationType": "Marketplace", "StaticWorld": True})
-    position = config_position("Marketplace")
+        x = side * (width / 2 - 0.5)
+        for index in range(5):
+            z = -depth / 2 + 2 + index * (depth - 4) / 4
+            children.append(block(f"{prefix}_RailPost", (0.45, 2.4, 0.45), (x, height + 1.2, z), "StoneLight", "Concrete"))
+        children.append(block(f"{prefix}_Rail", (0.25, 0.25, depth - 2), (x, height + 2.2, 0), "StoneLight", "Concrete"))
+    for index in range(7):
+        x = -width / 2 + 2 + index * (width - 4) / 6
+        children.append(
+            block(f"{prefix}_BackRailPost", (0.45, 2.4, 0.45), (x, height + 1.2, depth / 2 - 0.5), "StoneLight", "Concrete")
+        )
+    children.append(block(f"{prefix}_BackRail", (width - 2, 0.25, 0.25), (0, height + 2.2, depth / 2 - 0.5), "StoneLight", "Concrete"))
+    return children
+
+
+def crystal(name, position, scale=1, color_name="Cyan"):
+    return [
+        ball(name, (1.4 * scale, 3.8 * scale, 1.4 * scale), position, color_name, "Neon", 0.15),
+        ball(name + "Core", (0.55 * scale, 2.2 * scale, 0.55 * scale), position, "White", "Neon", 0.35),
+    ]
+
+
+def lamp(name, position):
+    x, y, z = position
+    return [
+        block(name + "Post", (0.28, 4, 0.28), (x, y + 2, z), "StoneDark", "Metal"),
+        block(name + "Light", (0.85, 1, 0.85), (x, y + 4.2, z), "Gold", "Neon", 0.1),
+        block(name + "Cap", (1.1, 0.25, 1.1), (x, y + 4.85, z), "StoneDark", "Metal"),
+    ]
+
+
+def beam(name, start, finish, width, color_name, material="Neon", transparency=0):
+    length = math.sqrt(sum((finish[index] - start[index]) ** 2 for index in range(3)))
+    midpoint = tuple((start[index] + finish[index]) / 2 for index in range(3))
+    return part(
+        name,
+        (width, width, length),
+        midpoint,
+        color_name,
+        material,
+        transparency,
+        False,
+        "Block",
+        look_rotation(start, finish),
+    )
+
+
+def interaction_pad(prefix, depth, color_name):
+    z = -depth / 2 - 9
+    children = [cylinder(prefix + "Pad", (0.12, 5, 5), (0, 0.08, z), color_name, "Neon", 0.25, False, True)]
+    for index in range(12):
+        angle = index * math.tau / 12
+        children.append(
+            block(
+                prefix + "PadNode",
+                (0.35, 0.18, 0.35),
+                (math.cos(angle) * 2.25, 0.18, z + math.sin(angle) * 2.25),
+                color_name,
+                "Neon",
+            )
+        )
+    return children
+
+
+def sign_block(name, text, position, size, color_name="Gold"):
+    sign = block(name, size, position, "Navy", "Metal")
+    sign["Children"].append(surface_gui(name + "Text", [text_label("TextLabel", text, color_name, size=(1, 0, 1, 0), wrapped=True)]))
+    return sign
+
+
+def finish_station(model, section, base_name, base_y, scale=1):
+    position = config_position(section)
+    set_primary_part(model, base_name)
+    if scale != 1:
+        scale_model(model, scale)
+    return finalize(
+        model,
+        (position[0], position[1] + base_y * scale, position[2]),
+        base_y * scale,
+        rotation_y(config_number(section, "RotationY", 0)),
+    )
+
+
+def attach_prompt(children, target_name, prompt_instance):
+    target = next(child for child in children if child["Name"] == target_name)
+    target["Children"].append(prompt_instance)
+
+
+def marketplace():
+    children, base_y = platform("Marketplace", 52, 30, 0.6, "WoodDark")
+    stalls = ((-17, "Left", "Yellow"), (0, "Center", "Red"), (17, "Right", "Orange"))
+    for x, suffix, accent in stalls:
+        prefix = "Marketplace" + suffix
+        counter_name = "MarketplaceCounter" if suffix == "Center" else f"MarketplaceSideCounter_{suffix}"
+        counter = block(counter_name, (13, 1.8, 3), (x, 1.5, 1), "Wood", "Wood", collidable=True)
+        counter["Properties"]["Attributes"] = attributes(Functional=suffix == "Center", Decorative=suffix != "Center")
+        children.append(counter)
+        children.append(block(prefix + "CounterTop", (13.8, 0.25, 3.6), (x, 2.5, 1), "WoodLight", "Wood", collidable=True))
+        for side in (-1, 1):
+            for z in (-3, 5):
+                children.append(block(prefix + "Post", (0.45, 5.4, 0.45), (x + side * 6, 3.3, z), "WoodDark", "Wood", collidable=True))
+        for strip in range(7):
+            children.append(
+                block(
+                    prefix + "Awning",
+                    (2, 0.3, 12),
+                    (x - 6 + strip * 2, 6.2, 1),
+                    accent if strip % 2 == 0 else "White",
+                    "Fabric",
+                )
+            )
+        for index in range(3):
+            children.append(ball(prefix + "Produce", (0.8, 0.8, 0.8), (x - 3 + index * 3, 3, 0.5), accent, "SmoothPlastic"))
+    children.append(sign_block("MarketplaceSign", "MARKETPLACE", (0, 8.2, 4), (18, 2.5, 0.5), "Gold"))
+    children.extend(lamp("MarketplaceLampLeft", (-23, 0.6, -8)))
+    children.extend(lamp("MarketplaceLampRight", (23, 0.6, -8)))
+    for side in (-1, 1):
+        children.append(block("MarketplaceCrate", (3, 3, 3), (side * 22, 2.1, 7), "WoodLight", "Wood", collidable=True))
+        children.append(cylinder("MarketplaceBarrel", (3, 2.4, 2.4), (side * 22, 1.8, -2), "Wood", "Wood", collidable=True, upright=True))
+    children.append(anchor("MarketplaceAnchor", (0, 2.5, -8)))
+    children.extend(interaction_pad("Marketplace", 30, "Gold"))
+    attach_prompt(
+        children,
+        "MarketplaceCounter",
+        prompt("MarketplacePrompt", "Open Marketplace", "Cannon Upgrades", config_number("Marketplace", "PromptDistance", 16), True, True),
+    )
+    model = instance(
+        "Marketplace",
+        "Model",
+        children=children,
+        attrs={"StationType": "Marketplace", "StaticWorld": True, "WorldPositioned": True, "FunctionalStands": 1, "DecorativeStands": 2},
+    )
     scale = config_number("Marketplace", "VisualScale", 1)
     model["Properties"]["Attributes"]["VisualScale"] = {"Float64": scale}
-    set_primary_part(model, "MarketplaceBase")
-    scale_model(model, scale)
-    return finalize(model, (position[0], position[1] + 0.25 * scale, position[2]), 0.25 * scale)
+    return finish_station(model, "Marketplace", "MarketplaceBase", base_y, scale)
 
 
 def fusion():
-    children = [
-        block("FusionStationBase", (30, 0.6, 24), (0, 0.3, 0), "Navy", collidable=True),
-    ]
-    ring(children, 13, 0.68, 32, 0.18, "Purple")
-    for index in range(1, 4):
-        x = (index - 2) * 8
-        children.extend([
-            cylinder(f"FusionInput_{index}", (0.55, 3.4, 3.4), (x, 0.875, -2), "Purple", collidable=False, upright=True),
-            block(f"FusionInputGlow_{index}", (2.5, 0.12, 2.5), (x, 1.18, -2), "Cyan", "Neon", 0.2),
-            anchor(f"FusionInputAnchor_{index}", (x, 1.5, -2)),
-        ])
+    children, base_y = platform("FusionStation", 34, 30, 1.2)
+    children.extend(railings("Fusion", 34, 30, 1.2))
+    children.append(cylinder("FusionCauldron", (2.2, 10, 10), (0, 2.3, 2), "StoneDark", "Metal", collidable=True, upright=True))
+    children.append(ball("FusionCauldronCore", (7, 2, 7), (0, 3.55, 2), "Purple", "Neon", 0.2))
+    ring(children, 5, 3.55, 16, 0.45, "Gold", center_z=2)
+    pylons = ((-10, -5), (10, -5), (0, 9))
+    for index, (x, z) in enumerate(pylons, 1):
+        children.append(cylinder(f"FusionInputBase_{index}", (1.2, 3.6, 3.6), (x, 1.8, z), "StoneDark", "Metal", collidable=True, upright=True))
+        children.append(cylinder(f"FusionInput_{index}", (4.8, 1.8, 1.8), (x, 4.8, z), "Cyan", "Neon", 0.35, False, True))
+        children.append(block(f"FusionInputCap_{index}", (2.4, 0.6, 2.4), (x, 7.4, z), "Stone", "Metal"))
+        children.extend(crystal(f"FusionInputCrystal_{index}", (x, 9.2, z), 0.85, "Cyan" if index != 2 else "Purple"))
+        children.append(anchor(f"FusionInputAnchor_{index}", (x, 2.2, z)))
+        children.append(beam(f"FusionPipe_{index}", (x, 2.8, z), (0, 2.8, 2), 0.55, "Purple" if index != 2 else "Cyan"))
     children.extend([
-        block("FusionResultBeam", (1.2, 1.2, 1.2), (0, 1.2, 5), "Purple", "Neon", 0.65),
-        cylinder("FusionResult", (0.8, 4.6, 4.6), (0, 2.2, 5), "Gold", collidable=False, upright=True),
-        block("FusionResultGlow", (3.4, 0.16, 3.4), (0, 2.64, 5), "Magenta", "Neon", 0.15),
-        anchor("FusionResultAnchor", (0, 3, 5)),
-        block("FusionConsole", (6, 2.2, 1.6), (0, 1.7, -9), "Blue", collidable=True),
-        block("FusionConsoleScreen", (5.2, 1.2, 0.18), (0, 2, -9.85), "Cyan", "Neon"),
-        anchor("FusionStationAnchor", (0, 1.5, -11)),
+        block("FusionResultBeam", (1.2, 2.4, 1.2), (0, 4.6, 2), "Purple", "Neon", 0.55),
+        ball("FusionResult", (3.2, 4.2, 3.2), (0, 6.4, 2), "Magenta", "Neon", 0.15),
+        cylinder("FusionResultGlow", (0.25, 5.5, 5.5), (0, 3.8, 2), "Cyan", "Neon", 0.2, False, True),
+        anchor("FusionResultAnchor", (0, 6.4, 2)),
+        block("FusionConsole", (7, 2.2, 2), (0, 2.3, -11), "StoneDark", "Metal", collidable=True),
+        block("FusionConsoleScreen", (6.2, 1.2, 0.18), (0, 2.5, -12.05), "Cyan", "Neon"),
+        anchor("FusionStationAnchor", (0, 2.2, -13)),
     ])
+    children.append(
+        sign_block(
+            "FusionSign",
+            "FUSION LAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY",
+            (0, 6.8, -11),
+            (18, 3.4, 0.45),
+            "Magenta",
+        )
+    )
     for side in (-1, 1):
-        children.append(block("FusionSignPost", (0.3, 4.2, 0.3), (side * 5, 2.9, -9), "Gold"))
-    sign = block("FusionSign", (11, 1.8, 0.35), (0, 4.6, -9), "Navy")
-    sign["Children"].append(surface_gui("FusionSignText", [text_label("TextLabel", "FUSION LAB\nBASE → GOLD → DIAMOND → RAINBOW\nTRAITS & RARITY", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
-    children.append(sign)
-    console = next(child for child in children if child["Name"] == "FusionConsole")
-    console["Children"].append(prompt("FusionPrompt", "Open Fusion Lab", "Fuse 3 Pets", 8, True, True))
-    model = instance("FusionStation", "Model", children=children, attrs={"StationType": "Fusion", "StaticWorld": True})
-    position = config_position("FusionStation")
-    set_primary_part(model, "FusionStationBase")
-    return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
+        children.extend(crystal(f"FusionCrystal_{side}", (side * 14, 3.2, 9), 1.1, "Purple" if side < 0 else "Cyan"))
+        children.extend(lamp(f"FusionLamp_{side}", (side * 14, 1.2, -8)))
+    children.extend(interaction_pad("Fusion", 30, "Purple"))
+    attach_prompt(children, "FusionConsole", prompt("FusionPrompt", "Open Fusion Lab", "Fuse 3 Pets", 8, True, True))
+    model = instance("FusionStation", "Model", children=children, attrs={"StationType": "Fusion", "StaticWorld": True, "WorldPositioned": True, "InputPylons": 3})
+    return finish_station(model, "FusionStation", "FusionStationBase", base_y)
 
 
 def recycle():
-    children = [
-        block("RecycleStationBase", (14, 0.6, 10), (0, 0.3, 0), "Navy", collidable=True),
-        block("RecycleConsole", (7, 2.2, 1.8), (0, 1.7, -3.5), "Blue", collidable=True),
-        block("RecycleConsoleScreen", (6.1, 1.25, 0.18), (0, 2, -4.45), "Cyan", "Neon"),
-        cylinder("RecycleCore", (2.4, 2.4, 2.4), (0, 2.1, 1.5), "Purple", "Neon", 0.2, False, True),
-        anchor("RecycleStationAnchor", (0, 1.5, -5)),
-    ]
-    sign = block("RecycleSign", (10, 1.8, 0.35), (0, 4.6, -3.5), "Navy")
-    sign["Children"].append(surface_gui("RecycleSignText", [text_label("TextLabel", "RECYCLE\nPETS → RARITY-SHARDS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
-    children.append(sign)
-    console = next(child for child in children if child["Name"] == "RecycleConsole")
-    console["Children"].append(prompt("RecyclePrompt", "Open Recycling", "Convert Pets into Rarity Shards", config_number("RecycleStation", "PromptDistance", 8), True, True))
-    model = instance("RecycleStation", "Model", children=children, attrs={"StationType": "Recycle", "StaticWorld": True})
-    position = config_position("RecycleStation")
-    set_primary_part(model, "RecycleStationBase")
-    return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
+    children, base_y = platform("RecycleStation", 36, 30, 0.8, "StoneDark")
+    children.extend([
+        block("RecycleMachineBody", (16, 7, 12), (0, 4.3, 2), "Stone", "Metal", collidable=True),
+        block("RecycleMachineTop", (17, 0.6, 13), (0, 8.1, 2), "Gold", "Metal"),
+        block("RecycleHopperBase", (8, 1, 8), (0, 8.8, 2), "StoneDark", "Metal", collidable=True),
+        cylinder("RecycleChimney", (6, 1.5, 1.5), (5, 11, 3), "StoneDark", "Metal", collidable=True, upright=True),
+        cylinder("RecycleChimneyRim", (0.5, 2, 2), (5, 14.1, 3), "Gold", "Metal", upright=True),
+        block("RecycleConsole", (7, 2.2, 2), (9, 1.9, -10), "StoneDark", "Metal", collidable=True),
+        block("RecycleConsoleScreen", (6.1, 1.25, 0.18), (9, 2.1, -11.05), "Green", "Neon"),
+        ball("RecycleCore", (4, 4, 4), (0, 4.5, -4.5), "Green", "Neon", 0.2),
+        anchor("RecycleStationAnchor", (9, 2, -12)),
+    ])
+    for side in (-1, 1):
+        children.append(block("RecycleHopperWall", (0.6, 4, 8), (side * 4, 10.5, 2), "Stone", "Metal", local_rotation=z_rotation(side * 18)))
+        children.append(block("RecycleHopperWall", (8, 4, 0.6), (0, 10.5, 2 + side * 4), "Stone", "Metal", local_rotation=z_rotation(-side * 18)))
+    for gear_index, (x, y, radius) in enumerate(((-4, 4.5, 2.4), (1, 5.5, 1.8), (4, 3.5, 1.4)), 1):
+        children.append(ball(f"RecycleGear_{gear_index}", (radius * 2, radius * 2, 0.8), (x, y, -4.3), "Gold", "Metal"))
+        for tooth in range(8):
+            angle = tooth * math.tau / 8
+            children.append(
+                block(
+                    f"RecycleGearTooth_{gear_index}",
+                    (0.65, 0.65, 0.7),
+                    (x + math.cos(angle) * radius, y + math.sin(angle) * radius, -4.3),
+                    "Gold",
+                    "Metal",
+                )
+            )
+    children.append(block("RecycleConveyor", (12, 0.8, 4), (12, 1.4, 1), "StoneDark", "Metal", collidable=True))
+    for index in range(6):
+        children.append(cylinder("RecycleConveyorRoller", (1.2, 0.8, 4.2), (7 + index * 2, 1.8, 1), "Silver", "Metal", upright=True))
+        children.append(block("RecycleScrap", (0.8, 0.8, 0.8), (7 + index * 2, 2.5, 1), ("Red", "Cyan", "Gold", "Green", "Purple", "Orange")[index], "SmoothPlastic"))
+    children.append(block("RecycleBin", (8, 4, 6), (-10, 2.8, -7), "WoodDark", "Metal", collidable=True))
+    for index in range(8):
+        children.append(ball("RecycleBinScrap", (1, 1, 1), (-12 + (index % 4) * 1.4, 5 + (index // 4), -8 + (index % 2)), ("Cyan", "Gold", "Green", "Purple")[index % 4], "SmoothPlastic"))
+    children.append(beam("RecycleGreenPipe", (-8, 4, 2), (-8, 4, -6), 0.8, "Green"))
+    children.append(beam("RecycleGreenPipe", (-8, 4, -6), (-3, 4, -6), 0.8, "Green"))
+    children.append(sign_block("RecycleSign", "RECYCLER\nPETS → RARITY-SHARDS", (0, 7, -5), (13, 2.4, 0.45), "Green"))
+    for side in (-1, 1):
+        for index in range(4):
+            children.append(block("RecycleHazard", (2, 0.25, 0.6), (side * 15, 1, -10 + index * 5), "Gold" if index % 2 == 0 else "Navy", "Metal"))
+    children.extend(interaction_pad("Recycle", 30, "Green"))
+    attach_prompt(
+        children,
+        "RecycleConsole",
+        prompt("RecyclePrompt", "Open Recycling", "Convert Pets into Rarity Shards", config_number("RecycleStation", "PromptDistance", 8), True, True),
+    )
+    model = instance("RecycleStation", "Model", children=children, attrs={"StationType": "Recycle", "StaticWorld": True, "WorldPositioned": True})
+    return finish_station(model, "RecycleStation", "RecycleStationBase", base_y)
 
 
 def rebirth():
-    children = [
-        block("RebirthStationBase", (18, 0.6, 16), (0, 0.3, 0), "Navy", collidable=True),
-    ]
-    ring(children, 6.5, 0.72, 24, 0.22, "Gold")
-    children.extend([
-        cylinder("RebirthCore", (3.2, 3.2, 3.2), (0, 2.25, 1.5), "Purple", "Neon", 0.2),
-        ball("RebirthCoreGlow", (1.5, 1.5, 1.5), (0, 4.35, 1.5), "Gold", "Neon", 0.1),
-        block("RebirthConsole", (7, 2.2, 1.8), (0, 1.7, -5.5), "Blue", collidable=True),
-        block("RebirthConsoleScreen", (6.1, 1.25, 0.18), (0, 2, -6.45), "Gold", "Neon"),
-        anchor("RebirthStationAnchor", (0, 1.5, -7)),
-    ])
+    children, base_y = platform("RebirthStation", 34, 32, 1.2)
+    children.append(cylinder("RebirthCircularTop", (0.25, 30, 30), (0, 1.3, 1), "StoneLight", "Concrete", collidable=True, upright=True))
     for side in (-1, 1):
-        children.append(block("RebirthSignPost", (0.3, 4.5, 0.3), (side * 5.5, 3.05, -5.5), "Gold"))
-    sign = block("RebirthSign", (12, 2, 0.35), (0, 5.1, -5.5), "Navy")
-    sign["Children"].append(surface_gui("RebirthSignText", [text_label("TextLabel", "REBIRTH\nRESET FOR A PERMANENT BONUS", "Gold", size=(1, 0, 1, 0), wrapped=True)]))
-    children.append(sign)
-    console = next(child for child in children if child["Name"] == "RebirthConsole")
-    console["Children"].append(prompt("RebirthPrompt", "Open Rebirth", "Reset for a permanent Bonus", 8, True, True))
-    model = instance("RebirthStation", "Model", children=children, attrs={"StationType": "Rebirth", "StaticWorld": True})
-    position = config_position("RebirthStation")
-    set_primary_part(model, "RebirthStationBase")
-    return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
+        children.append(block("RebirthPortalPillar", (3, 9, 3), (side * 6, 5.7, 3), "Stone", "Rock", collidable=True))
+        children.append(block("RebirthPillarGlow", (3.2, 0.35, 3.2), (side * 6, 6.5, 3), "Cyan", "Neon"))
+        for wing in range(5):
+            children.append(
+                block(
+                    "RebirthWing",
+                    (2.2, 5.5 - wing * 0.55, 1.2),
+                    (side * (8.5 + wing * 1.5), 5.5 + wing * 0.8, 3),
+                    "StoneLight",
+                    "Rock",
+                    local_rotation=z_rotation(side * (-25 - wing * 8)),
+                )
+            )
+        children.extend(crystal(f"RebirthCrystal_{side}", (side * 12, 3.2, -5), 1.1, "Cyan"))
+    for index in range(9):
+        angle = math.pi * index / 8
+        x = math.cos(angle) * 6
+        y = 9.2 + math.sin(angle) * 6
+        children.append(block("RebirthArch", (2.6, 2.6, 3), (x, y, 3), "StoneLight", "Rock", local_rotation=z_rotation(math.degrees(angle) - 90)))
+        if index % 2 == 0:
+            children.append(block("RebirthArchRune", (0.8, 0.8, 0.2), (x, y, 1.45), "Cyan", "Neon"))
+    children.extend([
+        ball("RebirthCore", (10, 12, 2), (0, 9.2, 3), "Purple", "Neon", 0.25),
+        ball("RebirthCoreGlow", (7, 9, 1.2), (0, 9.2, 2.2), "Cyan", "Neon", 0.2),
+        cylinder("RebirthPortalBase", (0.3, 10, 10), (0, 1.5, 3), "Cyan", "Neon", 0.25, False, True),
+        block("RebirthConsole", (7, 2.2, 2), (0, 2.3, -11), "StoneDark", "Metal", collidable=True),
+        block("RebirthConsoleScreen", (6.1, 1.25, 0.18), (0, 2.5, -12.05), "Cyan", "Neon"),
+        anchor("RebirthStationAnchor", (0, 2.2, -13)),
+    ])
+    children.append(
+        sign_block(
+            "RebirthSign",
+            "REBIRTH\nRESET FOR A PERMANENT BONUS",
+            (0, 4.8, -12),
+            (16, 3, 0.45),
+            "Cyan",
+        )
+    )
+    children.extend(interaction_pad("Rebirth", 32, "Cyan"))
+    attach_prompt(children, "RebirthConsole", prompt("RebirthPrompt", "Open Rebirth", "Reset for a permanent Bonus", 8, True, True))
+    model = instance("RebirthStation", "Model", children=children, attrs={"StationType": "Rebirth", "StaticWorld": True, "WorldPositioned": True})
+    return finish_station(model, "RebirthStation", "RebirthStationBase", base_y)
 
 
 def index_wall():
-    ids = pet_ids()
-    children = [
-        block("IndexWallBase", (36, 0.6, 8), (0, 0.3, 0), "Navy", collidable=True),
-    ]
-    for side in (-1, 1):
-        children.append(block("IndexWallPost", (0.6, 12, 0.6), (side * 16, 6, 1), "Gold"))
+    children, base_y = platform("IndexWall", 32, 30, 1.2)
+    children.extend(railings("Index", 32, 30, 1.2))
     children.extend([
-        block("IndexWallPanel", (34, 10, 0.8), (0, 6.5, 1.5), "Navy"),
-        block("IndexWallConsole", (8, 2.2, 2), (0, 1.4, -5.5), "Blue", collidable=True),
-        block("IndexWallConsoleScreen", (7, 1.2, 0.18), (0, 1.7, -6.55), "Gold", "Neon"),
-        anchor("IndexWallAnchor", (0, 1.5, -7)),
+        block("IndexBookPedestal", (11, 4, 9), (0, 3.2, 2), "WoodDark", "Wood", collidable=True),
+        block("IndexBookPedestalTrim", (12, 0.5, 10), (0, 5.2, 2), "Gold", "Metal"),
+        block("IndexBookCoverLeft", (7.4, 0.45, 11), (-3.6, 5.8, 2), "WoodDark", "Wood", local_rotation=z_rotation(-10)),
+        block("IndexBookCoverRight", (7.4, 0.45, 11), (3.6, 5.8, 2), "WoodDark", "Wood", local_rotation=z_rotation(10)),
+        block("IndexBookPage_Left", (7, 0.55, 10.4), (-3.5, 6.2, 2), "Cream", "SmoothPlastic", local_rotation=z_rotation(-10)),
+        block("IndexBookPage_Right", (7, 0.55, 10.4), (3.5, 6.2, 2), "Cream", "SmoothPlastic", local_rotation=z_rotation(10)),
+        block("IndexBookSpine", (0.8, 0.8, 11), (0, 6.1, 2), "Gold", "Metal"),
+        block("IndexWallConsole", (7, 2.2, 2), (0, 2.3, -10), "StoneDark", "Metal", collidable=True),
+        block("IndexWallConsoleScreen", (6.1, 1.25, 0.18), (0, 2.5, -11.05), "Cyan", "Neon"),
+        anchor("IndexWallAnchor", (0, 2.2, -12)),
     ])
-    sign = block("IndexWallSign", (32, 8.5, 0.12), (0, 6.5, 1.02), "Blue", "Neon", 0.25)
-    sign["Children"].append(surface_gui("IndexWallSignText", [
-        text_label("IndexWallTitle", "PET INDEX · HATCH COLLECTION", "Gold", (0, 0, 0, 0), (1, 0, 0.2, 0), scaled=False, text_size=48, stroke_transparency=0.15),
-        text_label("IndexWallProgress", "Collection 0 / 0 · Rebirth 0 / 0", "Cyan", (0, 0, 0.82, 0), (1, 0, 0.16, 0), scaled=False, text_size=36, stroke_transparency=0.15),
-    ], canvas_size=(1024, 256)))
-    children.append(sign)
-    column_count = min(len(ids), 18)
-    row_count = math.ceil(len(ids) / column_count)
-    compact = len(ids) > 18
-    socket_size = 1.5 if compact else 2.3
-    spacing_x = 1.8 if compact else 2.8
-    for index, pet_id in enumerate(ids, 1):
-        row = (index - 1) // column_count
-        column = (index - 1) % column_count
-        items_in_row = min(column_count, len(ids) - row * column_count)
-        x = (column - (items_in_row - 1) / 2) * spacing_x
-        y = 6.1 + (row - (row_count - 1) / 2) * 1.9
-        children.append(block(f"IndexPetSocket_{index:02d}", (socket_size, socket_size, 0.25), (x, y, 0.75), "Purple", "Neon", 0.35))
-        children[-1]["Properties"]["Attributes"]["PetId"] = {"String": pet_id}
-        children.append(anchor(f"IndexPetAnchor_{index:02d}", (x, y, 0.45)))
-    console = next(child for child in children if child["Name"] == "IndexWallConsole")
-    console["Children"].append(prompt("PetIndexPrompt", "Open Pet Index", "Collection and Milestones", 8, True, True))
-    model = instance("IndexWall", "Model", children=children, attrs={"StationType": "PetIndex", "StaticWorld": True})
-    position = config_position("PetIndexStation")
-    set_primary_part(model, "IndexWallBase")
-    return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
+    for side in (-1, 1):
+        for line in range(5):
+            children.append(
+                block(
+                    "IndexBookLine",
+                    (4.8, 0.05, 0.12),
+                    (side * 3.5, 6.55, -1.5 + line * 1.5),
+                    "WoodLight",
+                    "SmoothPlastic",
+                    local_rotation=z_rotation(side * 10),
+                )
+            )
+        children.extend(crystal(f"IndexCrystal_{side}", (side * 12, 3, 8), 0.9, "Cyan"))
+        children.extend(lamp(f"IndexLamp_{side}", (side * 12, 1.2, -6)))
+    hologram = block("IndexHologram", (12, 7, 0.25), (0, 11.5, 3), "Cyan", "Neon", 0.55)
+    hologram["Children"].append(surface_gui("IndexHologramText", [text_label("TextLabel", "PET INDEX\nOPEN THE BOOK", "White", size=(1, 0, 1, 0), wrapped=True)]))
+    children.append(hologram)
+    children.append(sign_block("IndexWallSign", "INDEX", (0, 3.8, -12), (11, 2, 0.4), "Cyan"))
+    children.extend(interaction_pad("Index", 30, "Cyan"))
+    attach_prompt(children, "IndexWallConsole", prompt("PetIndexPrompt", "Open Pet Index", "Collection and Milestones", 8, True, True))
+    model = instance("IndexWall", "Model", children=children, attrs={"StationType": "PetIndex", "StaticWorld": True, "WorldPositioned": True, "PhysicalPetGallery": False})
+    return finish_station(model, "PetIndexStation", "IndexWallBase", base_y)
 
 
 def leaderboard_panel(name, title, x, accent):
-    panel = block(name, (19, 18, 0.8), (x, 9.6, 1.5), "Navy")
-    sign = block(name + "Text", (18.2, 17.2, 0.12), (x, 9.6, 1.02), accent, "Neon", 0.1)
+    panel = block(name, (15, 16, 0.8), (x, 9.5, 2), "Navy", "Metal")
+    sign = block(name + "Text", (14.2, 15.2, 0.12), (x, 9.5, 1.52), accent, "Neon", 0.1)
     surface = surface_gui(name + "Surface", [
         text_label(name + "Title", title, "White", (0, 0, 0.02, 0), (1, 0, 0.12, 0), stroke_transparency=0),
         text_label(name + "List", "No entries yet", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=False, align_x="Left", align_y="Top", stroke_transparency=0),
     ], canvas_size=(512, 512))
-    surface["Properties"].update({
-        "SizingMode": "FixedSize",
-        "LightInfluence": 0,
-        "ZOffset": 1,
-        "AlwaysOnTop": False,
-    })
+    surface["Properties"].update({"SizingMode": "FixedSize", "LightInfluence": 0, "ZOffset": 1, "AlwaysOnTop": False})
     for label in surface["Children"]:
         label["Properties"]["ZIndex"] = 2
     sign["Children"].append(surface)
@@ -429,20 +647,25 @@ def leaderboard_panel(name, title, x, accent):
 
 
 def leaderboard():
-    children = [
-        block("LeaderboardBase", (60, 0.6, 8), (0, 0.3, 0), "Navy", collidable=True),
-        block("LeaderboardRoof", (60, 0.6, 2), (0, 19.2, 1), "Purple"),
-        anchor("LeaderboardAnchor", (0, 1.5, -4)),
-    ]
+    children, base_y = platform("Leaderboard", 54, 26, 1.2)
+    children.extend(railings("Leaderboard", 54, 26, 1.2))
     for side in (-1, 1):
-        children.append(block("LeaderboardPost", (0.6, 19.5, 0.6), (side * 28, 9.75, 1), "Gold"))
-    children.extend(leaderboard_panel("DamageBoard", "TOP BOSS DAMAGE · SESSION", -20, "Orange"))
+        children.append(block("LeaderboardPost", (1, 18, 1), (side * 25, 10.2, 2), "StoneLight", "Concrete", collidable=True))
+        children.append(block("LeaderboardPostTrim", (1.4, 0.5, 1.4), (side * 25, 19.2, 2), "Gold", "Metal"))
+    children.extend(leaderboard_panel("DamageBoard", "TOP BOSS DAMAGE · SESSION", -17, "Orange"))
     children.extend(leaderboard_panel("HatchBoard", "TOTAL HATCHES", 0, "Cyan"))
-    children.extend(leaderboard_panel("TierBoard", "HIGHEST EGG TIER", 20, "Purple"))
-    model = instance("Leaderboard", "Model", children=children, attrs={"StationType": "Leaderboard", "StaticWorld": True})
-    position = config_position("Leaderboards")
-    set_primary_part(model, "LeaderboardBase")
-    return finalize(model, (position[0], position[1] + 0.3, position[2]), 0.3, True)
+    children.extend(leaderboard_panel("TierBoard", "HIGHEST EGG TIER", 17, "Purple"))
+    children.append(block("LeaderboardRoof", (54, 0.8, 3), (0, 19, 2), "StoneLight", "Concrete"))
+    children.append(sign_block("LeaderboardSign", "LEADERBOARD", (0, 20.5, 2), (22, 2.4, 0.6), "Gold"))
+    for index in range(5):
+        children.append(block("LeaderboardCrown", (1.2, 1.8 + (index % 2) * 0.8, 1), (-3 + index * 1.5, 22.3, 2), "Gold", "Metal", local_rotation=z_rotation(-15 + index * 7.5)))
+    podium = (("Gold", 0, 2.2, "1st"), ("Silver", -5, 1.5, "2nd"), ("Bronze", 5, 1.1, "3rd"))
+    for color_name, x, height, label in podium:
+        children.append(block("LeaderboardPodium", (4, height, 4), (x, 1.2 + height / 2, -17), color_name, "Metal", collidable=True))
+        children.append(sign_block("LeaderboardPodiumLabel", label, (x, 1.4 + height, -19.1), (3.4, 0.8, 0.25), "White"))
+    children.append(anchor("LeaderboardAnchor", (0, 1.5, -10)))
+    model = instance("Leaderboard", "Model", children=children, attrs={"StationType": "Leaderboard", "StaticWorld": True, "WorldPositioned": True, "MaxEntries": 8})
+    return finish_station(model, "Leaderboards", "LeaderboardBase", base_y)
 
 
 RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
@@ -457,12 +680,37 @@ models = {
 for filename, model in models.items():
     write_model(filename, model)
 
-index = models["IndexWall.model.json"]
-sockets = [child for child in index["Children"] if child["Name"].startswith("IndexPetSocket_")]
-anchors = [child for child in index["Children"] if child["Name"].startswith("IndexPetAnchor_")]
-assert len(sockets) == 53 and len(anchors) == 53
-assert len({child["Properties"]["Attributes"]["PetId"]["String"] for child in sockets}) == 53
+
+def walk(item):
+    yield item
+    for child in item.get("Children", []):
+        yield from walk(child)
+
+
+fusion_nodes = list(walk(models["FusionStation.model.json"]))
+assert len([item for item in fusion_nodes if item.get("Name") in {"FusionInput_1", "FusionInput_2", "FusionInput_3"}]) == 3
+assert len([item for item in fusion_nodes if item.get("Name", "").startswith("FusionInputAnchor_")]) == 3
+market_nodes = list(walk(models["Marketplace.model.json"]))
+assert len([item for item in market_nodes if item.get("Name") == "MarketplaceCounter" or item.get("Name", "").startswith("MarketplaceSideCounter_")]) == 3
+assert len([item for item in market_nodes if item.get("ClassName") == "ProximityPrompt"]) == 1
+index_nodes = list(walk(models["IndexWall.model.json"]))
+assert len([item for item in index_nodes if item.get("Name") in {"IndexBookPage_Left", "IndexBookPage_Right"}]) == 2
+assert not any(item.get("Name", "").startswith(("IndexPetSocket_", "IndexPetAnchor_")) or item.get("Name") == "IndexWallProgress" for item in index_nodes)
+primary_bases = {
+    "Marketplace": "MarketplaceBase",
+    "FusionStation": "FusionStationBase",
+    "RecycleStation": "RecycleStationBase",
+    "RebirthStation": "RebirthStationBase",
+    "IndexWall": "IndexWallBase",
+    "Leaderboard": "LeaderboardBase",
+}
 for model in models.values():
+    name = model["Name"]
     assert model["attributes"]["StaticWorld"] == {"Bool": True}
-    assert all("StaticLocalPosition" not in child.get("Properties", {}) for child in model["Children"])
-print("STATIC_STATIONS_OK models=6 index_sockets=53 index_anchors=53")
+    assert model["attributes"]["WorldPositioned"] == {"Bool": True}
+    target = f"{name}PrimaryPart"
+    assert model["attributes"]["Rojo_Target_PrimaryPart"] == target
+    base = next(child for child in model["Children"] if child["Name"] == primary_bases[name])
+    assert base["attributes"]["Rojo_Id"] == target
+    assert all("StaticLocalPosition" not in item.get("Properties", {}) for item in walk(model))
+print("STATIC_STATIONS_OK models=6 fusion_inputs=3 marketplace_stalls=3 functional_stands=1 index_book=true physical_pet_gallery=false")

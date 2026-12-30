@@ -3,6 +3,26 @@ local GameConfig = {
   MaxPlayers = 8,
   World = {
     MainPlatformRadius = 180,
+    MainTerrace = {
+      CenterX = 0,
+      CenterZ = -29,
+      Radius = 151,
+      TopY = 6,
+      CenterStairWidth = 24,
+      CenterStairRun = 14,
+      CenterStairSteps = 6,
+      SideStairAngle = 15,
+      SideStairWidth = 16,
+      SideStairRun = 20,
+      SideStairSteps = 6,
+      FountainX = 0,
+      FountainZ = 150,
+      FountainRadius = 12,
+      SpawnX = 0,
+      SpawnY = 6.5,
+      SpawnZ = 20,
+      SpawnSize = 6,
+    },
     GalleryIslands = {
       OrbitRadius = 270,
       PlatformRadius = 45,
@@ -106,21 +126,10 @@ local GameConfig = {
   },
 
   Station = {
-    ColumnSpacing = 120,
-    ColumnSpacings = { 120, 120, 180, 120 },
-    RowOffsets = { -130, -90, 5, 90 },
-    ServiceRing = {
-      Radius = 60,
-      CenterZ = 25,
-    },
-    ServiceAngles = {
-      Leaderboard = -45,
-      Fusion = 22.5,
-      Marketplace = 90,
-      Recycle = 135,
-      Rebirth = 157.5,
-      PetIndex = 225,
-    },
+    ColumnSpacing = 66.666667,
+    ColumnPositions = { -100, -33.333333, 33.333333, 100 },
+    RowOffsets = { -96, -16 },
+    PlatformY = 6,
   },
 
   Gamepad = {
@@ -160,35 +169,41 @@ local GameConfig = {
   },
 
   Marketplace = {
-    Position = { X = 0, Y = 0, Z = 85 },
-    VisualScale = 2,
+    Position = { X = -90, Y = 0, Z = 90 },
+    VisualScale = 1,
     PromptDistance = 16,
+    RotationY = 180,
   },
 
   RecycleStation = {
-    Position = { X = -42.43, Y = 0, Z = 67.43 },
+    Position = { X = 50, Y = 0, Z = 136 },
     PromptDistance = 8,
+    RotationY = 180,
   },
 
   FusionStation = {
-    Position = { X = 55.43, Y = 0, Z = 47.96 },
+    Position = { X = -140, Y = 0, Z = 50 },
     PromptDistance = 8,
+    RotationY = 180,
   },
 
   RebirthStation = {
-    Position = { X = -55.43, Y = 0, Z = 47.96 },
+    Position = { X = 140, Y = 0, Z = 50 },
     PromptDistance = 8,
+    RotationY = 180,
   },
 
   PetIndexStation = {
-    Position = { X = -42.43, Y = 0, Z = -17.43 },
+    Position = { X = -50, Y = 0, Z = 136 },
     PromptDistance = 8,
+    RotationY = 180,
   },
 
   Leaderboards = {
-    Position = { X = 42.43, Y = 0, Z = -17.43 },
+    Position = { X = 90, Y = 0, Z = 90 },
     RefreshInterval = 0.5,
     MaxEntries = 8,
+    RotationY = 180,
   },
 
   PetCombat = {
@@ -297,7 +312,7 @@ local GameConfig = {
     SocketPetVisualScale = 0.18 * 2.75,
     SocketPetLift = 0.15,
     PetLift = 0.60,
-    FormationRadiusX = 30,
+    FormationRadiusX = 26,
     FormationRadiusZ = 10,
     TooltipDistance = 120,
     InteractionDistance = 8,

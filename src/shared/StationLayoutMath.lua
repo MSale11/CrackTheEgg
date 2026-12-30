@@ -1,20 +1,20 @@
 local StationLayoutMath = {}
 
 local serviceDefinitions = {
-  { Id = "Leaderboard", Config = "Leaderboards", Width = 60, Depth = 8, OffsetZ = 0, Rotated = true },
-  { Id = "Fusion", Config = "FusionStation", Width = 30, Depth = 24, OffsetZ = 0, Rotated = true },
+  { Id = "Leaderboard", Config = "Leaderboards", Width = 54, Depth = 38, OffsetZ = -6, Rotated = false },
+  { Id = "Fusion", Config = "FusionStation", Width = 34, Depth = 42, OffsetZ = -6, Rotated = false },
   {
     Id = "Marketplace",
     Config = "Marketplace",
-    Width = 10,
-    Depth = 7,
-    OffsetZ = 0,
+    Width = 52,
+    Depth = 42,
+    OffsetZ = -6,
     Rotated = false,
     ScaleProperty = "VisualScale",
   },
-  { Id = "Recycle", Config = "RecycleStation", Width = 14, Depth = 10, OffsetZ = 0, Rotated = true },
-  { Id = "Rebirth", Config = "RebirthStation", Width = 18, Depth = 16, OffsetZ = 0, Rotated = true },
-  { Id = "PetIndex", Config = "PetIndexStation", Width = 36, Depth = 11, OffsetZ = -1.5, Rotated = true },
+  { Id = "Recycle", Config = "RecycleStation", Width = 36, Depth = 42, OffsetZ = -6, Rotated = false },
+  { Id = "Rebirth", Config = "RebirthStation", Width = 34, Depth = 44, OffsetZ = -6, Rotated = false },
+  { Id = "PetIndex", Config = "PetIndexStation", Width = 32, Depth = 42, OffsetZ = -6, Rotated = false },
 }
 
 local function finiteNumber(value)
@@ -65,6 +65,20 @@ function StationLayoutMath.getPlayerOrigin(index, config)
   if not rawIndex or rawIndex < 0 or rawIndex ~= math.floor(rawIndex) then
     return nil
   end
+  if type(config.ColumnPositions) == "table" then
+    local column = rawIndex % 4
+    local row = math.floor(rawIndex / 4)
+    local x = tonumber(config.ColumnPositions[column + 1])
+    local z = type(config.RowOffsets) == "table" and tonumber(config.RowOffsets[row + 1]) or nil
+    if not x or not z then
+      return nil
+    end
+    return {
+      X = x,
+      Y = tonumber(config.PlatformY) or 0,
+      Z = z,
+    }
+  end
   local column = rawIndex % 2
   local row = math.floor(rawIndex / 2)
   local z = nil
@@ -99,7 +113,17 @@ function StationLayoutMath.getServiceFootprints(config)
     local z = position and finiteNumber(position.Z) or nil
     if x and z then
       local uxX, uxZ, uzX, uzZ = 1, 0, 0, 1
-      if definition.Rotated then
+      local rotationY = nil
+      if type(section) == "table" then
+        rotationY = finiteNumber(section.RotationY)
+      end
+      if rotationY ~= nil then
+        local radians = math.rad(rotationY)
+        uxX = math.cos(radians)
+        uxZ = -math.sin(radians)
+        uzX = math.sin(radians)
+        uzZ = math.cos(radians)
+      elseif definition.Rotated then
         local length = math.sqrt(x * x + z * z)
         if length > 0 then
           uzX = x / length
@@ -133,6 +157,88 @@ function StationLayoutMath.getServiceFootprints(config)
         )
       )
     end
+  end
+  return footprints
+end
+
+function StationLayoutMath.getMainStructureFootprints(config)
+  local terrace = type(config) == "table" and config.MainTerrace or nil
+  if type(terrace) ~= "table" then
+    return {}
+  end
+  local centerX = finiteNumber(terrace.CenterX) or 0
+  local centerZ = finiteNumber(terrace.CenterZ)
+  local radius = finiteNumber(terrace.Radius)
+  local centerWidth = finiteNumber(terrace.CenterStairWidth)
+  local centerRun = finiteNumber(terrace.CenterStairRun)
+  local sideAngle = finiteNumber(terrace.SideStairAngle) or 15
+  local sideWidth = finiteNumber(terrace.SideStairWidth)
+  local sideRun = finiteNumber(terrace.SideStairRun)
+  local fountainX = finiteNumber(terrace.FountainX)
+  local fountainZ = finiteNumber(terrace.FountainZ)
+  local fountainRadius = finiteNumber(terrace.FountainRadius)
+  local spawnX = finiteNumber(terrace.SpawnX)
+  local spawnZ = finiteNumber(terrace.SpawnZ)
+  local spawnSize = finiteNumber(terrace.SpawnSize)
+  if
+    not centerZ
+    or not radius
+    or radius <= 0
+    or not centerWidth
+    or centerWidth <= 0
+    or not centerRun
+    or centerRun <= 0
+    or not sideWidth
+    or sideWidth <= 0
+    or not sideRun
+    or sideRun <= 0
+    or not fountainX
+    or not fountainZ
+    or not fountainRadius
+    or fountainRadius <= 0
+    or not spawnX
+    or not spawnZ
+    or not spawnSize
+    or spawnSize <= 0
+  then
+    return {}
+  end
+  local footprints = {
+    makeFootprint("Fountain", "MainStructure", fountainX, fountainZ, 1, 0, 0, 1, fountainRadius, fountainRadius),
+    makeFootprint(
+      "CenterStairs",
+      "MainStructure",
+      centerX,
+      centerZ + radius + centerRun / 2,
+      1,
+      0,
+      0,
+      1,
+      centerWidth / 2,
+      centerRun / 2
+    ),
+    makeFootprint("StarterSpawn", "MainStructure", spawnX, spawnZ, 1, 0, 0, 1, spawnSize / 2, spawnSize / 2),
+  }
+  for _, angle in ipairs({ sideAngle, 180 - sideAngle }) do
+    local radians = math.rad(angle)
+    local cosine = math.cos(radians)
+    local sine = math.sin(radians)
+    local centerRadius = radius + sideRun / 2
+    table.insert(
+      footprints,
+      makeFootprint(
+        if angle == sideAngle then "RightStairs" else "LeftStairs",
+        "MainStructure",
+        centerX + cosine * centerRadius,
+        centerZ + sine * centerRadius,
+        -sine,
+        cosine,
+        cosine,
+        sine,
+        sideWidth / 2,
+        sideRun / 2
+      )
+    )
   end
   return footprints
 end

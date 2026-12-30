@@ -21,7 +21,6 @@ local statusLabel = nil
 local list = nil
 local closeButton = nil
 local latestSnapshot = nil
-local latestPetLookup = {}
 local latestHistoryLookup = {}
 local initialized = false
 local render = nil
@@ -57,33 +56,6 @@ end
 local function setStatus(message)
   if statusLabel then
     statusLabel.Text = message
-  end
-end
-
-local function updateWall(snapshot)
-  local world = workspace:FindFirstChild("ColossusHatch-World")
-  local wall = world and world:FindFirstChild("IndexWall") or nil
-  if not wall then
-    return
-  end
-  local progress = wall:FindFirstChild("IndexWallProgress", true)
-  if progress and progress:IsA("TextLabel") then
-    progress.Text = string.format(
-      "Collection %d / %d · Rebirth %d / %d",
-      snapshot.collectionCount,
-      snapshot.collectionTotal,
-      snapshot.progressCount,
-      snapshot.progressTotal
-    )
-  end
-  for _, descendant in ipairs(wall:GetDescendants()) do
-    local petId = descendant:GetAttribute("PetId")
-    if petId and descendant:IsA("BasePart") then
-      local pet = latestPetLookup[petId]
-      local discovered = pet and pet.discovered
-      descendant.Color = if discovered then Color3.fromRGB(52, 211, 153) else Color3.fromRGB(71, 85, 105)
-      descendant.Transparency = if discovered then 0.1 else 0.55
-    end
   end
 end
 
@@ -433,11 +405,7 @@ function applySnapshot(snapshot)
     return
   end
   latestSnapshot = snapshot
-  latestPetLookup = {}
   latestHistoryLookup = {}
-  for _, pet in ipairs(snapshot.pets) do
-    latestPetLookup[pet.petId] = pet
-  end
   for _, history in ipairs(snapshot.history or {}) do
     if type(history.rebirth) == "number" then
       latestHistoryLookup[history.rebirth] = history
@@ -447,7 +415,6 @@ function applySnapshot(snapshot)
     activeTab = 1
   end
   updateTabButtons()
-  updateWall(snapshot)
   if panel and panel.Visible then
     render()
   end

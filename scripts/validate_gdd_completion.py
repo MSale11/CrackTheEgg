@@ -12,8 +12,7 @@ REQUIRED = {
         "Combo = {",
         "DamagePerCombo = 0.125",
         "GroupId = 153704805",
-        "Recycle = 135",
-        "Position = { X = -42.43, Y = 0, Z = 67.43 }",
+        "Position = { X = 50, Y = 0, Z = 136 }",
         '{ Type = "Coins", Value = 250 }',
         '{ Type = "Coins", Value = 750 }',
         '{ Type = "QuestClaims", Value = 1 }',
@@ -21,7 +20,7 @@ REQUIRED = {
         '{ Type = "Group" }',
     ],
     "src/shared/StationLayoutMath.lua": [
-        '{ Id = "Recycle", Config = "RecycleStation", Width = 14, Depth = 10',
+        '{ Id = "Recycle", Config = "RecycleStation", Width = 36, Depth = 42, OffsetZ = -6',
     ],
     "src/shared/InterfaceShellMath.lua": [
         '{ Id = "Turret", Label = "TURRET" }',
@@ -238,7 +237,7 @@ def check_recycle_model() -> list[str]:
         frame = base["Properties"]["CFrame"]
     except (KeyError, StopIteration, json.JSONDecodeError) as error:
         return [f"{relative}: invalid RecycleStationBase: {error}"]
-    expected = (-42.43, 0.3, 67.43)
+    expected = (50, 0.3, 136)
     if len(frame) < 3 or any(abs(frame[index] - value) > 0.011 for index, value in enumerate(expected)):
         return [f"{relative}: expected base position {expected}, got {frame[:3]}"]
     return []
@@ -269,11 +268,10 @@ def main() -> int:
                 "ComboSpeedMult",
                 "getPetTargetOffset",
                 "comboTimeRemaining",
-                "Recycle = 135",
                 "GroupId = 153704805",
                 '{ Type = "Coins", Value = 250 }',
                 '{ Type = "Coins", Value = 750 }',
-                "Position = { X = -42.43, Y = 0, Z = 67.43 }",
+                "Position = { X = 50, Y = 0, Z = 136 }",
                 "RECYCLING STATION",
             ):
                 if snippet not in place:
@@ -301,7 +299,7 @@ def main() -> int:
         return 1
     print(
         "GDD_COMPLETION_OK version=7 early_slots_coins_only=true slot_alternatives=true reward_outbox=true "
-        "history=true rotation=true marketplace_guards=true group_configured=true recycle_ring=true marketplace_tabs=2 "
+        "history=true rotation=true marketplace_guards=true group_configured=true recycle_layout=true marketplace_tabs=2 "
         f"built={str(built).lower()}"
     )
     return 0

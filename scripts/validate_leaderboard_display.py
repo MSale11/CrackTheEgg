@@ -30,12 +30,12 @@ def check_model(errors):
     model = json.loads(path.read_text())
     children = {child.get("Name"): child for child in model.get("Children", [])}
     expected_sizes = {
-        "LeaderboardBase": [60, 0.6, 8],
-        "LeaderboardRoof": [60, 0.6, 2],
+        "LeaderboardBase": [54, 1.0, 26],
+        "LeaderboardRoof": [54, 0.8, 3],
     }
     for board in BOARDS:
-        expected_sizes[board] = [19, 18, 0.8]
-        expected_sizes[board + "Text"] = [18.2, 17.2, 0.12]
+        expected_sizes[board] = [15, 16, 0.8]
+        expected_sizes[board + "Text"] = [14.2, 15.2, 0.12]
     for name, expected in expected_sizes.items():
         child = children.get(name)
         actual = child and child.get("Properties", {}).get("Size")
@@ -76,20 +76,38 @@ def check_built(errors, place):
         errors.append(f"missing place: {place}")
         return
     root = ET.parse(place).getroot()
-    items = root.findall(".//Item")
-    by_name = {}
-    for item in items:
+    parents = {child: parent for parent in root.iter() for child in parent}
+
+    def item_name(item):
         name = item.find("./Properties/string[@name='Name']")
-        if name is not None and name.text:
-            by_name.setdefault(name.text, []).append(item)
+        return name.text if name is not None else None
+
+    world = next((item for item in root.findall(".//Item") if item_name(item) == "ColossusHatch-World"), None)
+    if world is None:
+        errors.append("built place: missing Workspace.ColossusHatch-World")
+        return
+
+    def in_world(item):
+        current = item
+        while current in parents:
+            current = parents[current]
+            if current is world:
+                return True
+        return False
+
+    by_name = {}
+    for item in root.findall(".//Item"):
+        name = item_name(item)
+        if name and in_world(item):
+            by_name.setdefault(name, []).append(item)
     base = by_name.get("LeaderboardBase", [])
     if len(base) != 1:
         errors.append("built place: expected one LeaderboardBase")
     else:
         size = base[0].find("./Properties/Vector3[@name='size']")
         values = [size.findtext(axis) for axis in ("X", "Y", "Z")] if size is not None else None
-        if not values or any(abs(float(actual) - expected) > 0.0001 for actual, expected in zip(values, (60, 0.6, 8))):
-            errors.append(f"built place: LeaderboardBase expected 60x0.6x8, got {values}")
+        if not values or any(abs(float(actual) - expected) > 0.0001 for actual, expected in zip(values, (54, 1, 26))):
+            errors.append(f"built place: LeaderboardBase expected 54x1x26, got {values}")
     for board in BOARDS:
         labels = by_name.get(board + "List", [])
         if len(labels) != 1:
@@ -128,21 +146,22 @@ def main():
     errors = []
     check_model(errors)
     require(errors, "assets/blender/create_static_stations.py", [
-        "block(\"LeaderboardBase\", (60, 0.6, 8)",
-        "block(name, (19, 18, 0.8)",
+        "platform(\"Leaderboard\", 54, 26, 1.2)",
+        "panel = block(name, (15, 16, 0.8)",
         "canvas_size=(512, 512)",
         "wrapped=False, align_x=\"Left\", align_y=\"Top\"",
-        "leaderboard_panel(\"DamageBoard\", \"TOP BOSS DAMAGE · SESSION\", -20, \"Orange\")",
-        "leaderboard_panel(\"TierBoard\", \"HIGHEST EGG TIER\", 20, \"Purple\")",
+        "leaderboard_panel(\"DamageBoard\", \"TOP BOSS DAMAGE · SESSION\", -17, \"Orange\")",
+        "leaderboard_panel(\"TierBoard\", \"HIGHEST EGG TIER\", 17, \"Purple\")",
+        "block(\"LeaderboardPodium\"",
     ])
     forbid(errors, "assets/blender/create_static_stations.py", [
         "block(name, (15.2, 12, 0.8)",
         "wrapped=True, align_x=\"Left\", align_y=\"Top\"",
     ])
     require(errors, "src/server/AssetFactory.lua", [
-        "Vector3.new(60, 0.6, 8)",
-        "Vector3.new(19, 18, 0.8)",
-        "Vector3.new(18.2, 17.2, 0.12)",
+        "Vector3.new(54, 1, 26)",
+        "Vector3.new(15, 16, 0.8)",
+        "Vector3.new(14.2, 15.2, 0.12)",
         "gui.CanvasSize = Vector2.new(512, 512)",
         "gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize",
         "gui.LightInfluence = 0",
@@ -150,15 +169,15 @@ def main():
         "titleLabel.TextStrokeTransparency = 0",
         "listLabel.TextStrokeTransparency = 0",
         "listLabel.TextWrapped = false",
-        "createLeaderboardPanel(model, \"DamageBoard\", \"TOP BOSS DAMAGE · SESSION\", -20, C.Orange)",
-        "createLeaderboardPanel(model, \"TierBoard\", \"HIGHEST EGG TIER\", 20, C.Purple)",
+        "createLeaderboardPanel(model, \"DamageBoard\", \"TOP BOSS DAMAGE · SESSION\", -17, C.Orange)",
+        "createLeaderboardPanel(model, \"TierBoard\", \"HIGHEST EGG TIER\", 17, C.Purple)",
     ])
     forbid(errors, "src/server/AssetFactory.lua", [
         "Vector3.new(15.2, 12, 0.8)",
         "listLabel.TextWrapped = true",
     ])
     require(errors, "src/shared/StationLayoutMath.lua", [
-        "{ Id = \"Leaderboard\", Config = \"Leaderboards\", Width = 60, Depth = 8",
+        "{ Id = \"Leaderboard\", Config = \"Leaderboards\", Width = 54, Depth = 38, OffsetZ = -6",
     ])
     require(errors, "src/client/LeaderboardClient.lua", [
         "local LeaderboardMath = require(Shared.LeaderboardMath)",
@@ -179,7 +198,7 @@ def main():
             print(f"LEADERBOARD_DISPLAY_ERROR {error}")
         return 1
     print(
-        "LEADERBOARD_DISPLAY_OK width=60 depth=8 panel=19x18 canvas=512 "
+        "LEADERBOARD_DISPLAY_OK width=54 depth=38 panel=15x16 canvas=512 "
         f"wrapped=false explicit_lines=true built={str(built).lower()}"
     )
     return 0

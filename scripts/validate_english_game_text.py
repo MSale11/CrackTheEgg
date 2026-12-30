@@ -268,7 +268,6 @@ REQUIRED = {
         '"MARKETPLACE"',
         '"FUSION LAB\\nBASE → GOLD → DIAMOND → RAINBOW\\nTRAITS & RARITY"',
         '"REBIRTH\\nRESET FOR A PERMANENT BONUS"',
-        '"Collection 0 / 0 · Rebirth 0 / 0"',
         '"No entries yet"',
     ],
 }
@@ -276,7 +275,6 @@ BUILT_REQUIRED = (
     "MARKETPLACE",
     "FUSION LAB",
     "RESET FOR A PERMANENT BONUS",
-    "Collection 0 / 0",
     "No entries yet",
 )
 

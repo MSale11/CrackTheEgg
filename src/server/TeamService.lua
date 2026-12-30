@@ -99,8 +99,10 @@ local function ensureWorld()
   if not marketplace then
     local scale = GameConfig.Marketplace.VisualScale or 1
     marketplace = AssetFactory.createMarketplace(scale)
-    local position = GameConfig.Marketplace.Position
-    movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25 * scale, position.Z))
+    if marketplace:GetAttribute("WorldPositioned") ~= true then
+      local position = GameConfig.Marketplace.Position
+      movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25 * scale, position.Z))
+    end
     marketplace.Parent = world
   end
   ensurePrimaryPart(marketplace, "MarketplaceBase")
@@ -184,7 +186,9 @@ local function ensureFusionStation()
     local position = GameConfig.FusionStation.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     fusionStation.Parent = root
-    fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if fusionStation:GetAttribute("WorldPositioned") ~= true then
+      fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    end
   end
   ensurePrimaryPart(fusionStation, "FusionStationBase")
   local fusionPrompt = fusionStation:FindFirstChild("FusionPrompt", true)
@@ -218,7 +222,9 @@ local function ensureRecycleStation()
     local position = GameConfig.RecycleStation.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     recycleStation.Parent = root
-    recycleStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if recycleStation:GetAttribute("WorldPositioned") ~= true then
+      recycleStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    end
   end
   ensurePrimaryPart(recycleStation, "RecycleStationBase")
   local recyclePrompt = recycleStation:FindFirstChild("RecyclePrompt", true)
@@ -252,7 +258,9 @@ local function ensureRebirthStation()
     local position = GameConfig.RebirthStation.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     rebirthStation.Parent = root
-    rebirthStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if rebirthStation:GetAttribute("WorldPositioned") ~= true then
+      rebirthStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    end
   end
   ensurePrimaryPart(rebirthStation, "RebirthStationBase")
   local rebirthPrompt = rebirthStation:FindFirstChild("RebirthPrompt", true)
@@ -291,7 +299,9 @@ local function ensurePetIndexStation()
     local position = GameConfig.PetIndexStation.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     indexWall.Parent = root
-    indexWall:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if indexWall:GetAttribute("WorldPositioned") ~= true then
+      indexWall:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    end
   end
   ensurePrimaryPart(indexWall, "IndexWallBase")
   local indexPrompt = indexWall:FindFirstChild("PetIndexPrompt", true)
@@ -325,7 +335,9 @@ local function ensureLeaderboard()
     local position = GameConfig.Leaderboards.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     leaderboard.Parent = root
-    leaderboard:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if leaderboard:GetAttribute("WorldPositioned") ~= true then
+      leaderboard:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    end
   end
   ensurePrimaryPart(leaderboard, "LeaderboardBase")
   return leaderboard

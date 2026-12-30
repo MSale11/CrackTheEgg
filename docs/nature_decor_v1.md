@@ -2,7 +2,7 @@
 
 ## Owner-freigegebener Umfang
 
-Das owner-bereitgestellte [Stud Nature Starter Pack](https://create.roblox.com/store/asset/97424713340885/Stud-Nature-Starter-Pack) wird für Bäume und Deko um den zentralen Marktplatz verwendet. Die sechs Service-Stationen liegen auf einem 3/4-Kreis mit **60 Studs Radius um Z = 25**; der Recycler bei **135°** ergänzt den bestehenden Kreis, ohne den Ei-Sektor zu verkleinern. Die Nature-Platzierungen selbst bleiben unverändert; Pets, Eier, Lootpols, Remotes und DataStore-Schemata werden durch diese Layout-Ergänzung nicht verändert.
+Das owner-bereitgestellte [Stud Nature Starter Pack](https://create.roblox.com/store/asset/97424713340885/Stud-Nature-Starter-Pack) wird für Bäume und Deko rund um die neue Hauptinsel verwendet. Die 25 Platzierungen wurden für die erhöhte Terrasse, die zwei Viererreihen und die sechs Stationen neu validiert; der alte 60-Studs-Service-Ring existiert nicht mehr. Pets, Eier, Lootpols, Remotes, DataStore-Schemata und die acht äußeren Galerie-Inseln bleiben unverändert.
 
 ## Quelle und Auswahl
 
@@ -27,31 +27,31 @@ Alle Naturteile sind nicht abfragbar und nicht berührbar. Nur die sieben unsich
 
 | Id | Template | X | Z | Scale | RotationY |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Tree_Oak_East | Stud_Oak_Large | 145 | 0 | 0.34 | 15 |
-| Tree_Pine_Northeast | Stud_Pine_Large | 90 | 120 | 0.34 | -20 |
-| Tree_Cherry_North | Stud_CherryBlossom_Large | 0 | 145 | 0.34 | 30 |
-| Tree_Oak_Northwest | Stud_Oak_Large | -90 | 120 | 0.28 | 25 |
-| Tree_Pine_West | Stud_Pine_Large | -145 | 0 | 0.36 | -15 |
-| Tree_Cherry_Southwest | Stud_CherryBlossom_Large | -135 | -60 | 0.32 | 40 |
-| Tree_Pine_Southeast | Stud_Pine_Large | 135 | -60 | 0.34 | -35 |
-| Bush_East | Stud_Bush_Round | 135 | 35 | 0.8 | 0 |
-| Bush_Northeast | Stud_Bush_Berry_Small | 110 | 70 | 0.75 | 20 |
-| Bush_West | Stud_Bush_Round_Small | -135 | 35 | 0.85 | 0 |
-| Bush_Northwest | Stud_Bush_BlossomYellow_Small | -110 | 70 | 0.8 | -20 |
-| Bush_North_East | Stud_Bush_Berry | 70 | 130 | 0.55 | 15 |
-| Bush_North_West | Stud_Bush_BlossomPink | -70 | 130 | 0.55 | -15 |
-| Rock_East | Stud_Rock_Mossy_Medium | 140 | 55 | 0.65 | 20 |
-| Rock_West | Stud_Rock_Mossy_Large | -140 | 55 | 0.5 | -20 |
-| Rock_Southeast | Stud_Rock_Mossy_Small | 145 | -40 | 1 | 0 |
-| Rock_Southwest | Stud_Rock_Mossy_Small | -145 | -40 | 1 | 0 |
-| Flower_Market_East_A | Stud_Flower_Daisy | 14 | 82 | 1.5 | 0 |
-| Flower_Market_West_A | Stud_Flower_TulipPink | -14 | 82 | 1.5 | 0 |
-| Flower_Market_East_B | Stud_Flower_Sunflower | 14 | 92 | 1.5 | 0 |
-| Flower_Market_West_B | Stud_Flower_Lavender | -14 | 92 | 1.5 | 0 |
-| Flower_Center_East | Stud_Flower_TulipYellow | 20 | 30 | 1.5 | 0 |
-| Flower_Center_West | Stud_Flower_Bluebell | -20 | 30 | 1.5 | 0 |
-| Grass_East | Stud_GrassTuft | 100 | -20 | 2 | 0 |
-| Grass_West | Stud_GrassTuft | -100 | -20 | 2 | 0 |
+| Tree_Oak_East | Stud_Oak_Large | 136.798 | 95.787 | 0.34 | 15 |
+| Tree_Pine_Northeast | Stud_Pine_Large | 109.917 | 130.994 | 0.34 | -20 |
+| Tree_Cherry_North | Stud_CherryBlossom_Large | -77.5 | 134.234 | 0.34 | 30 |
+| Tree_Oak_Northwest | Stud_Oak_Large | -108.631 | 129.462 | 0.28 | 25 |
+| Tree_Pine_West | Stud_Pine_Large | -138.437 | 96.934 | 0.36 | -15 |
+| Tree_Cherry_Southwest | Stud_CherryBlossom_Large | -160.387 | -14.032 | 0.32 | 40 |
+| Tree_Pine_Southeast | Stud_Pine_Large | 160.387 | -14.032 | 0.34 | -35 |
+| Bush_East | Stud_Bush_Round | 124.865 | 104.774 | 0.8 | 0 |
+| Bush_Northeast | Stud_Bush_Berry_Small | 119.501 | 119.501 | 0.75 | 20 |
+| Bush_West | Stud_Bush_Round_Small | -142.894 | 82.5 | 0.85 | 0 |
+| Bush_Northwest | Stud_Bush_BlossomYellow_Small | -120.915 | 120.915 | 0.8 | -20 |
+| Bush_North_East | Stud_Bush_Berry | 14.555 | 166.365 | 0.55 | 15 |
+| Bush_North_West | Stud_Bush_BlossomPink | -28.999 | 164.463 | 0.55 | -15 |
+| Rock_East | Stud_Rock_Mossy_Medium | 167.105 | 44.776 | 0.65 | 20 |
+| Rock_West | Stud_Rock_Mossy_Large | -167.105 | 44.776 | 0.5 | -20 |
+| Rock_Southeast | Stud_Rock_Mossy_Small | 156.929 | -57.117 | 1 | 0 |
+| Rock_Southwest | Stud_Rock_Mossy_Small | -156.929 | -57.117 | 1 | 0 |
+| Flower_Market_East_A | Stud_Flower_Daisy | 26.915 | 152.645 | 1.5 | 0 |
+| Flower_Market_West_A | Stud_Flower_TulipPink | -14.381 | 164.372 | 1.5 | 0 |
+| Flower_Market_East_B | Stud_Flower_Sunflower | 27.61 | 156.584 | 1.5 | 0 |
+| Flower_Market_West_B | Stud_Flower_Lavender | -26.915 | 152.645 | 1.5 | 0 |
+| Flower_Center_East | Stud_Flower_TulipYellow | 28.305 | 160.524 | 1.5 | 0 |
+| Flower_Center_West | Stud_Flower_Bluebell | -44.776 | 167.105 | 1.5 | 0 |
+| Grass_East | Stud_GrassTuft | 149.822 | 86.5 | 2 | 0 |
+| Grass_West | Stud_GrassTuft | -149.822 | 86.5 | 2 | 0 |
 
 Die aus der RBXMX gemessenen unskalierten Width-/Height-/Depth-Werte stehen direkt bei jeder Platzierung in `src/shared/NatureDecorConfig.lua`. `assets/runtime/NatureDecor.manifest.json` enthält zusätzlich Source-/Placed-/Conservative-Bounds, PrimaryParts und SHA-256-Hashes der Original- und Template-Datei.
 
@@ -67,34 +67,39 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 | Element | Position |
 | --- | --- |
-| Leaderboard | X = 42,43 / Z = −17,43 |
-| FusionStation | X = 55,43 / Z = 47,96 |
-| Marketplace | X = 0 / Z = 85 |
-| RecycleStation | X = −42,43 / Z = 67,43; 135° auf dem Service-Ring |
-| RebirthStation | X = −55,43 / Z = 47,96 |
-| IndexWall | X = −42,43 / Z = −17,43 |
-| Turret-Reihen | Z = −130, −90, 5, 90 |
-| Pet-Formationen | Lokale 30 × 10 Studs Ellipse um jeden Turret; fünf Podeste links und fünf rechts |
+| Leaderboard | X = 90 / Z = 90 |
+| FusionStation | X = −140 / Z = 50 |
+| Marketplace | X = −90 / Z = 90 |
+| RecycleStation | X = 50 / Z = 136 |
+| RebirthStation | X = 140 / Z = 50 |
+| IndexWall | X = −50 / Z = 136 |
+| Terrasse | Zentrum X = 0 / Z = −29; Radius 151; Top Y = 6 |
+| Turret-Reihen | Z = −96 und −16; X = −100 / −33,333333 / 33,333333 / 100 |
+| Pet-Formationen | Lokale 26 × 10 Studs Ellipse um jeden Turret; fünf Podeste links und fünf rechts |
+| Brunnen | X = 0 / Z = 150; Radius 12 |
 
-`StationLayoutMath` prüft orientierte Rechtecke einschließlich Index-Konsole, **96 einzelner Spieler-Footprints** (pro Spieler zehn Podeste, eine HatchConsole und ein Turret) und Natur. Aktuelle Messwerte:
+`StationLayoutMath` prüft orientierte Rechtecke einschließlich **96 einzelner Spieler-Footprints** (pro Spieler zehn Podeste, eine HatchConsole und ein Turret), sechs Service-Footprints, fünf Main Structures, 25 Nature-Footprints und acht Gallery-Bridges. Aktuelle Messwerte:
 
-- Minimaler Abstand innerhalb einer Formation: **1,8325 Studs** zwischen Player_2_Slot_8 und Player_2_Slot_9.
-- Minimaler Abstand zwischen verschiedenen Spielern: **8,4173 Studs** zwischen Player_0_Slot_5 und Player_2_Console.
-- Minimaler Service-/Spielerabstand: **5,2662 Studs** zwischen Fusion und Player_7_Console.
-- Minimaler Service-/Service-Abstand: **6,0760 Studs** zwischen Recycle und Rebirth.
-- Minimaler Natur-/World-Abstand: **2,6088 Studs** zwischen Flower_Market_East_B und Marketplace.
-- Maximaler Naturradius: **157,3251 Studs**, innerhalb `RailClearanceRadius = 157.5`.
-- Maximaler Service-/Spieler-Flächenradius: **167,7690 Studs** bei 180 Studs Plattformradius.
-- Die Ringe sind einschließlich Podesten **64,51 Studs** breit. Die 3× HatchConsole steht 16 Studs auf der lokalen Ei-Achse vor dem jeweiligen Turret.
-- Der Viertelkreis **225°–315°** zum Ei bleibt frei von Service-Stationen und Natur.
+- Minimaler Abstand innerhalb einer Formation: **1,441719 Studs** zwischen Player_2_Slot_8 und Player_2_Slot_9.
+- Minimaler Abstand zwischen verschiedenen Spielern: **9,996321 Studs** zwischen Player_5_Slot_3 und Player_6_Slot_8.
+- Minimaler Service-/Spielerabstand: **42,856182 Studs** zwischen Rebirth und Player_7_Slot_5.
+- Minimaler Service-/Service-Abstand: **4 Studs** zwischen Marketplace und PetIndex.
+- Minimaler Service-/Nature-Abstand: **2,744199 Studs** zwischen Leaderboard und Bush_Northeast.
+- Minimaler Natur-/World-Abstand: **2,477074 Studs** zwischen Bush_North_East und Fountain.
+- Minimaler Nature-/Nature-Abstand: **2,328750 Studs** zwischen Flower_Market_East_A und Flower_Market_East_B.
+- Minimaler Gallery-Bridge-/Nature-Abstand: **2,311011 Studs** zwischen GalleryBridge_04 und Bush_North_West.
+- Maximaler Naturradius: **176,899315 Studs**, innerhalb `RailClearanceRadius = 177`.
+- Maximaler Service-/Spieler-Flächenradius: **176,615401 Studs** bei 180 Studs Plattformradius.
+- Maximaler Terrassenradius der Spieler: **148,584311 Studs** innerhalb Radius 151.
+- Die Formationen sind einschließlich Podesten **56,51 Studs** breit. Die 3× HatchConsole steht 16 Studs auf der lokalen Ei-Achse vor dem jeweiligen Turret.
+- Der Viertelkreis **225°–315°** zum Ei bleibt frei von Service-Stationen und Natur; der größere Gallery-Eiersektor **220–320°** bleibt ebenfalls frei.
 
 ## Verifikation
 
-- **187 Standalone-Tests**, davon zehn `QuestMath`-, neun `StationLayoutMath`-, vier `FormationMath`- und drei `UIAssetConfig`-Tests; **101 Luau-Dateien** kompilieren fehlerfrei und der gezielte Analyzer endet mit Exit `0`.
-- Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`; ein erneuter Export aus dem Original-RBXM ist nach dem Entfernen derselben 26 leeren Legacy-Referenzen bytegleich mit `NatureTemplates.rbxmx`. Alle zehn Runtime-Dateien bleiben über zwei Generatorläufe byte-identisch.
-- Rojo 7.8.1: Build erfolgreich mit **2.317.753 Bytes**. Die gebaute Place enthält 25 NatureDecor-Modelle, 19 Templates, 43 BaseParts, gültige PrimaryParts und keine Nature-Skripte; CFrames und Sizes stimmen mit der Generator-Datei überein.
-- Studio-Kompatibilitätsprüfung der erzeugten XML: **323 SharedString-Referenzen**, **0 fehlende Definitionen**, **0 `NetAssetRef`** und alle **62 Union-`Content`-URIs** aus Templates und Platzierungen weiterhin vorhanden. Das tatsächliche Öffnen in Roblox Studio bleibt ein separater Abnahmenpunkt.
-- Require-Auflösung: **361 Referenzen**, davon 196 relativ und 165 Shared, **0 fehlend**.
+- **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **506 Requires ohne fehlende Referenz** (`274` script-relative / `232` shared / `20` client-init).
+- Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`. Hauptinsel, Stationen und Nature sind nach wiederholter Generierung byteidentisch.
+- Rojo 7.8.1: Build erfolgreich mit **11.910.610 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 built=true` und `GALLERY_ISLANDS_OK ... built=true`.
+- Die erzeugte XML wird statisch auf Referenzen, PrimaryParts und Kollisionsflags geprüft. Das tatsächliche Öffnen, die Union-Darstellung und das Laufzeitverhalten in Roblox Studio bleiben separate Abnahmenpunkte.
 
 ## Offene Abnahme
 
