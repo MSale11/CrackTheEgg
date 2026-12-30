@@ -84,6 +84,7 @@ function ComboMathSpec.run(ComboMath, GameConfig)
 		local entry = { count = 2, lastHitAt = 10 }
 		assertNear(ComboMath.getTimeRemaining(entry, 11, config), 2)
 		assertNear(ComboMath.getRemainingFraction(2, config), 2 / 3)
+		assertNear(ComboMath.getRemainingFraction(2, config, 4), 0.5)
 		assertNear(ComboMath.getRemainingFraction(99, config), 1)
 		assertNear(ComboMath.getRemainingFraction(-1, config), 0)
 		assertNear(ComboMath.getTimeRemaining(entry, 14, config), 0)
@@ -101,6 +102,25 @@ function ComboMathSpec.run(ComboMath, GameConfig)
 	function tests.zeroOrNegativeDeltaDoesNotJump()
 		assertNear(ComboMath.smoothMultiplier(1.7, 3.5, 0, config), 1.7)
 		assertNear(ComboMath.smoothMultiplier(1.7, 3.5, -5, config), 1.7)
+	end
+
+	function tests.comboFractionSmoothingIsBounded()
+		local expected = math.lerp(0.2, 0.8, 1 - math.exp(-config.SmoothingRate * 0.1))
+		local smoothed = ComboMath.smoothFraction(0.2, 0.8, 0.1, config)
+		assertNear(smoothed, expected)
+		assert(smoothed > 0.2 and smoothed < 0.8)
+		assertNear(ComboMath.smoothFraction(0.2, 0.8, 0, config), 0.2)
+		assertNear(ComboMath.smoothFraction(-1, 2, 0.1, config), math.lerp(0, 1, 1 - math.exp(-config.SmoothingRate * 0.1)))
+	end
+
+	function tests.comboHudVisibilityRequiresActiveComboAndTime()
+		assertEqual(ComboMath.shouldShowHud(0, 3, true, true, false, true), false)
+		assertEqual(ComboMath.shouldShowHud(2, 0, true, true, false, true), false)
+		assertEqual(ComboMath.shouldShowHud(2, 1, true, true, false, true), true)
+		assertEqual(ComboMath.shouldShowHud(2, 1, false, true, false, true), false)
+		assertEqual(ComboMath.shouldShowHud(2, 1, true, false, false, true), false)
+		assertEqual(ComboMath.shouldShowHud(2, 1, true, true, true, true), false)
+		assertEqual(ComboMath.shouldShowHud(2, 1, true, true, false, false), false)
 	end
 
 	function tests.highSpeedThresholdAndPlaybackSpeedAreBounded()
@@ -128,6 +148,15 @@ function ComboMathSpec.run(ComboMath, GameConfig)
 			ComboMath.formatComboText(14, 2.75, 2.12),
 			"COMBO x14  •  2.8x DMG  •  ⚡ 2.1x SPIN"
 		)
+	end
+
+	function tests.comboRichTextMatchesHudContract()
+		local richText = ComboMath.formatComboRichText(14, 2.75, 2.12)
+		assertEqual(
+			richText,
+			'<font color="#FFD84D">COMBO x14</font> <font color="#FFF3C4">•</font> <font color="#FFC93C">2.8x DMG</font> <font color="#FFF3C4">•</font> <font color="#FFE047">⚡ 2.1x SPIN</font>'
+		)
+		assertEqual(string.find(richText, "\n", 1, true), nil)
 	end
 
 	function tests.comboAudioUsesApprovedNonPseAssets()

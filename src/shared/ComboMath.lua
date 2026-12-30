@@ -64,8 +64,8 @@ function ComboMath.getTimeRemaining(entry, now, config)
   return math.max(0, resetSeconds(config) - (finiteNumber(now) - entry.lastHitAt))
 end
 
-function ComboMath.getRemainingFraction(remaining, config)
-  local duration = resetSeconds(config)
+function ComboMath.getRemainingFraction(remaining, config, durationSeconds)
+  local duration = finiteNumber(durationSeconds) or resetSeconds(config)
   if duration <= 0 then
     return 0
   end
@@ -100,6 +100,27 @@ function ComboMath.smoothMultiplier(current, target, deltaTime, config)
   return math.lerp(safeCurrent, safeTarget, alpha)
 end
 
+function ComboMath.smoothFraction(current, target, deltaTime, config)
+  local safeCurrent = math.clamp(finiteNumber(current) or 0, 0, 1)
+  local safeTarget = math.clamp(finiteNumber(target) or 0, 0, 1)
+  local safeDelta = math.max(0, finiteNumber(deltaTime) or 0)
+  local rate = math.max(0, finiteNumber(config.SmoothingRate) or 10)
+  if safeDelta == 0 or rate == 0 then
+    return safeCurrent
+  end
+  local alpha = math.clamp(1 - math.exp(-rate * safeDelta), 0, 1)
+  return math.lerp(safeCurrent, safeTarget, alpha)
+end
+
+function ComboMath.shouldShowHud(combo, remaining, seated, active, interfaceSuspended, hudVisible)
+  return ComboMath.normalizeCombo(combo) > 0
+    and (finiteNumber(remaining) or 0) > 0
+    and seated == true
+    and active == true
+    and interfaceSuspended ~= true
+    and hudVisible ~= false
+end
+
 function ComboMath.canBuildCombo(automatic, isWeakspot, applyTeamTraits)
   return automatic ~= true and isWeakspot == true and applyTeamTraits ~= false
 end
@@ -126,6 +147,15 @@ end
 function ComboMath.formatComboText(combo, damageMultiplier, spinMultiplier)
   return string.format(
     "COMBO x%d  •  %.1fx DMG  •  ⚡ %.1fx SPIN",
+    ComboMath.normalizeCombo(combo),
+    finiteNumber(damageMultiplier) or 1,
+    finiteNumber(spinMultiplier) or 1
+  )
+end
+
+function ComboMath.formatComboRichText(combo, damageMultiplier, spinMultiplier)
+  return string.format(
+    '<font color="#FFD84D">COMBO x%d</font> <font color="#FFF3C4">•</font> <font color="#FFC93C">%.1fx DMG</font> <font color="#FFF3C4">•</font> <font color="#FFE047">⚡ %.1fx SPIN</font>',
     ComboMath.normalizeCombo(combo),
     finiteNumber(damageMultiplier) or 1,
     finiteNumber(spinMultiplier) or 1

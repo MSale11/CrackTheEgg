@@ -137,15 +137,20 @@ REQUIRED = {
     "src/client/TurretClient.lua": [
         "latestState.weakspotPositions",
         '"ARMOR • BLOCKED"',
-        "comboPanel.Position = UDim2.new(0.5, 0, 0.96, 0)",
-        "comboPanel.Size = UDim2.new(0.42, 0, 0, 68)",
-        'comboBevel.Name = "ComboPanelBevel"',
-        "outerStroke.Thickness = 2.5",
-        "comboLabel.Font = Enum.Font.FredokaOne",
-        '"ComboTimerSegment_"',
-        "and state.active == true",
+        "ComboHudClient.renderState(state)",
+    ],
+    "src/client/ComboHudClient.lua": [
+        "comboPanel.Position = UDim2.new(0.5, 0, 1, -28)",
+        "comboPanel.Size = UDim2.new(0.46, 0, 0, 92)",
+        'createStroke(comboPanel, "OuterGold", 3',
+        "statsLabel.Font = Enum.Font.FredokaOne",
+        '"TimerTick_"',
+        "ComboMath.shouldShowHud(",
+        "comboState.active,",
         "TweenService:Create",
         "updateWeakspotTimerFraction",
+        'descendant.Name == "WeakspotGui"',
+        'descendant:FindFirstChild("WeakspotTimerRing", true)',
     ],
     "src/client/WeakspotVisualClient.lua": [
         'local armor = instance.Name == "ArmorGui"',
@@ -432,13 +437,20 @@ def check_visual_contracts() -> list[str]:
         errors.append("armor visibility must follow the highest active lobby combo")
     if 'descendant:GetAttribute("ArmorActive") ~= false' not in service:
         errors.append("inactive armor plates must be excluded from server hit targets")
-    client = (ROOT / "src/client/TurretClient.lua").read_text()
-    start = client.find("updateComboPanelVisibility = function()")
-    end = client.find("local function updateComboTimer", start)
+    client = (ROOT / "src/client/ComboHudClient.lua").read_text()
+    if "ComboMath.shouldShowHud(" not in client or "updateVisibility(remaining)" not in client:
+        errors.append("combo HUD must use the shared active-combo visibility contract")
+    math_text = (ROOT / "src/shared/ComboMath.lua").read_text()
+    start = math_text.find("function ComboMath.shouldShowHud")
+    end = math_text.find("function ComboMath.canBuildCombo", start)
     if start < 0 or end < 0:
-        errors.append("combo panel visibility boundary missing")
-    elif "combo > 0" in client[start:end]:
-        errors.append("combo panel must remain visible at combo zero")
+        errors.append("combo HUD visibility boundary missing")
+    else:
+        visibility = math_text[start:end]
+        if "ComboMath.normalizeCombo(combo) > 0" not in visibility:
+            errors.append("combo panel must be hidden at combo zero")
+        if "(finiteNumber(remaining) or 0) > 0" not in visibility:
+            errors.append("combo panel must be hidden when its timer expires")
     return errors
 
 
@@ -467,7 +479,10 @@ def main() -> int:
                 "playArmorSpawnAnimation",
                 "playArmorHitAnimation",
                 "ComboSpeedSegment",
-                "ComboPanelBevel",
+                "ComboHudGui",
+                "OuterGold",
+                "InnerHighlight",
+                "TimerTick_",
                 "CritBurst",
                 "weakspotPositions",
                 "ARMOR • BLOCKED",
@@ -493,7 +508,7 @@ def main() -> int:
             print(f"BOSS_VISUALS_ERROR {error}")
         return 1
     print(
-        "BOSS_VISUALS_OK weakspots=5 armor_plates=3-8 respawn_hits=2 combo_zero_visible=true "
+        "BOSS_VISUALS_OK weakspots=5 armor_plates=3-8 respawn_hits=2 combo_zero_hidden=true "
         "distributed=true weakspot_scale=1.45 flat=true weakspot_lift=0.05 trail_threshold=1.2 "
         "audio_threshold=2 combo_bottom=true crit=true blocked=true cap_exclusion=0.1 "
         f"armor_surface_raycast=true built={str(built).lower()}"
