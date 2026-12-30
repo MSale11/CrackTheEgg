@@ -3,6 +3,17 @@ local GameConfig = {
   MaxPlayers = 8,
   World = {
     MainPlatformRadius = 180,
+    GalleryIslands = {
+      OrbitRadius = 270,
+      PlatformRadius = 45,
+      PlatformTopY = 0,
+      BridgeWidth = 6,
+      BridgeThickness = 1,
+      BridgeOverlap = 8,
+      Angles = { 0, 40, 80, 100, 140, 180, 210, 330 },
+      EggGapCenterAngle = 270,
+      EggGapHalfAngle = 50,
+    },
   },
   StarterEggId = "BasicEgg",
 

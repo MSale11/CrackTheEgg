@@ -28,6 +28,7 @@ local UIAssetConfig = require("../src/shared/UIAssetConfig")
 local UIThemeConfig = require("../src/shared/UIThemeConfig")
 local FormationMath = require("../src/shared/FormationMath")
 local StationLayoutMath = require("../src/shared/StationLayoutMath")
+local GalleryLayoutMath = require("../src/shared/GalleryLayoutMath")
 local NatureDecorConfig = require("../src/shared/NatureDecorConfig")
 local RebirthConfig = require("../src/shared/RebirthConfig")
 local RebirthMath = require("../src/shared/RebirthMath")
@@ -72,6 +73,7 @@ local UIThemeConfigSpec = require("../tests/UIThemeConfig.spec")
 local FormationMathSpec = require("../tests/FormationMath.spec")
 local SocketScaleCatalogSpec = require("../tests/SocketScaleCatalog.spec")
 local StationLayoutMathSpec = require("../tests/StationLayoutMath.spec")
+local GalleryLayoutMathSpec = require("../tests/GalleryLayoutMath.spec")
 local RebirthMathSpec = require("../tests/RebirthMath.spec")
 local PetIndexMathSpec = require("../tests/PetIndexMath.spec")
 local LeaderboardMathSpec = require("../tests/LeaderboardMath.spec")
@@ -112,6 +114,7 @@ local suites = {
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath, GameConfig) },
 	{ name = "SocketScaleCatalog", tests = SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, GameConfig) },
 	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath) },
+	{ name = "GalleryLayoutMath", tests = GalleryLayoutMathSpec.run(GalleryLayoutMath, GameConfig, StationLayoutMath, FormationMath, NatureDecorConfig) },
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },

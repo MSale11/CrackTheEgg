@@ -108,11 +108,15 @@ jobs:
       - name: Check animal template scaling
         run: python3 scripts/validate_animal_scaling.py
 
+      - name: Check gallery island layout
+        run: python3 scripts/validate_gallery_islands.py
+
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
 
-      - name: Check static station generation
+      - name: Check static world generation
         run: |
+          python3 assets/blender/create_runtime_platform.py
           python3 assets/blender/create_static_stations.py
           git diff --exit-code -- assets/runtime
 
@@ -154,3 +158,6 @@ jobs:
 
       - name: Check weakspot presentation in built place
         run: python3 scripts/validate_weakspot_presentation.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check gallery islands in built place
+        run: python3 scripts/validate_gallery_islands.py --place /tmp/ColossusHatch.rbxlx
