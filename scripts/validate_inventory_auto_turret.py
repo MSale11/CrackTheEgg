@@ -1,12 +1,21 @@
 import argparse
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_UPGRADE_ORDER = ["AutoFire", "AutoFireSpeed", "Caliber", "FireRate", "ShellBreaker"]
 
 
 def read(relative):
     return (ROOT / relative).read_text()
+
+
+def get_upgrade_order(text):
+    match = re.search(r"local upgradeDefinitions = \{(.*?)\n\}", text, re.DOTALL)
+    if match is None:
+        return []
+    return re.findall(r'\bid = "([^"]+)"', match.group(1))
 
 
 def require(errors, relative, snippets):
@@ -173,6 +182,9 @@ def check_source(errors):
         ],
     )
     marketplace = read("src/client/MarketplaceClient.lua")
+    upgrade_order = get_upgrade_order(marketplace)
+    if upgrade_order != EXPECTED_UPGRADE_ORDER:
+        errors.append(f"MarketplaceClient: expected upgrade order {EXPECTED_UPGRADE_ORDER}, got {upgrade_order}")
     if "ACTIVATE" in marketplace:
         errors.append("MarketplaceClient: Auto-Turret must use BUY, not ACTIVATE")
     require(
@@ -229,6 +241,9 @@ def check_template_tree(errors, path, label):
 
 def check_built(errors, place):
     text = Path(place).read_text(errors="replace")
+    upgrade_order = get_upgrade_order(text)
+    if upgrade_order != EXPECTED_UPGRADE_ORDER:
+        errors.append(f"Built place: expected upgrade order {EXPECTED_UPGRADE_ORDER}, got {upgrade_order}")
     for snippet in (
         "isNearPetSlot",
         "specialMesh.MeshId = meshId",
@@ -272,7 +287,7 @@ def main():
         return 1
     print(
         "INVENTORY_AUTO_TURRET_OK podium_context=true portrait_mesh=true mesh_scale=true face_focus=true white_tabs=true "
-        f"auto_levels=6 speed_total=true speed_level_one_included=true content_safe=true static_portrait=true templates=goldfish+owl built={str(built).lower()}"
+        f"auto_levels=6 auto_order=damage_speed_first speed_total=true speed_level_one_included=true content_safe=true static_portrait=true templates=goldfish+owl built={str(built).lower()}"
     )
     return 0
 

@@ -954,3 +954,13 @@ Dieser Nachtrag ersetzt die Stationspositionen, Rotationen, Footprint-Mitten und
 Lokal verifiziert sind **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **519 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24** und ein Rojo-Build mit **11.964.789 Bytes**. Alle **17 Source-Validatoren** und **16 Built-Place-Validatoren** sind grün; alle **14 Runtime-Dateien** sind nach erneuter Generierung byteidentisch. `MAIN_LAYOUT_OK ... paths=7 ... layout_version=7 rotations=verified built=true` bestätigt Positionen, CFrame-Rotationen, Weggeometrie und entfernte Diagonalwege in Source und Built-Place. Eine Top-down-Skizze aus den Runtime-CFrames bestätigt die Frontausrichtung und das Wegnetz, ist aber kein Roblox-Rendering.
 
 Roblox Studio und physische Geräte bleiben für die visuelle Abnahme erforderlich: tatsächliche Konsolen- und Schilderausrichtung, Begehbarkeit aller sieben Wege und Stationszugänge, Prompt-Reichweiten, Kamera, Kollisionen, Sichtachsen, Mehrspieler-Verhalten, Instance Count, Speicher und FPS. Statische Clearance- und Built-Place-Prüfungen ersetzen diese Abnahme nicht.
+
+## 49. Auto-Turret-Optionen zuerst im Marktplatz
+
+### 49.1 Verbindlicher aktueller Stand
+
+Dieser Nachtrag ändert ausschließlich die Anzeigereihenfolge im **TURRET**-Tab. `MarketplaceClient.upgradeDefinitions` legt jetzt fest: **1. Auto-Turret Damage, 2. Auto-Turret Speed, 3. Caliber, 4. Fire Rate, 5. Shell Breaker**. Die vorhandene Indexzuweisung an `LayoutOrder` übernimmt diese Reihenfolge für Maus, Touch und Gamepad. Upgrade-IDs, State-Keys, Kosten, Level, Multiplikatoren, Evolutionen und Server-Guards bleiben unverändert; Speed bleibt ohne die Damage-Freischaltung gesperrt und Stufe 1 ist weiterhin im ersten Damage-Kauf enthalten.
+
+### 49.2 Regressionen und offene Abnahme
+
+`scripts/validate_inventory_auto_turret.py` vergleicht die komplette Upgrade-Reihenfolge in Source und Built-Place mit der verbindlichen Liste und meldet `auto_order=damage_speed_first`. Lokal verifiziert sind **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 Warnungen / 0 Parse Errors**, StyLua Exit `0`, alle **17 Source-Validatoren** und **16 Built-Place-Validatoren** sowie ein Rojo-Build mit **11.964.789 Bytes**. Die sichtbare Scroll- und Fokusreihenfolge auf Desktop, Mobile und Gamepad bleibt eine Roblox-Studio-/Geräte-Abnahme.
