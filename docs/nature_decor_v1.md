@@ -67,12 +67,12 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 | Element | Position |
 | --- | --- |
-| Leaderboard | X = 65 / Z = 65 |
-| FusionStation | X = −140 / Z = 50 |
-| Marketplace | X = −65 / Z = 65 |
-| RecycleStation | X = 50 / Z = 136 |
-| RebirthStation | X = 140 / Z = 50 |
-| IndexWall | X = −50 / Z = 136 |
+| Leaderboard | X = 55 / Z = 65; RotationY = 180 |
+| FusionStation | X = −130 / Z = 60; RotationY = −90 |
+| Marketplace | X = −65 / Z = 65; RotationY = 180 |
+| RecycleStation | X = 50 / Z = 136; RotationY = 0 |
+| RebirthStation | X = 130 / Z = 60; RotationY = 90 |
+| IndexWall | X = −50 / Z = 136; RotationY = 0 |
 | Terrasse | Rechteck 266 × 134; Zentrum X = 0 / Z = −49; Top Y = 6 |
 | Turret-Reihen | Z = −87 und −12; X = −100 / −33,333333 / 33,333333 / 100 |
 | Pet-Formationen | Lokale 26 × 10 Studs Ellipse um jeden Turret; fünf Podeste links und fünf rechts |
@@ -82,23 +82,23 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 - Minimaler Abstand innerhalb einer Formation: **1,441719 Studs** zwischen Player_3_Slot_8 und Player_3_Slot_9.
 - Minimaler Abstand zwischen verschiedenen Spielern: **9,994415 Studs** zwischen Player_5_Slot_3 und Player_6_Slot_8.
-- Minimaler Service-/Spielerabstand: **39,015490 Studs** zwischen Rebirth und Player_7_Slot_5.
-- Minimaler Service-/Service-Abstand: **29 Studs** zwischen Marketplace und PetIndex.
+- Minimaler Service-/Spielerabstand: **41,524774 Studs** zwischen Rebirth und Player_7_Slot_6.
+- Minimaler Service-/Service-Abstand: **12 Studs** zwischen Fusion und Marketplace.
 - Minimaler Service-/Nature-Abstand: **2,950000 Studs** zwischen Fusion und Bush_West.
 - Minimaler Natur-/World-Abstand: **2,950000 Studs** zwischen Bush_West und Fusion.
 - Minimaler Nature-/Nature-Abstand: **2,328750 Studs** zwischen Flower_Market_East_A und Flower_Market_East_B.
 - Minimaler Gallery-Bridge-/Nature-Abstand: **2,311011 Studs** zwischen GalleryBridge_04 und Bush_North_West.
 - Maximaler Naturradius: **176,899315 Studs**, innerhalb `RailClearanceRadius = 177`.
-- Maximaler Service-/Spieler-Flächenradius: **176,615401 Studs** bei 180 Studs Plattformradius.
+- Maximaler Service-/Spieler-Flächenradius: **165,604952 Studs** bei 180 Studs Plattformradius.
 - Terrasse: sämtliche Spieler-Footprints liegen innerhalb des Rechtecks; die höchste Terrassenecke liegt bei **176,479461 Studs** innerhalb der 180-Studs-Main-Platform. Nature/Terrasse haben mindestens **19,722954 Studs** Abstand.
 - Die Formationen sind einschließlich Podesten **56,51 Studs** breit. Die 3× HatchConsole steht 16 Studs auf der lokalen Ei-Achse vor dem jeweiligen Turret.
 - Der Viertelkreis **225°–315°** zum Ei bleibt frei von Service-Stationen und Natur; der größere Gallery-Eiersektor **220–320°** bleibt ebenfalls frei.
 
 ## Verifikation
 
-- **329 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **519 Requires ohne fehlende Referenz** (`282` script-relative / `237` shared / `21` client-init).
+- **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **519 Requires ohne fehlende Referenz** (`282` script-relative / `237` shared / `21` client-init).
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`. Hauptinsel, Stationen und Nature sind nach wiederholter Generierung byteidentisch.
-- Rojo 7.8.1: Build erfolgreich mit **11.963.897 Bytes**. Alle **17 Source-Validatoren** und **16 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=6 built=true` und `GALLERY_ISLANDS_OK ... built=true`.
+- Rojo 7.8.1: Build erfolgreich mit **11.964.789 Bytes**. Alle **17 Source-Validatoren** und **16 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=7 rotations=verified built=true` und `GALLERY_ISLANDS_OK ... built=true`.
 - Die erzeugte XML wird statisch auf Referenzen, PrimaryParts und Kollisionsflags geprüft. Das tatsächliche Öffnen, die Union-Darstellung und das Laufzeitverhalten in Roblox Studio bleiben separate Abnahmenpunkte.
 
 ## Offene Abnahme

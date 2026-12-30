@@ -2,6 +2,7 @@ import argparse
 import base64
 import json
 import math
+import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -10,11 +11,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STATIONS = {
     "Marketplace": ("Marketplace.model.json", "MarketplaceBase", (-65, 0.2, 65)),
-    "FusionStation": ("FusionStation.model.json", "FusionStationBase", (-140, 0.5, 50)),
+    "FusionStation": ("FusionStation.model.json", "FusionStationBase", (-130, 0.5, 60)),
     "RecycleStation": ("RecycleStation.model.json", "RecycleStationBase", (50, 0.3, 136)),
-    "RebirthStation": ("RebirthStation.model.json", "RebirthStationBase", (140, 0.5, 50)),
+    "RebirthStation": ("RebirthStation.model.json", "RebirthStationBase", (130, 0.5, 60)),
     "IndexWall": ("IndexWall.model.json", "IndexWallBase", (-50, 0.5, 136)),
-    "Leaderboard": ("Leaderboard.model.json", "LeaderboardBase", (65, 0.5, 65)),
+    "Leaderboard": ("Leaderboard.model.json", "LeaderboardBase", (55, 0.5, 65)),
+}
+ROTATIONS = {
+    "Marketplace": 180,
+    "FusionStation": -90,
+    "RecycleStation": 0,
+    "RebirthStation": 90,
+    "IndexWall": 0,
+    "Leaderboard": 180,
 }
 MODEL_NAMES = ("StarterPlatform", *STATIONS)
 PAD_POSITIONS = (
@@ -30,13 +39,11 @@ PAD_POSITIONS = (
 PATHS = {
     "Path_CenterStairs": ((0, 0.06, 71), (24, 0.08, 78)),
     "Path_CrossBack": ((0, 0.07, 48), (26, 0.08, 210)),
-    "Path_CrossFront": ((0, 0.08, 110), (26, 0.08, 130)),
+    "Path_CrossFront": ((-5, 0.08, 110), (26, 0.08, 120)),
     "Path_Marketplace": ((-65, 0.09, 98.5), (18, 0.08, 23)),
-    "Path_Leaderboard": ((65, 0.10, 98.5), (18, 0.08, 23)),
-    "Path_Index": ((-31, 0.11, 140), (18, 0.08, math.sqrt(38**2 + 36**2))),
-    "Path_Recycle": ((31, 0.12, 140), (18, 0.08, math.sqrt(38**2 + 36**2))),
-    "Path_Fusion": ((-122.5, 0.13, 60), (16, 0.08, math.sqrt(35**2 + 24**2))),
-    "Path_Rebirth": ((122.5, 0.14, 60), (16, 0.08, math.sqrt(35**2 + 24**2))),
+    "Path_Leaderboard": ((55, 0.10, 98.5), (18, 0.08, 23)),
+    "Path_Fusion": ((-106.5, 0.11, 54), (16, 0.08, math.sqrt(153))),
+    "Path_Rebirth": ((106.5, 0.12, 54), (16, 0.08, math.sqrt(153))),
 }
 
 
@@ -54,6 +61,18 @@ def close_vector(errors, actual, expected, message, tolerance=0.0001):
     require(errors, actual is not None and len(actual) >= len(expected), f"{message}: missing vector")
     if actual is None or len(actual) < len(expected):
         return
+    for index, value in enumerate(expected):
+        close(errors, actual[index], value, f"{message}[{index}]", tolerance)
+
+
+def close_rotation(errors, actual, degrees, message, tolerance=0.0001):
+    require(errors, actual is not None and len(actual) >= 9, f"{message}: missing rotation")
+    if actual is None or len(actual) < 9:
+        return
+    radians = math.radians(degrees)
+    cosine = math.cos(radians)
+    sine = math.sin(radians)
+    expected = (cosine, 0, sine, 0, 1, 0, -sine, 0, cosine)
     for index, value in enumerate(expected):
         close(errors, actual[index], value, f"{message}[{index}]", tolerance)
 
@@ -105,6 +124,10 @@ def check_features(label, names, classes, errors):
         require(errors, names["FountainPlaza"] == 1, f"{prefix}: missing FountainPlaza")
         for path in PATHS:
             require(errors, names[path] == 1, f"{prefix}: missing {path}")
+        path_count = sum(count for name, count in names.items() if name.startswith("Path_"))
+        require(errors, path_count == 7, f"{prefix}: expected 7 paths, got {path_count}")
+        for path in ("Path_Index", "Path_Recycle"):
+            require(errors, names[path] == 0, f"{prefix}: removed diagonal {path} remains")
     elif label == "Marketplace":
         for name in ("MarketplaceCounter", "MarketplaceSideCounter_Left", "MarketplaceSideCounter_Right"):
             require(errors, names[name] == 1, f"{prefix}: missing {name}")
@@ -167,6 +190,7 @@ def check_source(errors):
         "CenterZ = -49",
         "Width = 266",
         "Depth = 134",
+        "LayoutVersion = 7",
         "TopY = 6",
         "SideStairOffsetX = 105",
         "FountainZ = 110",
@@ -177,14 +201,38 @@ def check_source(errors):
         "ColumnPositions = { -100, -33.333333, 33.333333, 100 }",
         "RowOffsets = { -87, -12 }",
         "Position = { X = -65, Y = 0, Z = 65 }",
-        "Position = { X = -140, Y = 0, Z = 50 }",
+        "Position = { X = -130, Y = 0, Z = 60 }",
         "Position = { X = 50, Y = 0, Z = 136 }",
-        "Position = { X = 140, Y = 0, Z = 50 }",
+        "Position = { X = 130, Y = 0, Z = 60 }",
         "Position = { X = -50, Y = 0, Z = 136 }",
-        "Position = { X = 65, Y = 0, Z = 65 }",
+        "Position = { X = 55, Y = 0, Z = 65 }",
     ):
         require(errors, snippet in config, f"GameConfig.lua: missing {snippet!r}")
     require(errors, "Recycle = 135" not in config, "GameConfig.lua: old recycle ring angle remains")
+    for section, rotation in (
+        ("Leaderboards", 180),
+        ("FusionStation", -90),
+        ("Marketplace", 180),
+        ("RecycleStation", 0),
+        ("RebirthStation", 90),
+        ("PetIndexStation", 0),
+    ):
+        match = re.search(rf"\n  {section} = \{{\n(.*?)\n  \}},", config, re.DOTALL)
+        require(errors, match is not None, f"GameConfig.lua: missing {section} section")
+        if match:
+            require(errors, f"RotationY = {rotation}" in match.group(1), f"GameConfig.lua: {section} RotationY must be {rotation}")
+
+    team_service = (ROOT / "src/server/TeamService.lua").read_text(encoding="utf-8")
+    for snippet in (
+        "local function movePrimaryPartToRotation(model, position, rotationY)",
+        "model:PivotTo(CFrame.new(position) * CFrame.Angles(0, math.rad(rotationY or 0), 0))",
+        "movePrimaryPartToRotation(fusionStation, basePosition, GameConfig.FusionStation.RotationY)",
+        "movePrimaryPartToRotation(recycleStation, basePosition, GameConfig.RecycleStation.RotationY)",
+        "movePrimaryPartToRotation(rebirthStation, basePosition, GameConfig.RebirthStation.RotationY)",
+        "movePrimaryPartToRotation(indexWall, basePosition, GameConfig.PetIndexStation.RotationY)",
+        "movePrimaryPartToRotation(leaderboard, basePosition, GameConfig.Leaderboards.RotationY)",
+    ):
+        require(errors, snippet in team_service, f"TeamService.lua: missing configured fallback rotation: {snippet}")
 
     models = {}
     for label in MODEL_NAMES:
@@ -240,11 +288,12 @@ def check_source(errors):
         base = next(item for item in walk_json(model) if item.get("Name") == base_name)
         frame = base.get("Properties", {}).get("CFrame")
         close_vector(errors, frame, expected, f"{label} base position")
+        close_rotation(errors, frame[3:] if frame else None, ROTATIONS[label], f"{label} base rotation")
 
     starter = models.get("StarterPlatform")
     if starter:
         starter_attributes = json_attributes(starter)
-        require(errors, attribute_value(starter_attributes, "LayoutVersion") == 6, "StarterPlatform: LayoutVersion must be 6")
+        require(errors, attribute_value(starter_attributes, "LayoutVersion") == 7, "StarterPlatform: LayoutVersion must be 7")
         require(errors, attribute_value(starter_attributes, "TerraceWidth") == 266, "StarterPlatform: TerraceWidth mismatch")
         require(errors, attribute_value(starter_attributes, "TerraceDepth") == 134, "StarterPlatform: TerraceDepth mismatch")
         require(errors, attribute_value(starter_attributes, "FountainZ") == 110, "StarterPlatform: FountainZ mismatch")
@@ -309,6 +358,14 @@ def xml_frame(item):
     return tuple(float(node.findtext(axis)) for axis in ("X", "Y", "Z"))
 
 
+def xml_rotation(item):
+    node = item.find("./Properties/CoordinateFrame[@name='CFrame']")
+    if node is None:
+        return None
+    axes = ("R00", "R01", "R02", "R10", "R11", "R12", "R20", "R21", "R22")
+    return tuple(float(node.findtext(axis)) for axis in axes)
+
+
 def xml_vector(item, name):
     node = item.find(f"./Properties/Vector3[@name='{name}']")
     if node is None:
@@ -365,6 +422,7 @@ def check_built(errors, place):
         if label != "StarterPlatform":
             expected = STATIONS[label][2]
             close_vector(errors, xml_frame(base), expected, f"built {label} base position")
+            close_rotation(errors, xml_rotation(base), ROTATIONS[label], f"built {label} base rotation")
             for attribute in (b"StaticWorld", b"StationType"):
                 require(errors, attribute in attributes, f"built {label}: serialized attribute {attribute.decode()} missing")
         if label == "StarterPlatform":
@@ -434,8 +492,8 @@ def main():
             print(f"MAIN_LAYOUT_ERROR {error}")
         return 1
     print(
-        "MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 paths=9 plaza=26 cross=26 stations=6 fusion_inputs=3 "
-        f"market_stands=3 functional_stands=1 index_book=true primary_parts=7 layout_version=6 built={str(args.place is not None).lower()}"
+        "MAIN_LAYOUT_OK terrace=266x134 rectangular=true pads=8 pad_diameter=56 rail_posts=43 unique_posts=true steps=18 paths=7 plaza=26 cross=26 stations=6 fusion_inputs=3 "
+        f"market_stands=3 functional_stands=1 index_book=true primary_parts=7 layout_version=7 rotations=verified built={str(args.place is not None).lower()}"
     )
     return 0
 

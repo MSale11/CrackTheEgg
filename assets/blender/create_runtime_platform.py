@@ -91,6 +91,7 @@ TERRACE_CENTER_X = section_number(TERRACE_SECTION, "CenterX")
 TERRACE_CENTER_Z = section_number(TERRACE_SECTION, "CenterZ")
 TERRACE_WIDTH = section_number(TERRACE_SECTION, "Width")
 TERRACE_DEPTH = section_number(TERRACE_SECTION, "Depth")
+LAYOUT_VERSION = section_number(TERRACE_SECTION, "LayoutVersion")
 TERRACE_FRONT_Z = TERRACE_CENTER_Z + TERRACE_DEPTH / 2
 TERRACE_BACK_Z = TERRACE_CENTER_Z - TERRACE_DEPTH / 2
 TERRACE_TOP_Y = section_number(TERRACE_SECTION, "TopY")
@@ -468,18 +469,6 @@ def main_layout_children():
             BRANCH_PATH_WIDTH,
         ),
         (
-            "Path_Index",
-            (FOUNTAIN_X - FOUNTAIN_RADIUS, FOUNTAIN_Z + FOUNTAIN_RADIUS),
-            station_front("PetIndexStation"),
-            BRANCH_PATH_WIDTH,
-        ),
-        (
-            "Path_Recycle",
-            (FOUNTAIN_X + FOUNTAIN_RADIUS, FOUNTAIN_Z + FOUNTAIN_RADIUS),
-            station_front("RecycleStation"),
-            BRANCH_PATH_WIDTH,
-        ),
-        (
             "Path_Fusion",
             (TERRACE_CENTER_X - SIDE_STAIR_OFFSET_X, cross_back_z),
             station_front("FusionStation"),
@@ -728,7 +717,7 @@ main_path = write_model(
     platform_children(MAIN_RADIUS, include_spawn=True),
     {
         "WorldPositioned": {"Bool": True},
-        "LayoutVersion": {"Float64": 6},
+        "LayoutVersion": {"Float64": LAYOUT_VERSION},
         "TerraceTopY": {"Float64": TERRACE_TOP_Y},
         "TerraceWidth": {"Float64": TERRACE_WIDTH},
         "TerraceDepth": {"Float64": TERRACE_DEPTH},
@@ -778,7 +767,9 @@ for x in (TERRACE_CENTER_X - TERRACE_WIDTH / 2, TERRACE_CENTER_X + TERRACE_WIDTH
     for z in (TERRACE_BACK_Z, TERRACE_FRONT_Z):
         assert math.hypot(x, z) <= MAIN_RADIUS
 assert len([name for name in main_names if name.startswith("TerraceTile_")]) == 50
-assert len([name for name in main_names if name.startswith("Path_")]) == 9
+assert len([name for name in main_names if name.startswith("Path_")]) == 7
+assert "Path_Index" not in main_names
+assert "Path_Recycle" not in main_names
 plaza = next(child for child in main["Children"] if child["Name"] == "FountainPlaza")
 assert plaza["Properties"]["Size"] == [0.04, FOUNTAIN_PLAZA_RADIUS * 2, FOUNTAIN_PLAZA_RADIUS * 2]
 assert plaza["Properties"]["CFrame"][:3] == [FOUNTAIN_X, 0.02, FOUNTAIN_Z]
@@ -826,7 +817,7 @@ for index, (model, angle) in enumerate(zip(gallery["Children"], GALLERY_ANGLES),
 print(f"RUNTIME_PLATFORMS_OK {main_path} {boss_path}")
 print(
     f"MAIN_LAYOUT_OK terrace={TERRACE_WIDTH}x{TERRACE_DEPTH} terrace_top={TERRACE_TOP_Y} "
-    f"player_pads=8 pad_diameter=56 staircases=3 paths=9 plaza={FOUNTAIN_PLAZA_RADIUS} fountain_z={FOUNTAIN_Z} layout_version=6"
+    f"player_pads=8 pad_diameter=56 staircases=3 paths=7 plaza={FOUNTAIN_PLAZA_RADIUS} fountain_z={FOUNTAIN_Z} layout_version={LAYOUT_VERSION}"
 )
 print(
     f"GALLERY_ISLANDS_GENERATED_OK islands=8 bridges=8 orbit={GALLERY_ORBIT_RADIUS} "

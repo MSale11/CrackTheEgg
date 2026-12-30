@@ -61,6 +61,10 @@ local function movePrimaryPartTo(model, position)
   end
 end
 
+local function movePrimaryPartToRotation(model, position, rotationY)
+  model:PivotTo(CFrame.new(position) * CFrame.Angles(0, math.rad(rotationY or 0), 0))
+end
+
 local function movePrimaryPartToFrame(model, position, frame)
   local primaryPart = model.PrimaryPart
   local rotation = primaryPart and primaryPart.CFrame.Rotation or CFrame.new()
@@ -187,7 +191,7 @@ local function ensureFusionStation()
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     fusionStation.Parent = root
     if fusionStation:GetAttribute("WorldPositioned") ~= true then
-      fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+      movePrimaryPartToRotation(fusionStation, basePosition, GameConfig.FusionStation.RotationY)
     end
   end
   ensurePrimaryPart(fusionStation, "FusionStationBase")
@@ -223,7 +227,7 @@ local function ensureRecycleStation()
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     recycleStation.Parent = root
     if recycleStation:GetAttribute("WorldPositioned") ~= true then
-      recycleStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+      movePrimaryPartToRotation(recycleStation, basePosition, GameConfig.RecycleStation.RotationY)
     end
   end
   ensurePrimaryPart(recycleStation, "RecycleStationBase")
@@ -259,7 +263,7 @@ local function ensureRebirthStation()
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     rebirthStation.Parent = root
     if rebirthStation:GetAttribute("WorldPositioned") ~= true then
-      rebirthStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+      movePrimaryPartToRotation(rebirthStation, basePosition, GameConfig.RebirthStation.RotationY)
     end
   end
   ensurePrimaryPart(rebirthStation, "RebirthStationBase")
@@ -300,7 +304,7 @@ local function ensurePetIndexStation()
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     indexWall.Parent = root
     if indexWall:GetAttribute("WorldPositioned") ~= true then
-      indexWall:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+      movePrimaryPartToRotation(indexWall, basePosition, GameConfig.PetIndexStation.RotationY)
     end
   end
   ensurePrimaryPart(indexWall, "IndexWallBase")
@@ -336,7 +340,7 @@ local function ensureLeaderboard()
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     leaderboard.Parent = root
     if leaderboard:GetAttribute("WorldPositioned") ~= true then
-      leaderboard:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+      movePrimaryPartToRotation(leaderboard, basePosition, GameConfig.Leaderboards.RotationY)
     end
   end
   ensurePrimaryPart(leaderboard, "LeaderboardBase")

@@ -24,7 +24,7 @@ Für die Session-Tafel zählen Kanonen- und Pet-Schaden einschließlich tatsäch
 
 ## Native Tafeln und einzeilige Einträge
 
-- Eine passive `Leaderboard`-Station bei `GameConfig.Leaderboards.Position = { X = 65, Y = 0, Z = 65 }` mit `RotationY = 180` im neuen Hauptinsel-Layout. Es gibt bewusst keinen Interaktions-Prompt.
+- Eine passive `Leaderboard`-Station bei `GameConfig.Leaderboards.Position = { X = 55, Y = 0, Z = 65 }` mit `RotationY = 180` im Hauptinsel-Layout **v7**, um 10 Studs zur Mitte gerückt. Es gibt bewusst keinen Interaktions-Prompt.
 - Die Basis misst **54 × 1 × 26 Studs**; Treppen, Geländer, Podest und Interaktionsfläche bilden einen **54 × 38 Studs** großen Full-Footprint bei Zentrum **Z = 71**. `DamageBoard`, `HatchBoard` und `TierBoard` messen jeweils **15 × 16 Studs**, ihre leuchtenden Signs **14,2 × 15,2 Studs**. Die Station besitzt zusätzlich Steinplattform, Treppen, Geländer, Sign, Crown und ein dreiteiliges Podest.
 - Jede der drei SurfaceGuis verwendet **`SizingMode = FixedSize` und CanvasSize = 512 × 512**. Die gegenüber 2048 × 2048 reduzierte Pixeldichte vergrößert die Welttext-Darstellung statt sie winzig zu rendern. `LightInfluence = 0` macht die Schrift unabhängig von der Weltbeleuchtung, `ZOffset = 1` reduziert Z-Fighting und `AlwaysOnTop = false` erhält die normale geometrische Okklusion. Titel und Listen verwenden weiße Schrift mit vollständig deckender Navy-Kontur und `ZIndex = 2`. `DamageBoardList`, `HatchBoardList` und `TierBoardList` verwenden `TextScaled = true` und ausdrücklich **`TextWrapped = false`**. Dadurch erzeugt Roblox keinen automatischen Zeilenumbruch mehr.
 - `LeaderboardMath.formatEntries` verbindet die Einträge mit genau **einem expliziten `\n` pro Eintrag**. Auch CR/LF-Zeichen in einem DisplayName werden zu Leerzeichen normalisiert, damit ein Datensatz niemals ungeplant auf mehrere Zeilen verteilt wird. Leere Listen zeigen weiterhin **„No entries yet“** in einer Zeile.
@@ -33,12 +33,12 @@ Für die Session-Tafel zählen Kanonen- und Pet-Schaden einschließlich tatsäch
 
 ## Layout-Abstand
 
-Die Station überdeckt keine Spielerformation, andere Service-Station, Main Structure oder Nature-Deko. Der kleinste Service-/Spielerabstand beträgt **39,015490 Studs** zwischen **Rebirth und `Player_7_Slot_5`**, der kleinste Service-/Service-Abstand **29 Studs** zwischen Marketplace und Pet Index und der kleinste Service-/Nature-Abstand **2,950000 Studs** zwischen Fusion und Bush_West. Verschiedene Spieler bleiben mindestens **9,994415 Studs** getrennt; der maximale Service-/Spieleradius beträgt **176,615401 Studs** bei 180 Studs Plattformradius.
+Die Station überdeckt keine Spielerformation, andere Service-Station, Main Structure oder Nature-Deko. Der kleinste Service-/Spielerabstand beträgt **41,524774 Studs** zwischen **Rebirth und `Player_7_Slot_6`**, der kleinste Service-/Service-Abstand **12 Studs** zwischen Fusion und Marketplace und der kleinste Service-/Nature-Abstand **2,950000 Studs** zwischen Fusion und Bush_West. Verschiedene Spieler bleiben mindestens **9,994415 Studs** getrennt; der maximale Service-/Spieleradius beträgt **165,604952 Studs** bei 180 Studs Plattformradius.
 
 ## Persistenz und Verifikation
 
 Die Session-Schadenstabelle liegt ausschließlich in `LeaderboardService` und erzeugt keine Schema-Erweiterung. `totalHatches` und `highestEggTier` verwenden die vorhandenen Felder des **DataStore-Schemas v7** und den vorhandenen Save-Prozess.
 
-Aktuell lokal verifiziert: **329 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 3.069 erlaubten Warnungen, StyLua und **519 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.963.897 Bytes**; `LEADERBOARD_DISPLAY_OK width=54 depth=38 panel=15x16 canvas=512 wrapped=false explicit_lines=true built=true` und `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=6 built=true` bestätigen den gebauten Stand.
+Aktuell lokal verifiziert: **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 3.069 erlaubten Warnungen, StyLua und **519 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.964.789 Bytes**; `LEADERBOARD_DISPLAY_OK width=54 depth=38 panel=15x16 canvas=512 wrapped=false explicit_lines=true built=true` und `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=7 rotations=verified built=true` bestätigen den gebauten Stand.
 
 Offen bleiben der echte Roblox-Studio-Test für Lesbarkeit, Blickwinkel, lange DisplayNames, volle Acht-Einträge-Listen und Aktualisierungssichtbarkeit sowie 1/2/4/8-Spieler-Tests für Ranking, Disconnect/Rejoin, Remote-Spam und Gleichstände. Die Linux-Sandbox ersetzt diese visuelle Abnahme nicht.

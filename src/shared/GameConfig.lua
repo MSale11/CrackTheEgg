@@ -8,6 +8,7 @@ local GameConfig = {
       CenterZ = -49,
       Width = 266,
       Depth = 134,
+      LayoutVersion = 7,
       TopY = 6,
       CenterStairWidth = 24,
       CenterStairRun = 14,
@@ -182,29 +183,29 @@ local GameConfig = {
   RecycleStation = {
     Position = { X = 50, Y = 0, Z = 136 },
     PromptDistance = 8,
-    RotationY = 180,
+    RotationY = 0,
   },
 
   FusionStation = {
-    Position = { X = -140, Y = 0, Z = 50 },
+    Position = { X = -130, Y = 0, Z = 60 },
     PromptDistance = 8,
-    RotationY = 180,
+    RotationY = -90,
   },
 
   RebirthStation = {
-    Position = { X = 140, Y = 0, Z = 50 },
+    Position = { X = 130, Y = 0, Z = 60 },
     PromptDistance = 8,
-    RotationY = 180,
+    RotationY = 90,
   },
 
   PetIndexStation = {
     Position = { X = -50, Y = 0, Z = 136 },
     PromptDistance = 8,
-    RotationY = 180,
+    RotationY = 0,
   },
 
   Leaderboards = {
-    Position = { X = 65, Y = 0, Z = 65 },
+    Position = { X = 55, Y = 0, Z = 65 },
     RefreshInterval = 0.5,
     MaxEntries = 8,
     RotationY = 180,

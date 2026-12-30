@@ -147,6 +147,10 @@ function GalleryLayoutMathSpec.run(GalleryLayoutMath, GameConfig, StationLayoutM
     for index = 1, #config.Angles do
       table.insert(bridgeFootprints, GalleryLayoutMath.getBridgeFootprint(index, config, GameConfig.World.MainPlatformRadius))
     end
+    local serviceMinimum = StationLayoutMath.getMinimumClearance(services, bridgeFootprints)
+    assertNear(serviceMinimum.Distance, 17.865989, 0.0001)
+    assertEqual(serviceMinimum.FirstId, "Recycle")
+    assertEqual(serviceMinimum.SecondId, "GalleryBridge_03")
     local structureMinimum = StationLayoutMath.getMinimumClearance(structures, bridgeFootprints)
     assertNear(structureMinimum.Distance, 50.175335, 0.0001)
     assertEqual(structureMinimum.FirstId, "Fountain")
