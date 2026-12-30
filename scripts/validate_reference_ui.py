@@ -377,7 +377,7 @@ def check_viewport_stability(errors):
         "src/client/FusionClient.lua": "UIStyleClient.fitPanelToViewport(panel, 850, 650, 0.92, 0.86)",
         "src/client/PetItemClient.lua": "UIStyleClient.fitPanelToViewport(root, 850, 650, 0.92, 0.86)",
         "src/client/RebirthClient.lua": "UIStyleClient.fitPanelToViewport(panel, 720, 650, 0.92, 0.86)",
-        "src/client/GameHudClient.lua": "UIStyleClient.fitPanelToViewport(settingsPanel, 600, 460, 0.82, 0.72)",
+        "src/client/GameHudClient.lua": "UIStyleClient.fitPanelToViewport(settingsPanel, 600, 620, 0.86, 0.86)",
     }
     for relative, snippet in fits.items():
         require(errors, relative, [snippet])
@@ -460,6 +460,9 @@ def check_menu_wide_layout(errors):
             "equipped.ZIndex = card.ZIndex + 2",
             "portrait:GetBoundingBox()",
             "viewport:SetAttribute(\"PortraitBounds\", boundingSize)",
+            "viewport:SetAttribute(\"PortraitDistance\", distance)",
+            "viewport:SetAttribute(\"PortraitAspectRatio\", aspectRatio)",
+            "viewport:SetAttribute(\"PortraitMargin\", 0.82)",
             "constraint.MinTextSize = 9",
         ],
     )
@@ -552,6 +555,10 @@ def check_built(errors, place):
         "PetCardRoot",
         "PortraitError",
         "PortraitBounds",
+        "PortraitDistance",
+        "PortraitAspectRatio",
+        "PortraitMargin",
+        "PortraitMath",
         "card.ZIndex = parent.ZIndex + 1",
         "SpecialMesh",
         "StaticSpecialMesh",

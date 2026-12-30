@@ -313,7 +313,7 @@ local GameConfig = {
     },
     VisualScale = 2.75,
     PetVisualScale = 0.85 * 2.75,
-    SocketPetVisualScale = 0.18 * 2.75,
+    SocketPetVisualScale = 0.18 * 2.75 * 1.05,
     SocketPetLift = 0.15,
     PetLift = 0.60,
     FormationRadiusX = 26,

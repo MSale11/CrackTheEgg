@@ -2,6 +2,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AnimalVariants = require(Shared.AnimalVariants)
+local PortraitMath = require(Shared.PortraitMath)
 local UIStyleClient = require(script.Parent.UIStyleClient)
 local UIAssetClient = require(script.Parent.UIAssetClient)
 
@@ -79,6 +80,7 @@ local function createStaticPortraitMesh(model, definition)
   if not sourceMesh then
     return nil
   end
+  local relativeCFrame = model:GetPivot():ToObjectSpace(sourceMesh.CFrame)
   local meshId = definition and definition.MeshId or sourceMesh.MeshId
   if type(meshId) ~= "string" or meshId == "" then
     return nil
@@ -98,7 +100,7 @@ local function createStaticPortraitMesh(model, definition)
   else
     mesh.Size = sourceMesh.Size
   end
-  mesh.CFrame = CFrame.new()
+  mesh.CFrame = relativeCFrame
   mesh.Color = Color3.fromRGB(255, 255, 255)
   mesh.Material = Enum.Material.SmoothPlastic
   mesh.Transparency = 0
@@ -117,7 +119,27 @@ local function createStaticPortraitMesh(model, definition)
   return mesh
 end
 
-local function framePortrait(viewport, model, definition)
+local function getViewportAspectRatio(viewport, size)
+  local absoluteSize = viewport.AbsoluteSize
+  if absoluteSize.X > 0 and absoluteSize.Y > 0 then
+    return absoluteSize.X / absoluteSize.Y
+  end
+  if size.X.Offset > 0 and size.Y.Offset > 0 then
+    return size.X.Offset / size.Y.Offset
+  end
+  local parent = viewport.Parent
+  local parentSize = parent and parent.AbsoluteSize or nil
+  if parentSize and parentSize.X > 0 and parentSize.Y > 0 then
+    local width = size.X.Scale * parentSize.X + size.X.Offset
+    local height = size.Y.Scale * parentSize.Y + size.Y.Offset
+    if width > 0 and height > 0 then
+      return width / height
+    end
+  end
+  return 1
+end
+
+local function framePortrait(viewport, model, definition, aspectRatio)
   local mesh = createStaticPortraitMesh(model, definition)
   if not mesh then
     return false
@@ -129,21 +151,30 @@ local function framePortrait(viewport, model, definition)
   portrait.Parent = model.Parent
   model:Destroy()
   local bounds, boundingSize = portrait:GetBoundingBox()
-  local maximumAxis = math.max(boundingSize.X, boundingSize.Y, boundingSize.Z)
-  if maximumAxis <= 0 then
+  local target = bounds.Position
+  local direction = Vector3.new(0.85, 0.35, 1).Unit
+  local fieldOfView = 32
+  local distance = PortraitMath.getCameraDistance(
+    { boundingSize.X, boundingSize.Y, boundingSize.Z },
+    { direction.X, direction.Y, direction.Z },
+    fieldOfView,
+    aspectRatio,
+    0.82,
+    1.5
+  )
+  if not distance then
     return false
   end
   local camera = Instance.new("Camera")
   camera.Name = "PortraitCamera"
-  camera.FieldOfView = 32
+  camera.FieldOfView = fieldOfView
   camera.Parent = viewport
   viewport.CurrentCamera = camera
-  local target = bounds.Position
-  local distance = math.max(1.5, maximumAxis * 2.4)
-  local direction = Vector3.new(0.85, 0.35, 1).Unit
   camera.CFrame = CFrame.lookAt(target + direction * distance, target)
   viewport:SetAttribute("PortraitBounds", boundingSize)
   viewport:SetAttribute("PortraitDistance", distance)
+  viewport:SetAttribute("PortraitAspectRatio", aspectRatio)
+  viewport:SetAttribute("PortraitMargin", 0.82)
   return true
 end
 
@@ -189,7 +220,7 @@ local function buildPetViewport(parent, pet, name, position, size)
     model.Name = "PetPortrait"
     model.Parent = worldModel
     local definition = AnimalVariants.get(pet.petId, variant)
-    if framePortrait(viewport, model, definition) then
+    if framePortrait(viewport, model, definition, getViewportAspectRatio(viewport, size)) then
       viewport:SetAttribute("PortraitSource", "AnimalTemplate")
       viewport:SetAttribute("PortraitMaterial", "StaticSpecialMesh")
       return viewport

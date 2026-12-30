@@ -103,7 +103,10 @@ def check_runtime_guard():
         raise ScalingError("native size, source scale, canonical scale, or final-size diagnostics are missing")
     config = CONFIG_PATH.read_text(encoding="utf-8")
     reveal = REVEAL_PATH.read_text(encoding="utf-8")
-    if "PetVisualScale = 0.85 * 2.75" not in config or "SocketPetVisualScale = 0.18 * 2.75" not in config:
+    if (
+        "PetVisualScale = 0.85 * 2.75" not in config
+        or "SocketPetVisualScale = 0.18 * 2.75 * 1.05" not in config
+    ):
         raise ScalingError("socket/reveal scale configuration changed unexpectedly")
     if "GameConfig.Slots.PetVisualScale * JuiceConfig.RevealPetScale" not in reveal:
         raise ScalingError("hatch reveal no longer uses its independent scale")
@@ -120,7 +123,7 @@ def main():
     print(
         f"ANIMAL_SCALING_OK models=161 scale_relations={validated} bones={bone_count} "
         "relative_scale_guard=true final_size_guard=true diagnostics=true "
-        "socket_scale=0.495 socket_increase=1.5 reveal_independent=true"
+        "socket_scale=0.51975 socket_increase=1.575 additional_increase=1.05 reveal_independent=true"
     )
     return 0
 

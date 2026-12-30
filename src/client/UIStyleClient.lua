@@ -79,6 +79,8 @@ local function isDynamicStyleInstance(instance)
     or name == "ItemAction"
     or name == "RecycleAction"
     or name == "LayerPill"
+    or name == "VolumeTrack"
+    or name == "VolumeKnob"
     or name == "ResetPane"
     or name == "KeepPane"
     or string.match(name, "^Tab_") ~= nil

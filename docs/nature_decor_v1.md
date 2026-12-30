@@ -96,9 +96,9 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 ## Verifikation
 
-- **314 Standalone-Tests**, **138 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.022 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **506 Requires ohne fehlende Referenz** (`274` script-relative / `232` shared / `20` client-init).
+- **329 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **519 Requires ohne fehlende Referenz** (`282` script-relative / `237` shared / `21` client-init).
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`. Hauptinsel, Stationen und Nature sind nach wiederholter Generierung byteidentisch.
-- Rojo 7.8.1: Build erfolgreich mit **11.935.454 Bytes**. Alle **16 Source-Validatoren** und **15 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=6 built=true` und `GALLERY_ISLANDS_OK ... built=true`.
+- Rojo 7.8.1: Build erfolgreich mit **11.963.897 Bytes**. Alle **17 Source-Validatoren** und **16 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=6 built=true` und `GALLERY_ISLANDS_OK ... built=true`.
 - Die erzeugte XML wird statisch auf Referenzen, PrimaryParts und Kollisionsflags geprüft. Das tatsächliche Öffnen, die Union-Darstellung und das Laufzeitverhalten in Roblox Studio bleiben separate Abnahmenpunkte.
 
 ## Offene Abnahme

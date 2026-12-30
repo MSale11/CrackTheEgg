@@ -54,8 +54,8 @@ function SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, Gam
               FormationMath.getImportedPetScale(nativeMaximum, definition.MinTier, previousScale)
             assertNear(
               finalMaximum,
-              nativeMaximum * previousImportedScale * 1.5,
-              label .. " 1.5x increase"
+              nativeMaximum * previousImportedScale * 1.575,
+              label .. " 1.575x increase"
             )
 
             local primaryHeight = size[2] * importedScale
@@ -71,6 +71,7 @@ function SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, Gam
 
     assertEqual(petCount, 42)
     assertEqual(variantCount, 167)
+    assertNear(socketScale, 0.51975)
     assertNear(expectedBottom, 1.65)
     assertNear(GameConfig.Slots.PetVisualScale, 2.3375)
     assertNear(GameConfig.Slots.PetLift, 0.60)
