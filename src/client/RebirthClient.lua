@@ -31,7 +31,6 @@ local reasonMessages = {
   InvalidData = "Player data is currently unavailable.",
   InvalidPayload = "Invalid request.",
   Unavailable = "Rebirth is currently unavailable.",
-  ArchiveFailed = "The Index history could not be archived; nothing was reset.",
   MaxRebirth = "The maximum Rebirth Level has been reached.",
   CycleActive = "Rebirth is only possible between two Egg cycles.",
   RewardsPending = "Claim all pending Hatch Rewards first.",

@@ -2,9 +2,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
-local EggTiers = require(Shared.EggTiers)
-local PetIndexConfig = require(Shared.PetIndexConfig)
-local PetIndexMath = require(Shared.PetIndexMath)
 local RebirthConfig = require(Shared.RebirthConfig)
 local RebirthMath = require(Shared.RebirthMath)
 local QuestConfig = require(Shared.QuestConfig)
@@ -64,15 +61,7 @@ local function requestRebirth(player, payload)
   local response = nil
   local ok, err = pcall(function()
     DataManager.updatePlayer(player, function(data)
-      response = RebirthMath.applyRebirth(
-        data,
-        RebirthConfig,
-        GameConfig,
-        HatchPoolService.isCycleInProgress(),
-        function(current)
-          return PetIndexMath.archiveRebirth(current, os.time(), EggTiers, PetIndexConfig)
-        end
-      )
+      response = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, HatchPoolService.isCycleInProgress())
       if response.ok then
         QuestMath.addProgress(data, "rebirth", 1, QuestConfig, os.time())
       end

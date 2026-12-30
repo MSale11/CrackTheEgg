@@ -108,22 +108,6 @@ local petIndexMilestone = {
     canClaim = booleanField,
   },
 }
-local petIndexHistoryEntry = {
-  Type = "table",
-  Fields = {
-    rebirth = numberField,
-    completedAt = numberField,
-    roundHatches = numberField,
-    collectionCount = numberField,
-    collectionTotal = numberField,
-    collectionPercent = numberField,
-    progressCount = numberField,
-    progressTotal = numberField,
-    progressPercent = numberField,
-    pets = { Type = "table", Items = petIndexEntry },
-    milestones = { Type = "table", Items = petIndexMilestone },
-  },
-}
 local petIndexSnapshot = {
   Type = "table",
   Fields = {
@@ -131,7 +115,6 @@ local petIndexSnapshot = {
     reason = optionalString,
     rebirths = numberField,
     roundHatches = numberField,
-    history = { Type = "table", Items = petIndexHistoryEntry },
     collectionCount = numberField,
     collectionTotal = numberField,
     collectionPercent = numberField,

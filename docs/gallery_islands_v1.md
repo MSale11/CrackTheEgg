@@ -71,7 +71,7 @@ python3 scripts/validate_main_layout.py --place /tmp/ColossusHatch.rbxlx
 
 ## Gesamtverifikation
 
-Aktuell lokal verifiziert: **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 erlaubte Warnungen / 0 Parse Errors**, StyLua Exit `0` und **519 Requires ohne fehlende Referenz** (`282` script-relative / `237` shared / `21` client-init). Remote-Wiring bleibt **40 / 24 / 24 / 16 / 24**. Alle **17 Source-Validatoren** und **16 place-fähigen Repository-Validatoren** sind grün. Sämtliche Runtime-Dateien sind nach erneuter Generierung byteidentisch. Der Rojo-Build umfasst **11.964.789 Bytes**.
+Aktuell lokal verifiziert: **330 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.026 erlaubte Warnungen / 0 Parse Errors**, StyLua Exit `0` und **514 Requires ohne fehlende Referenz** (`282` script-relative / `232` shared / `21` client-init). Remote-Wiring bleibt **40 / 24 / 24 / 16 / 24**. Alle **17 Source-Validatoren** und **16 place-fähigen Repository-Validatoren** sind grün. Sämtliche Runtime-Dateien sind nach erneuter Generierung byteidentisch. Der Rojo-Build umfasst **11.949.403 Bytes**.
 
 ```text
 GALLERY_ISLANDS_OK islands=8 bridges=8 orbit=270 platform_radius=45 bridge_length=61 egg_gap=100 clear_egg_gap=100.811864 min_island_gap=3.770016 min_boss_clearance=169.466747 built=true

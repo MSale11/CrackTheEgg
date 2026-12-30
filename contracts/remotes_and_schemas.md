@@ -178,7 +178,7 @@ Für die Lesbarkeit bereits persistierter alter Outbox-Einträge bleiben `submit
 ### Weitere Snapshots
 
 - `LeaderboardSnapshot`: optionale `ok`/`reason`-Flags sowie Arrays `sessionDamage`, `totalHatches`, `highestEggTier` aus `{ rank, userId, displayName, value }`.
-- `PetIndexSnapshot`: Collection-/Progress-Zähler, `rebirths`, `roundHatches`, `pets`, `milestones` sowie `history = { ... }` als Array aus `petIndexHistoryEntry`; Milestone-Antworten enthalten nur noch Coins/Shards/Gems.
+- `PetIndexSnapshot`: Collection-/Progress-Zähler, `rebirths`, `roundHatches`, `pets` und `milestones`; das frühere `history`-Feld und `petIndexHistoryEntry` sind entfernt. Milestone-Antworten enthalten nur noch Coins/Shards/Gems.
 - `QuestSnapshot`: Server-/Reset-Zeit, Perioden, Währungen, `groupOrder` und Quest-Groups mit Rewards als String→Number-Map.
 - `FusionResult`: neue UID, `petId`, niedrigste Input-`rarity`, höchstes `tier`, nächste `variant` (`Gold`/`Diamond`/`Rainbow`), optional unanimous `trait`, `acquiredAt`.
 
@@ -206,7 +206,7 @@ monetization = {
 
 - `MonetizationMath.ensureData` ergänzt und normalisiert die Monetarisierungsfelder, entfernt nicht mehr existierende Pass-IDs und migriert Legacy `passes.TeamSlots = true` auf `teamSlotsPurchased = 2`.
 - `PlayerDataMath.migrateV7` löscht ausdrücklich `eggs`, `submittedEggId`, `autoRefill`, `tierShield`, `pityCharm`, `serverLuckUntil`, `starterPackClaimed` und `starterLuckUntil`.
-- **Pets, Slots, Währungen, Quests, Index-Daten/Historie, Trait-Items, Rarity-Shards, Receipts und bestehende `pendingRewards` bleiben erhalten.** Bereits claimed Index-Meilensteine werden nicht nachträglich vergütet.
+- **Pets, Slots, Währungen, Quests, Index-Daten, Trait-Items, Rarity-Shards, Receipts und bestehende `pendingRewards` bleiben erhalten.** Vorhandene `petIndex.history`-Legacy-Rohdaten bleiben ebenfalls wertgleich einschließlich unbekannter Felder als dormanter stored-only Bestand erhalten; sie werden nicht repliziert, angezeigt, normalisiert oder neu geschrieben. Bereits claimed Index-Meilensteine werden nicht nachträglich vergütet.
 - Offline-Rewards werden nach dem ersten Load-Migrate in `pendingRewards` eingefügt; danach laufen die Variantennormalisierung und beim späteren Grant erneut die vorhandenen Reward-Prüfungen. Die idempotente Outbox bleibt unverändert.
 - Beim Disconnect werden Pity und persönlicher Rarity-Luck für Offline-Rewards am Pool-Eintrag gesichert. Server-Luck wird nicht als persönlicher Rarity-Bonus übernommen.
 - Rebirth erzeugt keine Eier mehr und löscht die neuen Monetarisierungsfelder nicht.

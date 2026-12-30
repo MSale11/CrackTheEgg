@@ -28,7 +28,7 @@ Die Asset-IDs wurden nicht aus anderen Assets abgeleitet oder erfunden. Es wurde
 
 ## Aktueller Verifikationsstand
 
-Lokal verifiziert: **332 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.069 erlaubte Warnungen / 0 Parse Errors**, StyLua, **519 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24**, reproduzierbare statische Stationen und ein Rojo-Build mit **11.964.789 Bytes**. `MUSIC_OK tracks=129345637953330>86098854099019>129345637953330 client_only=true ended_sequenced=true looped=false volume=0.35 remotes=0 built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
+Lokal verifiziert: **330 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.026 erlaubte Warnungen / 0 Parse Errors**, StyLua, **514 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24**, reproduzierbare statische Stationen und ein Rojo-Build mit **11.949.403 Bytes**. `MUSIC_OK tracks=129345637953330>86098854099019>129345637953330 client_only=true ended_sequenced=true looped=false volume=0.35 remotes=0 built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
 
 ## Offene Abnahme
 

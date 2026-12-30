@@ -28,7 +28,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Alle Equipment-Zuordnungen in `slots.equipped` werden geleert.
 - Kanone: `caliber = 1`, `fireRate = 1`, `shellBreaker = 1`, `autoFire = 0`, `autoFireSpeed = 0`.
 - Ei-Felder bleiben entfernt; es werden keine Eier erzeugt oder in ein Inventar gelegt. Die nächste Boss-Runde startet weiterhin automatisch mit einem zufälligen Ei.
-- Pet-Index: Vor dem Reset archiviert `PetIndexMath.archiveRebirth` die abgeschlossene Runde in `petIndex.history`. Danach werden `petIndex.progress`, `petIndex.claimed` und `roundHatches` geleert, damit Meilensteine und Beispiel-Belohnungen erneut erspielt werden können. Ein Archive-Fehler verhindert mit `ArchiveFailed` den gesamten Reset.
+- Pet-Index: `petIndex.progress`, `petIndex.claimed` und `roundHatches` werden geleert, damit Meilensteine und Beispiel-Belohnungen erneut erspielt werden können. Es gibt keinen Archiv-Callback und keinen `ArchiveFailed`-Pfad mehr. Vorhandene `petIndex.history`-Legacy-Rohdaten bleiben unverändert erhalten, aber es werden keine neuen Archive erzeugt.
 
 ## Bewusst erhalten
 
@@ -39,7 +39,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - `monetization.passes`, `monetization.passStoreIds` und `monetization.teamSlotsPurchased`.
 - `monetization.serverLuck` und `monetization.rarityLuck` einschließlich `expiresAt` und `stacks`.
 - `processedReceipts`.
-- Die persistente Pet-Index-Sammlung `petIndex.discovered` einschließlich `firstAcquiredAt` und `hatchCount` sowie alle archivierten `petIndex.history`-Runden.
+- Die persistente Pet-Index-Sammlung `petIndex.discovered` einschließlich `firstAcquiredAt` und `hatchCount` sowie vorhandene `petIndex.history`-Legacy-Rohdaten einschließlich unbekannter Felder; letztere bleiben stored-only und werden nicht repliziert oder neu beschrieben.
 - `quests` einschließlich normaler Fortschritte/Claims und noch gültiger Daily-/Weekly-Perioden; der erfolgreiche Rebirth wird anschließend als Questfortschritt gezählt.
 
 Details zur wiederholbaren Index-Progression stehen in `docs/pet_index_v1.md`.
@@ -64,7 +64,7 @@ Der Bonus wird multiplikativ mit den vorhandenen Trait- und verifizierten Moneta
 - `RebirthService` prüft Payload und Stationsnähe, sperrt doppelte Requests pro UserId mit einer In-Flight-Sperre und wertet sämtliche Voraussetzungen **erneut innerhalb von `DataManager.updatePlayer`** aus, bevor `RebirthMath.applyRebirth` mutiert.
 - Nach Erfolg werden Pool-Eintrag, eigene Pet-Visuals, Inventar und State aktualisiert und der vorhandene DataManager-Save-Prozess gestartet.
 
-Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `ArchiveFailed`, `Unavailable`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired`, `NotEnoughCoins`, `TooFar` und `RebirthInFlight`.
+Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebirth`, `CycleActive`, `RewardsPending`, `HatchesRequired`, `NotEnoughCoins`, `TooFar` und `RebirthInFlight`. `ArchiveFailed` ist mit der Archivfunktion entfernt.
 
 ## Slot-Freischaltungen
 
@@ -84,6 +84,6 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `ArchiveFailed`, `Unavai
 
 ## Verifikation und offener Playtest
 
-`tests/RebirthMath.spec.lua` enthält acht Tests für Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen, ungültige Daten und Archive-Fehler. `tests/PetIndexMath.spec.lua` prüft idempotente, unveränderliche Archive; `tests/PetCombatMath.spec.lua` alle Slot-Alternativen. Der aktuelle Gesamtstand mit 332 Tests und die externen Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
+`tests/RebirthMath.spec.lua` enthält acht Tests für Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen, ungültige Daten und Rebirth ohne Archiv-Callback bei erhaltenen Legacy-Rohdaten. `tests/PetIndexMath.spec.lua` prüft die entfernte Archiv-API, ausbleibende Snapshot-History und unveränderte Legacy-Rohdaten; `tests/PetCombatMath.spec.lua` alle Slot-Alternativen. Der aktuelle Gesamtstand und die externen Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 Offen bleiben der echte Roblox-Studio-Test für Prompt, Zwei-Klick-Bestätigung, Maus/Kamera/WASD, Gamepad/Touch, den kurzen Zwischenzyklus, Sichtbarkeit der Reset-Folgen und Persistenz nach Rejoin sowie ein echter DataStore-/Co-op-Test.

@@ -319,6 +319,7 @@ def check_integrations(errors):
             "UIPetCardClient.createPetViewport",
             '"PET INDEX"',
             "Rebirth Milestones: Quests",
+            "list.Position = UDim2.new(0, 12, 0, 136)",
         ],
     )
     require(
@@ -397,7 +398,6 @@ def check_viewport_stability(errors):
         require(errors, relative, [snippet])
     for relative in [
         "src/client/InventoryClient.lua",
-        "src/client/PetIndexClient.lua",
         "src/client/QuestClient.lua",
     ]:
         require(errors, relative, ["UIStyleClient.refreshTextContrast(button)"])
@@ -406,7 +406,7 @@ def check_viewport_stability(errors):
         "tests/InterfaceShellMath.spec.lua",
         [
             "function tests.coloredButtonTextAlwaysUsesTheLightRole()",
-            "function tests.collectionTabIsFollowedDirectlyByRebirthHistory()",
+            "function tests.collectionTabStateIsRemovedWithArchiveFeature()",
             "InterfaceShellMath.getPanelSize(866, 672, 850, 620, 0.94, 0.88)",
         ],
     )
@@ -416,9 +416,14 @@ def check_viewport_stability(errors):
         "local function renderMilestones",
         "ClaimPetIndexReward",
         "RebirthConfig.MaxRebirths + 2",
+        "renderRebirthHistory",
+        "latestHistoryLookup",
+        "NOT RECORDED",
+        "CollectionTabs",
+        "activeTab",
     ):
         if forbidden in pet_index:
-            errors.append(f"PetIndexClient: current Rebirth Milestones must move to Quests: {forbidden}")
+            errors.append(f"PetIndexClient: forbidden removed archive or current milestone path: {forbidden}")
     quest_client = read("src/client/QuestClient.lua")
     if "StateChanged" in quest_client or 'for _, eventName in ipairs({ "HatchResult"' in quest_client:
         errors.append("QuestClient: generic state polling must not rebuild quest rows")

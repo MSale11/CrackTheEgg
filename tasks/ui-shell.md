@@ -110,15 +110,21 @@ Owner-scope: UI-Layout nach den fünf Referenzbildern auf einem unabhängigen Br
 - [x] Tests und GDD-Validator sichern die neue ID und verbieten den alten Wert `GroupId = 0` im produktiven Config-/Built-Stand.
 - [ ] Der echte Roblox-Test mit Gruppenmitglied und Nichtmitglied bleibt offen; Client-Angaben bleiben niemals autoritativ.
 
+### R1–R10-Archivfunktion entfernt
+
+- [x] Die Owner-Entscheidung „Archivfunktion entfernen“ ist vollständig umgesetzt: keine History-Tabs oder History-Darstellung, kein Snapshot-`history`, kein Remote-Schema-Eintrag, kein Rebirth-Archiv-Callback und keine neuen Archive.
+- [x] Vorhandene `petIndex.history`-Rohdaten bleiben einschließlich unbekannter Felder wertgleich als dormanter stored-only Bestand in DataStore v7 erhalten; sie werden nicht repliziert, angezeigt, normalisiert oder neu geschrieben. Es gibt keine DataStore-Löschung und keinen Schema-Drop.
+- [x] Verifiziert mit **330 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.026 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **514 Requires ohne fehlende Referenz**, **17 Source-/16 Built-Validatoren** und einem Rojo-Build mit **11.949.403 Bytes**. Owner-Punkt 7b ist erledigt; das Release-Gate meldet weiterhin externe **`ready=false blocked=7`**.
+
 ## Offene Abnahme
 
 - [ ] Roblox Studio und echte 1/2/4/8-Spieler-Läufe: Ringoptik, 3× HatchConsole, Sitz, Absteigen, Kamera, Prompts, Kollisionen, Sichtlinien, Schussbahnen und Performance an jedem lokalen Turret-Frame prüfen.
 - [ ] Roblox Studio: neu erzeugte Place öffnen und bestätigen, dass `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
-- [ ] Roblox Studio: alle acht Ei-Zeilen, Pets, Index-Tabs, Quests, Shop, Options, Icons, Kontraste und Toasts visuell prüfen; insbesondere rechte Navigationsränder auf schmalen Viewports und SHOP aus verschiedenen Spielerpositionen.
+- [ ] Roblox Studio: alle acht Ei-Zeilen, Pets, die aktuelle Index-Sammlung ohne History-Tabs, Quests, Shop, Options, Icons, Kontraste und Toasts visuell prüfen; insbesondere rechte Navigationsränder auf schmalen Viewports und SHOP aus verschiedenen Spielerpositionen.
 - [ ] Desktop/Mobile/Gamepad: verschiedene Viewport-Größen, Compact-Restore, Sitz-Verhalten, Fokus, I/Y sowie Hotkeys 2–5 testen und bestätigen, dass Taste 1 keine Aktion auslöst.
 - [ ] Roblox Studio: alle 25 Nature-Platzierungen, Unions, Texturen, Skalierungen, PrimaryParts und Baum-Collider visuell prüfen; Fallback durch Entfernen von `NatureDecor` in einer lokalen Kopie testen.
 - [ ] Desktop/Mobile/Gamepad: Deko blockiert keine Prompts, Spawn, Camera oder Ei-Sichtachse; Instance Count, Speicher und FPS mit 1/2/4/8 Spielern messen.
 - [ ] Recycler bei 135° visuell auf Ringausrichtung, Kollisionen, Prompt, Panel-Titel und freie Ei-Sichtachse prüfen; Marktplatz darf keinen RECYCLE-Tab mehr zeigen und Recycling vom Marktplatz aus muss serverseitig mit `TooFar` abgelehnt werden.
-- [ ] Echte DataStore-Migration v5 → v6 und Rejoin einschließlich nicht rekonstruierbarer alter Index-Runden in Roblox Studio prüfen.
+- [ ] Echte DataStore-Migration v6 → v7 und Rejoin einschließlich wertgleich erhaltener, nicht replizierter Legacy-Index-Rohdaten und Rebirth ohne neue Archive in Roblox Studio prüfen.
 - [ ] Marktplatz-Distanz, Doppelklicks und alle Slot-Alternativen mit echten Eingaben und mehreren Spielern testen.
 - [ ] Echte DataStore-, 1/2/4/8-Spieler-, Performance- und Store-Tests einschließlich realer IDs und ortsunabhängiger Product-/Pass-Prompts.

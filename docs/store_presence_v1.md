@@ -39,7 +39,7 @@ Features:
 - Automatic multi-layer boss eggs and damage-based rewards
 - 42 animals with four visual variants and six rarities
 - Fusion, traits, rarity upgrades, and recycling
-- Quests, Pet Index archives, leaderboards, and Rebirth
+- Quests, the current Pet Index collection, leaderboards, and Rebirth
 - Desktop, mobile, and gamepad controls
 - Solo and co-op play for up to 8 players
 

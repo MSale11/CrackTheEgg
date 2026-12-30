@@ -57,26 +57,30 @@ REQUIRED = {
         "processed[reward.petUid] = nil",
     ],
     "src/shared/PetIndexMath.lua": [
-        "function PetIndexMath.archiveRebirth",
+        "function PetIndexMath.getSnapshot",
         "processedRewards[rewardUid] == true",
-        "snapshot.history = {}",
-        "discovered = copyValue(index.discovered)",
+        "normalized.history = index.history",
+        "snapshot.roundHatches = normalizeCount(index.roundHatches, 0)",
     ],
     "src/shared/QuestMath.lua": [
         "data.totalQuestClaims = normalizeCount(data.totalQuestClaims) + 1",
     ],
     "src/shared/RemoteSchemas.lua": [
         "local slotRequirementStatus",
-        "local petIndexHistoryEntry",
+        "local petIndexSnapshot",
         "totalLayerBreaks = numberField",
         "totalQuestClaims = numberField",
-        "history = { Type = \"table\", Items = petIndexHistoryEntry }",
+        "pets = { Type = \"table\", Items = petIndexEntry }",
+        "milestones = { Type = \"table\", Items = petIndexMilestone }",
     ],
     "src/server/DataManager.lua": [
         "PetCombatMath.migrateSlotProgress(data, QuestConfig)",
         "HatchRewardMath.enqueue(data.pendingRewards, reward)",
         "totalLayerBreaks = 0",
         "totalQuestClaims = 0",
+        "local data = if type(oldData) ~= \"table\" then defaultData() else deepCopy(oldData)",
+        "fillMissing(data, defaultData())",
+        "local outgoing = deepCopy(session.data)",
     ],
     "src/server/HatchPoolService.lua": [
         "HatchRewardMath.enqueue(data.pendingRewards, reward)",
@@ -95,7 +99,7 @@ REQUIRED = {
         "if result.ok and not result.duplicate then",
     ],
     "src/server/RebirthService.lua": [
-        "PetIndexMath.archiveRebirth(current, os.time(), EggTiers, PetIndexConfig)",
+        "response = RebirthMath.applyRebirth(",
     ],
     "src/server/TeamService.lua": [
         "player:IsInGroup(groupId)",
@@ -125,11 +129,10 @@ REQUIRED = {
         "unlockTextConstraint.MinTextSize = 10",
     ],
     "src/client/PetIndexClient.lua": [
-        "local function renderRebirthHistory()",
-        "latestHistoryLookup[history.rebirth] = history",
-        "for tabIndex = 1, RebirthConfig.MaxRebirths + 1 do",
-        "NOT RECORDED",
-        "Rebirth Milestones: Quests",
+        "Current Pet Collection · Rebirth Milestones: Quests",
+        "list.Name = \"PetIndexList\"",
+        "Remotes.waitFor(\"RequestPetIndex\")",
+        "Remotes.waitFor(\"PetIndexChanged\")",
     ],
     "src/client/QuestClient.lua": [
         "local function renderRebirthMilestones()",
@@ -137,6 +140,20 @@ REQUIRED = {
         "Remotes.waitFor(\"ClaimPetIndexReward\")",
         "REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH",
         "local tabCount = #InterfaceShellMath.QuestTabs",
+    ],
+    "tests/PetIndexMath.spec.lua": [
+        "function tests.rebirthClearsProgressWithoutArchivingOrChangingLegacyHistory()",
+        "function tests.archiveApiAndSnapshotHistoryAreRemoved()",
+        "function tests.legacyHistorySurvivesNormalizationUnchangedWithoutReplication()",
+    ],
+    "tests/RebirthMath.spec.lua": [
+        "function tests.rebirthPreservesLegacyHistoryWithoutArchiveCallback()",
+    ],
+    "tests/RemoteSchemas.spec.lua": [
+        "function tests.petIndexSnapshotOmitsLegacyHistory()",
+    ],
+    "tests/InterfaceShellMath.spec.lua": [
+        "function tests.collectionTabStateIsRemovedWithArchiveFeature()",
     ],
     "tests/PetCombatMath.spec.lua": [
         "function tests.layerBreaksNoLongerUnlockEarlySlots()",
@@ -155,7 +172,7 @@ REQUIRED = {
         "totalLayerBreaks = number",
         "totalQuestClaims = number",
         "comboTimeRemaining = number",
-        "history = {",
+        "Legacy-Rohdaten",
     ],
     "docs/gdd_completion_v1.md": [
         "GroupId = 153704805",
@@ -180,6 +197,37 @@ FORBIDDEN = {
     "src/shared/InterfaceShellMath.lua": [
         '{ Id = "Recycle", Label = "RECYCLE" }',
         'Label = "PET-SOCKEL"',
+        "getCollectionTabState",
+    ],
+    "src/shared/PetIndexMath.lua": [
+        "function PetIndexMath.archiveRebirth",
+        "local function normalizeHistory",
+        "local function copyValue",
+        "snapshot.history =",
+    ],
+    "src/shared/RemoteSchemas.lua": [
+        "local petIndexHistoryEntry",
+        "history = { Type = \"table\", Items = petIndexHistoryEntry }",
+    ],
+    "src/shared/RebirthMath.lua": [
+        "beforeReset",
+        "ArchiveFailed",
+    ],
+    "src/client/RebirthClient.lua": [
+        "ArchiveFailed",
+    ],
+    "src/server/RebirthService.lua": [
+        "PetIndexMath.archiveRebirth",
+        "PetIndexConfig",
+        "EggTiers",
+    ],
+    "src/server/DataManager.lua": [
+        "data.petIndex.history = nil",
+        "outgoing.petIndex.history = nil",
+        "history = {},",
+    ],
+    "src/client/UIStyleClient.lua": [
+        'string.match(name, "^History")',
     ],
     "src/server/RecycleService.lua": [
         "getMarketplacePrompt",
@@ -209,6 +257,12 @@ FORBIDDEN = {
         "ClaimPetIndexReward",
         "button.Text = \"REBIRTH\"",
         "RebirthConfig.MaxRebirths + 2",
+        "renderRebirthHistory",
+        "latestHistoryLookup",
+        "NOT RECORDED",
+        "CollectionTabs",
+        "activeTab",
+        "RebirthConfig",
     ],
     "src/server/HatchPoolService.lua": [
         "data.pendingRewards = {}",
@@ -260,8 +314,6 @@ def main() -> int:
             for snippet in (
                 "HatchRewardMath",
                 "renderRebirthMilestones",
-                "renderRebirthHistory",
-                "MaxRebirths + 1",
                 "ClaimPetIndexReward",
                 "totalLayerBreaks",
                 "basePivot",
@@ -289,6 +341,17 @@ def main() -> int:
                 "local function renderMilestones()",
                 "Cost: 0 Coins",
                 "evaluation.cost or 0",
+                "function PetIndexMath.archiveRebirth",
+                "PetIndexMath.archiveRebirth(current",
+                "local petIndexHistoryEntry",
+                "renderRebirthHistory",
+                "latestHistoryLookup",
+                "NOT RECORDED",
+                "ArchiveFailed",
+                "beforeReset",
+                "function InterfaceShellMath.getCollectionTabState",
+                "InterfaceShellMath.getCollectionTabState(",
+                "snapshot.history =",
             ):
                 if snippet in place:
                     errors.append(f"built place contains forbidden {snippet!r}")
@@ -299,7 +362,7 @@ def main() -> int:
         return 1
     print(
         "GDD_COMPLETION_OK version=7 early_slots_coins_only=true slot_alternatives=true reward_outbox=true "
-        "history=true rotation=true marketplace_guards=true group_configured=true recycle_layout=true marketplace_tabs=2 "
+        "history=removed legacy_raw_preserved=true rotation=true marketplace_guards=true group_configured=true recycle_layout=true marketplace_tabs=2 "
         f"built={str(built).lower()}"
     )
     return 0

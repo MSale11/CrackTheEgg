@@ -94,7 +94,6 @@ local function isDynamicStyleInstance(instance)
     or string.match(name, "^Offer_") ~= nil
     or string.match(name, "^PetSlot_") ~= nil
     or string.match(name, "^Milestone_") ~= nil
-    or string.match(name, "^History") ~= nil
     or string.match(name, "^Quest_") ~= nil
 end
 
