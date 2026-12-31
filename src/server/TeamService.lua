@@ -955,14 +955,35 @@ function TeamService.toggleSeat(player)
   return { ok = true, seated = true }
 end
 
+function TeamService.validatePetGrant(player, pet)
+  return PetCombatMath.validatePetGrant(DataManager.getData(player), pet, EggTiers.Pets)
+end
+
 function TeamService.addPet(player, pet)
+  local validationError = TeamService.validatePetGrant(player, pet)
+  if validationError then
+    return nil, validationError
+  end
   local data = DataManager.getData(player)
-  if PetCombatMath.findPet(data, pet.uid) then
-    return findEquippedSlot(data, pet.uid)
+  local existingPet = PetCombatMath.findPet(data, pet.uid)
+  if existingPet then
+    local equippedSlot = findEquippedSlot(data, pet.uid)
+    if equippedSlot then
+      local station = stations[player.UserId] or TeamService.createStation(player)
+      spawnPetVisual(station, equippedSlot, existingPet)
+      formationChanged(player)
+      return equippedSlot
+    end
+    pet = existingPet
   end
   local assignedSlot = nil
-  DataManager.updatePlayer(player, function(current)
-    table.insert(current.pets, pet)
+  DataManager.updatePlayerAtomic(player, function(current)
+    local currentPet = PetCombatMath.findPet(current, pet.uid)
+    if currentPet and not PetCombatMath.isSamePetIdentity(currentPet, pet) then
+      error("PetUidCollision")
+    elseif not currentPet then
+      table.insert(current.pets, pet)
+    end
     local unlocked = math.clamp(math.floor(tonumber(current.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
     if unlocked < 1 then
       unlocked = 1

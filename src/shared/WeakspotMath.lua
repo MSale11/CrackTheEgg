@@ -35,7 +35,7 @@ function WeakspotMath.createStates(directions, count, now, lifetime)
 end
 
 function WeakspotMath.canRecordHit(state, now)
-  if type(state) ~= "table" or state.active == false then
+  if type(state) ~= "table" or state.active == false or not finiteNumber(now) then
     return false
   end
   return not WeakspotMath.isExpired(state, now)

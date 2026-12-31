@@ -1,6 +1,6 @@
 # Monetarisierung, automatische Boss-Eier & Receipts v2
 
-Status: **Config-first mit DataStore v8**. Die Mechanik ist serverseitig implementiert, aber nicht als produktiver Store-Verkauf freigegeben. Alle acht `StoreId`-Werte in `src/shared/MonetizationConfig.lua` sind **0** und liefern `NotConfigured`. Robux-Preise sind bewusst nicht eingetragen. Für `TeamSlotII` muss der tatsächliche Roblox-Store-Preis höher als für `TeamSlotI` sein; `PriceOrder = 2 > 1` sichert diese Anforderung in Config und statischem Validator.
+Status: **Config-first mit DataStore v9**. Die Mechanik ist serverseitig implementiert, aber nicht als produktiver Store-Verkauf freigegeben. Alle acht `StoreId`-Werte in `src/shared/MonetizationConfig.lua` sind **0** und liefern `NotConfigured`. Robux-Preise sind bewusst nicht eingetragen. Für `TeamSlotII` muss der tatsächliche Roblox-Store-Preis höher als für `TeamSlotI` sein; `PriceOrder = 2 > 1` sichert diese Anforderung in Config und statischem Validator.
 
 ## Store-Angebote
 
@@ -88,7 +88,7 @@ Mit verifiziertem `AutoTurretMastery` verwendet `CannonService` für den automat
 - Bereits persistierte Receipts liefern `PurchaseGranted`/`AlreadyProcessed` ohne erneuten Grant. Receipt-IDs werden nicht protokolliert.
 - Ein geöffneter Prompt ist keine Kaufbestätigung und gewährt nichts.
 
-## DataStore v8
+## DataStore v9
 
 ```lua
 monetization = {
@@ -100,7 +100,7 @@ monetization = {
 }
 ```
 
-`PlayerDataMath.migrateV7` löscht `eggs`, `submittedEggId`, `autoRefill` sowie die Felder der entfernten Produkte ausdrücklich. `PlayerDataMath.migrateV8` ergänzt fehlende XP beim v7→v8-Wechsel aus `totalHatches × 10`; vorhandene XP bleibt erhalten. Pets, Slots, Coins, Shards, Gems, Quests, Index-Daten, `processedReceipts` und `pendingRewards` bleiben erhalten. `MonetizationMath.ensureData` normalisiert die neuen Felder, entfernt alte Pass-IDs und migriert einen vorhandenen Legacy-`TeamSlots`-Eintrag auf zwei gekaufte Stufen. Rebirth erzeugt keine Eier mehr und löscht die neuen Monetarisierungsfelder nicht.
+`PlayerDataMath.migrateV7` löscht `eggs`, `submittedEggId`, `autoRefill` sowie die Felder der entfernten Produkte ausdrücklich. `PlayerDataMath.migrateV8` ergänzt fehlende XP beim v7→v8-Wechsel aus `totalHatches × 10`; vorhandene XP bleibt erhalten. Pets, Slots, Coins, Shards, Gems, Quests, Index-Daten, `processedReceipts` und `pendingRewards` bleiben erhalten. `MonetizationMath.ensureData` normalisiert die neuen Felder, entfernt alte Pass-IDs und migriert einen vorhandenen Legacy-`TeamSlots`-Eintrag auf zwei gekaufte Stufen. Rebirth erzeugt keine Eier mehr und löscht die neuen Monetarisierungsfelder nicht. Die v9-Stability-Migration verändert keine Offers, Store-IDs, Preise, Ownership- oder Receipt-Regeln; die pausierte Store-Scope-Entscheidung bleibt unverändert offen.
 
 Die drei ehemaligen Index-Ei-Belohnungen wurden in bestehende Währung umgewandelt: **WaterEgg → 90 Coins, IceEgg → 180 Coins, FireEgg → 360 Coins**. Bereits abgelohte Meilensteine werden nicht nachträglich vergütet.
 
@@ -108,4 +108,4 @@ Die drei ehemaligen Index-Ei-Belohnungen wurden in bestehende Währung umgewande
 
 `tests/BossEggMath.spec.lua` prüft Level-Tabelle und Interpolation, Roll-Grenzen, Luck-Cap, Safety-Reroll, Recovery und sämtliche Damage-Schwellen. `tests/MonetizationMath.spec.lua` prüft Offer-Liste, +50 % ohne Stapelung, Luck-Dauer/Caps, Legacy-Migration, Bundle-Redundanz und TeamSlot-Sequenzen einschließlich bereits freier Rebirth-Slots. `tests/PlayerDataMath.spec.lua` sichert die Ei-Löschung und den Erhalt von Pets/Pending-Rewards. `tests/CannonConfig.spec.lua` prüft zusätzlich alle sechs Damage-/Speed-Stufen, exakte Kosten, totale Speed-Multiplikatoren, die Damage-Voraussetzung und die Migration auf die enthaltene Speed-Stufe 1. `scripts/validate_inventory_auto_turret.py` sichert diese Verträge sowie Podest-Kontext, Portraits und Button-Kontrast in Source und Built-Place; `scripts/validate_boss_egg_v7.py` prüft die Config numerisch und nach dem Build auch den Place-Inhalt.
 
-Offen bleiben echte Roblox-Store-IDs und Preise, Marketplace-/Receipt-Tests, Trial-/Refund-Regeln, echte DataStore-Migration v7 → v8, Studio- und Geräte-Tests sowie 1/2/4/8-Spieler-Läufe mit Disconnect/Rejoin, FPS, Speicher und Instance Count.
+Offen bleiben echte Roblox-Store-IDs und Preise, Marketplace-/Receipt-Tests, Trial-/Refund-Regeln, echte DataStore-Migration bis v9, Studio- und Geräte-Tests sowie 1/2/4/8-Spieler-Läufe mit Disconnect/Rejoin, FPS, Speicher und Instance Count.

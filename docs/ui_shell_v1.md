@@ -64,12 +64,12 @@ Die Gems-Anzeige verwendet den vorhandenen persistenten `gems`-Wert aus `Request
 - `QuestClient` registriert `Quests` genau einmal über `MenuInputClient`; `HudShellClient` öffnet nur noch über diese Modulgrenze das Fenster.
 - `GameHudClient` requirt das optionale `PetIndexClient` nicht direkt. `init.client.lua` registriert den Index-Callback erst nach erfolgreicher `InitGuard`-Initialisierung.
 - Taste 1 ist frei; Hotkeys 2–5, D-pad-Weltaktionen, Kamera-/Maus-Snapshots, Turret-Sperren und Gamepad-Fokuslogik bleiben bestehen.
-- Echte Trait-Items und Rarity-Shards verwenden die validierten Pet-Item-/Recycling-Remotes und das DataStore-Schema v8. Der Index verwendet den typisierten `RequestPetIndex`-/`PetIndexChanged`-Snapshot ohne `history`; es gibt keine History-Tabs und keinen Historie-Remote. Echte Quests verwenden ihre eigenen validierten Remotes.
+- Echte Trait-Items und Rarity-Shards verwenden die validierten Pet-Item-/Recycling-Remotes und das DataStore-Schema v9. Der Index verwendet den typisierten `RequestPetIndex`-/`PetIndexChanged`-Snapshot ohne `history`; es gibt keine History-Tabs und keinen Historie-Remote. Echte Quests verwenden ihre eigenen validierten Remotes.
 
 ## Bewusst offen
 
 1. Visuelle Abnahme aller Fenster, Tabs, Icons, Kontraste und Viewport-Größen in Roblox Studio auf Desktop, Mobile und Gamepad. Dazu gehören die echte EditableImage-/Glyph-Darstellung, FredokaOne-Metriken, BottomBevel/ZIndex, Floating-Header und Close-Abstände, Grid-/Scroll-Layouts, Viewport-Kameras, rechte Navigationsränder, das ortsunabhängige SHOP-Fenster sowie Rahmenstabilität und Tab-Lesbarkeit während echter Boss-Schaden-, Quest- und Gamepad-Wechsel.
-2. Echte DataStore-Migration und Rejoin für v7 → v8 einschließlich wertgleich erhaltener, nicht replizierter `petIndex.history`-Legacy-Rohdaten, genau einmaliger Hatch-XP, erhaltener Level-/XP-Anzeige und Rebirth ohne neue Archive.
+2. Echte DataStore-Migration und Rejoin bis v9 einschließlich wertgleich erhaltener, nicht replizierter `petIndex.history`-Legacy-Rohdaten, genau einmaliger Hatch-XP, erhaltener Level-/XP-Anzeige und Rebirth ohne neue Archive.
 3. Weitere Item-Arten; Trait-Items und Rarity-Shards sind bereits umgesetzt, historische Rebirth-Snapshots sind dagegen vollständig entfernt.
 4. Studio-QA der Marktplatz-Distanz-, Doppelklick- und Alternativfreischaltungen für `UpgradeCannon` und `UnlockSlot` sowie der Recycler-Position und der neuen Stationsfootprints, des freien Ei-Sektors, der zwei Marktplatz-Tabs und der ausschließlich recycler-nahen `RecyclePet`-Prüfung.
 5. Echte DataStore-, Mehrspieler-, Performance- und Store-Tests sind durch die Linux-Sandbox nicht abgedeckt. Für Quests sind insbesondere v2 → v3, Rejoin, UTC-Reset und Doppelclaims zu prüfen.

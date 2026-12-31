@@ -1,6 +1,6 @@
 # Egg-Tiers, automatische Boss-Runden & Studio-Assets
 
-Status: **acht echte Ei-Meshes, 42 Tierarten und levelbasierte Boss-Runden mit DataStore v8**. Es gibt seit v7 kein Ei-Inventar und kein manuelles Einlegen mehr. `docs/GDD.md` definiert die aktuelle Runde; `docs/GDD.prev.md` bleibt als historische Fassung unverändert.
+Status: **acht echte Ei-Meshes, 42 Tierarten und levelbasierte Boss-Runden mit DataStore v9**. Es gibt seit v7 kein Ei-Inventar und kein manuelles Einlegen mehr. `docs/GDD.md` definiert die aktuelle Runde; `docs/GDD.prev.md` bleibt als historische Fassung unverändert.
 
 ## Quellen und Scope
 
@@ -90,9 +90,9 @@ Für die ältere Migration galt `GameConfig.Version = 7`. `DataManager` führt d
 
 Die echte Migration mit vorhandenen Produktivdaten und Rejoin bleibt eine separate Abnahme.
 
-### Aktuell v7 → v8
+### Migration v7 → v8 und aktueller Stand v9
 
-`GameConfig.Version` ist jetzt **8**. `PlayerDataMath.migrateV8` ergänzt `xp` additiv und leitet fehlende XP beim ersten Wechsel aus `totalHatches × 10` ab. Vorhandene XP wird nicht überschrieben. Pets, Slots, Coins, Shards, Gems, Cannon-Upgrades, Quests, Index-Daten einschließlich dormanter Legacy-Rohdaten, Receipts und Pending-Rewards bleiben unverändert. Jeder später berechtigte Hatch erhöht XP um 10 in derselben Reward-Mutation; Rebirth setzt XP nicht zurück. Die echte v7→v8-Migration und Rejoin bleiben externe Abnahme.
+`GameConfig.Version` ist jetzt **9**. `PlayerDataMath.migrateV8` ergänzte `xp` additiv und leitete fehlende XP beim ersten Wechsel aus `totalHatches × 10` ab; vorhandene XP wird nicht überschrieben. v9 ergänzt atomare Reward-Mutationen, kollisionsgeprüfte Legacy-UID-Reparatur/Quarantäne, Fail-closed-Retention und serielle Save-/Release-Verarbeitung. Pets, Slots, Coins, Shards, Gems, Cannon-Upgrades, Quests, Index-Daten einschließlich dormanter Legacy-Rohdaten, Receipts und Pending-Rewards bleiben erhalten. Jeder später berechtigte Hatch erhöht XP um 10 in derselben atomaren Reward-Mutation; Rebirth setzt XP nicht zurück. Die echte Migration bis v9 und Rejoin bleiben externe Abnahme.
 
 ## Ei-Visual-Vertrag
 
@@ -108,6 +108,6 @@ Pro sichtbarem Animal-Pet clont `AssetFactory.createPet` das Template der persis
 
 ## Verifikation und offene Abnahme
 
-`tests/EggTiers.spec.lua` prüft die acht Asset-Zuordnungen, Layer-Summen, HP-/Reward-Werte und Legacy-Pets. `tests/BossEggMath.spec.lua` prüft XP-Kurve, Level-Interpolation, Roll-Grenzen, Trimmed Mean, Luck-Cap, 180-Sekunden-Safety, Renormalisierung, Recovery und Damage-Reward-Staffeln. `tests/BossMath.spec.lua` sichert identische Safety-/Layer-HP mit der neuen Pet-Skalierung, `tests/CannonConfig.spec.lua` die verdoppelte Start-DPS. `tests/PlayerDataMath.spec.lua` prüft die v7-Löschung, v8-XP-Ableitung und den Erhalt von Pets, Pending-Rewards, Währungen und Legacy-Rohdaten. `scripts/validate_boss_egg_v7.py` behält seinen Dateinamen aus CI-Kompatibilität, validiert aber den v8-Vertrag einschließlich Level-Tabelle, Safety-, Recovery-, State- und HUD-Verdrahtung statisch und nach dem Rojo-Build im Place.
+`tests/EggTiers.spec.lua` prüft die acht Asset-Zuordnungen, Layer-Summen, HP-/Reward-Werte und Legacy-Pets. `tests/BossEggMath.spec.lua` prüft XP-Kurve, Level-Interpolation, Roll-Grenzen, Trimmed Mean, Luck-Cap, 180-Sekunden-Safety, Renormalisierung, Recovery und Damage-Reward-Staffeln. `tests/BossMath.spec.lua` sichert identische Safety-/Layer-HP mit der neuen Pet-Skalierung, `tests/CannonConfig.spec.lua` die verdoppelte Start-DPS. `tests/PlayerDataMath.spec.lua` prüft die v7-Löschung, v8-XP-Ableitung und den Erhalt von Pets, Pending-Rewards, Währungen und Legacy-Rohdaten. `scripts/validate_boss_egg_v7.py` behält seinen Dateinamen aus CI-Kompatibilität, validiert aber den v9-Vertrag einschließlich Level-Tabelle, Safety-, Recovery-, State- und HUD-Verdrahtung statisch und nach dem Rojo-Build im Place.
 
-Offen bleiben die Sichtprüfung aller Eier, Tierarten, Varianten und VFX in Roblox Studio, echte DataStore-Migration v7 → v8 und Rejoin, tatsächliche Level-/XP-Darstellung, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern. Die tatsächliche Balance der Level-Wahrscheinlichkeiten und des 180-Sekunden-Safety-Budgets muss im Playtest gemessen werden.
+Offen bleiben die Sichtprüfung aller Eier, Tierarten, Varianten und VFX in Roblox Studio, echte DataStore-Migration bis v9 und Rejoin, tatsächliche Level-/XP-Darstellung, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern. Die tatsächliche Balance der Level-Wahrscheinlichkeiten und des 180-Sekunden-Safety-Budgets muss im Playtest gemessen werden.

@@ -2,7 +2,7 @@
 
 ## Verbindliche Quelle und Scope
 
-Die drei owner-bereitgestellten Referenzbilder und die anschließende Owner-Spezifikation definieren den aktuellen visuellen Stil. Übernommen werden Farbwerte, Layer-Aufbau, Typografie und Layout-Ideen. **Nicht übernommen werden die Beispiel-Spielwerte der KI-Bilder**: kostenlose Fusion, aktuelle Trait-/Rarity-Kosten, acht Store-Angebote, DataStore v8, englische Spieltexte, Server-Guards und die übrigen Remote-Schemas bleiben unverändert; das PetIndex-Snapshot enthält kein `history` mehr. Es wurden keine Referenzpixel als UI-Hintergrund verwendet.
+Die drei owner-bereitgestellten Referenzbilder und die anschließende Owner-Spezifikation definieren den aktuellen visuellen Stil. Übernommen werden Farbwerte, Layer-Aufbau, Typografie und Layout-Ideen. **Nicht übernommen werden die Beispiel-Spielwerte der KI-Bilder**: kostenlose Fusion, aktuelle Trait-/Rarity-Kosten, acht Store-Angebote, DataStore v9, englische Spieltexte, Server-Guards und die übrigen Remote-Schemas bleiben unverändert; das PetIndex-Snapshot enthält kein `history` mehr. Es wurden keine Referenzpixel als UI-Hintergrund verwendet.
 
 Die zentrale Datenquelle ist [`src/shared/UIThemeConfig.lua`](../src/shared/UIThemeConfig.lua). Sie ist reine Luau-Datenlogik ohne Roblox-APIs und wird in den Standalone-Tests geprüft. [`src/client/UIStyleClient.lua`](../src/client/UIStyleClient.lua) wandelt die Werte in Roblox-`Color3`-, Gradient- und UI-Instanzen um.
 

@@ -12,6 +12,36 @@ function PetCombatMath.findPet(data, petUid)
   return nil
 end
 
+function PetCombatMath.isSamePetIdentity(left, right)
+  if type(left) ~= "table" or type(right) ~= "table" then
+    return false
+  end
+  return left.petId == right.petId
+    and (tonumber(left.acquiredAt) or 0) == (tonumber(right.acquiredAt) or 0)
+    and (left.rarity or "Common") == (right.rarity or "Common")
+    and (tonumber(left.tier) or 1) == (tonumber(right.tier) or 1)
+    and (left.variant or "Base") == (right.variant or "Base")
+    and (left.trait or "") == (right.trait or "")
+end
+
+function PetCombatMath.validatePetGrant(data, pet, definitions)
+  if
+    type(pet) ~= "table"
+    or type(pet.uid) ~= "string"
+    or pet.uid == ""
+    or type(pet.petId) ~= "string"
+    or type(definitions) ~= "table"
+    or not definitions[pet.petId]
+  then
+    return "InvalidPet"
+  end
+  local existing = PetCombatMath.findPet(data, pet.uid)
+  if existing and not PetCombatMath.isSamePetIdentity(existing, pet) then
+    return "PetUidCollision"
+  end
+  return nil
+end
+
 function PetCombatMath.normalizeSlotIndex(value, maxSlots)
   local index = tonumber(value)
   if not index or index % 1 ~= 0 or index < 1 or index > maxSlots then

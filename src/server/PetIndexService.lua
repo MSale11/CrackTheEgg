@@ -5,6 +5,7 @@ local GameConfig = require(Shared.GameConfig)
 local BossEggConfig = require(Shared.BossEggConfig)
 local BossEggMath = require(Shared.BossEggMath)
 local EggTiers = require(Shared.EggTiers)
+local HatchRewardMath = require(Shared.HatchRewardMath)
 local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
 local QuestConfig = require(Shared.QuestConfig)
@@ -30,7 +31,11 @@ end
 
 function PetIndexService.recordHatch(player, reward)
   local result = nil
-  DataManager.updatePlayer(player, function(data)
+  DataManager.updatePlayerAtomic(player, function(data)
+    if not HatchRewardMath.hasRewardUid(reward) then
+      result = { ok = false, reason = "MissingPetUid" }
+      return
+    end
     result = PetIndexMath.recordHatch(data, reward.petId, reward.acquiredAt, EggTiers, PetIndexConfig, reward.petUid)
     if result.ok and not result.duplicate then
       data.shards += tonumber(reward.compensationShards) or 0

@@ -47,6 +47,7 @@ local TelemetryMath = require("../src/shared/TelemetryMath")
 local MonetizationConfig = require("../src/shared/MonetizationConfig")
 local MonetizationMath = require("../src/shared/MonetizationMath")
 local PlayerDataMath = require("../src/shared/PlayerDataMath")
+local SessionActionMath = require("../src/shared/SessionActionMath")
 local RemoteSchemas = require("../src/shared/RemoteSchemas")
 local SchemaValidate = require("../src/shared/SchemaValidate")
 local EggTiersSpec = require("../tests/EggTiers.spec")
@@ -91,6 +92,7 @@ local PlayerDataMathSpec = require("../tests/PlayerDataMath.spec")
 local RemoteSchemasSpec = require("../tests/RemoteSchemas.spec")
 local RemoteWiringManifest = require("../tests/RemoteWiringManifest")
 local StabilityAuditSpec = require("../tests/StabilityAudit.spec")
+local SessionActionMathSpec = require("../tests/SessionActionMath.spec")
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
@@ -133,6 +135,7 @@ local suites = {
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
 	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig) },
 	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
+	{ name = "SessionActionMath", tests = SessionActionMathSpec.run(SessionActionMath) },
 	{
 		name = "StabilityAudit",
 		tests = StabilityAuditSpec.run(

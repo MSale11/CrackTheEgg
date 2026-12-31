@@ -1,6 +1,6 @@
 # Combo-Rotation, Weakspots und Armor v1
 
-Verbindliche Quelle ist [`GDD.md`](GDD.md), Abschnitte 28, 31, 32 und 41. Dieser Vertrag ersetzt für die aktuelle Runde die frühere konstante Boss-Rotation. DataStore ist jetzt **v8**; Rewards, Rarity, Fusion, Traits und die übrigen Server-Guards bleiben unverändert.
+Verbindliche Quelle ist [`GDD.md`](GDD.md), Abschnitte 28, 31, 32 und 41. Dieser Vertrag ersetzt für die aktuelle Runde die frühere konstante Boss-Rotation. DataStore ist jetzt **v9**; die v9-Änderungen betreffen ausschließlich Reward-/Session-Stability. Rarity, Fusion, Traits, Balancing und die übrigen Server-Guards bleiben unverändert.
 
 ## 1. Owner-bestätigte Werte
 

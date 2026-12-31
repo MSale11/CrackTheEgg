@@ -1,12 +1,14 @@
 # Pet-Index v1 — Owner-Regeln, aktuelle Sammlung und Beispiel-Balancing
 
-Dieses Dokument ergänzt `docs/GDD.md` um die für CH-024 vorgegebenen Regeln und den aktuellen DataStore-v8-Stand. Die Meilensteine und Belohnungen sind ausdrücklich **Beispielwerte für den Slice** und liegen zentral in `src/shared/PetIndexConfig.lua`.
+Dieses Dokument ergänzt `docs/GDD.md` um die für CH-024 vorgegebenen Regeln und den aktuellen DataStore-v9-Stand. Die Meilensteine und Belohnungen sind ausdrücklich **Beispielwerte für den Slice** und liegen zentral in `src/shared/PetIndexConfig.lua`.
 
 ## Erfassung, Outbox und Duplikate
 
 - Ein Pet wird erst beim erfolgreichen Hatch nach der Zerstörung des Boss-Eies in den Index aufgenommen. Equip, Ansehen und Fusionieren erfassen nichts. Seit v7 erhalten nur Teilnehmer mit mehr als 0 Schaden einen Reward; der persönliche Reward-Tier folgt der dokumentierten Schadensstaffel.
 - Online-, Offline- und Rejoin-Rewards verwenden denselben `grantReward`-Pfad und dieselbe `pendingRewards`-Outbox. Ein Pending-Eintrag wird erst nach erfolgreicher Verarbeitung entfernt.
-- `petIndex.processedRewards` dedupliziert die Reward-UID. Nach einem Abbruch werden Index, `totalHatches`, Questfortschritt und XP nicht erneut gezählt; `TeamService.addPet` dedupliziert zusätzlich die Pet-UID. Der UID-Marker bleibt auch nach dem Acknowledge erhalten, damit eine später erneut eingereichte gleiche UID keinen zweiten Index-, Hatch-, Quest- oder XP-Effekt auslöst. Dadurch wächst die Marker-Tabelle mit jeder Reward-UID; DataStore-Größe und eine spätere Retention-Strategie bleiben externe Prüfpunkte. Jeder neue berechtigte Reward gibt 10 XP in derselben Mutation. Legacy-Rewards ohne `petUid` sind von dieser UID-Sperre nicht abgedeckt; ihre reproduzierte doppelte Verarbeitbarkeit nach Acknowledge ist als offener Migrationspunkt F-03B im Audit dokumentiert und erfordert eine eigene Owner-Policy.
+- `petIndex.processedRewards` dedupliziert die Reward-UID auch nach Acknowledge und simuliertem Recycling. `DataManager.updatePlayerAtomic` rollt bei einem Fehler die gesamte kritische Index-/XP-/Quest-Mutation zurück; Pet-Grant und Acknowledge besitzen eigene atomare Grenzen. Ein Pending-Retry heilt fehlende Effekte, ohne Pets, Index, `totalHatches`, Quests oder XP doppelt zu erzeugen. `TeamService.validatePetGrant` weist UID-Kollisionen bereits vor der Index-Mutation zurück.
+- **Owner-Policy „Reparatur + Fail-closed“:** Fehlende Legacy-UIDs werden deterministisch und kollisionsgeprüft repariert. Unklare oder mehrdeutige Bestände werden vollständig in stored-only `quarantinedPets`/`quarantinedRewards` verschoben, nicht gelöscht. Ab `MaxProcessedRewards = 4096` bleiben neue Rewards mit `RewardRetentionLimit` pending; alte Marker werden nie evikt und verarbeitete Retry-UIDs dürfen weiterhin heilen. Ein bereits größerer Bestand wird nicht abgeschnitten. Pending-Wachstum im blockierten Notfallzustand erfordert eine spätere Owner-Migration.
+- Jeder neue berechtigte Reward gibt weiterhin 10 XP in derselben atomaren Mutation. Offline-Rewards und Rejoin-Rewards durchlaufen vor dem Grant dieselbe Legacy-Migration und dieselbe serielle `SessionActionMath`-Queue wie Online-Rewards.
 - Offline verarbeitete Rewards setzen `skipReveal = true` und lösen keine nachträgliche Celebration aus. `acquiredAt` bleibt der ursprüngliche Hatch-Zeitpunkt.
 - Fusionen erzeugen keinen Index-Eintrag. Duplikate bleiben mit eigener UID bis zum Rebirth im Inventar und können fusioniert werden.
 - Jede Pet-Art besitzt einen persistenten Hatch-Zähler. Ein Duplikat erhöht diesen Zähler und `roundHatches`, aber nicht die Anzahl verschiedener Pets für den aktuellen Rebirth-Fortschritt.
@@ -17,7 +19,7 @@ Dieses Dokument ergänzt `docs/GDD.md` um die für CH-024 vorgegebenen Regeln un
 2. **Aktueller Rebirth-Fortschritt:** Verschiedene aktive Animal-IDs seit dem letzten Rebirth plus die bereits beanspruchten Meilensteine; `progress`, `claimed` und `roundHatches` werden bei Rebirth geleert.
 3. **Dormante Legacy-Rohdaten:** Eine bereits vorhandene `petIndex.history`-Tabelle bleibt wertgleich einschließlich unbekannter Felder im Save erhalten. Sie wird nicht normalisiert, repliziert, angezeigt oder neu beschrieben. Es entstehen keine neuen Archive.
 
-Die elf Legacy-Pets bleiben in der persistenten Sammlung und im Index-Menü sichtbar, zählen aber nicht für den aktiven Fortschritt über 42 Animals. Die frühere R1–R10-Archivfunktion ist vollständig entfernt. Alte Runden werden weder als **NOT RECORDED** noch in einer anderen History-Ansicht dargestellt; es werden keine historischen Daten erfunden oder gelöscht. DataStore **v8** erhält diese Rohdaten weiterhin wertgleich; die v8-Migration ergänzt ausschließlich XP additiv und löscht keine Index-Daten.
+Die elf Legacy-Pets bleiben in der persistenten Sammlung und im Index-Menü sichtbar, zählen aber nicht für den aktiven Fortschritt über 42 Animals. Die frühere R1–R10-Archivfunktion ist vollständig entfernt. Alte Runden werden weder als **NOT RECORDED** noch in einer anderen History-Ansicht dargestellt; es werden keine historischen Daten erfunden oder gelöscht. DataStore **v9** erhält diese Rohdaten weiterhin wertgleich; die v8-Migration ergänzte XP additiv, v9 repariert oder quarantänisiert Legacy-Reward-UIDs und löscht keine Index-Daten.
 
 ## Beispiel-Meilensteine und Belohnungen
 
@@ -42,6 +44,9 @@ petIndex = {
     claimed = { [milestoneId] = true },
     roundHatches = number,
     processedRewards = { [rewardUid] = true },
+    processedRewardCount = number,
+    quarantinedRewards = {},
+    quarantinedPets = {},
     history = {
         [legacyKey] = {
             legacyField = "wertgleich erhalten",
@@ -50,9 +55,9 @@ petIndex = {
 }
 ```
 
-`history` ist nur ein optionaler, dormanter Legacy-Bestand und kein aktives Schema-Feature. `defaultData()` erzeugt dieses Feld nicht neu. `DataManager` migrierte fehlende Felder additiv auf v7 und löschte dabei ausschließlich die ausdrücklich entfernten alten Ei- und Product-Felder; v8 ergänzt davon getrennt `xp`. Die generischen Funktionen `deepCopy` und `fillMissing` sowie der Save-Pfad lassen vorhandene Legacy-Rohdaten erhalten. `PetIndexMath.ensureData` normalisiert bekannte Pet-IDs, Meilensteine, verwaiste Fortschrittseinträge und Reward-Marker, übernimmt eine vorhandene `history`-Tabelle aber unverändert. `RebirthMath.applyRebirth` besitzt keinen Archiv-Callback mehr und verändert diese Rohdaten nicht.
+`history` ist nur ein optionaler, dormanter Legacy-Bestand und kein aktives Schema-Feature. `defaultData()` erzeugt dieses Feld nicht neu. `DataManager` migrierte fehlende Felder additiv auf v7 und löschte dabei ausschließlich die ausdrücklich entfernten alten Ei- und Product-Felder; v8 ergänzte davon getrennt `xp`, v9 ergänzt Reward-Reparatur, Quarantäne und den abgeleiteten `processedRewardCount`. Die generischen Funktionen `deepCopy` und `fillMissing` sowie der Save-Pfad lassen vorhandene Legacy-Rohdaten erhalten. `PetIndexMath.ensureData` normalisiert bekannte Pet-IDs, Meilensteine, verwaiste Fortschrittseinträge und Reward-Marker, übernimmt `history` sowie beide Quarantänen aber unverändert. `RebirthMath.applyRebirth` besitzt keinen Archiv-Callback mehr und verändert diese Rohdaten nicht.
 
-`PetIndexMath.getSnapshot` lässt `history` vollständig aus. Auch `RequestPetIndex`, `PetIndexChanged` und das typisierte `RemoteSchemas`-Snapshot enthalten kein `history`-Feld mehr; das Schema lehnt ein mitgesendetes Feld als unbekannt ab. Damit bleiben die Legacy-Rohdaten ausschließlich serverseitig im Save, ohne Replikation oder Client-Darstellung.
+`PetIndexMath.getSnapshot` lässt `history`, `quarantinedRewards`, `quarantinedPets` und den abgeleiteten `processedRewardCount` vollständig aus. Auch `RequestPetIndex`, `PetIndexChanged` und das typisierte `RemoteSchemas`-Snapshot enthalten diese stored-only Felder nicht; das Schema lehnt mitgesendete unbekannte Felder ab. Damit bleiben Legacy-Rohdaten und Quarantäne ausschließlich serverseitig im Save, ohne Replikation oder Client-Darstellung.
 
 ## IndexWall und Client
 
@@ -66,8 +71,8 @@ petIndex = {
 
 ## Verifikation und offener Playtest
 
-`tests/PetIndexMath.spec.lua` enthält **14 Tests** für Katalog, Erst-/Duplikat-Hatches, Reward-UID-Idempotenz, Snapshots, Belohnungen, Claims, Migration, entfernte Archiv-APIs, unveränderte Legacy-Rohdaten und Rebirth-Reset. `tests/RebirthMath.spec.lua` enthält acht Tests einschließlich Rebirth ohne Archiv-Callback und mit erhaltener Legacy-History. `tests/RemoteSchemas.spec.lua` prüft zusätzlich, dass `history` im PetIndex-Snapshot fehlt und als unbekanntes Feld abgelehnt wird. `tests/HatchRewardMath.spec.lua` enthält weiterhin fünf Outbox-Tests mit nach dem Acknowledge erhaltenen UID-Markern. `tests/StabilityAudit.spec.lua` enthält fünf zusätzliche Tests für doppelte UIDs nach Acknowledge, Abbruch vor Acknowledge, v7→v8, Rebirth-Guards und genau eine Layer-Belohnung pro Guard-Stufe.
+`tests/PetIndexMath.spec.lua` enthält **17 Tests** für Katalog, Erst-/Duplikat-Hatches, Reward-UID-Idempotenz, Snapshots, Belohnungen, Claims, Migration, entfernte Archiv-APIs, unveränderte Legacy-Rohdaten und Rebirth-Reset. `tests/RebirthMath.spec.lua` enthält acht Tests einschließlich Rebirth ohne Archiv-Callback und mit erhaltener Legacy-History. `tests/RemoteSchemas.spec.lua` prüft zusätzlich, dass `history` im PetIndex-Snapshot fehlt und als unbekanntes Feld abgelehnt wird. `tests/HatchRewardMath.spec.lua` enthält neun Outbox-/Migrationstests mit nach dem Acknowledge erhaltenen UID-Markern, deterministischer Legacy-Reparatur und Quarantäne. `tests/StabilityAudit.spec.lua` enthält neun zusätzliche Tests für doppelte UIDs nach Acknowledge, Abbruch vor Acknowledge, v7→v8, Rebirth-Guards und genau eine Layer-Belohnung pro Guard-Stufe.
 
-Die Reproduktion und der Fix der nach dem Acknowledge erneut vergabaren Reward-UID sind in [`audits/technical_stability_audit_2026-12-31.md`](audits/technical_stability_audit_2026-12-31.md) dokumentiert.
+Die erste Reproduktion und der UID-Fix sind in [`audits/technical_stability_audit_2026-12-31.md`](audits/technical_stability_audit_2026-12-31.md) dokumentiert. Atomarität, Legacy-Vollpfad, Retention, Save-/Release-FIFO und Tracer-Nacharbeit stehen im [`audits/stability_followup_2026-12-31.md`](audits/stability_followup_2026-12-31.md). `tests/SessionActionMath.spec.lua` ergänzt sechs Queue-State-Tests; `tests/PlayerDataMath.spec.lua` zwei Rollback-Tests.
 
-Offen bleiben der echte Roblox-Studio-Test für Hatch-Erfassung, Duplikate, Fusion, Buch und Prompt, Menüanzeige ohne History-Tabs, Claims, Maus/Kamera/WASD, Gamepad/Touch, Rebirth-Wiederholung und Rejoin-Persistenz sowie echte DataStore-/Co-op-Tests, Remote-Spam und Balancing-Feedback zu den Beispielwerten. In einem echten DataStore-Test ist zusätzlich zu bestätigen, dass vorhandene Legacy-Rohdaten nach v8-Migration, Rebirth, Save und Rejoin wertgleich erhalten bleiben, nicht repliziert werden und keine neue Runde hinzufügen; Hatch-XP darf dabei nur einmalig vergeben werden.
+Offen bleiben der echte Roblox-Studio-Test für Hatch-Erfassung, Duplikate, Fusion, Buch und Prompt, Menüanzeige ohne History-Tabs, Claims, Maus/Kamera/WASD, Gamepad/Touch, Rebirth-Wiederholung und Rejoin-Persistenz sowie echte DataStore-/Co-op-Tests, Remote-Spam und Balancing-Feedback zu den Beispielwerten. In einem echten DataStore-Test ist zusätzlich zu bestätigen, dass vorhandene Legacy-Rohdaten nach v9-Migration, Rebirth, Save und Rejoin wertgleich erhalten bleiben, nicht repliziert werden und keine neue Runde hinzufügen; Hatch-XP darf dabei nur einmalig vergeben werden. Ebenso extern zu prüfen sind echte Legacy-Bestandsdaten, Kollisions-Quarantäne, die 4096-Marker-Grenze, Save-/Lock-Reihenfolge und Leave/Reward/Release-Races.

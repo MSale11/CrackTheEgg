@@ -1,6 +1,6 @@
-# Remotes und DataStore-Schema v8
+# Remotes und DataStore-Schema v9
 
-Status: **verbindlicher Ist-Zustand**. Authoritative Definitionen stehen in `src/shared/RemoteSchemas.lua`; dieser Vertrag, die Server-Handler und die Clients müssen synchron bleiben. `GameConfig.Version = 8`, `MonetizationConfig.Version = 2`.
+Status: **verbindlicher Ist-Zustand**. Authoritative Definitionen stehen in `src/shared/RemoteSchemas.lua`; dieser Vertrag, die Server-Handler und die Clients müssen synchron bleiben. `GameConfig.Version = 9`, `MonetizationConfig.Version = 2`.
 
 ## Validierung und Fehlerverhalten
 
@@ -207,7 +207,7 @@ Für die Lesbarkeit bereits persistierter alter Outbox-Einträge bleiben `submit
 - Reward-Tier nach tatsächlichem Schaden: **≥10 %**: +0; **≥5 %**: −1; **≥1 %**: −2; **>0 %**: −3; **0 %**: kein Reward. Minimum Tier 1.
 - Nur `RarityLuckBoost` beeinflusst die persönliche Pet-Rarity, maximal +4 aktive eigene Stacks. `ServerLuckBoost` beeinflusst ausschließlich den Boss-Ei-Tier.
 
-## DataStore v8
+## DataStore v9
 
 `defaultData()` enthält `version`, `coins`, `shards`, `gems`, `xp`, `cannon { caliber, fireRate, shellBreaker, autoFire, autoFireSpeed }`, `pets`, `slots { unlocked, equipped }`, `pity`, `totalHatches`, `totalLayerBreaks`, `totalQuestClaims`, `highestEggTier`, `rebirths`, `processedReceipts`, `petIndex`, `quests`, `traitItems`, `rarityShards` und `pendingRewards`.
 
@@ -224,8 +224,12 @@ monetization = {
 - `MonetizationMath.ensureData` ergänzt und normalisiert die Monetarisierungsfelder, entfernt nicht mehr existierende Pass-IDs und migriert Legacy `passes.TeamSlots = true` auf `teamSlotsPurchased = 2`.
 - `PlayerDataMath.migrateV7` löscht ausdrücklich `eggs`, `submittedEggId`, `autoRefill`, `tierShield`, `pityCharm`, `serverLuckUntil`, `starterPackClaimed` und `starterLuckUntil`.
 - `PlayerDataMath.migrateV8` ergänzt `xp` additiv. Beim ersten Wechsel von v7 wird fehlende XP aus `totalHatches × 10` abgeleitet; vorhandene XP und alle übrigen Werte bleiben erhalten. Jeder später berechtigte Hatch erhöht XP um 10 innerhalb derselben deduplizierten Reward-Mutation. Level wird aus XP abgeleitet und bei Rebirth nicht zurückgesetzt.
+- **v9 Reward-Transaktion:** `DataManager.updatePlayerAtomic` verwendet `PlayerDataMath.updateAtomic` mit Deep-Copy-Rollback nur für die kritischen Reward-, Index-, Pet-Grant- und Acknowledge-Pfade. Ein Fehler verwirft alle Teilmutationen dieser Mutation; ein späterer Pending-Retry heilt vor Pet-Grant beziehungsweise vor Acknowledge, ohne Index, XP, Quests oder Pets doppelt zu erzeugen. `TeamService.validatePetGrant` prüft UID und Pet-Identität bereits vor der Index-Mutation.
+- **v9 Legacy-Reparatur + Fail-closed:** `HatchRewardMath.migrateLegacyData` leitet fehlende Pet-/Reward-UIDs deterministisch aus `petId`, `acquiredAt`, Rarity, Tier, Variant und Trait ab. Kollisionen, ungültige Identitäten und mehrdeutige Legacy-Rewards werden vollständig in `petIndex.quarantinedPets` beziehungsweise `petIndex.quarantinedRewards` verschoben, niemals still gelöscht. Beide Quarantänen und `petIndex.history` bleiben stored-only und werden nicht repliziert. `processedRewardCount` wird aus den vorhandenen Markern abgeleitet.
+- **Retention-Policy:** `PetIndexConfig.MaxProcessedRewards = 4096` sperrt neue Reward-Marker ab Erreichen der Grenze mit `RewardRetentionLimit`; der neue Reward bleibt pending und bereits verarbeitete Retry-UIDs können weiterhin heilen. Es wird kein alter Marker evikt. Ein bereits größerer Legacy-Bestand wird nicht abgeschnitten und blockiert neue Marker, bis eine ausdrückliche Owner-Migration erfolgt. Pending-Rewards können in diesem Notfallzustand weiter wachsen und sind kein dauerhafter Retention-Ersatz.
+- **Serielle Sessions:** `SessionActionMath` serialisiert Saves, Reward-Enqueues und Release pro Spieler in einer FIFO; pendende Save-Requests werden über `findPending` koalesziert, Reward- und Release-Actions bleiben einzeln geordnet. Save-Snapshots werden erst bei der Verarbeitung erzeugt; eine Revision verhindert das Löschen eines neueren Dirty-Stands. `releasing` sperrt neue Mutationen, Rewards vor dem Release laufen vor dem finalen Snapshot und Rewards danach nach dem Lock-Release offline. Read-only-Loads liefern Save `false`, blockieren Mutationen und trennen vor dem Attach mit einer englischen Meldung; Offline-Rewards bleiben dabei erhalten. Ein fehlgeschlagener Release hält die Session als `orphaned` für Retry, pausiert periodische Saves und wird bei Rejoin abgebrochen; der erste Retry folgt nach `SaveInterval`, weitere nach `SessionTimeout`, und Rejoin setzt den Zähler zurück.
 - **Pets, Slots, Währungen, Quests, Index-Daten, Trait-Items, Rarity-Shards, Receipts und bestehende `pendingRewards` bleiben erhalten.** Vorhandene `petIndex.history`-Legacy-Rohdaten bleiben ebenfalls wertgleich einschließlich unbekannter Felder als dormanter stored-only Bestand erhalten; sie werden nicht repliziert, angezeigt, normalisiert oder neu geschrieben. Bereits claimed Index-Meilensteine werden nicht nachträglich vergütet.
-- Offline-Rewards werden nach dem ersten Load-Migrate in `pendingRewards` eingefügt; danach laufen die Variantennormalisierung und beim späteren Grant erneut die vorhandenen Reward-Prüfungen. Die idempotente Outbox bleibt unverändert.
+- Offline-Rewards werden nach dem ersten Load-Migrate in `pendingRewards` eingefügt; danach laufen die Variantennormalisierung, Legacy-Reparatur und beim späteren Grant erneut die vorhandenen Reward-Prüfungen. Dieselbe FIFO entscheidet anhand der Verarbeitungsreihenfolge zwischen Online-Session und Offline-Datenbankpfad. Echte DataStore-Locks, Fehler und Rejoin-Races bleiben **UNVERIFIED**.
 - Beim Disconnect werden Pity und persönlicher Rarity-Luck für Offline-Rewards am Pool-Eintrag gesichert. Server-Luck wird nicht als persönlicher Rarity-Bonus übernommen.
 - Rebirth erzeugt keine Eier mehr und löscht die neuen Monetarisierungsfelder nicht.
 

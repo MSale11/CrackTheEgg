@@ -15,6 +15,7 @@ local WeakspotMath = require(Shared.WeakspotMath)
 local BossEggConfig = require(Shared.BossEggConfig)
 local BossEggMath = require(Shared.BossEggMath)
 local PetCombatMath = require(Shared.PetCombatMath)
+local PetIndexConfig = require(Shared.PetIndexConfig)
 local TraitConfig = require(Shared.TraitConfig)
 local TraitMath = require(Shared.TraitMath)
 local RebirthConfig = require(Shared.RebirthConfig)
@@ -573,6 +574,19 @@ local function queueBroadcast()
 end
 
 local function grantReward(player, reward, presentReveal)
+  local pet = {
+    uid = reward.petUid,
+    petId = reward.petId,
+    rarity = reward.rarity,
+    tier = reward.tier,
+    variant = reward.variant,
+    trait = reward.trait,
+    acquiredAt = reward.acquiredAt,
+  }
+  local validationError = TeamService.validatePetGrant(player, pet)
+  if validationError then
+    error(validationError)
+  end
   local indexResult = PetIndexService.recordHatch(player, reward)
   if not indexResult or not indexResult.ok then
     error("Invalid hatch index reward: " .. tostring(indexResult and indexResult.reason))
@@ -581,15 +595,10 @@ local function grantReward(player, reward, presentReveal)
   if presentReveal and not indexResult.duplicate then
     TelemetryService.recordHatch(player, reward)
   end
-  local slot = TeamService.addPet(player, {
-    uid = reward.petUid,
-    petId = reward.petId,
-    rarity = reward.rarity,
-    tier = reward.tier,
-    variant = reward.variant,
-    trait = reward.trait,
-    acquiredAt = reward.acquiredAt,
-  })
+  local slot, addPetError = TeamService.addPet(player, pet)
+  if addPetError then
+    error(addPetError)
+  end
   if presentReveal and not reward.skipReveal and not indexResult.duplicate then
     local ok, result = pcall(JuiceService.playPetReveal, player, reward)
     if ok then
@@ -617,7 +626,8 @@ local function claimPendingRewards(player, presentReveal)
   local ok, err = pcall(function()
     while true do
       local reward = nil
-      DataManager.updatePlayer(player, function(data)
+      DataManager.updatePlayerAtomic(player, function(data)
+        HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
         reward = data.pendingRewards[1]
         if reward and presentReveal ~= true then
           reward.skipReveal = true
@@ -632,7 +642,7 @@ local function claimPendingRewards(player, presentReveal)
         return
       end
       local acknowledged = false
-      DataManager.updatePlayer(player, function(data)
+      DataManager.updatePlayerAtomic(player, function(data)
         acknowledged = HatchRewardMath.acknowledge(data, reward)
       end)
       if not acknowledged then
@@ -703,13 +713,9 @@ local function finishHatch()
             pityAfter = pityAfter,
             skipReveal = false,
           }
+          DataManager.queueReward(entry.userId, reward)
           if player and entry.connected then
-            DataManager.updatePlayer(player, function(data)
-              HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
-            end)
             claimPendingRewards(player, true)
-          else
-            DataManager.queueReward(entry.userId, reward)
           end
         end)
         if not entryOk then
@@ -1285,6 +1291,10 @@ end
 
 local function handleJoin(player)
   local data = DataManager.loadPlayer(player)
+  if DataManager.isReadOnly(player) then
+    player:Kick("Your progress could not be loaded. Please rejoin.")
+    return
+  end
   MonetizationService.refreshPlayer(player, true)
   data = DataManager.getData(player)
   local isNew = (tonumber(data.totalHatches) or 0) <= 0 and #data.pets == 0
@@ -1331,7 +1341,10 @@ local function handleLeave(player)
     entry.connected = false
     entry.player = nil
   end
-  DataManager.releasePlayer(player)
+  local released = DataManager.releasePlayer(player)
+  if not released then
+    warn("[HatchPool] Session retained for save retry for " .. tostring(player.UserId))
+  end
   TeamService.removePlayer(player)
   broadcastState()
 end

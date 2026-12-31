@@ -23,15 +23,15 @@ function WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig)
 
 	function tests.secondHitRequestsRespawnOnlyForActiveWeakspot()
 		local state = { hits = 0, active = true }
-		local firstHits, firstRespawn = WeakspotMath.recordHit(state, 2)
+		local firstHits, firstRespawn = WeakspotMath.recordHit(state, 2, 0)
 		assertEqual(firstHits, 1)
 		assertEqual(firstRespawn, false)
 		state.hits = firstHits
-		local secondHits, secondRespawn = WeakspotMath.recordHit(state, 2)
+		local secondHits, secondRespawn = WeakspotMath.recordHit(state, 2, 1)
 		assertEqual(secondHits, 2)
 		assertEqual(secondRespawn, true)
 		state.active = false
-		local inactiveHits, inactiveRespawn = WeakspotMath.recordHit(state, 2)
+		local inactiveHits, inactiveRespawn = WeakspotMath.recordHit(state, 2, 2)
 		assertEqual(inactiveHits, 0)
 		assertEqual(inactiveRespawn, false)
 	end
@@ -116,6 +116,25 @@ function WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig)
 		assertEqual(WeakspotMath.getTimeRemaining(state, 204), 0)
 		assertEqual(WeakspotMath.isExpired(state, 209), false)
 		assertEqual(WeakspotMath.restartExpiration(state, nil, 8), nil)
+	end
+
+	function tests.missingTimeSourceRejectsHitWithoutMutatingState()
+		local expiring = WeakspotMath.createStates(GameConfig.Boss.WeakspotDirections, 1, 100, 8)[1]
+		expiring.hits = 1
+		local hits, shouldRespawn = WeakspotMath.recordHit(expiring, 2)
+		assertEqual(hits, 0)
+		assertEqual(shouldRespawn, false)
+		assertEqual(expiring.hits, 1)
+		assertEqual(WeakspotMath.canRecordHit(expiring), false)
+
+		local withoutExpiration = { hits = 1, active = true }
+		hits, shouldRespawn = WeakspotMath.recordHit(withoutExpiration, 2)
+		assertEqual(hits, 0)
+		assertEqual(shouldRespawn, false)
+		assertEqual(withoutExpiration.hits, 1)
+		hits, shouldRespawn = WeakspotMath.recordHit(withoutExpiration, 2, 0)
+		assertEqual(hits, 2)
+		assertEqual(shouldRespawn, true)
 	end
 
 	function tests.expiredWeakspotRejectsHitAtExpirationBoundary()

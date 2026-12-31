@@ -16,8 +16,8 @@ def close(actual, expected, tolerance=0.000001):
 
 def validate(data):
     errors = []
-    if data.get("configVersion") != 8:
-        errors.append("configVersion must be 8")
+    if data.get("configVersion") != 9:
+        errors.append("configVersion must be 9")
     if data.get("maximumCombo") != 20 or data.get("highSpeedCombo") != 13:
         errors.append("derived combo boundaries must be 20 and 13")
     scenarios = data.get("scenarios", [])

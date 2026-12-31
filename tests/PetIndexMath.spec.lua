@@ -52,6 +52,7 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		assertEqual(#petIds, 53)
 		assertEqual(#activePetIds, 42)
 		assertEqual(#PetIndexConfig.Milestones, 5)
+		assertEqual(PetIndexConfig.MaxProcessedRewards, 4096)
 		local expected = { 1, 3, 5, 8, 42 }
 		local expectedNames = { "First Discovery", "Small Swarm", "Growing Collection", "Rare Round", "Complete Tier Collection" }
 		for index, milestone in ipairs(PetIndexConfig.Milestones) do
@@ -292,6 +293,89 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		assertEqual(data.petIndex.roundHatches, 2)
 	end
 
+	function tests.processedRewardLimitFailsClosedWithoutEvictionOrPartialHatch()
+		local limitedConfig = {
+			MaxProcessedRewards = 2,
+			LegacyUidPrefix = PetIndexConfig.LegacyUidPrefix,
+			Milestones = PetIndexConfig.Milestones,
+		}
+		local data = makeData()
+		assertEqual(PetIndexMath.recordHatch(data, "Hamster", 100, EggTiers, limitedConfig, "reward-1").ok, true)
+		assertEqual(PetIndexMath.recordHatch(data, "Frog", 200, EggTiers, limitedConfig, "reward-2").ok, true)
+		assertEqual(data.petIndex.processedRewardCount, 2)
+		data.pendingRewards[1] = { petUid = "reward-3", petId = "StarterPup", acquiredAt = 300 }
+		local blocked = PetIndexMath.recordHatch(data, "StarterPup", 300, EggTiers, limitedConfig, "reward-3")
+		assertEqual(blocked.ok, false)
+		assertEqual(blocked.reason, "RewardRetentionLimit")
+		assertEqual(data.petIndex.processedRewardCount, 2)
+		assertEqual(data.petIndex.processedRewards["reward-3"], nil)
+		assertEqual(data.petIndex.discovered.StarterPup, nil)
+		assertEqual(data.petIndex.roundHatches, 2)
+		assertEqual(#data.pendingRewards, 1)
+		local retry = PetIndexMath.recordHatch(data, "Frog", 200, EggTiers, limitedConfig, "reward-2")
+		assertEqual(retry.ok, true)
+		assertEqual(retry.duplicate, true)
+		assertEqual(data.petIndex.processedRewardCount, 2)
+	end
+
+	function tests.configured4096MarkerBoundaryPreservesEveryMarkerAndPendingReward()
+		local data = makeData()
+		data.petIndex.processedRewards = {}
+		for index = 1, PetIndexConfig.MaxProcessedRewards do
+			data.petIndex.processedRewards["reward-" .. index] = true
+		end
+		data.pendingRewards[1] = {
+			petUid = "reward-4097",
+			petId = "Hamster",
+			acquiredAt = 4097,
+		}
+		local blocked = PetIndexMath.recordHatch(
+			data,
+			"Hamster",
+			4097,
+			EggTiers,
+			PetIndexConfig,
+			"reward-4097"
+		)
+		assertEqual(blocked.ok, false)
+		assertEqual(blocked.reason, "RewardRetentionLimit")
+		assertEqual(data.petIndex.processedRewardCount, 4096)
+		assertEqual(data.petIndex.processedRewards["reward-1"], true)
+		assertEqual(data.petIndex.processedRewards["reward-4096"], true)
+		assertEqual(data.petIndex.processedRewards["reward-4097"], nil)
+		assertEqual(#data.pendingRewards, 1)
+		local retry = PetIndexMath.recordHatch(
+			data,
+			"Hamster",
+			4096,
+			EggTiers,
+			PetIndexConfig,
+			"reward-4096"
+		)
+		assertEqual(retry.duplicate, true)
+		assertEqual(data.petIndex.processedRewardCount, 4096)
+	end
+
+	function tests.oversizedLegacyMarkersArePreservedAndBlockOnlyNewRewards()
+		local limitedConfig = {
+			MaxProcessedRewards = 2,
+			LegacyUidPrefix = PetIndexConfig.LegacyUidPrefix,
+			Milestones = PetIndexConfig.Milestones,
+		}
+		local data = makeData()
+		data.petIndex.processedRewards = { ["reward-1"] = true, ["reward-2"] = true, ["reward-3"] = true }
+		local blocked = PetIndexMath.recordHatch(data, "Hamster", 100, EggTiers, limitedConfig, "reward-4")
+		assertEqual(blocked.ok, false)
+		assertEqual(blocked.reason, "RewardRetentionLimit")
+		assertEqual(data.petIndex.processedRewardCount, 3)
+		assertEqual(data.petIndex.processedRewards["reward-1"], true)
+		assertEqual(data.petIndex.processedRewards["reward-2"], true)
+		assertEqual(data.petIndex.processedRewards["reward-3"], true)
+		local retry = PetIndexMath.recordHatch(data, "Hamster", 100, EggTiers, limitedConfig, "reward-3")
+		assertEqual(retry.duplicate, true)
+		assertEqual(data.petIndex.processedRewardCount, 3)
+	end
+
 	function tests.archiveApiAndSnapshotHistoryAreRemoved()
 		assertEqual(PetIndexMath.archiveRebirth, nil)
 		local data = makeData()
@@ -331,9 +415,18 @@ function PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMat
 		assertEqual(data.petIndex.history["99"].unknown, "preserve")
 		assertEqual(data.petIndex.processedRewards.valid, true)
 		assertEqual(data.petIndex.processedRewards.invalid, nil)
+		assertEqual(data.petIndex.processedRewardCount, 1)
+		data.petIndex.quarantinedRewards = { { reason = "keep", reward = { petId = "Frog" } } }
+		data.petIndex.quarantinedPets = { { reason = "keep", pet = { petId = "Frog" } } }
+		local quarantinedRewards = data.petIndex.quarantinedRewards
+		local quarantinedPets = data.petIndex.quarantinedPets
 		PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
 		assertEqual(data.petIndex.history, legacyHistory)
 		assertEqual(data.petIndex.history["1"].unknownFutureField.keep, true)
+		assertEqual(data.petIndex.quarantinedRewards, quarantinedRewards)
+		assertEqual(data.petIndex.quarantinedPets, quarantinedPets)
+		assertEqual(snapshot.quarantinedRewards, nil)
+		assertEqual(snapshot.quarantinedPets, nil)
 	end
 
 	return tests

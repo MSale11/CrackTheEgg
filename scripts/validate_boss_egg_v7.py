@@ -162,7 +162,7 @@ def main():
     check_weights(errors)
     check_layer_progression(errors)
     check_offers(errors)
-    require(errors, "src/shared/GameConfig.lua", ["Version = 8", "PetHPScale = 0.10", "MinLayerScale = 0.8"])
+    require(errors, "src/shared/GameConfig.lua", ["Version = 9", "PetHPScale = 0.10", "MinLayerScale = 0.8"])
     require(errors, "src/shared/CannonConfig.lua", [
         "BaseDamage = 10",
         "BaseCooldown = 0.4",
@@ -212,8 +212,8 @@ def main():
         "MonetizationService.getRarityLuckBonus(player, data)",
         "BossEggMath.getRewardTier(finished.tier, entry.damage, totalDamage, BossEggConfig)",
         "entry.damage = 0",
-        "HatchRewardMath.enqueue",
-        "data.petIndex and data.petIndex.processedRewards",
+        "DataManager.queueReward(entry.userId, reward)",
+        "HatchRewardMath.migrateLegacyData(data, PetIndexConfig)",
     ])
     forbid(errors, "src/server/HatchPoolService.lua", [
         "SubmitEgg",
@@ -360,10 +360,10 @@ def main():
             built = not errors
     if errors:
         for error in errors:
-            print(f"BOSS_EGG_V8_ERROR {error}")
+            print(f"BOSS_EGG_V9_ERROR {error}")
         return 1
     print(
-        "BOSS_EGG_V8_OK version=8 offers=8 level_rows=7 max_level=80 xp_per_hatch=10 "
+        "BOSS_EGG_V9_OK version=9 offers=8 level_rows=7 max_level=80 xp_per_hatch=10 "
         "luck_cap=4 safety_target=180 recovery_seconds=240 reward_thresholds=4 "
         "egg_inventory=false layers=3-11 budgets=preserved "
         f"built={str(built).lower()}"
