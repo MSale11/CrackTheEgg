@@ -1,0 +1,202 @@
+# Colossus Hatch – P0 Persistence & Reward Stability, 2026-12-31
+
+## 1. Baseline und Scope
+
+| Punkt | Wert |
+| --- | --- |
+| Repository | `MSale11/CrackTheEgg` |
+| Branch / PR | `vibe/technical-stability-audit-288d65` / Draft-PR #15, in place |
+| Arbeits-Baseline | `c7ed9dbb053a3e3c3bab6dc12de997acfbd881b3` – `docs: record stability followup ci` |
+| Referenzbasis | `vibe/main-station-layout-288d65` bei `fe2c4918239a048ae11bb141e614bb146c10bed6` |
+| Remote-Prüfung | Lokaler Head und `origin/vibe/technical-stability-audit-288d65` waren zu Arbeitsbeginn identisch; der Taskbranch war jünger als die Referenzbasis. `main` wurde nicht verwendet. |
+| Datum | 2026-12-31, UTC |
+| Ausgangs-Tests | 363 Standalone-Tests grün |
+| Ziel | Ausschließlich Persistenz, Reward-Sicherheit und produktionsnahe Regressionstests |
+
+Keine Änderungen an Armor, Boss-HP, DPS, Safety/Recovery, Reward-Tiers, Last Hit, Pet-HP, XP-Kurve, Fusion, Auto-Turret-Preisen, Shard-Senken, Egg-Inventar, Rebirth, Map, Store-Offers, Store-IDs, Preisen oder Monetarisierungsregeln. DataStore bleibt **v9**; das zusätzliche `session.revision` ist ein optionaler Persistenznachweis, keine neue Gameplay-Save-Regel. `MaxProcessedRewards = 4096` und der extreme Fall `totalHatches = 1e308` bleiben unverändert.
+
+## 2. Reproduktion auf der unveränderten Baseline
+
+Die Testsuite lädt die tatsächlichen Luau-Module `DataManager`, `ReceiptHandler`, `HatchPoolService`, `PetIndexService` und `TeamService`. Nur Roblox-Dienste, Presentation-Services und der DataStore werden kontrolliert gefälscht. Test-Hooks werden ausschließlich beim Generieren des temporären Runners in den Quelltext eingefügt; sie existieren nicht in den produktiven Dateien.
+
+Die finale Suite wurde zusätzlich gegen ein temporäres `git archive` von `c7ed9db` ausgeführt:
+
+```text
+BASELINE_EXIT=1
+SERVER_STABILITY_TESTS total=19 failures=15
+```
+
+Zentrale rote Nachweise auf `c7ed9db`:
+
+```text
+saveCallerWaitsForItsOwnRevision:
+  Second caller inherited the first save result
+
+receiptDoesNotGrantWhenSessionDisappearsDuringSave:
+  expected NotProcessedYet, got PurchaseGranted
+
+finishHatchDoesNotClaimFailedRewardSave:
+  expected 0 pets, got 1
+
+offlineRewardCopyClearsOnlyAfterConfirmedMerge:
+  Merge consumed the only recovery copy before save: expected 1, got 0
+```
+
+Ebenfalls rot waren die Fälle für After-Write-Fehler, Lock-Verlust vor Grant/Acknowledge, Unterbrechung nach dem Grant-Save, Legacy-Reparatur ohne Pending-Reward, Rejoin nach failed Release und die neuen Fail-closed-Zustände. Vier Kontrollen blieben auf der Baseline grün: tatsächliche v7-Migration mit vorhandener/fehlender XP und Legacy-History, failed Lock-Release sowie Reward vor/nach Release. Das trennt neue Regressionen von bereits funktionierendem Verhalten.
+
+Auf dem Arbeitsstand lautet das Ergebnis anschließend:
+
+```text
+SERVER_STABILITY_TESTS total=19 failures=0
+365 tests passed
+```
+
+## 3. Klassifikation und behobene Fehlerursachen
+
+| ID | Klasse / Schwere | Code-Nachweis und Szenario | Ergebnis |
+| --- | --- | --- | --- |
+| P0-01 | CONFIRMED BUG / Critical | `DataManager.savePlayer` erfasste die Revision erst bei Ausführung und wartete auf irgendeinen pendenden Save. Ein zweiter Aufrufer konnte dessen `true` für eine ältere Revision übernehmen. | Zielrevision beim Aufruf, revisionsabhängiges Coalescing, `persistedRevision` und garantierter Folgesave |
+| P0-02 | CONFIRMED BUG / Critical | Fehlende Session beziehungsweise Session-Mismatch konnte als Save-/Release-Erfolg gelten. Der echte Receipt-Pfad erreichte nach kontrolliertem Session-Verlust `PurchaseGranted`. | Fehlende Session ist `false`; Receipt prüft Mutationssperre und persistiert vor `notifyPurchase` |
+| P0-03 | CONFIRMED BUG / Critical | Save-Fehler und `Session lock lost` sperrten weitere lokale Mutationen nicht. `mutateRewardSession` umging zusätzlich die normale Mutationssperre. | `saveFailed` und `lockLost` in `SessionActionMath`; produktive Mutationen fail-closed, Save-Retry nur bei `saveFailed` |
+| P0-04 | CONFIRMED BUG / High | `finishHatch` ignorierte `DataManager.queueReward` und claimte trotzdem. Grant und Acknowledge erfolgten vor einem synchronen Save-Nachweis. | `queued == true` als Claim-Voraussetzung; Pending → Grant → Acknowledge mit je einem Save-Nachweis |
+| P0-05 | CONFIRMED BUG / High | After-Write-Fehler und Abbruch nach dem Grant-Save konnten Pending-, Index-/XP-/Pet- und Acknowledge-Stände auseinanderlaufen lassen. | Idempotente Retry-State-Machine mit UID-Deduplizierung und Rejoin-Tests; keine verteilte Transaktion behauptet |
+| P0-06 | CONFIRMED BUG / High | Der Load-Pfad löschte die server-lokale Offline-Kopie bereits beim lokalen Merge, vor einem erfolgreichen Save. | Recovery-Kopie bleibt bis zum Save ihrer Merge-Revision erhalten; nur übernommene Einträge werden danach entfernt |
+| P0-07 | CONFIRMED BUG / Medium | Eine reine Legacy-Reparatur/Quarantäne ohne Pending-Grant hatte keinen abschließenden Save-Pfad. Equipment wurde nach Migration nicht erneut normalisiert. | Auch No-Pending-Migration wird gespeichert; Equipment-Normalisierung nach Repair/Quarantäne |
+| P0-08 | CONFIRMED BUG / Critical | Ein Offline-Write nach Lock-Timeout konnte den alten Lock bestehen lassen; ein späterer Save der alten Session überschrieb den Offline-Reward, weil nur ein abweichender, noch gültiger Lock erkannt wurde. | Offline-Write entfernt abgelaufene Locks; Save verlangt exakte Lock-Ownership, Release erkennt fremde Locks |
+| P0-09 | POTENTIAL RISK / High | Echte Roblox-UpdateAsync-Atomarität, Lock-Fencing, beliebig lange Yields, Bestandsdaten und verteilte Rejoin-Races sind mit dem Fake nicht messbar. | Ausdrücklich UNVERIFIED; keine Produktiv- oder Release-Behauptung |
+| D-01 | DESIGN DECISION / High | Retention für `processedRewards`, Pending, Quarantäne und server-lokale Offline-Kopien ist nicht abschließend festgelegt. | Owner-Optionen in Abschnitt 6; bis zur Entscheidung Merge-Blocker, keine Policy-Änderung |
+| X-01 | EXTERNAL BLOCKER / High | Studio, Geräte, echte DataStores, Multiplayer, Store, Audio und Asset-Rechte. | Unverändert offen; Release-Gate nicht schöngerechnet |
+
+## 4. Konkrete Umsetzung
+
+Zentrale Code-Referenzen im Arbeitsstand: `src/shared/SessionActionMath.lua:3-96` (State, Sperren, revisionsabhängiges `findPending`); `src/server/DataManager.lua:163-256` (Offline-Recovery und Save-Snapshot), `:298-344` (Folgesave), `:388-467` (Load/Rejoin), `:510-581` (Mutationssperren und Rollback), `:614-663` (`savePlayer`) und `:666-757` (Release); `src/server/ReceiptHandler.lua:41-53` (Rollback), `:89-101` (Mutationssperre) und `:180-197` (Save vor Purchase); `src/server/HatchPoolService.lua:588-696` (Grant/Presentation/Claim) und `:749-752` (Queue-Guard); `src/server/TeamService.lua:962-1021` (Getrennte Grant-/Presentation-Pfade). Die Produktionsregressionen stehen ab `tests/ServerStabilityProduction.spec.lua:105`.
+
+### 4.1 Revisionssichere Saves
+
+- `SessionActionMath.createState` führt `persistedRevision`, `saveFailed`, `lockLost` und `lastSaveError`.
+- `createSaveAction` speichert `targetRevision` beim `savePlayer`-Aufruf. `saveSessionNow` erfasst `snapshotRevision` erst bei Ausführung und schreibt sie als `outgoing.session.revision`.
+- `findPending(state, "save", targetRevision)` koalesziert nur mit einem Save, dessen Ziel die Aufruferrevision tatsächlich abdeckt.
+- Nach einem erfolgreichen Snapshot prüft `ensureFollowUpSave`, ob `session.revision` inzwischen höher ist. Ein noch nicht abgedeckter Folgesave wird in dieselbe FIFO eingereiht; Reward- und Release-Actions werden nicht überholt.
+- `savePlayer` gibt nur bei `result == true` **und** `persistedRevision >= targetRevision` `true` zurück. Eine fehlende oder ersetzte Session gibt `false` zurück.
+- Der Release-Pfad wiederholt den finalen Snapshot, falls sich die Revision während des Saves geändert hat, bevor er den Lock entfernt.
+
+### 4.2 Fail-closed Session- und Receipt-Verhalten
+
+- `canMutate` blockiert `SessionLockLost`, `SessionSaveFailed`, `ReadOnlySession` und `SessionReleasing`.
+- `canSave` blockiert Lock-Verlust und Read-only, erlaubt aber einen Recovery-Save nach einem gewöhnlichen Save-Fehler.
+- `canRollback` erlaubt ausschließlich den korrektiven Receipt-Rollback nach `saveFailed`; bei Lock-Verlust, Read-only oder Release bleibt auch dieser gesperrt.
+- `ReceiptHandler` fragt `getMutationBlockReason` vor einer lokalen Receipt-Mutation ab. Ein nur lokal sichtbarer `processedReceipts`-Marker gilt während einer Sperre nicht als durabler bereits verarbeiteter Kauf.
+- `notifyPurchase` folgt weiterhin erst nach bestätigtem Save. Bei Fehler lautet die Entscheidung `NotProcessedYet`; der Rollback verwendet `updatePlayerForRollback` und einen eigenen Save-Nachweis.
+- `loadPlayer` wartet auf ein Release nur bis `BindToCloseTimeout`, statt endlos zu Schleifen. Ein Orphan-Rejoin stellt den Save wieder her und bricht den geplanten Retry ab. Nach `lockLost` wird kein verworfener lokaler Stand produktiv weiterverwendet.
+- Jeder produktive Save verlangt exakt die eigene `session.id` im aktuellen DataStore-Lock. Offline-Writes entfernen einen abgelaufenen Lock vor dem Enqueue; dadurch kann eine alte Session ihren Offline-Reward nicht mehr still überschreiben. Fremde Locks werden auch beim Release als Fehler behandelt.
+
+### 4.3 Reward-State-Machine statt verteilter Transaktion
+
+Pro Reward gilt die Reihenfolge:
+
+1. Initialer Save stellt Pending-Daten und einen eventuell nötigen Recovery-Stand durable her.
+2. Legacy-Migration und Grant laufen in den vorhandenen atomaren lokalen Mutationen.
+3. Ein Grant-Save persistiert Index/XP/Quests, Pet und weiterhin Pending-Reward.
+4. Acknowledge entfernt den Pending-Eintrag lokal; ein weiterer Save persistiert diesen Stand.
+5. Erst danach laufen Pet-Visuals, Formation, Leaderboard, Telemetry, Juice, `HatchResult`, PetIndex- und Quest-Events.
+
+`TeamService.addPet(..., true)` trennt dafür die Datenmutation von der Presentation. `TeamService.presentPetGrant` führt die sichtbaren Anteile später aus. `finishHatch` claimt nur bei `queueReward == true`.
+
+**Grenzen:** Das ist keine atomare verteilte Transaktion über DataStore und Roblox-Events. Ein Abbruch nach Grant- aber vor Acknowledge-Save wird beim Rejoin über Pending-UID, Processed-Marker und vorhandene Pet-UID dedupliziert. Ein Abbruch nach durablem Acknowledge, aber vor Presentation, kann Visuals/Telemetry/Remote-Events auslassen. Externe Events sind deshalb **nicht exactly-once**. After-Write-Fehler bleiben mehrdeutig und werden durch Retry plus Deduplizierung behandelt, nicht durch eine erfundene Transaktionsgarantie.
+
+### 4.4 Offline-Recovery und Legacy
+
+- Offline-Kopien sind weiterhin nur server-lokal und **keine verteilte durable Queue**. Ein Prozessabsturz kann solche Kopien weiterhin verlieren.
+- Beim Merge in eine Session bleibt die Kopie mit einer `offlineRecovery`-Revision erhalten. `clearRecoveredOfflineRewards` entfernt nach einem erfolgreichen Save nur die tatsächlich übernommenen Rewards; später hinzugekommene Kopien bleiben bestehen.
+- Der echte Legacy-Pfad deckt Repair → Index → Pet-Grant → FindPet → Inventory-Snapshot/Schema → Acknowledge → Rejoin/Reintroduction ab.
+- UID-Kollisionen und mehrdeutige Rewards bleiben mit vollständigen Datensätzen in stored-only Quarantäne. Es gibt keine stille Löschung und keine geratene Equipment-Zuordnung. Eindeutige Equipment-Refs werden repariert, mehrdeutige durch die vorhandene Normalisierung nicht falsch zugeordnet.
+
+## 5. Regressionstests und Aussagegrenze
+
+`scripts/test_server_stability.py` erzeugt mit Python-Stdlib einen temporären Luau-Runner aus den aktuellen Produktionsquellen. `tests/ServerStabilityProduction.spec.lua` enthält 19 Fälle:
+
+- kontrollierter erster `UpdateAsync`-Halt, neue Mutation und zweiter `savePlayer` über den echten DataManager;
+- Session-Verlust während Receipt und gewöhnlicher Receipt-Save-Fehler mit Rollback;
+- Save-Fehler vor und nach einem Write, einschließlich mehrdeutigem After-Write-Ergebnis;
+- `finishHatch` bei fehlgeschlagenem durablem Reward-Enqueue;
+- Lock-Verlust vor Grant und vor Acknowledge, inklusive Retry/Rejoin ohne doppelte Grants;
+- Unterbrechung nach Grant-Save und idempotente Reintroduction;
+- Reward vor/nach Leave/Release, failed finaler Save, failed Lock-Release und Rejoin während Orphan-Retry;
+- Offline-Merge mit Fehler vor der Bestätigung, Recovery nach failed Release und Fencing einer alten Session nach Lock-Timeout;
+- Legacy-Vollpfad, Reparatur ohne Pending, Kollision, Ambiguität, Equipment und Inventory-Schema;
+- tatsächlicher DataManager-Load für v7 mit fehlender XP, vorhandener XP und dormanter `petIndex.history`.
+
+Die Mocks belegen die aufgerufene Produktionslogik und ihre Reihenfolge. Sie belegen **keine** echte Roblox-Laufzeit, echte DataStore-Atomarität oder reale Netz-Timings. Entsprechende Formulierungen wie „full-path“ beziehen sich nur auf die geladenen Luau-Servicepfade, nicht auf eine produktive Roblox-Integration.
+
+## 6. Owner-Entscheidung: Retention bleibt Merge-Blocker
+
+Ausgangswerte, keine neuen Messwerte: Level 80 bei **34.760 XP / 3.476 Hatches**; `MaxProcessedRewards = 4096` liegt damit nur etwa **620 weitere Hatches** darüber. Danach können neue Rewards und XP am `RewardRetentionLimit` scheitern; Pending kann Rebirth blockieren. Pending-, Quarantäne- und server-lokale Offline-Daten können weiter wachsen. Reale DataStore-Bytegrößen und Quotas wurden nicht gemessen und sind **UNVERIFIED**.
+
+| Option | Daten- und Gameplay-Wirkung | Risiken / benötigte Entscheidung |
+| --- | --- | --- |
+| **A. Kompaktere Deduplizierung** | Gleiches Dedup-Verhalten mit weniger Speicher pro Marker; keine Eviction und keine XP-Kappung. | Versionierte Migration, kollisionssichere Kodierung und Bestandsdatenprüfung nötig. Vorher/nachher Bytegrößen an echten Testkopien messen. |
+| **B. Versioniertes Archiv / Migration** | Aktive Dedup-Menge und ältere Marker werden getrennt versioniert; kann aktive Größe begrenzen. | Archivwachstum, gemeinsames Dedup über beide Bestände, Rebirth/Pending und Wiederherstellung müssen definiert werden. Kein stilles Abschneiden. |
+| **C. Separater Outbox-/Dedup-Speicher** | Pending/Outbox und Dedup können vom Hauptspielstand getrennt wachsen und migriert werden. | Mehrere Keys sind keine atomare Transaktion; Locking, Orphans, Quotas, Rejoin und inkonsistente Zwischenstände benötigen ein eigenes Design. |
+| **Status quo bis zur Entscheidung** | `4096` bleibt unverändert, neue Marker fail-closed, keine Eviction. | Spielbare Rewards/XP können an der Grenze stoppen; Pending und Quarantäne bleiben Wachstumsrisiken. Keine dauerhafte Lösung. |
+
+Bis zur ausdrücklichen Owner-Auswahl werden weder die Zahl erhöht noch LRU/Eviction, Legacy-Truncation, XP-Kappung oder Precision-Migration implementiert. PR #15 bleibt deshalb Draft und wird nicht gemergt.
+
+## 7. Verifikation und UNVERIFIED
+
+Auf dem Arbeitsstand vollständig ausgeführt:
+
+```text
+Finale Suite gegen git archive c7ed9db:
+  BASELINE_EXIT=1 / SERVER_STABILITY_TESTS total=19 failures=15
+
+luau-compile über src tests scripts:
+  LUAU_SYNTAX_OK=148
+
+luau scripts/standalone-tests.lua:
+  365 tests passed
+
+python3 scripts/test_server_stability.py --luau /tmp/colossus-hatch-luau/luau:
+  SERVER_STABILITY_TESTS total=19 failures=0
+
+python3 -m unittest tests/test_release_gate.py -v:
+  Ran 7 tests / OK
+
+validate_balance_baseline.py --check-generated:
+  BALANCE_BASELINE_OK scenarios=192 mixed=4 joinLeave=20 reproducible=True
+
+Alle scripts/validate_*.py, danach place-fähige Validatoren gegen den Rojo-Place:
+  SOURCE_VALIDATORS_OK=20 / BUILT_VALIDATORS_OK=19
+
+Luau-LSP analyze / Selene / StyLua:
+  ANALYZE_EXIT=0
+  0 errors / 3053 warnings / 0 parse errors / STYLUA_EXIT=0
+
+Requires und Remote-Wiring:
+  REQUIRES_OK total=538 script_relative=299 shared=239 client_init=21 missing=0
+  REMOTE_WIRING_OK registry=40 incoming=24 guards=24 outgoing=16 client=24
+
+Rojo-Build und Reproduktion:
+  PLACE_BYTES=12059313
+  SHA-256 a251ded9b6b3d48760a8aa636f1d34a198ccd0287f8744d9fc29d463e3dfaf82
+  Zweiter Place byteidentisch; 14 Runtime-Dateien und 2 Store-PNGs byteidentisch
+
+scripts/release_gate.py --place /tmp/ColossusHatch.rbxlx:
+  Exit 1 / RELEASE_GATE_SUMMARY ready=false blocked=7
+
+git diff --check:
+  exit 0
+```
+
+Der CI-Status wird erst nach Push für den exakten finalen Head beobachtet und im PR-Body festgehalten; ein grüner Lauf wird nicht vorab behauptet. Die finalen Working-/Staged-Secret-Scans und die Staged-Diff-Prüfung sind Teil der Delivery.
+
+**UNVERIFIED** bleiben insbesondere:
+
+- Roblox Studio, physische Geräte, echte Darstellung, Input, FPS und Speicher;
+- produktive DataStores, reale Bestandsdaten, Bytegrößen, Quotas und echte v7→v9-Migration;
+- echte `UpdateAsync`-Atomarität, After-Write-Timings, Session-Lock-Fencing und beliebig lange Service-Yields;
+- echte Leave/Reward/Release/Rejoin-/Disconnect-Races, BindToClose und verteilte Offline-Recovery;
+- mehrspielerische Grant-, Receipt-, Refund- und Presentation-Races;
+- exactly-once Visuals, Telemetry und Remote-Events über Prozessabstürze hinweg;
+- Store-, Audio-, Asset-Rechte- und Release-Abnahme.
+
+Release-Bereitschaft wird nicht behauptet. Der Release-Gate darf weiterhin `ready=false blocked=7` melden; die Retention-Entscheidung ist zusätzlich ein Merge-Blocker für diesen PR.

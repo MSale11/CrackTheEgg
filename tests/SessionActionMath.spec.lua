@@ -191,6 +191,27 @@ function SessionActionMathSpec.run(SessionActionMath)
 		assertEqual(state.actionRunning, false)
 	end
 
+	function tests.saveCoalescingRequiresCoveringTargetRevision()
+		local state = SessionActionMath.createState()
+		local first = SessionActionMath.enqueue(state, { kind = "save", targetRevision = 1, run = function() end })
+		local second = SessionActionMath.enqueue(state, { kind = "save", targetRevision = 2, run = function() end })
+		assertEqual(SessionActionMath.findPending(state, "save", 1), first)
+		assertEqual(SessionActionMath.findPending(state, "save", 2), second)
+		assertEqual(SessionActionMath.findPending(state, "save", 3), nil)
+	end
+
+	function tests.saveAndLockFailuresBlockMutationButOnlySaveFailureCanRetry()
+		local state = SessionActionMath.createState()
+		state.saveFailed = true
+		assertEqual(SessionActionMath.canMutate(state), "SessionSaveFailed")
+		assertEqual(SessionActionMath.canSave(state), nil)
+		assertEqual(SessionActionMath.canRollback(state), nil)
+		state.lockLost = true
+		assertEqual(SessionActionMath.canMutate(state), "SessionLockLost")
+		assertEqual(SessionActionMath.canSave(state), "SessionLockLost")
+		assertEqual(SessionActionMath.canRollback(state), "SessionLockLost")
+	end
+
 	return tests
 end
 

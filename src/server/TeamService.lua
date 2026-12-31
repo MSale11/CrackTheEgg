@@ -959,7 +959,7 @@ function TeamService.validatePetGrant(player, pet)
   return PetCombatMath.validatePetGrant(DataManager.getData(player), pet, EggTiers.Pets)
 end
 
-function TeamService.addPet(player, pet)
+function TeamService.addPet(player, pet, deferPresentation)
   local validationError = TeamService.validatePetGrant(player, pet)
   if validationError then
     return nil, validationError
@@ -969,9 +969,11 @@ function TeamService.addPet(player, pet)
   if existingPet then
     local equippedSlot = findEquippedSlot(data, pet.uid)
     if equippedSlot then
-      local station = stations[player.UserId] or TeamService.createStation(player)
-      spawnPetVisual(station, equippedSlot, existingPet)
-      formationChanged(player)
+      if deferPresentation ~= true then
+        local station = stations[player.UserId] or TeamService.createStation(player)
+        spawnPetVisual(station, equippedSlot, existingPet)
+        formationChanged(player)
+      end
       return equippedSlot
     end
     pet = existingPet
@@ -998,12 +1000,25 @@ function TeamService.addPet(player, pet)
       end
     end
   end)
+  if deferPresentation ~= true then
+    local station = stations[player.UserId] or TeamService.createStation(player)
+    if assignedSlot then
+      spawnPetVisual(station, assignedSlot, pet)
+    end
+    formationChanged(player)
+  end
+  return assignedSlot
+end
+
+function TeamService.presentPetGrant(player, pet, slotIndex)
+  local data = DataManager.getData(player)
+  local currentPet = PetCombatMath.findPet(data, pet.uid) or pet
+  local equippedSlot = slotIndex or findEquippedSlot(data, pet.uid)
   local station = stations[player.UserId] or TeamService.createStation(player)
-  if assignedSlot then
-    spawnPetVisual(station, assignedSlot, pet)
+  if equippedSlot then
+    spawnPetVisual(station, equippedSlot, currentPet)
   end
   formationChanged(player)
-  return assignedSlot
 end
 
 function TeamService.equipPet(player, payload)

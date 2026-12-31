@@ -40,7 +40,7 @@ end
 
 local function rollback(player, receipt, previous)
   local ok, saved = pcall(function()
-    DataManager.updatePlayer(player, function(current)
+    DataManager.updatePlayerForRollback(player, function(current)
       MonetizationMath.ensureData(current, MonetizationConfig, os.time())
       current.processedReceipts[receipt.ReceiptId] = nil
       current.monetization.teamSlotsPurchased = previous.teamSlotsPurchased
@@ -84,6 +84,16 @@ local function processReceiptInternal(receipt)
       productName,
       Enum.ProductPurchaseDecision.NotProcessedYet,
       "PlayerNotFound"
+    )
+  end
+  local mutationBlock = DataManager.getMutationBlockReason(player)
+  if mutationBlock then
+    return receiptDecision(
+      receipt.PlayerId,
+      receipt.ProductId,
+      productName,
+      Enum.ProductPurchaseDecision.NotProcessedYet,
+      mutationBlock
     )
   end
   MonetizationMath.ensureData(data, MonetizationConfig, os.time())

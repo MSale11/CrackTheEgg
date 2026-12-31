@@ -96,6 +96,7 @@ end
 local function migrateRewardData(data)
   PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
   HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
+  PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
   PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
   return data
 end
@@ -131,6 +132,12 @@ local function getKey(userId)
   return GameConfig.DataStore.KeyPrefix .. tostring(userId)
 end
 
+local function isSessionFailure(err)
+  local message = tostring(err)
+  return string.find(message, "Session lock lost", 1, true) ~= nil
+    or string.find(message, "Session missing", 1, true) ~= nil
+end
+
 local function retry(operation)
   local lastError = nil
   for attempt = 1, GameConfig.DataStore.MaxRetries do
@@ -139,6 +146,9 @@ local function retry(operation)
       return true, result
     end
     lastError = result
+    if isSessionFailure(result) then
+      return false, lastError
+    end
     if attempt < GameConfig.DataStore.MaxRetries then
       task.wait(GameConfig.DataStore.RetryBaseDelay * (2 ^ (attempt - 1)))
     end
@@ -150,51 +160,89 @@ local function persistenceRequired()
   return not RunService:IsStudio() or GameConfig.DataStore.EnabledInStudio
 end
 
+local function clearRecoveredOfflineRewards(userId, session, snapshotRevision)
+  local recovery = session.offlineRecovery
+  if type(recovery) ~= "table" or snapshotRevision < recovery.revision then
+    return
+  end
+  local pending = offlineRewards[userId]
+  if type(pending) == "table" then
+    for _, reward in ipairs(recovery.rewards) do
+      local index = HatchRewardMath.findIndex(pending, reward)
+      if index then
+        table.remove(pending, index)
+      end
+    end
+    if #pending == 0 then
+      offlineRewards[userId] = nil
+    end
+  end
+  session.offlineRecovery = nil
+end
+
 local function saveSessionNow(userId, session)
   local saveBlockReason = SessionActionMath.canSave(session)
   if saveBlockReason then
-    return false
+    return false, session.revision, saveBlockReason
+  end
+  if sessions[userId] ~= session then
+    return false, session.revision, "Session missing"
   end
   local revision = session.revision
   if not store then
     if persistenceRequired() then
       session.readOnly = true
-      return false
+      session.saveFailed = true
+      session.lastSaveError = "DataStore unavailable"
+      return false, revision, session.lastSaveError
     end
-    if session.revision == revision then
-      session.dirty = false
-    end
-    return true
+    session.persistedRevision = math.max(session.persistedRevision or 0, revision)
+    session.dirty = session.revision > revision
+    session.saveFailed = false
+    session.lastSaveError = nil
+    clearRecoveredOfflineRewards(userId, session, revision)
+    return true, revision
   end
 
   local outgoing = deepCopy(session.data)
   outgoing.session = {
     id = session.sessionId,
     updatedAt = os.time(),
+    revision = revision,
   }
   local ok, err = retry(function()
     return store:UpdateAsync(getKey(userId), function(oldData)
+      if sessions[userId] ~= session then
+        error("Session missing")
+      end
       local current = migrateData(oldData)
-      local now = os.time()
-      if
-        current.session
-        and current.session.id ~= session.sessionId
-        and now - (current.session.updatedAt or 0) < GameConfig.DataStore.SessionTimeout
-      then
+      if not current.session or current.session.id ~= session.sessionId then
         error("Session lock lost")
       end
       return outgoing
     end)
   end)
-  if ok then
-    if session.revision == revision then
-      session.dirty = false
-    end
-    session.data.session = nil
-  else
-    warn("[DataManager] Save failed for " .. tostring(userId) .. ": " .. tostring(err))
+  if ok and sessions[userId] ~= session then
+    ok = false
+    err = "Session missing"
   end
-  return ok
+  if ok then
+    session.persistedRevision = math.max(session.persistedRevision or 0, revision)
+    session.dirty = session.revision > revision
+    session.saveFailed = false
+    session.lastSaveError = nil
+    session.data.session = nil
+    clearRecoveredOfflineRewards(userId, session, revision)
+    return true, revision
+  end
+
+  session.saveFailed = true
+  session.lastSaveError = tostring(err)
+  if isSessionFailure(err) and tostring(err):find("Session lock lost", 1, true) then
+    session.lockLost = true
+  end
+  warn("[DataManager] Save failed for " .. tostring(userId) .. ": " .. tostring(err))
+  return false, revision, err
 end
 
 local function runActions(session)
@@ -205,8 +253,12 @@ local function runActions(session)
       break
     end
     local ok, result = pcall(action.run)
-    if not ok and action.kind == "release" then
-      SessionActionMath.endRelease(session, false)
+    if not ok then
+      session.saveFailed = true
+      session.lastSaveError = tostring(result)
+      if action.kind == "release" then
+        SessionActionMath.endRelease(session, false)
+      end
     end
     SessionActionMath.completeNext(session, ok, result)
   end
@@ -228,6 +280,59 @@ local function enqueueAction(session, action)
     task.spawn(runActions, session)
   end
   return waitForAction(queued)
+end
+
+local runSaveAction
+
+local function createSaveAction(userId, session, targetRevision)
+  local action = {
+    kind = "save",
+    targetRevision = targetRevision,
+  }
+  action.run = function()
+    return runSaveAction(userId, session, action)
+  end
+  return action
+end
+
+local function ensureFollowUpSave(userId, session, snapshotRevision)
+  if
+    sessions[userId] ~= session
+    or session.releasing == true
+    or session.lockLost == true
+    or session.revision <= snapshotRevision
+  then
+    return
+  end
+  local targetRevision = session.revision
+  if SessionActionMath.findPending(session, "save", targetRevision) then
+    return
+  end
+  local action = createSaveAction(userId, session, targetRevision)
+  local queued, startWorker = SessionActionMath.enqueue(session, action)
+  if queued and startWorker then
+    task.spawn(runActions, session)
+  end
+end
+
+runSaveAction = function(userId, session, action)
+  if sessions[userId] ~= session then
+    return false, "Session missing"
+  end
+  local ok, snapshotRevision, err = saveSessionNow(userId, session)
+  action.snapshotRevision = snapshotRevision
+  action.persistedRevision = session.persistedRevision
+  if ok then
+    ensureFollowUpSave(userId, session, snapshotRevision)
+  end
+  if not ok then
+    return false, err
+  end
+  if sessions[userId] ~= session then
+    return false, "Session missing"
+  end
+  local targetRevision = tonumber(action.targetRevision) or snapshotRevision
+  return (session.persistedRevision or 0) >= targetRevision, session.persistedRevision
 end
 
 function DataManager.init()
@@ -282,13 +387,48 @@ end
 
 function DataManager.loadPlayer(player)
   local userId = player.UserId
+  local releaseWaitStarted = os.clock()
   while sessions[userId] and sessions[userId].releasing do
+    if os.clock() - releaseWaitStarted >= GameConfig.DataStore.BindToCloseTimeout then
+      return nil, "Session release timeout"
+    end
     task.wait(0.05)
   end
-  if sessions[userId] then
-    sessions[userId].orphaned = false
-    sessions[userId].releaseRetryCount = 0
-    return sessions[userId].data
+  local existing = sessions[userId]
+  if existing then
+    if existing.lockLost == true then
+      if existing.actionRunning then
+        return nil, "Session lock lost"
+      end
+      sessions[userId] = nil
+    else
+      if existing.saveFailed == true and DataManager.savePlayer(player) ~= true then
+        existing.orphaned = true
+        return nil, "Session save recovery failed"
+      end
+      local pending = offlineRewards[userId]
+      if existing.readOnly ~= true and type(pending) == "table" and #pending > 0 then
+        DataManager.updatePlayerAtomic(player, function(data)
+          for _, reward in ipairs(pending) do
+            HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
+          end
+          HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
+          PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+          PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
+        end)
+        existing.offlineRecovery = {
+          rewards = deepCopy(pending),
+          revision = existing.revision,
+        }
+        if DataManager.savePlayer(player) ~= true then
+          existing.orphaned = true
+          return nil, "Offline reward recovery failed"
+        end
+      end
+      existing.orphaned = false
+      existing.releaseRetryCount = 0
+      return existing.data
+    end
   end
 
   local sessionId = HttpService:GenerateGUID(false)
@@ -330,11 +470,12 @@ function DataManager.loadPlayer(player)
   end
 
   local pending = offlineRewards[userId]
+  local recoveredRewards = nil
   if pending and not readOnly then
+    recoveredRewards = deepCopy(pending)
     for _, reward in ipairs(pending) do
       HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
     end
-    offlineRewards[userId] = nil
   end
   EggTiers.migratePetVariants(data)
   migrateRewardData(data)
@@ -344,6 +485,12 @@ function DataManager.loadPlayer(player)
   session.sessionId = sessionId
   session.dirty = #data.pendingRewards > 0
   session.readOnly = readOnly
+  if recoveredRewards then
+    session.offlineRecovery = {
+      rewards = recoveredRewards,
+      revision = session.revision,
+    }
+  end
   sessions[userId] = session
   return data
 end
@@ -358,6 +505,15 @@ function DataManager.isReadOnly(playerOrUserId)
   local userId = getUserId(playerOrUserId)
   local session = sessions[userId]
   return session ~= nil and session.readOnly == true
+end
+
+function DataManager.getMutationBlockReason(playerOrUserId)
+  local userId = getUserId(playerOrUserId)
+  local session = sessions[userId]
+  if not session then
+    return "Session missing"
+  end
+  return SessionActionMath.canMutate(session)
 end
 
 local function assertMutable(session)
@@ -388,13 +544,29 @@ function DataManager.updatePlayerAtomic(playerOrUserId, mutator)
   return session.data
 end
 
+function DataManager.updatePlayerForRollback(playerOrUserId, mutator)
+  local userId = getUserId(playerOrUserId)
+  local session = assert(sessions[userId], "Player data is not loaded: " .. tostring(userId))
+  local blockReason = SessionActionMath.canRollback(session)
+  assert(not blockReason, blockReason)
+  local ok, err = PlayerDataMath.updateAtomic(session.data, mutator)
+  if not ok then
+    error(err)
+  end
+  session.dirty = true
+  session.revision += 1
+  return session.data
+end
+
 local function mutateRewardSession(userId, session, reward)
-  if session.readOnly == true then
-    return false
+  local blockReason = SessionActionMath.canMutate(session)
+  if blockReason then
+    return false, blockReason
   end
   local ok, err = PlayerDataMath.updateAtomic(session.data, function(data)
     HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
     HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
+    PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
     PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
   end)
   if not ok then
@@ -402,7 +574,11 @@ local function mutateRewardSession(userId, session, reward)
   end
   session.dirty = true
   session.revision += 1
-  return saveSessionNow(userId, session)
+  local saved, snapshotRevision, saveError = saveSessionNow(userId, session)
+  if saved then
+    ensureFollowUpSave(userId, session, snapshotRevision)
+  end
+  return saved, saveError
 end
 
 local function queueOfflineReward(userId, reward)
@@ -411,11 +587,15 @@ local function queueOfflineReward(userId, reward)
       return store:UpdateAsync(getKey(userId), function(oldData)
         local data = migrateData(oldData)
         local now = os.time()
-        if data.session and now - (data.session.updatedAt or 0) < GameConfig.DataStore.SessionTimeout then
-          error("SessionActive")
+        if data.session then
+          if now - (data.session.updatedAt or 0) < GameConfig.DataStore.SessionTimeout then
+            error("SessionActive")
+          end
+          data.session = nil
         end
         HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
         HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
+        PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
         PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
         return data
       end)
@@ -435,32 +615,42 @@ function DataManager.savePlayer(playerOrUserId)
   local userId = getUserId(playerOrUserId)
   local session = sessions[userId]
   if not session then
-    return true
+    return false, "Session missing"
   end
-  local pendingSave = SessionActionMath.findPending(session, "save")
-  local ok, result = nil, nil
-  if pendingSave then
-    ok, result = waitForAction(pendingSave)
-  else
-    ok, result = enqueueAction(session, {
-      kind = "save",
-      run = function()
-        if sessions[userId] ~= session then
-          return true
-        end
-        return saveSessionNow(userId, session)
-      end,
-    })
+  local targetRevision = session.revision
+  while sessions[userId] == session do
+    if session.lockLost == true then
+      return false, "Session lock lost"
+    end
+    local pendingSave = SessionActionMath.findPending(session, "save", targetRevision)
+    local ok, result
+    if pendingSave then
+      ok, result = waitForAction(pendingSave)
+    else
+      ok, result = enqueueAction(session, createSaveAction(userId, session, targetRevision))
+    end
+    if not ok then
+      warn("[DataManager] Save action failed for " .. tostring(userId) .. ": " .. tostring(result))
+      return false, result
+    end
+    if sessions[userId] ~= session then
+      return false, "Session missing"
+    end
+    if session.lockLost == true then
+      return false, "Session lock lost"
+    end
+    if result == true and (session.persistedRevision or 0) >= targetRevision then
+      return true
+    end
+    if result ~= true then
+      return false, result
+    end
   end
-  if not ok then
-    warn("[DataManager] Save action failed for " .. tostring(userId) .. ": " .. tostring(result))
-    return false
-  end
-  return result == true
+  return false, "Session missing"
 end
 
 local function scheduleOrphanedRelease(userId, player, session)
-  if sessions[userId] ~= session or session.orphaned ~= true then
+  if sessions[userId] ~= session or session.orphaned ~= true or session.lockLost == true then
     return
   end
   local retryCount = session.releaseRetryCount or 0
@@ -477,52 +667,79 @@ function DataManager.releasePlayer(player)
   local userId = player.UserId
   local session = sessions[userId]
   if not session then
-    return true
+    return false, "Session missing"
   end
   session.orphaned = true
   if not SessionActionMath.beginRelease(session) then
+    local releaseWaitStarted = os.clock()
     while sessions[userId] == session and session.releasing do
+      if os.clock() - releaseWaitStarted >= GameConfig.DataStore.BindToCloseTimeout then
+        return false, "Session release timeout"
+      end
       task.wait(0.05)
     end
-    local released = sessions[userId] ~= session
-    if not released then
-      scheduleOrphanedRelease(userId, player, session)
+    if sessions[userId] ~= session then
+      return session.releaseSucceeded == true
     end
-    return released
+    scheduleOrphanedRelease(userId, player, session)
+    return false
   end
   local ok, result = enqueueAction(session, {
     kind = "release",
     run = function()
       if sessions[userId] ~= session then
-        SessionActionMath.endRelease(session, true)
-        return true
+        SessionActionMath.endRelease(session, false)
+        return false, "Session missing"
       end
       if session.readOnly == true then
+        session.releaseSucceeded = true
         sessions[userId] = nil
         SessionActionMath.endRelease(session, true)
         return true
       end
-      if not saveSessionNow(userId, session) then
-        SessionActionMath.endRelease(session, false)
-        return false
+      while true do
+        local saved, snapshotRevision = saveSessionNow(userId, session)
+        if not saved then
+          SessionActionMath.endRelease(session, false)
+          return false
+        end
+        if session.revision <= snapshotRevision then
+          break
+        end
       end
 
       if store then
         local lockOk, err = retry(function()
           return store:UpdateAsync(getKey(userId), function(oldData)
+            if sessions[userId] ~= session then
+              error("Session missing")
+            end
             local current = migrateData(oldData)
-            if current.session and current.session.id == session.sessionId then
+            if current.session then
+              if current.session.id ~= session.sessionId then
+                error("Session lock lost")
+              end
               current.session = nil
             end
             return current
           end)
         end)
         if not lockOk then
+          session.saveFailed = true
+          session.lastSaveError = tostring(err)
+          if isSessionFailure(err) and tostring(err):find("Session lock lost", 1, true) then
+            session.lockLost = true
+          end
           warn("[DataManager] Lock release failed for " .. tostring(userId) .. ": " .. tostring(err))
           SessionActionMath.endRelease(session, false)
           return false
         end
       end
+      if sessions[userId] ~= session then
+        SessionActionMath.endRelease(session, false)
+        return false, "Session missing"
+      end
+      session.releaseSucceeded = true
       sessions[userId] = nil
       SessionActionMath.endRelease(session, true)
       return true

@@ -141,6 +141,9 @@ jobs:
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
 
+      - name: Run production server stability tests
+        run: python3 scripts/test_server_stability.py
+
       - name: Test release gate
         run: python3 -m unittest tests/test_release_gate.py -v
 

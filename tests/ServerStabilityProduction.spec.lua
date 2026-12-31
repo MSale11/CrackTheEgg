@@ -1,0 +1,631 @@
+local ServerStabilityProductionSpec = {}
+
+local function assertTrue(value, message)
+	if value ~= true then
+		error(message or "Expected true", 2)
+	end
+end
+
+local function assertFalse(value, message)
+	if value ~= false then
+		error(message or "Expected false", 2)
+	end
+end
+
+local function assertEqual(actual, expected, message)
+	if actual ~= expected then
+		error((message or "Values differ") .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual), 2)
+	end
+end
+
+local function copyValue(value)
+	if type(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for key, child in pairs(value) do
+		copy[key] = copyValue(child)
+	end
+	return copy
+end
+
+local function legacyReward(overrides)
+	local reward = {
+		petId = "Hamster",
+		cycleId = 7,
+		acquiredAt = 1000,
+		tier = 1,
+		rarity = "Common",
+		variant = "Base",
+		compensationShards = 0,
+		pityAfter = 0,
+	}
+	for key, value in pairs(overrides or {}) do
+		reward[key] = value
+	end
+	return reward
+end
+
+local function modernReward(uid, overrides)
+	local reward = legacyReward(overrides)
+	reward.petUid = uid
+	return reward
+end
+
+function ServerStabilityProductionSpec.run(M, H)
+	local DataManager = M.DataManager
+	local ReceiptHandler = M.ReceiptHandler
+	local HatchPoolService = M.HatchPoolService
+	local PetIndexService = M.PetIndexService
+	local TeamService = M.TeamService
+	local PetCombatMath = M.PetCombatMath
+	local HatchRewardMath = M.HatchRewardMath
+	local RemoteSchemas = M.RemoteSchemas
+	local SchemaValidate = M.SchemaValidate
+	local GameConfig = M.GameConfig
+	local BossEggConfig = M.BossEggConfig
+	local tests = {}
+
+	local function preparePlayer(userId)
+		local player = H.player(userId)
+		local data = DataManager.loadPlayer(player)
+		assertTrue(type(data) == "table", "Load failed: " .. tostring(data))
+		TeamService.__testSetStation(userId, { slotModels = {}, slots = {} })
+		HatchPoolService.__testSetRemotes({ HatchResult = H.remote("HatchResult") })
+		return player, data
+	end
+
+	local function enqueuePending(player, reward)
+		DataManager.updatePlayerAtomic(player, function(data)
+			assertTrue(HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex.processedRewards))
+		end)
+	end
+
+	local function claim(player, presentReveal)
+		return HatchPoolService.__testClaimPendingRewards(player, presentReveal == true)
+	end
+
+	local function eventCount(name)
+		local count = 0
+		for _, event in ipairs(H.events) do
+			if event.name == name then
+				count += 1
+			end
+		end
+		return count
+	end
+
+	local function assertInventoryValid(player)
+		local snapshot = TeamService.getInventorySnapshot(player)
+		local ok, errs = SchemaValidate.validate(RemoteSchemas.Snapshots.Inventory, snapshot)
+		assertTrue(ok, table.concat(errs or {}, "; "))
+		return snapshot
+	end
+
+	function tests.saveCallerWaitsForItsOwnRevision()
+		local player = preparePlayer(1001)
+		local store = H.store
+		DataManager.updatePlayer(player, function(data)
+			data.coins = 1
+		end)
+		store.holdAll = true
+		local firstDone = false
+		local secondDone = false
+		local secondStarted = false
+		local firstResult = nil
+		local secondResult = nil
+		H.spawn(function()
+			firstResult = DataManager.savePlayer(player)
+			firstDone = true
+		end)
+		H.runUntil(function()
+			return store:pendingHolds() == 1
+		end)
+		DataManager.updatePlayer(player, function(data)
+			data.coins = 2
+		end)
+		H.spawn(function()
+			secondStarted = true
+			secondResult = DataManager.savePlayer(player)
+			secondDone = true
+		end)
+		H.runUntil(function()
+			return secondStarted
+		end)
+		store:releaseNext()
+		H.runUntil(function()
+			return secondDone or (store.calls >= 3 and store:pendingHolds() > 0)
+		end)
+		local returnedBeforeOwnSave = secondDone and store.calls < 3
+		store:releaseAll()
+		H.runUntil(function()
+			return firstDone and secondDone
+		end)
+		assertFalse(returnedBeforeOwnSave, "Second caller inherited the first save result")
+		assertEqual(firstResult, true)
+		assertEqual(secondResult, true)
+		assertEqual(store.calls, 3, "Load plus two independent saves")
+		assertEqual(store:latest().coins, 2)
+		assertEqual(store:latest().session.revision, 2)
+		assertEqual(DataManager.__testGetSession(player.UserId).persistedRevision, 2)
+	end
+
+	function tests.receiptDoesNotGrantWhenSessionDisappearsDuringSave()
+		local player = preparePlayer(1002)
+		local offer = M.MonetizationConfig.Offers.ServerLuckBoost
+		H.remember(offer, "StoreId")
+		offer.StoreId = 990002
+		ReceiptHandler.init()
+		local store = H.store
+		local writesBefore = #store.writes
+		store.holdAll = true
+		local decision = nil
+		local done = false
+		H.spawn(function()
+			decision = game:GetService("MarketplaceService").ProcessReceipt({
+				PlayerId = player.UserId,
+				ProductId = offer.StoreId,
+				ReceiptId = "receipt-missing-session",
+			})
+			done = true
+		end)
+		H.runUntil(function()
+			return store:pendingHolds() == 1
+		end)
+		DataManager.__testRemoveSession(player.UserId)
+		store:releaseAll()
+		H.runUntil(function()
+			return done
+		end)
+		assertEqual(decision, Enum.ProductPurchaseDecision.NotProcessedYet)
+		assertEqual(eventCount("PurchaseGranted"), 0)
+		assertEqual(#store.writes, writesBefore, "A removed session must not be written as a successful save")
+	end
+
+	function tests.finishHatchDoesNotClaimFailedRewardSave()
+		local player, data = preparePlayer(1003)
+		HatchPoolService.__testSetBoss({
+			cycleId = 77,
+			tier = 1,
+			startedAt = os.clock(),
+			participants = {
+				{ userId = player.UserId, player = player, connected = true, damage = 100, eligible = true },
+			},
+			combos = {},
+			active = true,
+			transitioning = false,
+			layerModels = {},
+		})
+		H.store.failBeforeNext = GameConfig.DataStore.MaxRetries
+		HatchPoolService.__testFinishHatch()
+		assertEqual(#data.pets, 0)
+		assertEqual(data.totalHatches, 0)
+		assertEqual(#data.pendingRewards, 1, "Failed durable enqueue retains the local pending reward")
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 1)
+		assertEqual(eventCount("HatchResult"), 0)
+		local session = DataManager.__testGetSession(player.UserId)
+		assertEqual(session.saveFailed, true)
+		local ok = pcall(DataManager.updatePlayer, player, function() end)
+		assertFalse(ok, "Mutation continued after save failure")
+	end
+
+	function tests.lockLossBeforeGrantStopsAllLocalMutations()
+		local player, data = preparePlayer(1004)
+		enqueuePending(player, modernReward("lock-before-grant"))
+		assertEqual(DataManager.savePlayer(player), true)
+		H.remember(PetIndexService, "recordHatch")
+		local indexCalls = 0
+		local originalRecord = PetIndexService.recordHatch
+		PetIndexService.recordHatch = function(...)
+			indexCalls += 1
+			return originalRecord(...)
+		end
+		H.store.lockLostAll = true
+		local result = claim(player, true)
+		assertEqual(result, false)
+		assertEqual(indexCalls, 0)
+		assertEqual(#data.pets, 0)
+		assertEqual(data.totalHatches, 0)
+		assertEqual(#data.pendingRewards, 1)
+		assertEqual(eventCount("HatchResult"), 0)
+		assertEqual(DataManager.__testGetSession(player.UserId).lockLost, true)
+		assertFalse(pcall(DataManager.updatePlayer, player, function() end))
+		assertEqual(claim(player, true), false)
+		assertEqual(indexCalls, 0, "Retry granted from a discarded local session")
+	end
+
+	function tests.lockLossBeforeAcknowledgeRecoversWithoutDuplicate()
+		local player, data = preparePlayer(1005)
+		enqueuePending(player, modernReward("lock-before-ack"))
+		H.store.lockLostWhen = function(outgoing)
+			return #outgoing.pets == 1 and #outgoing.pendingRewards == 0
+		end
+		local result = claim(player, true)
+		assertEqual(result, false)
+		assertEqual(DataManager.__testGetSession(player.UserId).lockLost, true)
+		assertEqual(#H.store:latest().pendingRewards, 1, "Durable grant remains pending for retry")
+		assertEqual(#H.store:latest().pets, 1)
+		assertEqual(eventCount("HatchResult"), 0, "Presentation preceded durable acknowledgement")
+		H.remember(PetIndexService, "recordHatch")
+		local indexCalls = 0
+		local originalRecord = PetIndexService.recordHatch
+		PetIndexService.recordHatch = function(...)
+			indexCalls += 1
+			return originalRecord(...)
+		end
+		assertEqual(claim(player, true), false)
+		assertEqual(indexCalls, 0)
+		DataManager.__testRemoveSession(player.UserId)
+		H.store.lockLostWhen = nil
+		H.store:expireSessions()
+		local rejoined = DataManager.loadPlayer(player)
+		assertEqual(#rejoined.pets, 1)
+		assertEqual(#rejoined.pendingRewards, 1)
+		assertEqual(claim(player, true), true)
+		assertEqual(#rejoined.pets, 1)
+		assertEqual(rejoined.totalHatches, 1)
+		assertEqual(#rejoined.pendingRewards, 0)
+		assertEqual(eventCount("HatchResult"), 1)
+		assertInventoryValid(player)
+	end
+
+	function tests.interruptionAfterGrantSaveIsIdempotentOnRejoin()
+		local player, data = preparePlayer(1006)
+		enqueuePending(player, modernReward("crash-after-grant"))
+		H.remember(DataManager, "savePlayer")
+		local originalSave = DataManager.savePlayer
+		local injected = false
+		DataManager.savePlayer = function(target)
+			local result = originalSave(target)
+			local current = DataManager.getData(target)
+			if result and not injected and #current.pets == 1 and #current.pendingRewards == 1 then
+				injected = true
+				error("Injected interruption after grant save")
+			end
+			return result
+		end
+		local result = claim(player, true)
+		assertEqual(result, false)
+		assertTrue(injected)
+		assertEqual(#H.store:latest().pets, 1)
+		assertEqual(#H.store:latest().pendingRewards, 1)
+		assertEqual(eventCount("HatchResult"), 0)
+		DataManager.savePlayer = originalSave
+		DataManager.__testRemoveSession(player.UserId)
+		H.store:expireSessions()
+		local rejoined = DataManager.loadPlayer(player)
+		local xp = rejoined.xp
+		assertEqual(claim(player, true), true)
+		assertEqual(#rejoined.pets, 1)
+		assertEqual(rejoined.totalHatches, 1)
+		assertEqual(rejoined.xp, xp)
+		assertEqual(#rejoined.pendingRewards, 0)
+		assertEqual(eventCount("HatchResult"), 1)
+	end
+
+	function tests.legacyRewardFullPathAndReintroduction()
+		local player, data = preparePlayer(1007)
+		enqueuePending(player, legacyReward())
+		assertEqual(claim(player, false), true)
+		assertEqual(#data.pets, 1)
+		local uid = data.pets[1].uid
+		assertEqual(type(uid), "string")
+		assertTrue(uid ~= "")
+		assertTrue(PetCombatMath.findPet(data, uid) ~= nil)
+		assertEqual(data.totalHatches, 1)
+		assertTrue(data.xp > 0)
+		assertEqual(data.petIndex.processedRewards[uid], true)
+		assertEqual(#data.pendingRewards, 0)
+		local snapshot = assertInventoryValid(player)
+		assertEqual(snapshot.pets[1].uid, uid)
+		local xp = data.xp
+		assertEqual(DataManager.releasePlayer(player), true)
+		local rejoined = DataManager.loadPlayer(player)
+		TeamService.__testSetStation(player.UserId, { slotModels = {}, slots = {} })
+		assertEqual(claim(player, false), true)
+		assertEqual(#rejoined.pets, 1)
+		assertEqual(rejoined.totalHatches, 1)
+		assertEqual(rejoined.xp, xp)
+		assertEqual(#rejoined.pendingRewards, 0)
+		assertEqual(assertInventoryValid(player).pets[1].uid, uid)
+	end
+
+	function tests.legacyRepairWithoutPendingRewardIsDurable()
+		local player, data = preparePlayer(1008)
+		DataManager.updatePlayerAtomic(player, function(current)
+			table.insert(current.pets, {
+				uid = "",
+				petId = "Frog",
+				acquiredAt = 75,
+				rarity = "Rare",
+				tier = 2,
+				variant = "Base",
+			})
+			current.slots.unlocked = 1
+			current.slots.equipped[1] = ""
+		end)
+		assertEqual(claim(player, false), true)
+		local uid = data.pets[1].uid
+		assertTrue(type(uid) == "string" and uid ~= "")
+		assertEqual(data.slots.equipped[1], uid)
+		assertEqual(assertInventoryValid(player).pets[1].slotIndex, 1)
+		assertEqual(H.store:latest().pets[1].uid, uid, "Repair was not saved without a reward grant")
+		assertEqual(H.store:latest().slots.equipped[1], uid)
+	end
+
+	function tests.legacyCollisionsAndAmbiguityRemainStoredOnlyQuarantine()
+		local collisionPlayer, collisionData = preparePlayer(1009)
+		local legacy = legacyReward({ petId = "Frog", acquiredAt = 50 })
+		local collisionUid = HatchRewardMath.getLegacyUid(legacy, M.PetIndexConfig)
+		DataManager.updatePlayerAtomic(collisionPlayer, function(current)
+			table.insert(current.pets, {
+				uid = collisionUid,
+				petId = "Hamster",
+				acquiredAt = 999,
+				rarity = "Common",
+				tier = 1,
+				variant = "Base",
+			})
+			table.insert(current.pendingRewards, copyValue(legacy))
+		end)
+		assertEqual(claim(collisionPlayer, false), true)
+		assertEqual(#collisionData.pets, 1)
+		assertEqual(collisionData.totalHatches, 0)
+		assertEqual(#collisionData.pendingRewards, 0)
+		assertEqual(#collisionData.petIndex.quarantinedRewards, 1)
+		assertEqual(collisionData.petIndex.quarantinedRewards[1].reason, "LegacyRewardUidCollision")
+		assertEqual(H.store:latest().petIndex.quarantinedRewards[1].reward.petId, "Frog")
+		assertInventoryValid(collisionPlayer)
+
+		local ambiguousPlayer, ambiguousData = preparePlayer(1010)
+		DataManager.updatePlayerAtomic(ambiguousPlayer, function(current)
+			table.insert(current.pendingRewards, copyValue(legacy))
+			table.insert(current.pendingRewards, copyValue(legacy))
+		end)
+		assertEqual(claim(ambiguousPlayer, false), true)
+		assertEqual(#ambiguousData.pets, 0)
+		assertEqual(ambiguousData.totalHatches, 0)
+		assertEqual(#ambiguousData.pendingRewards, 0)
+		assertEqual(#ambiguousData.petIndex.quarantinedRewards, 2)
+		assertEqual(ambiguousData.petIndex.quarantinedRewards[1].reason, "AmbiguousLegacyReward")
+		assertEqual(#H.store:latest().petIndex.quarantinedRewards, 2)
+		assertInventoryValid(ambiguousPlayer)
+	end
+
+	function tests.actualLoadPreservesV7HistoryAndExistingXp()
+		local missingPlayer = H.player(1011)
+		local history = { legacy = { unknownFutureField = { keep = true } } }
+		H.store.data[GameConfig.DataStore.KeyPrefix .. tostring(missingPlayer.UserId)] = {
+			version = 7,
+			totalHatches = 3,
+			pets = {},
+			pendingRewards = {},
+			petIndex = { history = copyValue(history) },
+		}
+		local missing = DataManager.loadPlayer(missingPlayer)
+		assertEqual(missing.version, GameConfig.Version)
+		assertEqual(missing.xp, 30)
+		assertEqual(missing.petIndex.history.legacy.unknownFutureField.keep, true)
+		assertEqual(DataManager.savePlayer(missingPlayer), true)
+		assertEqual(H.store:latest().petIndex.history.legacy.unknownFutureField.keep, true)
+
+		local existingPlayer = H.player(1012)
+		H.store.data[GameConfig.DataStore.KeyPrefix .. tostring(existingPlayer.UserId)] = {
+			version = 7,
+			totalHatches = 999,
+			xp = 40,
+			pets = {},
+			pendingRewards = {},
+			petIndex = { history = copyValue(history) },
+		}
+		local existing = DataManager.loadPlayer(existingPlayer)
+		assertEqual(existing.xp, 40)
+		assertEqual(existing.petIndex.history.legacy.unknownFutureField.keep, true)
+	end
+
+	function tests.rewardAndReleaseRemainFifoAfterRelease()
+		local player = preparePlayer(1013)
+		local store = H.store
+		store.holdAll = true
+		local releaseDone = false
+		local releaseResult = nil
+		H.spawn(function()
+			releaseResult = DataManager.releasePlayer(player)
+			releaseDone = true
+		end)
+		H.runUntil(function()
+			return store:pendingHolds() == 1
+		end)
+		local rewardDone = false
+		local rewardResult = nil
+		H.spawn(function()
+			rewardResult = DataManager.queueReward(player.UserId, modernReward("after-release"))
+			rewardDone = true
+		end)
+		H.runSteps(3)
+		store.holdAll = false
+		store:releaseAll()
+		H.runUntil(function()
+			return releaseDone and rewardDone
+		end)
+		assertEqual(releaseResult, true)
+		assertEqual(rewardResult, true)
+		assertEqual(DataManager.__testGetSession(player.UserId), nil)
+		assertEqual(#store:latest().pendingRewards, 1)
+		assertEqual(store:latest().session, nil)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+	end
+
+	function tests.failedFinalSaveAndRejoinCancelOrphanRetry()
+		local player = preparePlayer(1014)
+		local store = H.store
+		store.failBeforeNext = GameConfig.DataStore.MaxRetries
+		assertEqual(DataManager.releasePlayer(player), false)
+		local session = DataManager.__testGetSession(player.UserId)
+		assertTrue(session ~= nil)
+		assertEqual(session.orphaned, true)
+		assertEqual(session.saveFailed, true)
+		assertEqual(store:latest().session.id, session.sessionId, "Failed final save removed the durable lock")
+		local rejoined = DataManager.loadPlayer(player)
+		assertTrue(rejoined ~= nil)
+		assertEqual(session.orphaned, false)
+		assertEqual(DataManager.savePlayer(player), true)
+		assertEqual(session.saveFailed, false)
+		local retryCount = session.releaseRetryCount
+		H.runSteps(2)
+		assertEqual(DataManager.__testGetSession(player.UserId), session)
+		assertEqual(session.orphaned, false)
+		assertEqual(session.releaseRetryCount, retryCount)
+	end
+
+	function tests.failedLockReleaseRetainsSessionAndReportsFailure()
+		local player = preparePlayer(1015)
+		local store = H.store
+		local finalSaveSeen = false
+		store.failBeforeWhen = function(outgoing)
+			if finalSaveSeen and outgoing.session == nil then
+				return true
+			end
+			if outgoing.session and outgoing.session.id then
+				finalSaveSeen = true
+			end
+			return false
+		end
+		assertEqual(DataManager.releasePlayer(player), false)
+		local session = DataManager.__testGetSession(player.UserId)
+		assertTrue(session ~= nil)
+		assertEqual(session.releasing, false)
+		assertEqual(store:latest().session.id, session.sessionId)
+	end
+
+	function tests.afterWriteFailureRetainsPendingAndRetriesExactlyOnce()
+		local player, data = preparePlayer(1016)
+		enqueuePending(player, modernReward("after-write"))
+		H.store.failAfterNext = GameConfig.DataStore.MaxRetries
+		assertEqual(claim(player, true), false)
+		assertEqual(#data.pets, 0)
+		assertEqual(data.totalHatches, 0)
+		assertEqual(#data.pendingRewards, 1)
+		assertEqual(#H.store:latest().pendingRewards, 1, "Ambiguous after-write outcome lost the durable pending reward")
+		assertEqual(#H.store:latest().pets, 0)
+		assertEqual(eventCount("HatchResult"), 0)
+		assertEqual(DataManager.__testGetSession(player.UserId).saveFailed, true)
+		assertEqual(claim(player, true), true)
+		assertEqual(#data.pets, 1)
+		assertEqual(data.totalHatches, 1)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#H.store:latest().pendingRewards, 0)
+		assertEqual(eventCount("HatchResult"), 1)
+	end
+
+	function tests.offlineRewardCopyClearsOnlyAfterConfirmedMerge()
+		local player = H.player(1017)
+		H.store.failBeforeNext = GameConfig.DataStore.MaxRetries
+		assertEqual(DataManager.queueReward(player.UserId, modernReward("offline-recovery")), false)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 1)
+		local data = DataManager.loadPlayer(player)
+		assertEqual(#data.pendingRewards, 1)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 1, "Merge consumed the only recovery copy before save")
+		H.store.failBeforeNext = GameConfig.DataStore.MaxRetries
+		assertEqual(DataManager.savePlayer(player), false)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 1)
+		assertEqual(DataManager.savePlayer(player), true)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+		assertEqual(#H.store:latest().pendingRewards, 1)
+	end
+
+	function tests.rejoinMergesRewardCachedAfterFailedRelease()
+		local player, data = preparePlayer(1018)
+		H.store.failBeforeNext = GameConfig.DataStore.MaxRetries
+		assertEqual(DataManager.releasePlayer(player), false)
+		assertEqual(DataManager.queueReward(player.UserId, modernReward("release-recovery")), false)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 1)
+		local rejoined = DataManager.loadPlayer(player)
+		assertTrue(rejoined ~= nil)
+		assertEqual(#rejoined.pendingRewards, 1)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+		assertEqual(DataManager.__testGetSession(player.UserId).orphaned, false)
+		TeamService.__testSetStation(player.UserId, { slotModels = {}, slots = {} })
+		HatchPoolService.__testSetRemotes({ HatchResult = H.remote("HatchResult") })
+		assertEqual(claim(player, true), true)
+		assertEqual(#rejoined.pets, 1)
+		assertEqual(rejoined.totalHatches, 1)
+		assertEqual(#rejoined.pendingRewards, 0)
+	end
+
+	function tests.rewardBeforeReleaseIsDurableBeforeLockRelease()
+		local player = preparePlayer(1019)
+		local store = H.store
+		store.holdAll = true
+		local rewardDone = false
+		local rewardResult = nil
+		H.spawn(function()
+			rewardResult = DataManager.queueReward(player.UserId, modernReward("before-release"))
+			rewardDone = true
+		end)
+		H.runUntil(function()
+			return store:pendingHolds() == 1
+		end)
+		local releaseDone = false
+		local releaseResult = nil
+		H.spawn(function()
+			releaseResult = DataManager.releasePlayer(player)
+			releaseDone = true
+		end)
+		H.runSteps(3)
+		store.holdAll = false
+		store:releaseAll()
+		H.runUntil(function()
+			return rewardDone and releaseDone
+		end)
+		assertEqual(rewardResult, true)
+		assertEqual(releaseResult, true)
+		assertEqual(#store:latest().pendingRewards, 1)
+		assertEqual(store:latest().session, nil)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+	end
+
+	function tests.receiptSaveFailureRollsBackWithoutPurchaseGranted()
+		local player, data = preparePlayer(1020)
+		local offer = M.MonetizationConfig.Offers.ServerLuckBoost
+		H.remember(offer, "StoreId")
+		offer.StoreId = 990020
+		ReceiptHandler.init()
+		H.store.failBeforeNext = GameConfig.DataStore.MaxRetries
+		local decision = game:GetService("MarketplaceService").ProcessReceipt({
+			PlayerId = player.UserId,
+			ProductId = offer.StoreId,
+			ReceiptId = "receipt-save-failure",
+		})
+		assertEqual(decision, Enum.ProductPurchaseDecision.NotProcessedYet)
+		assertEqual(eventCount("PurchaseGranted"), 0)
+		assertEqual(data.processedReceipts["receipt-save-failure"], nil)
+		assertEqual(data.monetization.serverLuck.stacks, 0)
+		assertEqual(H.store:latest().processedReceipts["receipt-save-failure"], nil)
+		assertEqual(DataManager.__testGetSession(player.UserId).saveFailed, false)
+	end
+
+	function tests.staleSessionCannotOverwriteOfflineRewardAfterLockExpiry()
+		local player, data = preparePlayer(1021)
+		local session = DataManager.__testGetSession(player.UserId)
+		local key = GameConfig.DataStore.KeyPrefix .. tostring(player.UserId)
+		H.store.data[key].session.updatedAt = os.time() - GameConfig.DataStore.SessionTimeout - 1
+		DataManager.__testRemoveSession(player.UserId)
+		assertEqual(DataManager.queueReward(player.UserId, modernReward("offline-fencing")), true)
+		local offlineClearedLock = H.store:latest().session == nil
+		assertEqual(#H.store:latest().pendingRewards, 1)
+		DataManager.__testSetSession(player.UserId, session)
+		assertEqual(DataManager.savePlayer(player), false)
+		assertEqual(session.lockLost, true)
+		assertTrue(offlineClearedLock, "Expired lock was not cleared by the offline write")
+		assertEqual(#H.store:latest().pendingRewards, 1, "Stale session overwrote the offline reward")
+		assertEqual(H.store:latest().pendingRewards[1].petUid, "offline-fencing")
+		assertEqual(#data.pendingRewards, 0)
+		assertFalse(pcall(DataManager.updatePlayer, player, function() end))
+	end
+
+	return tests
+end
+
+return ServerStabilityProductionSpec

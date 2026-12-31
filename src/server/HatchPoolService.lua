@@ -573,8 +573,8 @@ local function queueBroadcast()
   end)
 end
 
-local function grantReward(player, reward, presentReveal)
-  local pet = {
+local function getRewardPet(reward)
+  return {
     uid = reward.petUid,
     petId = reward.petId,
     rarity = reward.rarity,
@@ -583,6 +583,10 @@ local function grantReward(player, reward, presentReveal)
     trait = reward.trait,
     acquiredAt = reward.acquiredAt,
   }
+end
+
+local function grantReward(player, reward)
+  local pet = getRewardPet(reward)
   local validationError = TeamService.validatePetGrant(player, pet)
   if validationError then
     error(validationError)
@@ -591,15 +595,28 @@ local function grantReward(player, reward, presentReveal)
   if not indexResult or not indexResult.ok then
     error("Invalid hatch index reward: " .. tostring(indexResult and indexResult.reason))
   end
-  LeaderboardService.notifyChanged()
-  if presentReveal and not indexResult.duplicate then
-    TelemetryService.recordHatch(player, reward)
-  end
-  local slot, addPetError = TeamService.addPet(player, pet)
+  local slot, addPetError = TeamService.addPet(player, pet, true)
   if addPetError then
     error(addPetError)
   end
-  if presentReveal and not reward.skipReveal and not indexResult.duplicate then
+  reward.slot = slot
+  reward.levelUp = indexResult.levelUp
+  indexResult.levelUp = nil
+  reward.index = indexResult
+  return reward
+end
+
+local function presentReward(player, reward, presentReveal)
+  local presentationOk, presentationErr = pcall(TeamService.presentPetGrant, player, getRewardPet(reward), reward.slot)
+  if not presentationOk then
+    warn("[HatchPool] Pet presentation failed: " .. tostring(presentationErr))
+  end
+  LeaderboardService.notifyChanged()
+  local duplicate = reward.index and reward.index.duplicate == true
+  if presentReveal and not duplicate then
+    TelemetryService.recordHatch(player, reward)
+  end
+  if presentReveal and not reward.skipReveal and not duplicate then
     local ok, result = pcall(JuiceService.playPetReveal, player, reward)
     if ok then
       reward.revealPosition = result
@@ -607,38 +624,46 @@ local function grantReward(player, reward, presentReveal)
       warn("[Juice] Pet reveal presentation failed: " .. tostring(result))
     end
   end
-  reward.slot = slot
-  reward.levelUp = indexResult.levelUp
-  indexResult.levelUp = nil
-  reward.index = indexResult
-  remotes.HatchResult:FireClient(player, reward)
+  if remotes.HatchResult then
+    remotes.HatchResult:FireClient(player, reward)
+  end
   PetIndexService.notifyChanged(player)
   QuestService.notifyChanged(player)
-  return reward
 end
 
 local function claimPendingRewards(player, presentReveal)
   local userId = player.UserId
   if rewardClaims[userId] then
-    return
+    return false
   end
   rewardClaims[userId] = true
+  local completed = false
   local ok, err = pcall(function()
     while true do
+      if DataManager.savePlayer(player) ~= true then
+        return
+      end
       local reward = nil
       DataManager.updatePlayerAtomic(player, function(data)
         HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
+        PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
         reward = data.pendingRewards[1]
         if reward and presentReveal ~= true then
           reward.skipReveal = true
         end
       end)
       if not reward then
+        if DataManager.savePlayer(player) == true then
+          completed = true
+        end
         return
       end
-      local granted, grantErr = pcall(grantReward, player, reward, presentReveal == true)
+      local granted, grantErr = pcall(grantReward, player, reward)
       if not granted then
         warn("[HatchPool] Pending reward retained for " .. tostring(userId) .. ": " .. tostring(grantErr))
+        return
+      end
+      if DataManager.savePlayer(player) ~= true then
         return
       end
       local acknowledged = false
@@ -649,13 +674,21 @@ local function claimPendingRewards(player, presentReveal)
         warn("[HatchPool] Pending reward acknowledgement failed for " .. tostring(userId))
         return
       end
-      task.spawn(DataManager.savePlayer, player)
+      if DataManager.savePlayer(player) ~= true then
+        return
+      end
+      local presented, presentErr = pcall(presentReward, player, reward, presentReveal == true)
+      if not presented then
+        warn("[HatchPool] Reward presentation failed: " .. tostring(presentErr))
+      end
     end
   end)
   rewardClaims[userId] = nil
   if not ok then
     warn("[HatchPool] Pending reward processing stopped for " .. tostring(userId) .. ": " .. tostring(err))
+    return false
   end
+  return completed
 end
 
 local function finishHatch()
@@ -713,8 +746,8 @@ local function finishHatch()
             pityAfter = pityAfter,
             skipReveal = false,
           }
-          DataManager.queueReward(entry.userId, reward)
-          if player and entry.connected then
+          local queued = DataManager.queueReward(entry.userId, reward)
+          if queued == true and player and entry.connected then
             claimPendingRewards(player, true)
           end
         end)
@@ -1291,7 +1324,7 @@ end
 
 local function handleJoin(player)
   local data = DataManager.loadPlayer(player)
-  if DataManager.isReadOnly(player) then
+  if type(data) ~= "table" or DataManager.isReadOnly(player) then
     player:Kick("Your progress could not be loaded. Please rejoin.")
     return
   end
