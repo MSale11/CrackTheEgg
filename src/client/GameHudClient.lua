@@ -413,6 +413,7 @@ local function applyState(state)
   updateCash(state.coins)
   HudShellClient.setGemBalance(state.gems)
   HudShellClient.setDps(state.dps)
+  HudShellClient.setLevel(state)
   updateBoss(state)
   updateOffers(state)
   applyActionVisibility()
@@ -881,6 +882,9 @@ function GameHudClient.init()
     end
     if result.index and result.index.ok and result.index.newProgressEntry then
       message ..= string.format(" · Index %d/%d", result.index.progressCount, result.index.progressTotal)
+    end
+    if result.levelUp then
+      message ..= string.format(" · LEVEL %d", result.levelUp)
     end
     showToast(message, "success")
   end)

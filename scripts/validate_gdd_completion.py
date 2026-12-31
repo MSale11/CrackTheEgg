@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED = {
     "src/shared/GameConfig.lua": [
-        "Version = 7",
+        "Version = 8",
         "RotationSpeed = math.rad(25)",
         "Combo = {",
         "DamagePerCombo = 0.125",
@@ -70,6 +70,9 @@ REQUIRED = {
         "local petIndexSnapshot",
         "totalLayerBreaks = numberField",
         "totalQuestClaims = numberField",
+        "lobbyLevel = numberField",
+        "xp = numberField",
+        "safetyTargetSeconds = numberField",
         "pets = { Type = \"table\", Items = petIndexEntry }",
         "milestones = { Type = \"table\", Items = petIndexMilestone }",
     ],
@@ -80,6 +83,8 @@ REQUIRED = {
         "totalQuestClaims = 0",
         "local data = if type(oldData) ~= \"table\" then defaultData() else deepCopy(oldData)",
         "fillMissing(data, defaultData())",
+        "PlayerDataMath.migrateV8(data, BossEggConfig)",
+        "xp = 0",
         "local outgoing = deepCopy(session.data)",
     ],
     "src/server/HatchPoolService.lua": [
@@ -97,6 +102,7 @@ REQUIRED = {
     "src/server/PetIndexService.lua": [
         "reward.petUid",
         "if result.ok and not result.duplicate then",
+        "BossEggMath.addHatchXp(data, BossEggConfig)",
     ],
     "src/server/RebirthService.lua": [
         "response = RebirthMath.applyRebirth(",
@@ -168,7 +174,7 @@ REQUIRED = {
         "HatchRewardMathSpec.run(HatchRewardMath)",
     ],
     "contracts/remotes_and_schemas.md": [
-        "# Remotes und DataStore-Schema v7",
+        "# Remotes und DataStore-Schema v8",
         "totalLayerBreaks = number",
         "totalQuestClaims = number",
         "comboTimeRemaining = number",
@@ -320,6 +326,10 @@ def main() -> int:
                 "ComboSpeedMult",
                 "getPetTargetOffset",
                 "comboTimeRemaining",
+                "PlayerLevel",
+                "migrateV8",
+                "SafetyTargetSeconds",
+                "LevelMeter",
                 "GroupId = 153704805",
                 '{ Type = "Coins", Value = 250 }',
                 '{ Type = "Coins", Value = 750 }',
@@ -352,6 +362,9 @@ def main() -> int:
                 "function InterfaceShellMath.getCollectionTabState",
                 "InterfaceShellMath.getCollectionTabState(",
                 "snapshot.history =",
+                "dpsTierCap",
+                "DpsTargetSeconds",
+                "getDpsTierCap",
             ):
                 if snippet in place:
                     errors.append(f"built place contains forbidden {snippet!r}")
@@ -361,7 +374,7 @@ def main() -> int:
             print(f"GDD_COMPLETION_ERROR {error}")
         return 1
     print(
-        "GDD_COMPLETION_OK version=7 early_slots_coins_only=true slot_alternatives=true reward_outbox=true "
+        "GDD_COMPLETION_OK version=8 level_system=true early_slots_coins_only=true slot_alternatives=true reward_outbox=true "
         "history=removed legacy_raw_preserved=true rotation=true marketplace_guards=true group_configured=true recycle_layout=true marketplace_tabs=2 "
         f"built={str(built).lower()}"
     )

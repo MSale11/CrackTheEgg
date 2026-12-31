@@ -138,7 +138,7 @@ local suites = {
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
 	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
-	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath) },
+	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig) },
 	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
 }
 

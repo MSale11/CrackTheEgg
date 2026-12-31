@@ -2,6 +2,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local BossEggConfig = require(Shared.BossEggConfig)
+local BossEggMath = require(Shared.BossEggMath)
 local EggTiers = require(Shared.EggTiers)
 local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
@@ -35,6 +37,11 @@ function PetIndexService.recordHatch(player, reward)
       data.pity = tonumber(reward.pityAfter) or data.pity
       data.totalHatches += 1
       data.highestEggTier = math.max(data.highestEggTier, tonumber(reward.tier) or 1)
+      local previousLevel = BossEggMath.getLevelStatus(data.xp, BossEggConfig).level
+      local levelStatus = BossEggMath.addHatchXp(data, BossEggConfig)
+      if levelStatus and levelStatus.level > previousLevel then
+        result.levelUp = levelStatus.level
+      end
       QuestMath.addProgress(data, "hatch", 1, QuestConfig, os.time())
       if result.newCollectionEntry then
         QuestMath.addProgress(data, "discovery", 1, QuestConfig, os.time())

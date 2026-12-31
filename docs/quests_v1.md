@@ -61,13 +61,13 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 
 ## Verifikation
 
-- **301 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims, lebenslangem `totalQuestClaims`, Viewport-Clamps und Combo-Rotation.
-- Luau-LSP Exit `0`, Selene **0 Errors** bei 2.971 erlaubten Warnungen, StyLua, Remote-Wiring **40/24/24/16/24**, **499 Requires ohne fehlende Referenz** und Rojo-Build mit **11.338.494 Bytes** sind grün. Reference-UI-, English-, GDD-Completion-, Combo-Rotation-, Boss-Visuals- und weitere Validatoren prüfen Source und Built-Place; der Reference-Validator sichert zusätzlich die Quest-Push-Verdrahtung ohne generisches State-Polling.
+- **336 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims, lebenslangem `totalQuestClaims`, Viewport-Clamps und Combo-Rotation.
+- Luau-LSP Exit `0`, Selene **0 Errors** bei 3.040 erlaubten Warnungen, StyLua, Remote-Wiring **40/24/24/16/24**, **517 Requires ohne fehlende Referenz** und Rojo-Build mit **11.967.835 Bytes** sind grün. Reference-UI-, English-, GDD-Completion-, Combo-Rotation-, Boss-Visuals- und weitere Validatoren prüfen Source und Built-Place; der Reference-Validator sichert zusätzlich die Quest-Push-Verdrahtung ohne generisches State-Polling.
 - Aktuelle Gesamtwerte und externe Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 ## Offene Abnahme
 
 1. Visuelle Prüfung der Navigation, Quest-Tabs, Fortschrittsbalken, Claim-Zustände, Gems-Anzeige und vollständigen Fensterränder auf Desktop, Mobile und Gamepad; insbesondere Rahmenstabilität während Boss-Schaden und tatsächlicher Quest-Pushes.
-2. Echter DataStore-Test für die Migrationskette bis **v6 → v7**, Rejoin, UTC-Tages-/Wochenwechsel, erhaltene Normal-Claims und lebenslangen Claim-Zähler.
+2. Echter DataStore-Test für die Migrationskette bis **v7 → v8**, Rejoin, UTC-Tages-/Wochenwechsel, erhaltene Normal-Claims, lebenslangen Claim-Zähler und genau einmalig vergebene Hatch-XP.
 3. Doppelklick-/Remote-Spam-Test sowie gleichzeitige Claims und Belohnungsereignisse.
 4. Echte 1/2/4/8-Spieler-Läufe für Co-op-Hatches, Layer-Fortschritt, Fusion, Rebirth, Performance und Speicherverbrauch.

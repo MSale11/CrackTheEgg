@@ -1,5 +1,5 @@
 local GameConfig = {
-  Version = 7,
+  Version = 8,
   MaxPlayers = 8,
   World = {
     MainPlatformRadius = 180,
@@ -46,7 +46,7 @@ local GameConfig = {
     PlayerScale = 0.18,
     MaxPlayerCount = 8,
     HPMultiplier = 10,
-    PetHPScale = 0.25,
+    PetHPScale = 0.10,
     MaxPetCount = 80,
     LayerElements = { "Neutral", "Cryo", "Volt", "Pyro", "Void" },
     ArmorCrackMultiplier = 1.25,

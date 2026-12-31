@@ -15,62 +15,147 @@ end
 function BossEggMathSpec.run(BossEggMath, BossEggConfig)
 	local tests = {}
 
-	function tests.baseDistributionIsLinearAndSummedToOne()
-		local expected = { 0.80, 0.05, 0.042857142857, 0.035714285714, 0.028571428571, 0.021428571429, 0.014285714286, 0.007142857143 }
-		local probabilities = BossEggMath.getTierProbabilities(0, BossEggConfig)
+	function tests.levelStatusUsesHatchXpCurveAndCaps()
+		local initial = BossEggMath.getLevelStatus(0, BossEggConfig)
+		assertEqual(initial.level, 1)
+		assertEqual(initial.levelXp, 0)
+		assertEqual(initial.nextLevelXp, 50)
+		local data = { xp = 0 }
+		for _ = 1, 5 do
+			BossEggMath.addHatchXp(data, BossEggConfig)
+		end
+		assertEqual(data.xp, 50)
+		local second = BossEggMath.getLevelStatus(data.xp, BossEggConfig)
+		assertEqual(second.level, 2)
+		assertEqual(second.levelXp, 0)
+		assertEqual(second.nextLevelXp, 60)
+		local beforeTen = BossEggMath.getLevelStatus(809, BossEggConfig)
+		assertEqual(beforeTen.level, 9)
+		assertEqual(beforeTen.levelXp, 129)
+		assertEqual(beforeTen.nextLevelXp, 130)
+		local ten = BossEggMath.getLevelStatus(810, BossEggConfig)
+		assertEqual(ten.level, 10)
+		assertEqual(ten.levelXp, 0)
+		assertEqual(ten.nextLevelXp, 140)
+		local maximum = BossEggMath.getLevelStatus(34760, BossEggConfig)
+		assertEqual(maximum.level, 80)
+		assertEqual(maximum.maxReached, true)
+		assertEqual(maximum.nextLevelXp, 0)
+	end
+
+	function tests.hatchXpAddsTenAndHandlesInvalidData()
+		local data = { xp = -5 }
+		local status = BossEggMath.addHatchXp(data, BossEggConfig)
+		assertEqual(data.xp, 10)
+		assertEqual(status.level, 1)
+		assertEqual(status.levelXp, 10)
+		assertEqual(BossEggMath.addHatchXp(nil, BossEggConfig), nil)
+		assertEqual(BossEggMath.getLevelStatus(math.huge, BossEggConfig).xp, 0)
+	end
+
+	function tests.levelOneProbabilitiesAndRollBoundaries()
+		local probabilities = BossEggMath.getTierProbabilities(1, 0, BossEggConfig)
+		local expected = { 0.90, 0.08, 0.02, 0, 0, 0, 0, 0 }
 		local sum = 0
 		for tier = 1, 8 do
 			assertNear(probabilities[tier], expected[tier], 0.00000001, "Tier " .. tostring(tier))
 			sum += probabilities[tier]
-			if tier > 1 then
-				assert(probabilities[tier] < probabilities[tier - 1])
-			end
 		end
 		assertNear(sum, 1)
+		assertEqual(BossEggMath.rollTier(0, 1, 0, BossEggConfig), 1)
+		assertEqual(BossEggMath.rollTier(89.999999, 1, 0, BossEggConfig), 1)
+		assertEqual(BossEggMath.rollTier(90, 1, 0, BossEggConfig), 2)
+		assertEqual(BossEggMath.rollTier(97.999999, 1, 0, BossEggConfig), 2)
+		assertEqual(BossEggMath.rollTier(98, 1, 0, BossEggConfig), 3)
+		assertEqual(BossEggMath.rollTier(100, 1, 0, BossEggConfig), 3)
 	end
 
-	function tests.rollTierUsesExactBaseBoundaries()
-		assertEqual(BossEggMath.rollTier(0, 0, BossEggConfig), 1)
-		assertEqual(BossEggMath.rollTier(79.999999, 0, BossEggConfig), 1)
-		assertEqual(BossEggMath.rollTier(80, 0, BossEggConfig), 2)
-		assertEqual(BossEggMath.rollTier(85, 0, BossEggConfig), 3)
-		assertEqual(BossEggMath.rollTier(99.999999, 0, BossEggConfig), 8)
+	function tests.levelRowsAreCompleteAndInterpolated()
+		for _, row in ipairs(BossEggConfig.PlayerLevel.Rows) do
+			assertEqual(#row.Weights, 8)
+			local sum = 0
+			for _, weight in ipairs(row.Weights) do
+				sum += weight
+			end
+			assertNear(sum, 100, 0.00000001, "Level " .. tostring(row.Level))
+		end
+		local midpoint = BossEggMath.getTierProbabilities(3, 0, BossEggConfig)
+		assertNear(midpoint[1], 0.80)
+		assertNear(midpoint[2], 0.14)
+		assertNear(midpoint[3], 0.05)
+		assertNear(midpoint[4], 0.01)
+		local below = BossEggMath.getTierProbabilities(-10, 0, BossEggConfig)
+		local above = BossEggMath.getTierProbabilities(999, 0, BossEggConfig)
+		assertNear(below[1], 0.90)
+		assertNear(above[1], 0.02)
+		assertNear(above[8], 0.10)
 	end
 
-	function tests.luckRaisesOnlyHigherTierWeightsAndCapsAtFour()
-		local base = BossEggMath.getTierProbabilities(0, BossEggConfig)
-		local boosted = BossEggMath.getTierProbabilities(1, BossEggConfig)
-		assertNear(boosted[1], 80 / 120)
-		assertNear(boosted[2], 10 / 120)
+	function tests.trimmedLobbyLevelHandlesOutliers()
+		assertEqual(BossEggMath.getTrimmedLobbyLevel({}, BossEggConfig), 1)
+		assertEqual(BossEggMath.getTrimmedLobbyLevel({ 80 }, BossEggConfig), 80)
+		assertEqual(BossEggMath.getTrimmedLobbyLevel({ 1, 80 }, BossEggConfig), 40.5)
+		assertEqual(BossEggMath.getTrimmedLobbyLevel({ 1, 40, 80 }, BossEggConfig), 40)
+		assertEqual(BossEggMath.getTrimmedLobbyLevel({ 1, 1, 1, 80 }, BossEggConfig), 1)
+		assertEqual(BossEggMath.getTrimmedLobbyLevel({ 1, 20, 40, 80 }, BossEggConfig), 30)
+		assertEqual(BossEggMath.getTrimmedLobbyLevel({ 1, "invalid", 80 }, BossEggConfig), 40.5)
+	end
+
+	function tests.luckRaisesHigherTierWeightsAndCapsAtFour()
+		local base = BossEggMath.getTierProbabilities(80, 0, BossEggConfig)
+		local boosted = BossEggMath.getTierProbabilities(80, 1, BossEggConfig)
 		assert(boosted[1] < base[1])
 		assert(boosted[8] > base[8])
-		local capped = BossEggMath.getTierProbabilities(99, BossEggConfig)
-		local atCap = BossEggMath.getTierProbabilities(4, BossEggConfig)
+		local capped = BossEggMath.getTierProbabilities(80, 99, BossEggConfig)
+		local atCap = BossEggMath.getTierProbabilities(80, 4, BossEggConfig)
 		for tier = 1, 8 do
 			assertNear(capped[tier], atCap[tier])
 		end
-		assertNear(atCap[1], 80 / 180)
-		assertNear(BossEggMath.getTierProbabilities(-10, BossEggConfig)[1], base[1])
+		local negative = BossEggMath.getTierProbabilities(80, -10, BossEggConfig)
+		for tier = 1, 8 do
+			assertNear(negative[tier], base[tier])
+		end
 	end
 
-	function tests.dpsCapUsesSixtySecondScaledHpBudget()
+	function tests.safetyCapUses180SecondBudgetAndTierOneFallback()
 		local scaledHP = { 2400, 6000, 15000, 36000, 80000, 160000, 320000, 640000 }
-		assertEqual(BossEggMath.getDpsTierCap(100, scaledHP, BossEggConfig), 2)
-		assertEqual(BossEggMath.getDpsTierCap(99.999, scaledHP, BossEggConfig), 1)
-		assertEqual(BossEggMath.getDpsTierCap(250, scaledHP, BossEggConfig), 3)
-		assertEqual(BossEggMath.getDpsTierCap(100000, scaledHP, BossEggConfig), 8)
+		assertEqual(BossEggMath.getSafetyTierCap(25, scaledHP, BossEggConfig), 1)
+		assertEqual(BossEggMath.getSafetyTierCap(50, scaledHP, BossEggConfig), 2)
+		assertEqual(BossEggMath.getSafetyTierCap(100, scaledHP, BossEggConfig), 3)
+		assertEqual(BossEggMath.getSafetyTierCap(100000, scaledHP, BossEggConfig), 8)
+		assertEqual(BossEggMath.getSafetyTierCap(0, scaledHP, BossEggConfig), 1)
+		assertEqual(BossEggMath.getSafetyTierCap(100, nil, BossEggConfig), 1)
+		assertEqual(BossEggMath.isTierSafe(1, 0, nil, BossEggConfig), true)
+		assertEqual(BossEggMath.isTierSafe(2, 0, scaledHP, BossEggConfig), false)
+		assertEqual(BossEggMath.isTierSafe(2, 50, scaledHP, BossEggConfig), true)
+		assertEqual(BossEggMath.isTierSafe(3, 50, scaledHP, BossEggConfig), false)
 	end
 
-	function tests.dpsCapHandlesInvalidInputsAndConfiguredTargetTime()
+	function tests.safeProbabilitiesRemoveUnsafeTiersAndRenormalize()
 		local scaledHP = { 2400, 6000, 15000 }
-		assertEqual(BossEggMath.getDpsTierCap(0, scaledHP, BossEggConfig), 1)
-		assertEqual(BossEggMath.getDpsTierCap(-10, scaledHP, BossEggConfig), 1)
-		assertEqual(BossEggMath.getDpsTierCap(0 / 0, scaledHP, BossEggConfig), 1)
-		assertEqual(BossEggMath.getDpsTierCap(math.huge, scaledHP, BossEggConfig), 1)
-		assertEqual(BossEggMath.getDpsTierCap(100, nil, BossEggConfig), 1)
-		local longer = { DpsTargetSeconds = 120, MaxTier = 3 }
-		assertEqual(BossEggMath.getDpsTierCap(100, scaledHP, longer), 2)
-		assertEqual(BossEggMath.getDpsTierCap(250, scaledHP, longer), 3)
+		local probabilities = BossEggMath.getTierProbabilities(1, 0, BossEggConfig)
+		local safe = BossEggMath.getSafeTierProbabilities(probabilities, 50, scaledHP, BossEggConfig)
+		assertNear(safe[1], 0.90 / 0.98)
+		assertNear(safe[2], 0.08 / 0.98)
+		assertEqual(safe[3], 0)
+		assertNear(safe[1] + safe[2] + safe[3], 1)
+		assertEqual(BossEggMath.rollWeightedTier(99, safe), 2)
+		local fallback = BossEggMath.getSafeTierProbabilities(probabilities, 0, scaledHP, BossEggConfig)
+		assertEqual(fallback[1], 1)
+		assertEqual(fallback[2], 0)
+		assertEqual(BossEggMath.rollWeightedTier(50, nil), 1)
+	end
+
+	function tests.recoveryLowersOnlyAfterConfiguredSlowCycles()
+		local tier, applied = BossEggMath.applyRecoveryTier(4, 1, BossEggConfig)
+		assertEqual(tier, 4)
+		assertEqual(applied, false)
+		tier, applied = BossEggMath.applyRecoveryTier(4, 2, BossEggConfig)
+		assertEqual(tier, 3)
+		assertEqual(applied, true)
+		tier, applied = BossEggMath.applyRecoveryTier(1, 2, BossEggConfig)
+		assertEqual(tier, 1)
+		assertEqual(applied, true)
 	end
 
 	function tests.rewardTierUsesDamageShareThresholds()

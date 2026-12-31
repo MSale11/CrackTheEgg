@@ -1,6 +1,6 @@
 # Rebirth v1 — owner-freigegebener Slice-Stand
 
-Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v7**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere Daten werden additiv migriert.
+Dieses Dokument ergänzt `docs/GDD.md` um das für CH-023 ausdrücklich freigegebene Regelpaket. Es beschreibt die implementierten Slice-Regeln und ist nicht als nachträgliches Zitat aus dem Master-GDD zu lesen. Das DataStore-Schema ist aktuell **v8**; der Bonus wird aus dem vorhandenen Feld `rebirths` abgeleitet und ältere Daten werden additiv migriert. XP wird seit v8 persistent gespeichert, das Level aus XP abgeleitet.
 
 ## Voraussetzung und Kosten
 
@@ -35,6 +35,7 @@ Bei einem erfolgreichen Rebirth setzt der Server ausschließlich folgende Werte 
 - Bereits freigeschaltete Pet-Sockel über `slots.unlocked`.
 - Shards und Gems einschließlich aller sechs `rarityShards`-Bestände.
 - `totalHatches`, `totalLayerBreaks`, `totalQuestClaims` und `highestEggTier`.
+- `xp` und das daraus abgeleitete Level einschließlich des Fortschritts zum nächsten Level.
 - Pity.
 - `monetization.passes`, `monetization.passStoreIds` und `monetization.teamSlotsPurchased`.
 - `monetization.serverLuck` und `monetization.rarityLuck` einschließlich `expiresAt` und `stacks`.
@@ -86,4 +87,4 @@ Ablehnungsgründe sind `InvalidData`, `InvalidPayload`, `Unavailable`, `MaxRebir
 
 `tests/RebirthMath.spec.lua` enthält acht Tests für Anforderungen, Cap, Multiplikatoren, Ablehnungsgründe, Reset-/Behalten-Umfang, doppelte Requests, aktive Zyklen, ungültige Daten und Rebirth ohne Archiv-Callback bei erhaltenen Legacy-Rohdaten. `tests/PetIndexMath.spec.lua` prüft die entfernte Archiv-API, ausbleibende Snapshot-History und unveränderte Legacy-Rohdaten; `tests/PetCombatMath.spec.lua` alle Slot-Alternativen. Der aktuelle Gesamtstand und die externen Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
-Offen bleiben der echte Roblox-Studio-Test für Prompt, Zwei-Klick-Bestätigung, Maus/Kamera/WASD, Gamepad/Touch, den kurzen Zwischenzyklus, Sichtbarkeit der Reset-Folgen und Persistenz nach Rejoin sowie ein echter DataStore-/Co-op-Test.
+Offen bleiben der echte Roblox-Studio-Test für Prompt, Zwei-Klick-Bestätigung, Maus/Kamera/WASD, Gamepad/Touch, den kurzen Zwischenzyklus, Sichtbarkeit der Reset-Folgen einschließlich erhaltener Level-/XP-Anzeige und Persistenz nach Rejoin sowie ein echter DataStore-/Co-op-Test.

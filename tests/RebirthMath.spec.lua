@@ -26,6 +26,7 @@ local function makeData()
 		cannon = { caliber = 4, fireRate = 3, shellBreaker = 2, autoFire = 1, autoFireSpeed = 1 },
 		shards = 120,
 		gems = 7,
+		xp = 300,
 		highestEggTier = 4,
 		pity = { BasicEgg = 12 },
 		consumables = { LuckBoost = 2 },
@@ -121,6 +122,7 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.autoRefill, nil)
 		assertEqual(data.shards, 120)
 		assertEqual(data.gems, 7)
+		assertEqual(data.xp, 300)
 		assertEqual(data.totalHatches, 10)
 		assertEqual(data.totalLayerBreaks, 12)
 		assertEqual(data.totalQuestClaims, 4)

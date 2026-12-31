@@ -6,7 +6,7 @@ local function assertEqual(actual, expected, message)
 	end
 end
 
-function PlayerDataMathSpec.run(PlayerDataMath)
+function PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig)
 	local tests = {}
 
 	function tests.v7DeletesEggsAndRetiredProductFields()
@@ -50,9 +50,47 @@ function PlayerDataMathSpec.run(PlayerDataMath)
 		assertEqual(data.pendingRewards, pendingRewards)
 	end
 
+	function tests.v8DerivesXpFromLifetimeHatchesWithoutTouchingEconomy()
+		local history = { ["1"] = { unknownFutureField = { keep = true } } }
+		local pets = { { uid = "pet-1", petId = "Hamster" } }
+		local pendingRewards = { { petUid = "reward-1", petId = "Frog" } }
+		local data = {
+			version = 7,
+			totalHatches = 30,
+			shards = 120,
+			gems = 7,
+			pets = pets,
+			pendingRewards = pendingRewards,
+			petIndex = { history = history },
+		}
+		PlayerDataMath.migrateV8(data, BossEggConfig)
+		assertEqual(data.xp, 300)
+		assertEqual(data.shards, 120)
+		assertEqual(data.gems, 7)
+		assertEqual(data.pets, pets)
+		assertEqual(data.pendingRewards, pendingRewards)
+		assertEqual(data.petIndex.history, history)
+		PlayerDataMath.migrateV8(data, BossEggConfig)
+		assertEqual(data.xp, 300)
+	end
+
+	function tests.v8PreservesExistingXpAndNormalizesInvalidValues()
+		local current = { version = 8, xp = 120, totalHatches = 999 }
+		PlayerDataMath.migrateV8(current, BossEggConfig)
+		assertEqual(current.xp, 120)
+		local existing = { version = 7, xp = 40, totalHatches = 999 }
+		PlayerDataMath.migrateV8(existing, BossEggConfig)
+		assertEqual(existing.xp, 40)
+		local invalid = { version = 8, xp = -5 }
+		PlayerDataMath.migrateV8(invalid, BossEggConfig)
+		assertEqual(invalid.xp, 0)
+	end
+
 	function tests.invalidDataIsSafe()
 		assertEqual(PlayerDataMath.migrateV7(nil), nil)
 		assertEqual(PlayerDataMath.migrateV7("invalid"), "invalid")
+		assertEqual(PlayerDataMath.migrateV8(nil, BossEggConfig), nil)
+		assertEqual(PlayerDataMath.migrateV8("invalid", BossEggConfig), "invalid")
 	end
 
 	return tests

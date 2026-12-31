@@ -33,7 +33,7 @@ Die abgehakten Owner-Punkte sind eine Attestierung und ersetzen keine Belege. Zu
 | Monetarisierung | Acht Offers, Server-Logik, Receipts und deaktivierte ID-0-Buttons | Echte IDs, Preise, Trial-/Refund-Regeln und Live-Käufe |
 | Audio | Musik, Combo- und Turret-Sounds sowie owner-akzeptierter Mix-Vorschlag | Vier fehlende Effekt-Sounds und Rechte, Verdrahtung mit den akzeptierten Werten sowie Geräte-Test |
 | Rechte | Herkunft und vorhandene Lizenzhinweise dokumentiert | Schriftliche kommerzielle Freigabe insbesondere für Animals Pack und Musik |
-| Daten und Co-op | Schema v7, Migrationen, Outbox, Guards und Pooling | Echte DataStores, Rejoin, 1/2/4/8 Spieler und Performance |
+| Daten und Co-op | Schema v8, XP-Migration, Level-Roll, Safety/Recovery, Outbox, Guards und Pooling | Echte DataStores, Rejoin, 1/2/4/8 Spieler, Level-Balance und Performance |
 | Launch | Release-Gate, QA-Plan, Store-Entwürfe, dokumentierter Verzicht auf Promo-Codes und entfernte Index-Archivfunktion bei erhaltenen Legacy-Rohdaten | Externe Nachweise, grüner Gate, Owner-Merge und Veröffentlichung |
 
 Details stehen in der [Owner-Checkliste](owner_checklist_v1.md), der [GDD-Abdeckung](gdd_completion_v1.md) und den [Store-Texten](store_presence_v1.md).

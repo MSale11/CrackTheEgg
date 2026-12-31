@@ -16,7 +16,7 @@ function CannonConfigSpec.run(CannonConfig, GameConfig)
 	local tests = {}
 
 	function tests.levelOneValuesAndCosts()
-		assertNear(CannonConfig.getDamage(1), 5)
+		assertNear(CannonConfig.getDamage(1), 10)
 		assertNear(CannonConfig.getCooldown(1), 0.4)
 		assertNear(CannonConfig.getShellBreakerMultiplier(1, 1), 1)
 		assertEqual(CannonConfig.getUpgradeCost("Caliber", 1), 100)
@@ -25,7 +25,7 @@ function CannonConfigSpec.run(CannonConfig, GameConfig)
 	end
 
 	function tests.caliberGrowthAndCostCurve()
-		assertNear(CannonConfig.getDamage(2), 5.9)
+		assertNear(CannonConfig.getDamage(2), 11.8)
 		assertEqual(CannonConfig.getUpgradeCost("Caliber", 2), math.floor(100 * (2 ^ 1.35) + 0.5))
 	end
 
@@ -35,13 +35,13 @@ function CannonConfigSpec.run(CannonConfig, GameConfig)
 		assertNear(CannonConfig.getCooldown(99), 0.125)
 	end
 
-	function tests.doubledFireRateAndHalvedDamagePreserveDpsAtEveryLevel()
+	function tests.doubledBaseDamageDoublesPreviousDpsAtEveryLevel()
 		for _, level in ipairs({ 1, 2, 8, 15 }) do
 			local previousDamage = 10 * (1.18 ^ (level - 1))
 			local previousCooldown = math.max(0.25, 0.8 - (level - 1) * 0.04)
-			assertNear(CannonConfig.getDps(level, level), previousDamage / previousCooldown)
+			assertNear(CannonConfig.getDps(level, level), 2 * previousDamage / previousCooldown)
 		end
-		assertNear(CannonConfig.getDps(1, 1), 12.5)
+		assertNear(CannonConfig.getDps(1, 1), 25)
 	end
 
 	function tests.shellBreakerOnlyAffectsOuterLayers()
@@ -80,13 +80,13 @@ function CannonConfigSpec.run(CannonConfig, GameConfig)
 			assertNear(CannonConfig.getAutoFireSpeedMultiplier(index), multiplier)
 		end
 		local stats = CannonConfig.getAutoFireStats(1, 1, 0.5, 0.5)
-		assertNear(stats.Damage, 2.5)
+		assertNear(stats.Damage, 5)
 		assertNear(stats.Cooldown, 0.8)
 		local upgraded = CannonConfig.getAutoFireStats(2, 2, 0.56, 0.56)
-		assertNear(upgraded.Damage, 3.304)
+		assertNear(upgraded.Damage, 6.608)
 		assertNear(upgraded.Cooldown, 0.38 / 0.56)
 		local mastery = CannonConfig.getAutoFireStats(1, 1, 1, 0.8)
-		assertNear(mastery.Damage, 5)
+		assertNear(mastery.Damage, 10)
 		assertNear(mastery.Cooldown, 0.5)
 	end
 

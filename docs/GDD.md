@@ -1021,3 +1021,34 @@ Lokal verifiziert sind **330 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP
 Owner-Checklistenpunkt **7b** ist nach diesem grünen Lauf erledigt. Die **7 Release-Gate-Unit-Tests** bestehen; der Gate-Lauf mit dem finalen lokalen Place meldet erwartungsgemäß **`RELEASE_GATE_SUMMARY ready=false blocked=7`**: Store-IDs, Live-Gruppentest, Store-Produkte/-Preise, Audio-Assets/Rechte, Asset-Rechte, Studio-/Geräte-QA und Store-Upload. `legacy_index_scope_decision` blockiert nicht mehr.
 
 Roblox Studio und physische Geräte sind in der Linux-Sandbox nicht verfügbar. Offen bleiben die sichtbare Darstellung ohne History-Tabs, Maus/Kamera/Gamepad/Touch, Prompt- und Claim-Abläufe, echte DataStore-Migration/Save/Rejoin mit wertgleich erhaltenen und nicht replizierten Legacy-Rohdaten, Rebirth ohne neue Archive, Mehrspieler, Store-Käufe und FPS. Statische Tests und der Rojo-Build ersetzen diese Abnahme nicht.
+
+## 54. Boss & XP – Level-Progression, Safety-Reroll und Recovery
+
+### 54.1 Verbindlicher aktueller Stand
+
+Dieser Nachtrag ersetzt für den aktuellen Stand den früheren harten 60-Sekunden-DPS-Cap und die konstante Boss-Tier-Verteilung. Er enthält ausschließlich das vom Owner freigegebene Paket **„Erst Boss & XP“**. Rebirth-Schwellen und -Kosten, Shards, Gems, Map, Multiplayer-Anreize, Bulk-Fusion, Index-Claims, Leaderboard-Darstellung und die acht Store-Angebote mit weiterhin `StoreId = 0` und ohne Preise bleiben unverändert.
+
+1. **XP und Level:** Jeder berechtigte, nicht doppelte Hatch vergibt **10 XP** in derselben Servermutation wie `totalHatches`, Pet-Index und Questfortschritt. Für das nächste Level werden **`50 + 10 × (aktuelles Level − 1)` XP** benötigt; das Maximum ist **Level 80**. Level 2 wird nach 5 Hatches erreicht, Level 10 nach insgesamt 81 Hatches und Level 80 nach 3.476 Hatches. `PlayerDataMath.migrateV8` migriert additiv von DataStore **v7 auf v8**: Fehlt XP beim ersten Wechsel, wird sie aus **`totalHatches × 10`** abgeleitet; vorhandene XP wird nicht überschrieben. Die Migration ist idempotent, erhält Economy, Pending-Rewards und dormante Legacy-Index-Rohdaten und läuft vor `fillMissing`. XP und das aus XP abgeleitete Level bleiben bei Rebirth erhalten.
+2. **Level-Wahrscheinlichkeiten:** Die Gewichte für Tier 1–8 werden zwischen den folgenden Stützstellen linear interpoliert und zu Wahrscheinlichkeiten normiert:
+
+   | Level | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 |
+   | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+   | 1 | 90 | 8 | 2 | 0 | 0 | 0 | 0 | 0 |
+   | 5 | 70 | 20 | 8 | 2 | 0 | 0 | 0 | 0 |
+   | 10 | 50 | 25 | 15 | 7 | 3 | 0 | 0 | 0 |
+   | 20 | 25 | 25 | 20 | 15 | 10 | 5 | 0 | 0 |
+   | 40 | 10 | 15 | 20 | 20 | 15 | 10 | 6 | 4 |
+   | 60 | 5 | 10 | 15 | 20 | 20 | 15 | 10 | 5 |
+   | 80 | 2 | 5 | 10 | 15 | 20 | 20 | 18 | 10 |
+
+3. **Lobby-Level:** Bei **1–2 Spielern** wird der normale Durchschnitt aller verbundenen Level verwendet, bei **3 Spielern** der Median. Ab **4 Spielern** werden je ein niedrigster und höchster Wert entfernt und die verbleibenden Level gemittelt. Anschließend multipliziert aktiver `ServerLuckBoost` die interpolierten Gewichte der Tiers 2–8 mit **`1 + L`**, maximal **`L = 4`**; Tier 1 bleibt unverändert.
+4. **Safety-Reroll:** Ein Tier ist unsicher, wenn seine mit Spielerzahl und Pets skalierten Gesamt-HP über **`Lobby-DPS × 180 s`** liegen. Nach einem unsicheren Roll entfernt der Server die unsicheren Tiers aus der Gewichtung, renormalisiert die verbleibenden Wahrscheinlichkeiten und rollt erneut. **Tier 1 bleibt immer als Fallback möglich.** Der frühere harte `min(Roll, DPS-Cap)` wird nicht wiederhergestellt.
+5. **Recovery:** Nach **zwei aufeinanderfolgenden gehatchten Runden über 240 Sekunden** wird der nächste Spawn um eine Tier-Stufe gesenkt, mindestens Tier 1; danach startet der Zähler neu. Eine schnellere Runde setzt den Zähler ebenfalls zurück. Es gibt keinen starren Spawn-Timer.
+6. **DPS und Pet-HP:** Die Startkanone verwendet **`BaseDamage = 10`** bei unveränderter Cooldown-Kurve und damit **25 nominale DPS** statt zuvor 12,5. Jedes gültig ausgerüstete Pet erhöht die Boss-HP jetzt um **10 %** statt zuvor 25 % (`PetHPScale = 0.10`). Ein Solo-Common-Ei hat 2.400 HP ohne Pets und 3.360 HP mit vier Pets. Die schadensbasierten Reward-Schwellen bleiben unverändert.
+7. **Sichtbarkeit und Diagnose:** Unter der persönlichen DPS-Anzeige zeigt eine **LevelMeter**-Pill Level, XP-Fortschritt und bei Level 80 **MAX**. Ein Level-up erscheint im Hatch-Toast als `LEVEL <n>`. F3 enthält Level, Lobby-Level, XP, ursprünglichen Roll, Safety-Cap, Reroll und Recovery. Lokale Telemetry protokolliert `cycle_started` mit den Spawn-Diagnosen und `cycle_finished` mit Tier und Clear-Zeit.
+
+### 54.2 Regressionen, Gate und offene Abnahme
+
+Lokal verifiziert sind **336 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.040 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **517 Requires ohne fehlende Referenz** (`282` script-relative / `235` shared / `21` client-init), unverändertes Remote-Wiring **40/24/24/16/24**, alle **17 Source-Validatoren** und **16 Built-Place-Validatoren** sowie ein Rojo-Build mit **11.967.835 Bytes**. Die Tests decken XP-Kurve und Migration, Interpolation, Trimmed Mean, Luck-Cap, Safety-Renormalisierung, Recovery, die verdoppelte Cannon-Kurve, die neue Pet-HP-Skalierung und den Erhalt von XP bei Rebirth ab. `BOSS_EGG_V8_OK` und `GDD_COMPLETION_OK ... level_system=true ... built=true` bestätigen denselben Place. Die **7 Release-Gate-Unit-Tests** bestehen; das Release-Gate bleibt erwartungsgemäß mit **`ready=false blocked=7`** wegen der unveränderten externen Store-, Audio-, Rechte-, Gruppen-, Studio-/Geräte- und Upload-Punkte gesperrt. Ein grüner CI-Lauf für diesen Head wird nicht behauptet.
+
+Roblox Studio, physische Geräte und produktive DataStores sind in der Linux-Sandbox nicht verfügbar. Offen bleiben insbesondere die echte v7→v8-Migration und Rejoin, Offline-/Pending-Rewards mit genau einmaliger XP, LevelMeter und Level-up-Toast auf Desktop/Mobile/Gamepad, 1/2/4/8-Spieler-Lobbys mit Level-Ausreißern, tatsächliche Safety-/Recovery-Clear-Zeiten und Balance, Mehrspieler-Verhalten sowie FPS und Speicher. Statische Tests und der Rojo-Build ersetzen diese externe Abnahme nicht.

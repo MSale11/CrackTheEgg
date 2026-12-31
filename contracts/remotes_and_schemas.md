@@ -1,6 +1,6 @@
-# Remotes und DataStore-Schema v7
+# Remotes und DataStore-Schema v8
 
-Status: **verbindlicher Ist-Zustand**. Authoritative Definitionen stehen in `src/shared/RemoteSchemas.lua`; dieser Vertrag, die Server-Handler und die Clients müssen synchron bleiben. `GameConfig.Version = 7`, `MonetizationConfig.Version = 2`.
+Status: **verbindlicher Ist-Zustand**. Authoritative Definitionen stehen in `src/shared/RemoteSchemas.lua`; dieser Vertrag, die Server-Handler und die Clients müssen synchron bleiben. `GameConfig.Version = 8`, `MonetizationConfig.Version = 2`.
 
 ## Validierung und Fehlerverhalten
 
@@ -105,7 +105,10 @@ Es gibt **kein `eggs`-Feld und keinen EGGs-Tab**. BAG enthält nur **PETS** und 
   eggId = string, eggName = string, tier = number,
   layer = number, layerCount = number,
   hp = number, maxHP = number, totalHP = number, petCount = number,
-  dps = number, lobbyDps = number, dpsTierCap = number, dpsTargetSeconds = number,
+  dps = number, lobbyDps = number, lobbyLevel = number,
+  level = number, xp = number, levelXp = number, nextLevelXp = number, levelMaxReached = boolean,
+  safetyTierCap = number, safetyTargetSeconds = number, rolledTier = number,
+  safetyRerolled = boolean, recoveryApplied = boolean,
   bossLuck = number, bossLuckCap = number,
   damageShare = number, rewardTier = number?, rewardTierPenalty = number,
   aimPosition = Vector3?, layerSize = Vector3?, weakspotPosition = Vector3?,
@@ -129,7 +132,7 @@ Es gibt **kein `eggs`-Feld und keinen EGGs-Tab**. BAG enthält nur **PETS** und 
 
 `autoFire` und `autoFireSpeed` sind getrennte Level von 0 bis 6. `autoFireMultiplier` ist der totale automatische Schadensmultiplikator **0,50 / 0,56 / 0,62 / 0,68 / 0,74 / 0,80**; `autoFireSpeedMultiplier` ist der totale Turret-Speed-Multiplikator in derselben Staffel und kein additiver Bonus. Der Kauf von `AutoFire`-Stufe 1 für **100 Coins** schaltet die Automatik frei und setzt `autoFireSpeed = 1` mit **50 % Turret-Speed** kostenlos. Damage-Stufen 2–6 kosten **200 / 400 / 800 / 1.600 / 3.200 Coins**. Speed-Stufen 2–6 kosten dieselben Beträge; ein direkter Speed-Kauf ohne Damage-Stufe 1 wird mit `AutoFireRequired` abgelehnt. `CannonConfig.migrateData` übernimmt alte `autoFire = 1`-Saves auf Damage/Speed-Stufe 1 und erzwingt bei Damage 0 auch Speed 0. `AutoTurretMastery` überschreibt weiterhin nur den automatischen Schaden auf 100 %; die gekaufte Speed-Stufe bleibt davon unberührt.
 
-`bossLuck` ist der beim Spawn eingefrorene Lobby-Bonus. `dps` ist die persönliche nominale DPS aus manueller Turret und eindeutig ausgerüsteten Pets inklusive permanenter Rebirth-/Damage-Boosts, ohne situative Weakspot-, Element-, Armor-Crack- oder Team-Boni. `lobbyDps` ist die beim Spawn eingefrorene Summe dieser Werte aller Teilnehmer. `dpsTierCap` ist der höchste Tier, dessen tatsächlich skalierte Gesamt-HP höchstens `lobbyDps × dpsTargetSeconds` betragen; mindestens Tier 1 bleibt immer erlaubt. `damageShare`, `rewardTier` und `rewardTierPenalty` beschreiben die persönliche Reward-Prognose; sie ersetzen keinen serverseitigen Reward-Roll.
+`bossLuck` ist der beim Spawn eingefrorene Lobby-Bonus. `dps` ist die persönliche nominale DPS aus manueller Turret und eindeutig ausgerüsteten Pets inklusive permanenter Rebirth-/Damage-Boosts, ohne situative Weakspot-, Element-, Armor-Crack- oder Team-Boni. `lobbyDps` ist die beim Spawn eingefrorene Summe dieser Werte aller Teilnehmer. `level`, `xp`, `levelXp`, `nextLevelXp` und `levelMaxReached` beschreiben den persistenten persönlichen Level-Fortschritt; `lobbyLevel` ist der getrimmte Lobby-Durchschnitt beim Spawn. `rolledTier` ist der ursprüngliche Level-Roll, `safetyTierCap` der höchste Tier im 180-Sekunden-Safety-Budget und `safetyTargetSeconds = 180`. `safetyRerolled` markiert einen verworfenen unsicheren Roll, `recoveryApplied` die Senkung nach zwei Runden über 240 Sekunden. `damageShare`, `rewardTier` und `rewardTierPenalty` beschreiben die persönliche Reward-Prognose; sie ersetzen keinen serverseitigen Reward-Roll.
 
 `weakspotPosition` bleibt die erste aktive Position für ältere Clients. `weakspotPositions` enthält **0–5 aktive** endliche `Vector3`-Positionen. Ein Weakspot wird nach dem zweiten Treffer **oder nach seiner 8-Sekunden-Lebensdauer** für **0,65 Sekunden** ausgeblendet und anschließend per echtem Oberflächen-Raycast an einer freien Äquator-Richtung neu positioniert. Weakspot-Zentren liegen ausschließlich bei **25–75 % der lokalen Ei-Höhe**; verwendet werden `RaycastResult.Position` und `RaycastResult.Normal` mit 0,05 Welt-Studs Lift. Das Positions-Schema erzwingt `MinItems = 0` und `MaxItems = 5`. `weakspotRadius` ist **Layer-skaliert** nach `WeakspotNativeRadius × LayerScale` mit `WeakspotNativeRadius = 0.4` und wird serverseitig sowie clientseitig für Crosshair und Touch-Assist verwendet. Acht Armor-Platten sind vorbereitet, aktiviert sind **min(3 + höchste aktive Lobby-Combo, 8)**; nur aktive Platten sind sichtbar und treffbar und behalten die separate Sperre der oberen und unteren 10 %. Armor-Geometrie wird nicht als Client-Trefferauthorität akzeptiert: `CannonService` und `HatchPoolService.recordArmorBlock` prüfen Position, Größe und CFrame erneut serverseitig und verhängen 0 Schaden plus persönlichen Combo-Reset.
 
@@ -171,7 +174,7 @@ Genau acht Offers, in `OfferOrder`: `CombatBundle`, `CoinBoost`, `DamageBoost`, 
 
 ### `HatchResult`
 
-Pflichtfelder: `ok`, `cycleId`, `petId`, `rarity`, `tier`, `variant`, `acquiredAt`, `pityAfter`. Optional: `petUid`, `bossTier`, `damageShare`, `tierPenalty`, `skipReveal`, `slot`, `trait`, `index`, `revealPosition`. Der optionale `index`-Block enthält `ok`, `petId`, `newCollectionEntry`, `newProgressEntry`, `hatchCount`, `collectionCount`, `progressCount`, `collectionTotal`, `progressTotal` sowie optional `duplicate`.
+Pflichtfelder: `ok`, `cycleId`, `petId`, `rarity`, `tier`, `variant`, `acquiredAt`, `pityAfter`. Optional: `petUid`, `bossTier`, `damageShare`, `tierPenalty`, `skipReveal`, `slot`, `trait`, `levelUp`, `index`, `revealPosition`. Der optionale `index`-Block enthält `ok`, `petId`, `newCollectionEntry`, `newProgressEntry`, `hatchCount`, `collectionCount`, `progressCount`, `collectionTotal`, `progressTotal` sowie optional `duplicate`.
 
 Für die Lesbarkeit bereits persistierter alter Outbox-Einträge bleiben `submittedTier`, `effectiveTier`, `downAverageProtected`, `protectionPity`, `compensationShards` und `compensationPity` **ausschließlich optional** im Schema. Neue Runden erzeugen diese Down-Average-Felder nicht; es gibt keinen Pool-Ausgleich mehr.
 
@@ -185,14 +188,28 @@ Für die Lesbarkeit bereits persistierter alter Outbox-Einträge bleiben `submit
 ## Automatisches Boss-Ei und Rewards
 
 - Jede Runde spawnt serverseitig genau ein gemeinsames zufälliges Ei. Es gibt kein manuelles Einlegen, keinen Ei-Verbrauch, kein Auto-Refill und keinen Co-op-Pool.
-- Basisgewichte: Tier 1 = **80**, Tier 2 = **5**, Tier 3–8 = **30/7, 25/7, 20/7, 15/7, 10/7, 5/7**. Das ergibt 80 % Tier 1 und linear absteigend insgesamt 20 % für Tier 2–8.
-- `L = min(4, Summe aktiver serverLuck.stacks aller verbundenen Spieler)`. Tier-1-Gewicht bleibt 80; jedes höhere Basisgewicht wird mit `(1 + L)` multipliziert und anschließend normiert. Änderungen während eines laufenden Bosses gelten erst beim nächsten Spawn.
+- Jeder berechtigte Hatch gibt **10 XP** innerhalb derselben deduplizierten Reward-Mutation wie `totalHatches` und Questfortschritt. Das nächste Level kostet `50 + 10 × (aktuelles Level − 1)` XP; Maximum ist Level 80. Beim v7→v8-Wechsel wird fehlende XP aus lebenslangen Hatches abgeleitet; vorhandene XP bleibt erhalten.
+- Die Tier-Wahrscheinlichkeiten werden aus dem Lobby-Level interpoliert:
+
+| Level | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 90 | 8 | 2 | 0 | 0 | 0 | 0 | 0 |
+| 5 | 70 | 20 | 8 | 2 | 0 | 0 | 0 | 0 |
+| 10 | 50 | 25 | 15 | 7 | 3 | 0 | 0 | 0 |
+| 20 | 25 | 25 | 20 | 15 | 10 | 5 | 0 | 0 |
+| 40 | 10 | 15 | 20 | 20 | 15 | 10 | 6 | 4 |
+| 60 | 5 | 10 | 15 | 20 | 20 | 15 | 10 | 5 |
+| 80 | 2 | 5 | 10 | 15 | 20 | 20 | 18 | 10 |
+
+- Für das Lobby-Level werden bei 1–2 Spielern alle Level gemittelt, bei 3 der Median verwendet und ab 4 je ein niedrigster und höchster Wert entfernt. `L = min(4, Summe aktiver serverLuck.stacks aller verbundenen Spieler)` multipliziert anschließend die Gewichte der Tiers 2–8 mit `(1 + L)`; Tier 1 bleibt unverändert. Änderungen während eines laufenden Bosses gelten erst beim nächsten Spawn.
+- **Safety-Reroll:** Ein Tier ist sicher, wenn seine tatsächlich skalierte Gesamt-HP höchstens `lobbyDps × 180 s` betragen. Wird ein unsicherer Tier gerollt, entfernt der Server unsichere Tiers aus der Gewichtung, normiert die verbleibenden Wahrscheinlichkeiten und rollt erneut. Tier 1 bleibt immer als Fallback erhalten. Die Startkanone besitzt **25 nominale DPS**, jedes ausgerüstete Pet erhöht die Boss-HP um **10 %**.
+- **Recovery:** Nach zwei aufeinanderfolgenden gehatchten Runden über **240 Sekunden** wird der nächste Spawn um eine Tier-Stufe gesenkt, mindestens Tier 1. Es gibt keinen starren Spawn-Timer.
 - Reward-Tier nach tatsächlichem Schaden: **≥10 %**: +0; **≥5 %**: −1; **≥1 %**: −2; **>0 %**: −3; **0 %**: kein Reward. Minimum Tier 1.
 - Nur `RarityLuckBoost` beeinflusst die persönliche Pet-Rarity, maximal +4 aktive eigene Stacks. `ServerLuckBoost` beeinflusst ausschließlich den Boss-Ei-Tier.
 
-## DataStore v7
+## DataStore v8
 
-`defaultData()` enthält `version`, `coins`, `shards`, `gems`, `cannon { caliber, fireRate, shellBreaker, autoFire, autoFireSpeed }`, `pets`, `slots { unlocked, equipped }`, `pity`, `totalHatches`, `totalLayerBreaks`, `totalQuestClaims`, `highestEggTier`, `rebirths`, `processedReceipts`, `petIndex`, `quests`, `traitItems`, `rarityShards` und `pendingRewards`.
+`defaultData()` enthält `version`, `coins`, `shards`, `gems`, `xp`, `cannon { caliber, fireRate, shellBreaker, autoFire, autoFireSpeed }`, `pets`, `slots { unlocked, equipped }`, `pity`, `totalHatches`, `totalLayerBreaks`, `totalQuestClaims`, `highestEggTier`, `rebirths`, `processedReceipts`, `petIndex`, `quests`, `traitItems`, `rarityShards` und `pendingRewards`.
 
 ```lua
 monetization = {
@@ -206,6 +223,7 @@ monetization = {
 
 - `MonetizationMath.ensureData` ergänzt und normalisiert die Monetarisierungsfelder, entfernt nicht mehr existierende Pass-IDs und migriert Legacy `passes.TeamSlots = true` auf `teamSlotsPurchased = 2`.
 - `PlayerDataMath.migrateV7` löscht ausdrücklich `eggs`, `submittedEggId`, `autoRefill`, `tierShield`, `pityCharm`, `serverLuckUntil`, `starterPackClaimed` und `starterLuckUntil`.
+- `PlayerDataMath.migrateV8` ergänzt `xp` additiv. Beim ersten Wechsel von v7 wird fehlende XP aus `totalHatches × 10` abgeleitet; vorhandene XP und alle übrigen Werte bleiben erhalten. Jeder später berechtigte Hatch erhöht XP um 10 innerhalb derselben deduplizierten Reward-Mutation. Level wird aus XP abgeleitet und bei Rebirth nicht zurückgesetzt.
 - **Pets, Slots, Währungen, Quests, Index-Daten, Trait-Items, Rarity-Shards, Receipts und bestehende `pendingRewards` bleiben erhalten.** Vorhandene `petIndex.history`-Legacy-Rohdaten bleiben ebenfalls wertgleich einschließlich unbekannter Felder als dormanter stored-only Bestand erhalten; sie werden nicht repliziert, angezeigt, normalisiert oder neu geschrieben. Bereits claimed Index-Meilensteine werden nicht nachträglich vergütet.
 - Offline-Rewards werden nach dem ersten Load-Migrate in `pendingRewards` eingefügt; danach laufen die Variantennormalisierung und beim späteren Grant erneut die vorhandenen Reward-Prüfungen. Die idempotente Outbox bleibt unverändert.
 - Beim Disconnect werden Pity und persönlicher Rarity-Luck für Offline-Rewards am Pool-Eintrag gesichert. Server-Luck wird nicht als persönlicher Rarity-Bonus übernommen.
