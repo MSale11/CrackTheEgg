@@ -90,6 +90,7 @@ local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
 local PlayerDataMathSpec = require("../tests/PlayerDataMath.spec")
 local RemoteSchemasSpec = require("../tests/RemoteSchemas.spec")
 local RemoteWiringManifest = require("../tests/RemoteWiringManifest")
+local StabilityAuditSpec = require("../tests/StabilityAudit.spec")
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
@@ -132,6 +133,25 @@ local suites = {
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
 	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig) },
 	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
+	{
+		name = "StabilityAudit",
+		tests = StabilityAuditSpec.run(
+			HatchRewardMath,
+			PetIndexMath,
+			PetIndexConfig,
+			EggTiers,
+			BossEggMath,
+			BossEggConfig,
+			QuestMath,
+			QuestConfig,
+			PetCombatMath,
+			PlayerDataMath,
+			RebirthMath,
+			RebirthConfig,
+			GameConfig,
+			BossMath
+		),
+	},
 }
 
 local total = 0

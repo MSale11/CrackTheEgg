@@ -126,6 +126,12 @@ jobs:
       - name: Check GDD completion contracts
         run: python3 scripts/validate_gdd_completion.py
 
+      - name: Check stability audit contracts
+        run: python3 scripts/validate_stability_audit.py
+
+      - name: Check reproducible balance baseline
+        run: python3 scripts/validate_balance_baseline.py --check-generated
+
       - name: Check leaderboard size and single-line entries
         run: python3 scripts/validate_leaderboard_display.py
 
@@ -167,6 +173,9 @@ jobs:
 
       - name: Check GDD completion contracts
         run: python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check stability audit in built place
+        run: python3 scripts/validate_stability_audit.py --place /tmp/ColossusHatch.rbxlx
 
       - name: Check combo rotation in built place
         run: python3 scripts/validate_combo_rotation.py --place /tmp/ColossusHatch.rbxlx

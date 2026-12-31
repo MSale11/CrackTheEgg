@@ -276,7 +276,7 @@ function DataManager.loadPlayer(player)
   local pending = offlineRewards[userId]
   if pending then
     for _, reward in ipairs(pending) do
-      HatchRewardMath.enqueue(data.pendingRewards, reward)
+      HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
     end
     offlineRewards[userId] = nil
   end
@@ -346,7 +346,7 @@ function DataManager.queueReward(userId, reward)
   local session = sessions[userId]
   if session then
     DataManager.updatePlayer(userId, function(data)
-      HatchRewardMath.enqueue(data.pendingRewards, reward)
+      HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
     end)
     return DataManager.savePlayer(userId)
   end
@@ -355,7 +355,7 @@ function DataManager.queueReward(userId, reward)
     local ok, err = retry(function()
       return store:UpdateAsync(getKey(userId), function(oldData)
         local data = migrateData(oldData)
-        HatchRewardMath.enqueue(data.pendingRewards, reward)
+        HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
         return data
       end)
     end)

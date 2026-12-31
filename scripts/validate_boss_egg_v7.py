@@ -212,7 +212,8 @@ def main():
         "MonetizationService.getRarityLuckBonus(player, data)",
         "BossEggMath.getRewardTier(finished.tier, entry.damage, totalDamage, BossEggConfig)",
         "entry.damage = 0",
-        "HatchRewardMath.enqueue(data.pendingRewards, reward)",
+        "HatchRewardMath.enqueue",
+        "data.petIndex and data.petIndex.processedRewards",
     ])
     forbid(errors, "src/server/HatchPoolService.lua", [
         "SubmitEgg",

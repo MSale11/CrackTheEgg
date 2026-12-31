@@ -54,7 +54,7 @@ REQUIRED = {
     "src/shared/HatchRewardMath.lua": [
         "function HatchRewardMath.enqueue",
         "function HatchRewardMath.acknowledge",
-        "processed[reward.petUid] = nil",
+        "table.remove(data.pendingRewards, index)",
     ],
     "src/shared/PetIndexMath.lua": [
         "function PetIndexMath.getSnapshot",
@@ -78,7 +78,8 @@ REQUIRED = {
     ],
     "src/server/DataManager.lua": [
         "PetCombatMath.migrateSlotProgress(data, QuestConfig)",
-        "HatchRewardMath.enqueue(data.pendingRewards, reward)",
+        "HatchRewardMath.enqueue",
+        "data.petIndex and data.petIndex.processedRewards",
         "totalLayerBreaks = 0",
         "totalQuestClaims = 0",
         "local data = if type(oldData) ~= \"table\" then defaultData() else deepCopy(oldData)",
@@ -88,7 +89,8 @@ REQUIRED = {
         "local outgoing = deepCopy(session.data)",
     ],
     "src/server/HatchPoolService.lua": [
-        "HatchRewardMath.enqueue(data.pendingRewards, reward)",
+        "HatchRewardMath.enqueue",
+        "data.petIndex and data.petIndex.processedRewards",
         "HatchRewardMath.acknowledge(data, reward)",
         "reward.skipReveal = true",
         "data.totalLayerBreaks += 1",

@@ -34,8 +34,15 @@ function WeakspotMath.createStates(directions, count, now, lifetime)
   return states
 end
 
-function WeakspotMath.recordHit(state, hitsRequired)
+function WeakspotMath.canRecordHit(state, now)
   if type(state) ~= "table" or state.active == false then
+    return false
+  end
+  return not WeakspotMath.isExpired(state, now)
+end
+
+function WeakspotMath.recordHit(state, hitsRequired, now)
+  if not WeakspotMath.canRecordHit(state, now) then
     return 0, false
   end
   local hits = math.max(0, math.floor(finiteNumber(state.hits) or 0)) + 1

@@ -50,8 +50,11 @@ function HatchRewardMath.findIndex(pendingRewards, reward)
   return nil
 end
 
-function HatchRewardMath.enqueue(pendingRewards, reward)
+function HatchRewardMath.enqueue(pendingRewards, reward, processedRewards)
   if type(pendingRewards) ~= "table" or not isValidReward(reward) then
+    return false
+  end
+  if hasRewardUid(reward) and type(processedRewards) == "table" and processedRewards[reward.petUid] == true then
     return false
   end
   if HatchRewardMath.findIndex(pendingRewards, reward) then
@@ -70,12 +73,6 @@ function HatchRewardMath.acknowledge(data, reward)
     return false
   end
   table.remove(data.pendingRewards, index)
-  if hasRewardUid(reward) and type(data.petIndex) == "table" then
-    local processed = data.petIndex.processedRewards
-    if type(processed) == "table" then
-      processed[reward.petUid] = nil
-    end
-  end
   return true
 end
 

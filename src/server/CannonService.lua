@@ -187,11 +187,11 @@ local function fire(player, payload, automatic)
       reject("ArmorBlocked", "BLOCKED • Armor interrupted your combo")
     end
   else
-    local shotOk, dealt =
+    local shotOk, dealt, acceptedWeakspot =
       HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition, automatic)
     shotAccepted = shotOk
     if shotOk then
-      TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
+      TelemetryService.recordCannonShot(player, dealt, acceptedWeakspot == true, automatic)
     end
   end
   if shotAccepted then

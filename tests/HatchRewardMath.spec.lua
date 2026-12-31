@@ -31,9 +31,11 @@ function HatchRewardMathSpec.run(HatchRewardMath)
 		assertEqual(#pending, 1)
 		assertEqual(HatchRewardMath.enqueue(pending, makeReward("reward-2")), true)
 		assertEqual(#pending, 2)
+		assertEqual(HatchRewardMath.enqueue(pending, makeReward("reward-3"), { ["reward-3"] = true }), false)
+		assertEqual(#pending, 2)
 	end
 
-	function tests.acknowledgeRemovesOnlyMatchingRewardAndMarker()
+	function tests.acknowledgeRemovesOnlyMatchingRewardAndRetainsUidMarker()
 		local first = makeReward("reward-1")
 		local second = makeReward("reward-2")
 		local data = {
@@ -45,10 +47,11 @@ function HatchRewardMathSpec.run(HatchRewardMath)
 		assertEqual(HatchRewardMath.acknowledge(data, first), true)
 		assertEqual(#data.pendingRewards, 1)
 		assertEqual(data.pendingRewards[1].petUid, "reward-2")
-		assertEqual(data.petIndex.processedRewards["reward-1"], nil)
+		assertEqual(data.petIndex.processedRewards["reward-1"], true)
 		assertEqual(data.petIndex.processedRewards["reward-2"], true)
 		assertEqual(HatchRewardMath.acknowledge(data, first), false)
 		assertEqual(#data.pendingRewards, 1)
+		assertEqual(data.petIndex.processedRewards["reward-1"], true)
 		assertEqual(data.petIndex.processedRewards["reward-2"], true)
 	end
 
@@ -75,7 +78,7 @@ function HatchRewardMathSpec.run(HatchRewardMath)
 		assertEqual(HatchRewardMath.acknowledge({ pendingRewards = {} }, makeReward("reward-1")), false)
 	end
 
-	function tests.acknowledgeClearsMarkerAtomicallyWithQueueRemoval()
+	function tests.acknowledgeRetainsMarkerAtomicallyWithQueueRemoval()
 		local reward = makeReward("reward-1")
 		local data = {
 			pendingRewards = { reward },
@@ -83,9 +86,9 @@ function HatchRewardMathSpec.run(HatchRewardMath)
 		}
 		assertEqual(HatchRewardMath.acknowledge(data, reward), true)
 		assertEqual(#data.pendingRewards, 0)
-		assertEqual(data.petIndex.processedRewards["reward-1"], nil)
+		assertEqual(data.petIndex.processedRewards["reward-1"], true)
 		assertEqual(HatchRewardMath.acknowledge(data, reward), false)
-		assertEqual(data.petIndex.processedRewards["reward-1"], nil)
+		assertEqual(data.petIndex.processedRewards["reward-1"], true)
 	end
 
 	return tests

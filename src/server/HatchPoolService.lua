@@ -351,7 +351,7 @@ local function getTargetInfo()
       weakspotTimesRemaining[index] = WeakspotMath.getTimeRemaining(state, now) or 0
       local anchorName = if index == 1 then "Boss_WeakspotAnchor" else "Boss_WeakspotAnchor_" .. tostring(index)
       local weakspot = layerModel:FindFirstChild(anchorName, true)
-      if weakspot and weakspot:GetAttribute("WeakspotActive") ~= false then
+      if weakspot and WeakspotMath.canRecordHit(state, now) and weakspot:GetAttribute("WeakspotActive") ~= false then
         table.insert(weakspotPositions, weakspot.Position)
         table.insert(weakspotTargets, { Index = index, Position = weakspot.Position })
       end
@@ -705,7 +705,7 @@ local function finishHatch()
           }
           if player and entry.connected then
             DataManager.updatePlayer(player, function(data)
-              HatchRewardMath.enqueue(data.pendingRewards, reward)
+              HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards)
             end)
             claimPendingRewards(player, true)
           else
@@ -946,7 +946,13 @@ local function registerWeakspotHit(index, now)
   if not state or state.active == false then
     return false
   end
-  local hits, shouldRespawn = WeakspotMath.recordHit(state, GameConfig.Boss.WeakspotHitsToRespawn)
+  local hits, shouldRespawn = WeakspotMath.recordHit(state, GameConfig.Boss.WeakspotHitsToRespawn, now)
+  if hits == 0 then
+    if WeakspotMath.isExpired(state, now) then
+      hideWeakspotForRespawn(layerIndex, index, now)
+    end
+    return false
+  end
   state.hits = hits
   local layerModel = boss.layerModels and boss.layerModels[layerIndex] or nil
   local visual = layerModel and layerModel:FindFirstChild("WeakspotVisual_" .. tostring(index), true) or nil
@@ -993,12 +999,13 @@ function HatchPoolService.recordShot(
     weakspotIndex = HatchPoolService.getWeakspotHit(hitPosition, target)
     isWeakspot = weakspotIndex ~= nil
   end
+  if weakspotIndex and not registerWeakspotHit(weakspotIndex, now) then
+    weakspotIndex = nil
+    isWeakspot = false
+  end
   boss.combos = boss.combos or {}
   if ComboMath.canBuildCombo(automatic, isWeakspot, applyTeamTraits) then
     boss.combos[player.UserId] = ComboMath.recordHit(boss.combos[player.UserId], now, comboConfig)
-  end
-  if weakspotIndex then
-    registerWeakspotHit(weakspotIndex, now)
   end
   local activeCombo = ComboMath.getActiveCombo(boss.combos[player.UserId], now, comboConfig)
   local damage = baseDamage * shellBreakerMultiplier
@@ -1027,7 +1034,7 @@ function HatchPoolService.recordShot(
   end
   local kind = if isWeakspot then "Weakspot" elseif applyTeamTraits == false then "Receipt" else "Cannon"
   presentHitEffect(damagePosition, dealt, kind)
-  return true, dealt
+  return true, dealt, isWeakspot == true
 end
 
 function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, layerIndex, hitPosition)
