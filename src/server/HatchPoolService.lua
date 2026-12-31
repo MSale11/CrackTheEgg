@@ -11,6 +11,7 @@ local HatchRewardMath = require(Shared.HatchRewardMath)
 local RewardRollMath = require(Shared.RewardRollMath)
 local BossMath = require(Shared.BossMath)
 local ComboMath = require(Shared.ComboMath)
+local DamageMeterMath = require(Shared.DamageMeterMath)
 local WeakspotMath = require(Shared.WeakspotMath)
 local BossEggConfig = require(Shared.BossEggConfig)
 local BossEggMath = require(Shared.BossEggMath)
@@ -303,6 +304,7 @@ local function buildEntries()
     if entry.connected and entry.player then
       entry.userId = userId
       entry.damage = 0
+      entry.damageSamples = {}
       entry.eligible = true
       local ok, data = pcall(DataManager.getCalculationData, entry.player)
       if ok and type(data) == "table" then
@@ -426,6 +428,18 @@ function HatchPoolService.isCycleInProgress()
   return boss ~= nil and (boss.active == true or boss.transitioning == true)
 end
 
+local function recordActualDamage(entry, amount, now)
+  entry.damageSamples = DamageMeterMath.record(entry.damageSamples, amount, now, GameConfig.DamageMeter.WindowSeconds)
+end
+
+local function getActualDps(player, now)
+  local entry = pool[player.UserId]
+  if not entry then
+    return 0
+  end
+  return DamageMeterMath.getDps(entry.damageSamples, now, GameConfig.DamageMeter.WindowSeconds)
+end
+
 local function getNominalDps(player, data)
   local damageMultiplier = RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig)
     * MonetizationService.getDamageMultiplier(player, data)
@@ -482,7 +496,6 @@ local function getStateForPlayer(player)
   local egg = boss and boss.eggId and EggTiers.getEgg(boss.eggId) or nil
   local rewardStatus = getRewardStatus(player, boss)
   local groupContext = TeamService.getGroupContext(player)
-  local dpsStats = getNominalDps(player, data)
   local levelStatus = BossEggMath.getLevelStatus(data.xp, BossEggConfig)
   return {
     cycleId = boss and boss.cycleId or 0,
@@ -496,7 +509,7 @@ local function getStateForPlayer(player)
     maxHP = layer and layer.maxHP or 0,
     totalHP = boss and boss.totalHP or 0,
     petCount = boss and boss.petCount or 0,
-    dps = dpsStats.totalDps,
+    dps = if boss and boss.active then getActualDps(player, now) else 0,
     lobbyDps = boss and boss.lobbyDps or 0,
     lobbyLevel = boss and boss.lobbyLevel or levelStatus.level,
     level = levelStatus.level,
@@ -1067,6 +1080,7 @@ function HatchPoolService.recordShot(
   local remaining, dealt, broken = BossMath.damageLayer(layer.hp, damage)
   layer.hp = remaining
   entry.damage += dealt
+  recordActualDamage(entry, dealt, now)
   LeaderboardService.recordDamage(player, dealt)
   if broken then
     handleLayerBreak(player)
@@ -1142,6 +1156,7 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
   local remaining, dealt, broken = BossMath.damageLayer(layer.hp, (baseDamage + primaryBonus) * shatterMultiplier)
   layer.hp = remaining
   entry.damage = (entry.damage or 0) + dealt
+  recordActualDamage(entry, dealt, now)
   local totalDealt = dealt
   LeaderboardService.recordDamage(player, dealt)
   if broken then
@@ -1156,6 +1171,7 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
         BossMath.damageLayer(targetLayer.hp, baseDamage * bonus.multiplier * shatterMultiplier)
       targetLayer.hp = secondaryRemaining
       entry.damage += secondaryDealt
+      recordActualDamage(entry, secondaryDealt, now)
       totalDealt += secondaryDealt
       LeaderboardService.recordDamage(player, secondaryDealt)
       if secondaryBroken then
@@ -1340,6 +1356,7 @@ local function handleJoin(player)
   entry.userId = player.UserId
   entry.player = player
   entry.connected = true
+  entry.damageSamples = {}
   entry.eligible = true
   entry.pity = data.pity
   entry.rarityLuckBonus = MonetizationService.getRarityLuckBonus(player, data)
@@ -1377,6 +1394,7 @@ local function handleLeave(player)
     end
     entry.connected = false
     entry.player = nil
+    entry.damageSamples = nil
   end
   local released = DataManager.releasePlayer(player)
   if not released then

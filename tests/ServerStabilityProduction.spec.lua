@@ -1612,6 +1612,22 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(shotCalls, 1)
 		assertTrue(boss.layers[1].hp < 1000)
 		assertTrue(entry.damage > 0)
+		assertTrue(HatchPoolService.__testGetActualDps(player, os.clock()) > 0)
+	end
+
+	function tests.actualDpsUsesDealtDamageAndExpires()
+		local player = preparePlayer(2020)
+		local boss, entry = setupBoss(player, false)
+		local ok, dealt = HatchPoolService.recordShot(player, 100, 1, false, false, Vector3.new(0, 0, 0), false)
+		assertTrue(ok)
+		assertTrue(dealt > 0)
+		local window = GameConfig.DamageMeter.WindowSeconds
+		local actualDps = HatchPoolService.__testGetActualDps(player, os.clock())
+		assertTrue(math.abs(actualDps - dealt / window) < 0.000001)
+		H.advance(window + 0.1)
+		assertEqual(HatchPoolService.__testGetActualDps(player, os.clock()), 0)
+		assertTrue(entry.damage > 0)
+		assertEqual(boss.lobbyDps, 0)
 	end
 
 	local function firePetHeartbeat(player)
@@ -1656,6 +1672,7 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(impactCalls, 1)
 		assertTrue(boss.layers[1].hp < 1000)
 		assertTrue(entry.damage > 0)
+		assertTrue(HatchPoolService.__testGetActualDps(player, os.clock()) > 0)
 	end
 
 	function tests.inFlightPetShotAfterLockLossDoesNotMutateBoss()

@@ -89,7 +89,7 @@ function LeaderboardMathSpec.run(LeaderboardMath)
 			{ rank = 2, displayName = "Second Player", value = 7.4 },
 			{ rank = 3, displayName = "Line\nBreak", value = 0 },
 		}, "damage")
-		assertEqual(formatted, "1. BarschPB · 420 DMG\n2. Second Player · 7 DMG\n3. Line Break · 0 DMG")
+		assertEqual(formatted, "1. BarschPB · 420\n2. Second Player · 7\n3. Line Break · 0")
 	end
 
 	function tests.displayEntriesHandleEmptyInvalidAndMissingRanks()
@@ -98,9 +98,18 @@ function LeaderboardMathSpec.run(LeaderboardMath)
 		assertEqual(LeaderboardMath.formatEntries({ false, "invalid" }, "damage"), "No entries yet")
 		assertEqual(
 			LeaderboardMath.formatEntries({ { displayName = "No Rank", value = 2 } }, "tier"),
-			"1. No Rank · Tier 2"
+			"1. No Rank · T2"
 		)
-		assertEqual(LeaderboardMath.formatEntries({ { value = 2 } }, "tier"), "1. Unknown · Tier 2")
+		assertEqual(LeaderboardMath.formatEntries({ { value = 2 } }, "tier"), "1. Unknown · T2")
+	end
+
+	function tests.displayEntriesUseCompactNamesAndValues()
+		local formatted = LeaderboardMath.formatEntries({
+			{ rank = 1, displayName = "ABCDEFGHIJKLMNOPQ", value = 12500 },
+			{ rank = 2, displayName = "Million", value = 1000000 },
+		}, "damage")
+		assertEqual(formatted, "1. ABCDEFGHIJKLMNOP… · 12.5K\n2. Million · 1M")
+		assertEqual(LeaderboardMath.formatEntries({ { displayName = "Tier", value = 8 } }, "tier"), "1. Tier · T8")
 	end
 
 	function tests.displayValuesUseStableUnitsAndFiniteRounding()

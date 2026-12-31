@@ -65,10 +65,16 @@ def check_model(errors):
                 errors.append(f"Leaderboard.model.json: {board}{suffix} must use white text")
             if not properties or properties.get("TextStrokeTransparency") != 0 or properties.get("ZIndex") != 2:
                 errors.append(f"Leaderboard.model.json: {board}{suffix} needs an opaque stroke and ZIndex=2")
-        label = labels.get(board + "List")
-        properties = label and label.get("Properties", {})
-        if not properties or properties.get("TextWrapped") is not False or properties.get("TextScaled") is not True:
-            errors.append(f"Leaderboard.model.json: {board}List must use TextScaled=true and TextWrapped=false")
+        for suffix, expected_size in (("Title", 30), ("List", 28)):
+            label = labels.get(board + suffix)
+            properties = label and label.get("Properties", {})
+            if not properties or properties.get("TextScaled") is not False or properties.get("TextSize") != expected_size:
+                errors.append(f"Leaderboard.model.json: {board}{suffix} must use fixed TextSize={expected_size}")
+            if not properties or properties.get("TextWrapped") is not False:
+                errors.append(f"Leaderboard.model.json: {board}{suffix} must use TextWrapped=false")
+        list_properties = labels.get(board + "List", {}).get("Properties", {})
+        if list_properties.get("ClipsDescendants") is not True:
+            errors.append(f"Leaderboard.model.json: {board}List must clip overflow")
 
 
 def check_built(errors, place):
@@ -109,22 +115,32 @@ def check_built(errors, place):
         if not values or any(abs(float(actual) - expected) > 0.0001 for actual, expected in zip(values, (54, 1, 26))):
             errors.append(f"built place: LeaderboardBase expected 54x1x26, got {values}")
     for board in BOARDS:
-        labels = by_name.get(board + "List", [])
-        if len(labels) != 1:
-            errors.append(f"built place: expected one {board}List")
-            continue
-        label = labels[0]
-        wrapped = label.find("./Properties/bool[@name='TextWrapped']")
-        scaled = label.find("./Properties/bool[@name='TextScaled']")
-        if wrapped is None or wrapped.text != "false" or scaled is None or scaled.text != "true":
-            errors.append(f"built place: {board}List must use TextScaled=true and TextWrapped=false")
-        color = label.find("./Properties/Color3[@name='TextColor3']")
-        color_values = [color.findtext(axis) for axis in ("R", "G", "B")] if color is not None else None
-        if not color_values or any(abs(float(value) - 1) > 0.0001 for value in color_values):
-            errors.append(f"built place: {board}List must use white text")
-        stroke = label.find("./Properties/float[@name='TextStrokeTransparency']")
-        if stroke is None or abs(float(stroke.text)) > 0.0001:
-            errors.append(f"built place: {board}List needs an opaque text stroke")
+        for suffix, expected_size in (("Title", 30), ("List", 28)):
+            labels = by_name.get(board + suffix, [])
+            if len(labels) != 1:
+                errors.append(f"built place: expected one {board}{suffix}")
+                continue
+            label = labels[0]
+            wrapped = label.find("./Properties/bool[@name='TextWrapped']")
+            scaled = label.find("./Properties/bool[@name='TextScaled']")
+            if wrapped is None or wrapped.text != "false" or scaled is None or scaled.text != "false":
+                errors.append(f"built place: {board}{suffix} must use fixed size and TextWrapped=false")
+            text_size = label.find("./Properties/int[@name='TextSize']")
+            if text_size is None:
+                text_size = label.find("./Properties/float[@name='TextSize']")
+            if text_size is None or abs(float(text_size.text) - expected_size) > 0.0001:
+                errors.append(f"built place: {board}{suffix} expected TextSize={expected_size}")
+            color = label.find("./Properties/Color3[@name='TextColor3']")
+            color_values = [color.findtext(axis) for axis in ("R", "G", "B")] if color is not None else None
+            if not color_values or any(abs(float(value) - 1) > 0.0001 for value in color_values):
+                errors.append(f"built place: {board}{suffix} must use white text")
+            stroke = label.find("./Properties/float[@name='TextStrokeTransparency']")
+            if stroke is None or abs(float(stroke.text)) > 0.0001:
+                errors.append(f"built place: {board}{suffix} needs an opaque text stroke")
+            if suffix == "List":
+                clips = label.find("./Properties/bool[@name='ClipsDescendants']")
+                if clips is None or clips.text != "true":
+                    errors.append(f"built place: {board}List must clip overflow")
         surfaces = by_name.get(board + "Surface", [])
         if len(surfaces) != 1:
             errors.append(f"built place: expected one {board}Surface")
@@ -149,6 +165,9 @@ def main():
         "platform(\"Leaderboard\", 54, 26, 1.2)",
         "panel = block(name, (15, 16, 0.8)",
         "canvas_size=(512, 512)",
+        "scaled=False, text_size=30",
+        "text_size=28",
+        "clips_descendants=True",
         "wrapped=False, align_x=\"Left\", align_y=\"Top\"",
         "leaderboard_panel(\"DamageBoard\", \"TOP BOSS DAMAGE · SESSION\", -17, \"Orange\")",
         "leaderboard_panel(\"TierBoard\", \"HIGHEST EGG TIER\", 17, \"Purple\")",
@@ -167,8 +186,13 @@ def main():
         "gui.LightInfluence = 0",
         "gui.ZOffset = 1",
         "titleLabel.TextStrokeTransparency = 0",
+        "titleLabel.TextScaled = false",
+        "titleLabel.TextSize = 30",
         "listLabel.TextStrokeTransparency = 0",
+        "listLabel.TextScaled = false",
+        "listLabel.TextSize = 28",
         "listLabel.TextWrapped = false",
+        "listLabel.ClipsDescendants = true",
         "createLeaderboardPanel(model, \"DamageBoard\", \"TOP BOSS DAMAGE · SESSION\", -17, C.Orange)",
         "createLeaderboardPanel(model, \"TierBoard\", \"HIGHEST EGG TIER\", 17, C.Purple)",
     ])
@@ -186,6 +210,8 @@ def main():
     forbid(errors, "src/client/LeaderboardClient.lua", ["local function formatEntries"])
     require(errors, "src/shared/LeaderboardMath.lua", [
         "function LeaderboardMath.formatEntries",
+        "local MAX_DISPLAY_NAME_LENGTH = 16",
+        "local function formatCompactValue",
         r'gsub("[\r\n]+", " ")',
         "return table.concat(lines, \"\\n\")",
     ])
@@ -199,7 +225,7 @@ def main():
         return 1
     print(
         "LEADERBOARD_DISPLAY_OK width=54 depth=38 panel=15x16 canvas=512 "
-        f"wrapped=false explicit_lines=true built={str(built).lower()}"
+        f"title_font=30 list_font=28 wrapped=false explicit_lines=true built={str(built).lower()}"
     )
     return 0
 

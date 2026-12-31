@@ -191,7 +191,7 @@ def ring(children, radius, y, count, size, color, center_x=0, center_z=0):
         children.append(block("EnergyNode", (size, size, size), (center_x + math.cos(angle) * radius, y, center_z + math.sin(angle) * radius), color, "Neon"))
 
 
-def text_label(name, text, color="White", position=None, size=None, scaled=True, wrapped=False, bold=True, align_x="Center", align_y="Center", text_size=None, stroke_transparency=0.2):
+def text_label(name, text, color="White", position=None, size=None, scaled=True, wrapped=False, bold=True, align_x="Center", align_y="Center", text_size=None, stroke_transparency=0.2, clips_descendants=False):
     properties = {
         "BackgroundTransparency": 1,
         "Font": "GothamBold" if bold else "Gotham",
@@ -206,6 +206,8 @@ def text_label(name, text, color="White", position=None, size=None, scaled=True,
     }
     if text_size is not None:
         properties["TextSize"] = text_size
+    if clips_descendants:
+        properties["ClipsDescendants"] = True
     if position is not None:
         properties["Position"] = {"UDim2": [[position[0], position[1]], [position[2], position[3]]]}
     if size is not None:
@@ -636,8 +638,8 @@ def leaderboard_panel(name, title, x, accent):
     panel = block(name, (15, 16, 0.8), (x, 9.5, 2), "Navy", "Metal")
     sign = block(name + "Text", (14.2, 15.2, 0.12), (x, 9.5, 1.52), accent, "Neon", 0.1)
     surface = surface_gui(name + "Surface", [
-        text_label(name + "Title", title, "White", (0, 0, 0.02, 0), (1, 0, 0.12, 0), stroke_transparency=0),
-        text_label(name + "List", "No entries yet", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), wrapped=False, align_x="Left", align_y="Top", stroke_transparency=0),
+        text_label(name + "Title", title, "White", (0, 0, 0.02, 0), (1, 0, 0.12, 0), scaled=False, text_size=30, stroke_transparency=0),
+        text_label(name + "List", "No entries yet", "White", (0.03, 0, 0.16, 0), (0.94, 0, 0.8, 0), scaled=False, wrapped=False, align_x="Left", align_y="Top", text_size=28, stroke_transparency=0, clips_descendants=True),
     ], canvas_size=(512, 512))
     surface["Properties"].update({"SizingMode": "FixedSize", "LightInfluence": 0, "ZOffset": 1, "AlwaysOnTop": False})
     for label in surface["Children"]:

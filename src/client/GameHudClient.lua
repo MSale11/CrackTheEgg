@@ -441,7 +441,7 @@ local function createMainInterface()
     "Value",
     "0",
     UDim2.new(0.2, 0, 0, 0),
-    UDim2.new(0.56, 0, 1, 0),
+    UDim2.new(0.72, 0, 1, 0),
     22,
     Enum.Font.GothamBlack,
     C.Text
@@ -458,10 +458,6 @@ local function createMainInterface()
     "Coins"
   )
   coinIcon.ZIndex = cashPanel.ZIndex + 3
-  local coinPlus = makeButton(cashPanel, "BuyCoins", "+", UDim2.new(1, -40, 0.5, 0), UDim2.new(0, 32, 0, 32), C.Green)
-  coinPlus.AnchorPoint = Vector2.new(1, 0.5)
-  coinPlus:SetAttribute("UIThemeRole", "ActionGreen")
-  coinPlus.Activated:Connect(openShop)
 
   bossPanel = makePanel(gui, "BossHP", UDim2.new(0.5, 0, 0, 12), UDim2.new(0.42, 0, 0, 116), C.Panel, C.Cyan)
   bossPanel.AnchorPoint = Vector2.new(0.5, 0)
@@ -543,7 +539,6 @@ local function createMainInterface()
   UIStyleClient.styleTree(gui, true)
   UIStyleClient.stylePanel(bossPanel, C.Cyan, false)
   UIStyleClient.stylePill(cashPanel, "ActionGold")
-  UIStyleClient.stylePill(coinPlus, "ActionGreen")
   UIStyleClient.stylePill(layerPill, "PrimaryBlue")
   local barCorner = bar:FindFirstChildOfClass("UICorner")
   if barCorner then

@@ -13,6 +13,7 @@ local HatchMath = require(Shared.HatchMath)
 local HatchRewardMath = require(Shared.HatchRewardMath)
 local BossMath = require(Shared.BossMath)
 local ComboMath = require(Shared.ComboMath)
+local DamageMeterMath = require(Shared.DamageMeterMath)
 local WeakspotMath = require(Shared.WeakspotMath)
 local WeakspotVisualMath = require(Shared.WeakspotVisualMath)
 local MusicMath = require(Shared.MusicMath)
@@ -65,6 +66,7 @@ local HatchMathSpec = require(script:WaitForChild("HatchMath.spec"))
 local HatchRewardMathSpec = require(script:WaitForChild("HatchRewardMath.spec"))
 local BossMathSpec = require(script:WaitForChild("BossMath.spec"))
 local ComboMathSpec = require(script:WaitForChild("ComboMath.spec"))
+local DamageMeterMathSpec = require(script:WaitForChild("DamageMeterMath.spec"))
 local WeakspotMathSpec = require(script:WaitForChild("WeakspotMath.spec"))
 local WeakspotVisualMathSpec = require(script:WaitForChild("WeakspotVisualMath.spec"))
 local MusicMathSpec = require(script:WaitForChild("MusicMath.spec"))
@@ -111,6 +113,7 @@ local suites = {
 	{ name = "HatchRewardMath", tests = HatchRewardMathSpec.run(HatchRewardMath) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "ComboMath", tests = ComboMathSpec.run(ComboMath, GameConfig) },
+	{ name = "DamageMeterMath", tests = DamageMeterMathSpec.run(DamageMeterMath) },
 	{ name = "WeakspotMath", tests = WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig) },
 	{ name = "WeakspotVisualMath", tests = WeakspotVisualMathSpec.run(WeakspotVisualMath, GameConfig) },
 	{ name = "MusicMath", tests = MusicMathSpec.run(MusicMath, GameConfig) },

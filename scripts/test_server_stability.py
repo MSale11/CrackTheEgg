@@ -92,6 +92,9 @@ end
 function HatchPoolService.__testGetLobbyDps(entries)
   return getLobbyDps(entries)
 end
+function HatchPoolService.__testGetActualDps(player, now)
+  return getActualDps(player, now or os.clock())
+end
 function HatchPoolService.__testGetLobbyLevel(entries)
   return getLobbyLevel(entries)
 end

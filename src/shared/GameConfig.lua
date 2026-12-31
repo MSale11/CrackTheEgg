@@ -211,6 +211,10 @@ local GameConfig = {
     RotationY = 180,
   },
 
+  DamageMeter = {
+    WindowSeconds = 5,
+  },
+
   PetCombat = {
     TierDamageStep = 0.15,
     TickInterval = 0.1,

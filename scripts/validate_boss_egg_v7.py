@@ -162,7 +162,14 @@ def main():
     check_weights(errors)
     check_layer_progression(errors)
     check_offers(errors)
-    require(errors, "src/shared/GameConfig.lua", ["Version = 9", "PetHPScale = 0.10", "MinLayerScale = 0.8"])
+    require(errors, "src/shared/GameConfig.lua", ["Version = 9", "PetHPScale = 0.10", "MinLayerScale = 0.8", "WindowSeconds = 5"])
+    require(errors, "src/shared/DamageMeterMath.lua", [
+        "function DamageMeterMath.record",
+        "function DamageMeterMath.getDps",
+        "function DamageMeterMath.prune",
+        "sampleTime > cutoff",
+        "totalDamage / window",
+    ])
     require(errors, "src/shared/CannonConfig.lua", [
         "BaseDamage = 10",
         "BaseCooldown = 0.4",
@@ -207,7 +214,11 @@ def main():
         "BossMath.getLayerScale(index, #boss.layers, GameConfig.Boss)",
         "tierConfig.LayerCoinRewards[brokenLayer]",
         "tierConfig.LayerShardRewards[brokenLayer]",
-        "dps = dpsStats.totalDps",
+        "dps = if boss and boss.active then getActualDps(player, now) else 0",
+        "DamageMeterMath.record(entry.damageSamples, amount, now, GameConfig.DamageMeter.WindowSeconds)",
+        "DamageMeterMath.getDps(entry.damageSamples, now, GameConfig.DamageMeter.WindowSeconds)",
+        "recordActualDamage(entry, dealt, now)",
+        "recordActualDamage(entry, secondaryDealt, now)",
         "MonetizationService.getServerLuckBonus()",
         "MonetizationService.getRarityLuckBonus(player, data)",
         "BossEggMath.getRewardTier(finished.tier, entry.damage, totalDamage, BossEggConfig)",
@@ -226,6 +237,7 @@ def main():
         "dpsTierCap",
         "DpsTargetSeconds",
         "cappedTier",
+        "dps = dpsStats.totalDps",
     ])
     require(errors, "src/server/CannonService.lua", ["TeamService.notifyCurrencyChanged(player)"])
     require(errors, "src/client/HudShellClient.lua", [
@@ -337,6 +349,8 @@ def main():
                 "LayerShardRewards",
                 "MinLayerScale = 0.8",
                 "DpsMeter",
+                "DamageMeterMath",
+                "WindowSeconds = 5",
                 "LevelMeter",
             ):
                 if snippet not in place:
