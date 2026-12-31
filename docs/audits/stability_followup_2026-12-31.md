@@ -146,7 +146,7 @@ RELEASE_GATE_SUMMARY ready=false blocked=7
 RELEASE_GATE_EXIT=1
 ```
 
-Die Blocker sind unverändert `store_ids_unconfigured`, `live_group_test`, `store_products_and_prices`, `audio_assets_and_mix`, `asset_rights`, `studio_and_device_qa` und `store_presence_upload`. Der grüne CI-Nachweis gilt nur für die Ausgangs-Baseline `6006aa6`; ein CI-Ergebnis für den neuen Follow-up-Head wird erst nach tatsächlicher Beobachtung genannt. Keine dieser lokalen Prüfungen ersetzt die externe Abnahme.
+Die Blocker sind unverändert `store_ids_unconfigured`, `live_group_test`, `store_products_and_prices`, `audio_assets_and_mix`, `asset_rights`, `studio_and_device_qa` und `store_presence_upload`. Zusätzlich ist [CI-Lauf 52993781145](https://github.com/MSale11/CrackTheEgg/actions/runs/52993781145) für Code-Head `71d0cc86f1e997c89c2caf64d9754674fa0d2b4e` einschließlich 363 Tests, Rojo-Build und beider Follow-up-Validatoren als `completed/success` beobachtet. Der aktuelle Delivery-Head und sein CI-Status stehen im PR-Body. Keine dieser lokalen oder CI-Prüfungen ersetzt die externe Abnahme.
 
 **UNVERIFIED:** Roblox Studio, physische Geräte, echte Cannon-/Pet-Races, Weakspot-Tracer und Pet-Visuals, produktive DataStores und Bestandsdaten, v8→v9-Migration, Session Locks, Save-/Release-Timing, BindToClose, Rejoin/Disconnect, verteilte Offline-Rewards, 1/2/4/8-Spieler-Lobbys, tatsächliche Balance/FPS/Speicher, Store-Käufe/Refunds, Audio- und Asset-Rechte. Release-Bereitschaft wird nicht behauptet; der PR bleibt Draft und wird nicht gemergt.
 
