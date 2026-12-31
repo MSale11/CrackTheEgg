@@ -76,16 +76,6 @@ local function processReceiptInternal(receipt)
       "UnknownProduct"
     )
   end
-  local dataOk, data = pcall(DataManager.getData, player)
-  if not dataOk or type(data) ~= "table" then
-    return receiptDecision(
-      receipt.PlayerId,
-      receipt.ProductId,
-      productName,
-      Enum.ProductPurchaseDecision.NotProcessedYet,
-      "PlayerNotFound"
-    )
-  end
   local mutationBlock = DataManager.getMutationBlockReason(player)
   if mutationBlock then
     return receiptDecision(
@@ -94,6 +84,16 @@ local function processReceiptInternal(receipt)
       productName,
       Enum.ProductPurchaseDecision.NotProcessedYet,
       mutationBlock
+    )
+  end
+  local dataOk, data = pcall(DataManager.getData, player)
+  if not dataOk or type(data) ~= "table" then
+    return receiptDecision(
+      receipt.PlayerId,
+      receipt.ProductId,
+      productName,
+      Enum.ProductPurchaseDecision.NotProcessedYet,
+      "PlayerNotFound"
     )
   end
   MonetizationMath.ensureData(data, MonetizationConfig, os.time())

@@ -495,9 +495,21 @@ function DataManager.loadPlayer(player)
   return data
 end
 
+local function assertMutable(session)
+  local blockReason = SessionActionMath.canMutate(session)
+  assert(not blockReason, blockReason)
+end
+
+function DataManager.assertMutable(playerOrUserId)
+  local userId = getUserId(playerOrUserId)
+  local session = assert(sessions[userId], "Player data is not loaded: " .. tostring(userId))
+  assertMutable(session)
+end
+
 function DataManager.getData(playerOrUserId)
   local userId = getUserId(playerOrUserId)
   local session = assert(sessions[userId], "Player data is not loaded: " .. tostring(userId))
+  assertMutable(session)
   return session.data
 end
 
@@ -514,11 +526,6 @@ function DataManager.getMutationBlockReason(playerOrUserId)
     return "Session missing"
   end
   return SessionActionMath.canMutate(session)
-end
-
-local function assertMutable(session)
-  local blockReason = SessionActionMath.canMutate(session)
-  assert(not blockReason, blockReason)
 end
 
 function DataManager.updatePlayer(playerOrUserId, mutator)
@@ -558,8 +565,24 @@ function DataManager.updatePlayerForRollback(playerOrUserId, mutator)
   return session.data
 end
 
-local function mutateRewardSession(userId, session, reward)
+local function isCurrentActionBeforeRelease(session)
+  local current = session.actions[1]
+  if not current or current.kind ~= "reward" then
+    return false
+  end
+  for index = 2, #session.actions do
+    if session.actions[index].kind == "release" then
+      return true
+    end
+  end
+  return false
+end
+
+local function mutateRewardSession(userId, session, reward, allowReleasing)
   local blockReason = SessionActionMath.canMutate(session)
+  if blockReason == "SessionReleasing" and allowReleasing == true then
+    blockReason = nil
+  end
   if blockReason then
     return false, blockReason
   end
@@ -768,7 +791,7 @@ function DataManager.queueReward(userId, reward)
       if sessions[userId] ~= session then
         return queueOfflineReward(userId, reward)
       end
-      return mutateRewardSession(userId, session, reward)
+      return mutateRewardSession(userId, session, reward, isCurrentActionBeforeRelease(session))
     end,
   })
   if ok and result == true then

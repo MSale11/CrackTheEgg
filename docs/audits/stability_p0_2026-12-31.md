@@ -200,3 +200,42 @@ Der CI-Status wird erst nach Push für den exakten finalen Head beobachtet und i
 - Store-, Audio-, Asset-Rechte- und Release-Abnahme.
 
 Release-Bereitschaft wird nicht behauptet. Der Release-Gate darf weiterhin `ready=false blocked=7` melden; die Retention-Entscheidung ist zusätzlich ein Merge-Blocker für diesen PR.
+
+## 8. Nachreview auf `e913026`: FIFO-Alter und durchgängige Mutationssperren
+
+### 8.1 Neue Baseline und Reproduktion
+
+Die Nachreview verwendet `e91302608dd2e72232c0cb5f06fac8bc8235e57f` als unveränderte Baseline; deren CI-Lauf 52998619436 war erfolgreich. Die auf diesen Stand erweiterte finale Suite wurde gegen ein frisches `git archive` ausgeführt:
+
+```text
+BASELINE_EXIT=1
+SERVER_STABILITY_TESTS total=30 failures=9
+```
+
+Auf dem korrigierten Arbeitsstand lautet das Ergebnis `SERVER_STABILITY_TESTS total=30 failures=0`. Die gesunden Kontrollen `healthyCannonShotReachesRealBoss` und `healthyPetHeartbeatReachesRealImpact` sind auf beiden Ständen grün. Damit ist ausgeschlossen, dass die neuen Sperr-Tests lediglich wegen ungültiger Zielgeometrie oder eines bereits vorher nicht erreichbaren Schusspfads grün werden.
+
+| ID | Klasse / Schwere | Reproduzierter Codepfad | Korrektur |
+| --- | --- | --- | --- |
+| R-01 | CONFIRMED BUG / Critical | Ein blockierter Save hält die FIFO. Eine ältere Reward-Action und danach `releasePlayer` werden eingereiht. `releasing = true` führt bei der älteren Reward-Action zu `SessionReleasing`; der Reward landet nur in `offlineRewards`, das Release persistiert ihn nicht und entfernt die Session. | `isCurrentActionBeforeRelease` erlaubt die `SessionReleasing`-Ausnahme ausschließlich für eine Reward-Action, vor der sich nachweislich eine Release-Action in derselben FIFO befindet. Spätere Rewards bleiben hinter dem Release. |
+| R-02 | CONFIRMED BUG / Critical | `getData` blieb uneingeschränkt. Cannon-, Pet- und direkte Hatch-Schüsse veränderten nach `saveFailed`/`lockLost` weiterhin HP, Damage, Weakspot-Hits und Combos. Quest- und Monetization-Reads normalisierten denselben gesperrten Datenstand direkt. | `DataManager.assertMutable` und eine zentrale Prüfung in `getData`; zusätzliche Guards vor Layer-Break, Armor-Block, `recordShot` und `recordPetShot`. Receipt prüft die Sperre vor dem Datenzugriff. |
+
+### 8.2 Produktionsnahe Regressionen
+
+Der Harness lädt jetzt zusätzlich die echten `CannonService`-, `PetCombatService`-, `QuestService`- und `MonetizationService`-Module. Die bisherigen Noop-Mocks für Quest und Monetization wurden entfernt; nur externe Presentation, Telemetry und Benachrichtigungs-Spies bleiben kontrolliert.
+
+Neue Fälle auf Baseline rot, nach dem Fix grün:
+
+- `queuedRewardBeforeReleaseIsDurable`: Reward wartet hinter einem kontrollierten Save, Release wird danach eingereiht; der Reward muss vor dem Lock-Release durable sein und keine server-lokale Kopie benötigen.
+- `cannonFireAfterSaveFailureDoesNotMutateBoss` und `directShotAfterLockLossDoesNotMutateBoss`: kein Cannon-/Direkt-Schaden nach der Sperre.
+- `weakspotShotAfterLockLossDoesNotMutateState`: weder Weakspot-Hit-Zähler noch Combo, HP oder Damage verändern sich.
+- `petHeartbeatAfterSaveFailureDoesNotScheduleImpact` und `inFlightPetShotAfterLockLossDoesNotMutateBoss`: keine neuen Pet-Impacts und keine Mutation durch bereits unterwegs befindliche Projektile.
+- `armorBlockAfterSaveFailureDoesNotResetCombo`: kein Combo-Reset nach der Sperre.
+- `questSnapshotAfterLockLossDoesNotNormalizeData` und `monetizationReadAfterSaveFailureDoesNotNormalizeData`: keine direkte `ensureData`-Mutation mehr über lesende Pfade.
+
+Zentrale Referenzen im korrigierten Stand: `src/server/DataManager.lua:503-516` (`assertMutable`/`getData`), `:568-599` (FIFO-Alter und Reward-Mutation), `src/server/HatchPoolService.lua:773` (Layer-Break), `:842` (Armor), `:1033` (Cannon/Direkt-Schuss) und `:1090` (Pet-Impact). `src/server/ReceiptHandler.lua` prüft `getMutationBlockReason` vor `getData`.
+
+### 8.3 Scope und offene Grenzen
+
+Die vorhandenen 19 Persistenz-/Legacy-Fälle und 365 Standalone-Tests bleiben grün. Final verifiziert sind **148 Syntaxdateien**, **30/30 Produktions-Fälle**, **7 Release-Gate-Unit-Tests**, **20 Source- und 19 Built-Validatoren**, Luau-LSP Exit `0`, Selene **0 Errors / 3.053 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **538 Requires ohne fehlende Referenz** und Remote-Wiring **40/24/24/16/24**. `BALANCE_BASELINE_OK scenarios=192 mixed=4 joinLeave=20 reproducible=True` bleibt unverändert. Der Rojo-Place umfasst **12.070.216 Bytes** mit SHA-256 `9c31c35da3795ae545ea17f7bbd5f86171b9ba18e70fd2268592e32d1ba76521`; ein zweiter Place sowie **14 Runtime-Dateien und 2 Store-PNGs** sind byteidentisch. Das Release-Gate bleibt erwartungsgemäß bei **`ready=false blocked=7`**. `git diff --check` ist sauber; finale Working-/Staged-Secret-Scans und der CI-Status für den neuen Head werden vor Delivery im PR-Body festgehalten.
+
+Keine Änderung an Balancing, Store, XP-Kurve, Retention oder Save-Version. `MaxProcessedRewards = 4096` und die Owner-Optionen A/B/C aus Abschnitt 6 bleiben unverändert und weiter ein Merge-Blocker. Echte Roblox-Schuss-/Weakspot-/Pet-Visual-Races, produktive DataStores und Bestandsdaten, echte Lock-Fencing-Timings, Rejoin/Multiplayer und genau einmalige externe Events bleiben **UNVERIFIED**.

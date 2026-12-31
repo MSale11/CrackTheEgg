@@ -16,10 +16,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 SERVER_MODULES = [
     "DataManager",
+    "MonetizationService",
     "TeamService",
+    "QuestService",
     "PetIndexService",
     "HatchPoolService",
     "ReceiptHandler",
+    "CannonService",
+    "PetCombatService",
 ]
 
 HOOKS = {
@@ -45,6 +49,14 @@ end
 function TeamService.__testSetStation(userId, station)
   stations[userId] = station
 end
+function TeamService.__testSetWorld(value)
+  world = value
+end
+''',
+    "QuestService": r'''
+function QuestService.__testGetSnapshot(player)
+  return getSnapshot(player)
+end
 ''',
     "HatchPoolService": r'''
 function HatchPoolService.__testSetBoss(value)
@@ -53,11 +65,31 @@ end
 function HatchPoolService.__testSetRemotes(value)
   remotes = value
 end
+function HatchPoolService.__testSetPoolEntry(userId, entry)
+  pool[userId] = entry
+end
 function HatchPoolService.__testFinishHatch()
   return finishHatch()
 end
 function HatchPoolService.__testClaimPendingRewards(player, presentReveal)
   return claimPendingRewards(player, presentReveal)
+end
+''',
+    "CannonService": r'''
+function CannonService.__testFire(player, payload, automatic)
+  return fire(player, payload, automatic)
+end
+function CannonService.__testReset()
+  lastShots = {}
+  lastAutoShots = {}
+  lastAutoTick = 0
+end
+''',
+    "PetCombatService": r'''
+function PetCombatService.__testReset()
+  nextShots = {}
+  lastTick = 0
+  initialized = false
 end
 ''',
 }
@@ -164,6 +196,10 @@ end
 
 function harness.spawn(fn)
   return taskLib.spawn(fn)
+end
+
+function harness.advance(seconds)
+  scheduler.now += seconds
 end
 
 function harness.remember(target, key)
@@ -288,6 +324,9 @@ function harness.reset()
   harness.store = FakeStore.new()
   modules["Server/DataManager"].__testSetStore(harness.store)
   modules["Server/HatchPoolService"].__testSetBoss(nil)
+  if harness.afterReset then
+    harness.afterReset()
+  end
 end
 
 local function getNode(path)
@@ -362,6 +401,11 @@ local function makeSignal()
     table.insert(self.listeners, listener)
     return { Disconnect = function() end }
   end
+  function signal:Fire(...)
+    for _, listener in ipairs(self.listeners) do
+      listener(...)
+    end
+  end
   return signal
 end
 
@@ -398,7 +442,7 @@ function Players:GetPlayerByUserId(userId)
 end
 
 local MarketplaceService = {}
-local RunService = {}
+local RunService = { Heartbeat = makeSignal() }
 function RunService:IsStudio()
   return false
 end
@@ -423,6 +467,7 @@ local services = {
   RunService = RunService,
   HttpService = HttpService,
   ReplicatedStorage = ReplicatedStorage,
+  TweenService = {},
   DataStoreService = {
     GetDataStore = function()
       error("Tests inject DataManager store explicitly")
@@ -441,10 +486,62 @@ Enum = {
     PurchaseGranted = "PurchaseGranted",
     NotProcessedYet = "NotProcessedYet",
   },
+  RaycastFilterType = { Exclude = "Exclude" },
+  Material = { Neon = "Neon" },
+  PartType = { Ball = "Ball" },
+  EasingStyle = { Linear = "Linear" },
 }
-Vector3 = { new = function(x, y, z) return { X = x, Y = y, Z = z } end }
-CFrame = { lookAt = function(...) return { ... } end }
+local vectorMeta = {
+  __index = function(self, key)
+    if key == "Magnitude" then
+      return math.sqrt(self.X * self.X + self.Y * self.Y + self.Z * self.Z)
+    end
+    return rawget(self, key)
+  end,
+  __add = function(left, right)
+    return Vector3.new(left.X + right.X, left.Y + right.Y, left.Z + right.Z)
+  end,
+  __sub = function(left, right)
+    return Vector3.new(left.X - right.X, left.Y - right.Y, left.Z - right.Z)
+  end,
+  __mul = function(left, right)
+    if type(left) == "number" then
+      return Vector3.new(left * right.X, left * right.Y, left * right.Z)
+    end
+    return Vector3.new(left.X * right, left.Y * right, left.Z * right)
+  end,
+  __div = function(left, right)
+    return Vector3.new(left.X / right, left.Y / right, left.Z / right)
+  end,
+}
+Vector3 = {
+  new = function(x, y, z)
+    return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, vectorMeta)
+  end,
+}
+CFrame = {
+  new = function(position)
+    return { Position = position }
+  end,
+  lookAt = function(...)
+    return { ... }
+  end,
+}
 Color3 = { fromRGB = function(...) return { ... } end }
+workspace = {
+  Raycast = function()
+    return nil
+  end,
+  FindFirstChild = function()
+    return nil
+  end,
+}
+RaycastParams = {
+  new = function()
+    return { FilterDescendantsInstances = {} }
+  end,
+}
+TweenInfo = { new = function(...) return { ... } end }
 Random = {
   new = function()
     return {
@@ -471,6 +568,9 @@ function createEnvironment(scriptNode)
     CFrame = CFrame,
     Color3 = Color3,
     Random = Random,
+    workspace = workspace,
+    RaycastParams = RaycastParams,
+    TweenInfo = TweenInfo,
     task = taskLib,
     os = customOs,
     warn = function(message)
@@ -485,7 +585,7 @@ end
 local noopMeta = { __index = function() return noop end }
 mocks["Server/RemoteValidation"] = { validate = function() return true end }
 mocks["Server/AssetFactory"] = setmetatable({}, noopMeta)
-mocks["Server/QuestService"] = setmetatable({}, noopMeta)
+mocks["Server/EffectPoolService"] = setmetatable({}, noopMeta)
 mocks["Server/LeaderboardService"] = setmetatable({}, noopMeta)
 mocks["Server/JuiceService"] = setmetatable({}, noopMeta)
 mocks["Server/TelemetryService"] = setmetatable({
@@ -500,27 +600,20 @@ mocks["Server/TelemetryService"] = setmetatable({
     })
   end,
 }, noopMeta)
-mocks["Server/MonetizationService"] = setmetatable({
-  Changed = Instance.new("BindableEvent"),
-  notifyPurchase = function(player, productName)
-    table.insert(harness.events, { name = "PurchaseGranted", player = player, payload = productName })
-  end,
-  getRarityLuckBonus = function() return 0 end,
-  getServerLuckBonus = function() return 0 end,
-  getDamageMultiplier = function() return 1 end,
-  getCoinMultiplier = function() return 1 end,
-  getAutoFireDamageMultiplier = function() return 1 end,
-}, noopMeta)
 mocks["Shared/Remotes"] = { get = function(name) return harness.remote(name) end }
 '''
 
 RUNNER = r'''
 local moduleNames = {
   "DataManager",
+  "MonetizationService",
   "TeamService",
+  "QuestService",
   "PetIndexService",
   "HatchPoolService",
   "ReceiptHandler",
+  "CannonService",
+  "PetCombatService",
 }
 local M = {}
 for _, name in ipairs(moduleNames) do
@@ -541,6 +634,21 @@ for _, name in ipairs({
 end
 modules["Server/DataManager"] = M.DataManager
 modules["Server/HatchPoolService"] = M.HatchPoolService
+harness.installSpies = function()
+  M.MonetizationService.notifyPurchase = function(player, productName)
+    table.insert(harness.events, { name = "PurchaseGranted", player = player, payload = productName })
+  end
+  M.QuestService.notifyChanged = function() end
+end
+harness.afterReset = function()
+  RunService.Heartbeat.listeners = {}
+  Players.PlayerRemoving.listeners = {}
+  Players.PlayerAdded.listeners = {}
+  M.CannonService.__testReset()
+  M.PetCombatService.__testReset()
+  harness.installSpies()
+end
+harness.installSpies()
 local testChunk = assert(loadstring(sources["Tests/ServerStabilityProduction"], "@ServerStabilityProduction"))
 setfenv(testChunk, createEnvironment(getNode("Tests.ServerStabilityProduction")))
 local testModule = testChunk()

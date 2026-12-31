@@ -770,6 +770,7 @@ local function finishHatch()
 end
 
 local function handleLayerBreak(player)
+  DataManager.assertMutable(player)
   local brokenLayer = boss.currentLayer
   local tierConfig = EggTiers.getTier(boss.tier)
   local baseCoins = tierConfig.LayerCoinRewards[brokenLayer]
@@ -838,6 +839,7 @@ function HatchPoolService.recordArmorBlock(player, hitPosition)
   if not entry or not entry.connected then
     return false, 0
   end
+  DataManager.assertMutable(player)
   local target = getTargetInfo()
   local armorHit = target and BossMath.getArmorHit(hitPosition, target.armorPlates, GameConfig.Boss.ArmorAimTolerance)
   if not armorHit then
@@ -1028,6 +1030,7 @@ function HatchPoolService.recordShot(
   if not entry or not entry.connected then
     return false, 0
   end
+  DataManager.assertMutable(player)
   local layer = boss.layers[boss.currentLayer]
   local target = getTargetInfo()
   local damagePosition = hitPosition or target and target.layerPosition or bossPosition()
@@ -1084,6 +1087,7 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
   if not entry or not entry.connected then
     return false, 0
   end
+  DataManager.assertMutable(player)
   local ok, data = pcall(DataManager.getData, player)
   if not ok then
     return false, 0

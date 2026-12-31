@@ -58,6 +58,10 @@ function ServerStabilityProductionSpec.run(M, H)
 	local HatchPoolService = M.HatchPoolService
 	local PetIndexService = M.PetIndexService
 	local TeamService = M.TeamService
+	local CannonService = M.CannonService
+	local PetCombatService = M.PetCombatService
+	local QuestService = M.QuestService
+	local MonetizationService = M.MonetizationService
 	local PetCombatMath = M.PetCombatMath
 	local HatchRewardMath = M.HatchRewardMath
 	local RemoteSchemas = M.RemoteSchemas
@@ -100,6 +104,129 @@ function ServerStabilityProductionSpec.run(M, H)
 		local ok, errs = SchemaValidate.validate(RemoteSchemas.Snapshots.Inventory, snapshot)
 		assertTrue(ok, table.concat(errs or {}, "; "))
 		return snapshot
+	end
+
+	local function equipHamster(player, uid)
+		DataManager.updatePlayerAtomic(player, function(data)
+			data.slots.unlocked = 1
+			table.insert(data.pets, {
+				uid = uid,
+				petId = "Hamster",
+				acquiredAt = 1,
+				rarity = "Common",
+				tier = 1,
+				variant = "Base",
+			})
+			data.slots.equipped[1] = uid
+		end)
+	end
+
+	local function setupBoss(player, withArmor, withWeakspot)
+		local layerPart = {
+			Position = Vector3.new(0, 0, 0),
+			Size = Vector3.new(20, 20, 20),
+			CFrame = nil,
+		}
+		local armorPart = {
+			Position = Vector3.new(0, 0, 0),
+			Size = Vector3.new(2, 2, 2),
+			CFrame = nil,
+		}
+		function armorPart:IsA(className)
+			return className == "BasePart"
+		end
+		function armorPart:GetAttribute(name)
+			local values = { ArmorPlate = true, ArmorActive = true, ArmorSurfaceValid = true, ArmorIndex = 1 }
+			return values[name]
+		end
+		local weakspotPart = { Position = Vector3.new(0, 0, 0) }
+		function weakspotPart:GetAttribute(name)
+			return if name == "WeakspotActive" then true else nil
+		end
+		local layerModel = { PrimaryPart = layerPart }
+		function layerModel:FindFirstChild(name)
+			if withWeakspot and (name == "Boss_WeakspotAnchor" or name == "WeakspotVisual_1") then
+				return weakspotPart
+			end
+			return nil
+		end
+		function layerModel:GetDescendants()
+			return withArmor and { armorPart } or {}
+		end
+		function layerModel:GetAttribute()
+			return nil
+		end
+		local bossModel = {}
+		local world = { Parent = true }
+		function world:FindFirstChild(name)
+			return if name == "EggBoss" then bossModel else nil
+		end
+		H.remember(TeamService, "getWorld")
+		TeamService.getWorld = function()
+			return world
+		end
+		H.remember(TeamService, "isPlayerSeated")
+		TeamService.isPlayerSeated = function()
+			return true
+		end
+		H.remember(TeamService, "aimCannon")
+		TeamService.aimCannon = function() end
+		H.remember(TeamService, "getMuzzlePosition")
+		TeamService.getMuzzlePosition = function()
+			return Vector3.new(0, 0, 0)
+		end
+		H.remember(TeamService, "getStationModels")
+		TeamService.getStationModels = function()
+			return {}
+		end
+		H.remember(TeamService, "getPetProjectilePosition")
+		TeamService.getPetProjectilePosition = function()
+			return Vector3.new(0, 0, 100)
+		end
+		H.remember(GameConfig.Turret, "ShotSoundId")
+		GameConfig.Turret.ShotSoundId = ""
+		local entry = {
+			userId = player.UserId,
+			player = player,
+			connected = true,
+			damage = 0,
+			eligible = true,
+			pity = 0,
+		}
+		HatchPoolService.__testSetPoolEntry(player.UserId, entry)
+		local boss = {
+			cycleId = 9000 + player.UserId,
+			tier = 1,
+			startedAt = os.clock(),
+			participants = { entry },
+			combos = {},
+			active = true,
+			transitioning = false,
+			currentLayer = 1,
+			layers = { { name = "Layer", hp = 1000, maxHP = 1000, element = "Neutral" } },
+			layerModels = { [1] = layerModel },
+			weakspotStates = if withWeakspot
+				then { [1] = { { directionIndex = 1, hits = 0, active = true, expiresAt = os.clock() + 60 } } }
+				else {},
+			armorCrackUntil = 0,
+			weakspotMarkUntil = 0,
+			spinMultiplier = 1,
+			totalHP = 1000,
+			lobbyDps = 0,
+			lobbyLevel = 1,
+		}
+		HatchPoolService.__testSetBoss(boss)
+		HatchPoolService.__testSetRemotes({
+			HatchResult = H.remote("HatchResult"),
+			StateChanged = H.remote("StateChanged"),
+			LayerBroken = H.remote("LayerBroken"),
+		})
+		return boss, entry
+	end
+
+	local function failNextSave(player)
+		H.store.failBeforeNext = GameConfig.DataStore.MaxRetries
+		assertEqual(DataManager.savePlayer(player), false)
 	end
 
 	function tests.saveCallerWaitsForItsOwnRevision()
@@ -623,6 +750,200 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(H.store:latest().pendingRewards[1].petUid, "offline-fencing")
 		assertEqual(#data.pendingRewards, 0)
 		assertFalse(pcall(DataManager.updatePlayer, player, function() end))
+	end
+
+	function tests.queuedRewardBeforeReleaseIsDurable()
+		local player = preparePlayer(2001)
+		local store = H.store
+		DataManager.updatePlayer(player, function(data)
+			data.coins = 1
+		end)
+		store.holdAll = true
+		local saveDone = false
+		H.spawn(function()
+			DataManager.savePlayer(player)
+			saveDone = true
+		end)
+		H.runUntil(function()
+			return store:pendingHolds() == 1
+		end)
+		local rewardDone = false
+		local rewardResult = nil
+		H.spawn(function()
+			rewardResult = DataManager.queueReward(player.UserId, modernReward("queued-before-release"))
+			rewardDone = true
+		end)
+		H.runSteps(3)
+		local releaseDone = false
+		local releaseResult = nil
+		H.spawn(function()
+			releaseResult = DataManager.releasePlayer(player)
+			releaseDone = true
+		end)
+		H.runSteps(3)
+		assertEqual(DataManager.__testGetSession(player.UserId).releasing, true)
+		store.holdAll = false
+		store:releaseAll()
+		H.runUntil(function()
+			return saveDone and rewardDone and releaseDone
+		end)
+		assertEqual(rewardResult, true, "Older queued reward was rejected by the newer release")
+		assertEqual(releaseResult, true)
+		assertEqual(#store:latest().pendingRewards, 1)
+		assertEqual(store:latest().pendingRewards[1].petUid, "queued-before-release")
+		assertEqual(store:latest().session, nil)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+	end
+
+	function tests.cannonFireAfterSaveFailureDoesNotMutateBoss()
+		local player = preparePlayer(2002)
+		local boss, entry = setupBoss(player, false)
+		H.remember(HatchPoolService, "recordShot")
+		local shotCalls = 0
+		local originalRecord = HatchPoolService.recordShot
+		HatchPoolService.recordShot = function(...)
+			shotCalls += 1
+			return originalRecord(...)
+		end
+		failNextSave(player)
+		pcall(CannonService.__testFire, player, { aimPosition = Vector3.new(0, 0, 0) }, false)
+		assertEqual(shotCalls, 0)
+		assertEqual(boss.layers[1].hp, 1000)
+		assertEqual(entry.damage, 0)
+	end
+
+	function tests.directShotAfterLockLossDoesNotMutateBoss()
+		local player = preparePlayer(2003)
+		local boss, entry = setupBoss(player, false)
+		H.store.lockLostAll = true
+		assertEqual(DataManager.savePlayer(player), false)
+		pcall(HatchPoolService.recordShot, player, 10, 1, false, false, Vector3.new(0, 0, 0), false)
+		assertEqual(boss.layers[1].hp, 1000)
+		assertEqual(entry.damage, 0)
+	end
+
+	function tests.weakspotShotAfterLockLossDoesNotMutateState()
+		local player = preparePlayer(2011)
+		local boss, entry = setupBoss(player, false, true)
+		H.store.lockLostAll = true
+		assertEqual(DataManager.savePlayer(player), false)
+		pcall(HatchPoolService.recordShot, player, 10, 1, true, nil, Vector3.new(0, 0, 0), false)
+		assertEqual(boss.weakspotStates[1][1].hits, 0)
+		assertEqual(boss.combos[player.UserId], nil)
+		assertEqual(boss.layers[1].hp, 1000)
+		assertEqual(entry.damage, 0)
+	end
+
+	function tests.healthyCannonShotReachesRealBoss()
+		local player = preparePlayer(2004)
+		local boss, entry = setupBoss(player, false)
+		H.remember(HatchPoolService, "recordShot")
+		local shotCalls = 0
+		local originalRecord = HatchPoolService.recordShot
+		HatchPoolService.recordShot = function(...)
+			shotCalls += 1
+			return originalRecord(...)
+		end
+		local ok = pcall(CannonService.__testFire, player, { aimPosition = Vector3.new(0, 0, 0) }, false)
+		assertTrue(ok)
+		assertEqual(shotCalls, 1)
+		assertTrue(boss.layers[1].hp < 1000)
+		assertTrue(entry.damage > 0)
+	end
+
+	local function firePetHeartbeat(player)
+		PetCombatService.init()
+		H.advance(1)
+		game:GetService("RunService").Heartbeat:Fire()
+		H.advance(1)
+		game:GetService("RunService").Heartbeat:Fire()
+		H.runSteps(50)
+	end
+
+	function tests.petHeartbeatAfterSaveFailureDoesNotScheduleImpact()
+		local player = preparePlayer(2005)
+		equipHamster(player, "pet-heartbeat-locked")
+		local boss, entry = setupBoss(player, false)
+		H.remember(HatchPoolService, "recordPetShot")
+		local impactCalls = 0
+		local originalRecord = HatchPoolService.recordPetShot
+		HatchPoolService.recordPetShot = function(...)
+			impactCalls += 1
+			return originalRecord(...)
+		end
+		failNextSave(player)
+		firePetHeartbeat(player)
+		assertEqual(impactCalls, 0)
+		assertEqual(boss.layers[1].hp, 1000)
+		assertEqual(entry.damage, 0)
+	end
+
+	function tests.healthyPetHeartbeatReachesRealImpact()
+		local player = preparePlayer(2006)
+		equipHamster(player, "pet-heartbeat-healthy")
+		local boss, entry = setupBoss(player, false)
+		H.remember(HatchPoolService, "recordPetShot")
+		local impactCalls = 0
+		local originalRecord = HatchPoolService.recordPetShot
+		HatchPoolService.recordPetShot = function(...)
+			impactCalls += 1
+			return originalRecord(...)
+		end
+		firePetHeartbeat(player)
+		assertEqual(impactCalls, 1)
+		assertTrue(boss.layers[1].hp < 1000)
+		assertTrue(entry.damage > 0)
+	end
+
+	function tests.inFlightPetShotAfterLockLossDoesNotMutateBoss()
+		local player = preparePlayer(2007)
+		equipHamster(player, "pet-inflight-locked")
+		local boss, entry = setupBoss(player, false)
+		H.store.lockLostAll = true
+		assertEqual(DataManager.savePlayer(player), false)
+		pcall(
+			HatchPoolService.recordPetShot,
+			player,
+			"pet-inflight-locked",
+			1,
+			boss.cycleId,
+			1,
+			Vector3.new(0, 0, 0)
+		)
+		assertEqual(boss.layers[1].hp, 1000)
+		assertEqual(entry.damage, 0)
+	end
+
+	function tests.armorBlockAfterSaveFailureDoesNotResetCombo()
+		local player = preparePlayer(2008)
+		local boss = setupBoss(player, true)
+		boss.combos[player.UserId] = { count = 2, lastHitAt = os.clock() }
+		failNextSave(player)
+		pcall(HatchPoolService.recordArmorBlock, player, Vector3.new(0, 0, 0))
+		assertTrue(boss.combos[player.UserId] ~= nil)
+		assertEqual(boss.combos[player.UserId].count, 2)
+	end
+
+	function tests.questSnapshotAfterLockLossDoesNotNormalizeData()
+		local player, data = preparePlayer(2009)
+		DataManager.updatePlayer(player, function(current)
+			current.quests = nil
+		end)
+		H.store.lockLostAll = true
+		assertEqual(DataManager.savePlayer(player), false)
+		pcall(QuestService.__testGetSnapshot, player)
+		assertEqual(data.quests, nil)
+	end
+
+	function tests.monetizationReadAfterSaveFailureDoesNotNormalizeData()
+		local player, data = preparePlayer(2010)
+		DataManager.updatePlayer(player, function(current)
+			current.monetization = nil
+		end)
+		failNextSave(player)
+		local multiplier = MonetizationService.getDamageMultiplier(player)
+		assertEqual(multiplier, 1)
+		assertEqual(data.monetization, nil)
 	end
 
 	return tests
