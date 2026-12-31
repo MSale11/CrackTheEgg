@@ -44,6 +44,15 @@ end
 function DataManager.__testGetOfflineRewards(userId)
   return offlineRewards[userId] or {}
 end
+function DataManager.__testGetDeferredEnvelope(userId)
+  return deepCopy(readDeferredEnvelope(userId) or newDeferredEnvelope())
+end
+function DataManager.__testGetDeferredMemory(userId)
+  return deepCopy(offlineDeferredRewards[userId] or {})
+end
+function DataManager.__testGetDeferredAcks(userId)
+  return deepCopy(offlineDeferredAcks[userId] or {})
+end
 ''',
     "TeamService": r'''
 function TeamService.__testSetStation(userId, station)
@@ -67,6 +76,12 @@ function HatchPoolService.__testSetRemotes(value)
 end
 function HatchPoolService.__testSetPoolEntry(userId, entry)
   pool[userId] = entry
+end
+function HatchPoolService.__testClearPool()
+  pool = {}
+end
+function HatchPoolService.__testBuildEntries()
+  return buildEntries()
 end
 function HatchPoolService.__testFinishHatch()
   return finishHatch()
@@ -119,6 +134,8 @@ local harness = {
   players = {},
   originals = {},
 }
+
+harness.realClock = realOs.clock
 
 local function deepCopy(value)
   if type(value) ~= "table" then
@@ -246,6 +263,7 @@ function FakeStore.new()
   return setmetatable({
     data = {},
     calls = 0,
+    getCalls = 0,
     writes = {},
     holds = {},
     holdAll = false,
@@ -288,6 +306,14 @@ function FakeStore:expireSessions()
     end
   end
 end
+function FakeStore:GetAsync(key)
+  self.getCalls += 1
+  if self.failGetAll or (self.failGetWhen and self.failGetWhen(key)) then
+    error("Injected get failure")
+  end
+  return deepCopy(self.data[key])
+end
+
 function FakeStore:UpdateAsync(key, transform)
   self.calls += 1
   local call = self.calls
@@ -338,6 +364,7 @@ function harness.reset()
   harness.events = {}
   harness.warnings = {}
   harness.players = {}
+  harness.setStudio(false)
   harness.store = FakeStore.new()
   modules["Server/DataManager"].__testSetStore(harness.store)
   modules["Server/HatchPoolService"].__testSetBoss(nil)
@@ -462,6 +489,11 @@ local MarketplaceService = {}
 local RunService = { Heartbeat = makeSignal() }
 function RunService:IsStudio()
   return false
+end
+function harness.setStudio(value)
+  RunService.IsStudio = function()
+    return value == true
+  end
 end
 function RunService:IsServer()
   return true
@@ -648,6 +680,7 @@ for _, name in ipairs({
   "RemoteSchemas",
   "SchemaValidate",
   "PlayerDataMath",
+  "RewardRollMath",
 }) do
   M[name] = loadModule("Shared/" .. name)
 end
@@ -702,6 +735,26 @@ for _, name in ipairs(ordered) do
     print("FAIL ServerStabilityProduction." .. name .. ": " .. tostring(err))
   end
 end
+local rewardRollChunk = assert(loadstring(sources["Tests/RewardRollMath"], "@RewardRollMath"))
+setfenv(rewardRollChunk, createEnvironment(getNode("Tests.RewardRollMath")))
+local rewardRollModule = rewardRollChunk()
+local rewardRollTests = rewardRollModule.run(M.RewardRollMath)
+local rewardRollOrdered = {}
+for name in pairs(rewardRollTests) do
+  table.insert(rewardRollOrdered, name)
+end
+table.sort(rewardRollOrdered)
+for _, name in ipairs(rewardRollOrdered) do
+  total += 1
+  harness.reset()
+  local ok, err = pcall(rewardRollTests[name])
+  if ok then
+    print("PASS RewardRollMath." .. name)
+  else
+    failures += 1
+    print("FAIL RewardRollMath." .. name .. ": " .. tostring(err))
+  end
+end
 print(string.format("SERVER_STABILITY_TESTS total=%d failures=%d", total, failures))
 if failures > 0 then
   error(string.format("%d/%d production stability tests failed", failures, total))
@@ -737,6 +790,8 @@ def generate() -> str:
         sources[f"Server/{name}"] = hooked_source(name, path.read_text(encoding="utf-8"))
     test_path = ROOT / "tests" / "ServerStabilityProduction.spec.lua"
     sources["Tests/ServerStabilityProduction"] = test_path.read_text(encoding="utf-8")
+    reward_roll_test_path = ROOT / "tests" / "RewardRollMath.spec.lua"
+    sources["Tests/RewardRollMath"] = reward_roll_test_path.read_text(encoding="utf-8")
     for key, source in sources.items():
         chunks.append(f"sources[{json.dumps(key)}] = {long_string(source)}\n")
     chunks.append(RUNNER)

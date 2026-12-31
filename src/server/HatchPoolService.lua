@@ -8,7 +8,7 @@ local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local CannonConfig = require(Shared.CannonConfig)
 local HatchRewardMath = require(Shared.HatchRewardMath)
-local HatchMath = require(Shared.HatchMath)
+local RewardRollMath = require(Shared.RewardRollMath)
 local BossMath = require(Shared.BossMath)
 local ComboMath = require(Shared.ComboMath)
 local WeakspotMath = require(Shared.WeakspotMath)
@@ -304,7 +304,7 @@ local function buildEntries()
       entry.userId = userId
       entry.damage = 0
       entry.eligible = true
-      local ok, data = pcall(DataManager.getDataSnapshot, entry.player)
+      local ok, data = pcall(DataManager.getCalculationData, entry.player)
       if ok and type(data) == "table" then
         entry.pity = tonumber(data.pity) or 0
         entry.rarityLuckBonus = MonetizationService.getRarityLuckBonus(entry.player, data)
@@ -441,7 +441,7 @@ end
 local function getLobbyDps(entries)
   local totalDps = 0
   for _, entry in ipairs(entries or {}) do
-    local ok, data = pcall(DataManager.getDataSnapshot, entry.player)
+    local ok, data = pcall(DataManager.getCalculationData, entry.player)
     if ok and type(data) == "table" then
       local dpsOk, stats = pcall(getNominalDps, entry.player, data)
       if dpsOk then
@@ -462,7 +462,7 @@ end
 local function getLobbyLevel(entries)
   local levels = {}
   for _, entry in ipairs(entries or {}) do
-    local ok, data = pcall(DataManager.getDataSnapshot, entry.player)
+    local ok, data = pcall(DataManager.getCalculationData, entry.player)
     if ok and type(data) == "table" then
       table.insert(levels, BossEggMath.getLevelStatus(data.xp, BossEggConfig).level)
     end
@@ -718,40 +718,33 @@ local function finishHatch()
       if rewardStatus.eligible then
         local entryOk, entryErr = pcall(function()
           local player = entry.player
-          local pity = entry.pity or 0
-          local luckBonus = entry.rarityLuckBonus or 0
+          local entitlement = RewardRollMath.createEntitlement(
+            finished.cycleId,
+            finished.tier,
+            rewardStatus,
+            HttpService:GenerateGUID(false),
+            os.time(),
+            false
+          )
+          local data = nil
           if player and entry.connected then
-            local dataOk, data = pcall(DataManager.getDataSnapshot, player)
-            if dataOk and type(data) == "table" then
-              pity = tonumber(data.pity) or pity
-              entry.rarityLuckBonus = MonetizationService.getRarityLuckBonus(player, data)
-              luckBonus = entry.rarityLuckBonus
+            local dataOk, result = pcall(DataManager.getCalculationData, player)
+            if dataOk and type(result) == "table" then
+              data = result
             end
           end
-          local rarity =
-            HatchMath.rollRarity(random:NextNumber() * 100, pity, luckBonus, EggTiers.Rarities, GameConfig.Hatch)
-          local pityAfter = HatchMath.nextPity(pity, rarity, EggTiers.Rarities, GameConfig.Hatch)
-          local tierConfig = EggTiers.getTier(rewardStatus.rewardTier)
-          local petId = tierConfig.PetIds[random:NextInteger(1, #tierConfig.PetIds)]
-          local trait = TraitConfig.rollTrait(random:NextNumber(), random:NextInteger(1, #TraitConfig.Order))
-          local reward = {
-            cycleId = finished.cycleId,
-            petUid = HttpService:GenerateGUID(false),
-            petId = petId,
-            rarity = rarity,
-            tier = rewardStatus.rewardTier,
-            bossTier = finished.tier,
-            damageShare = rewardStatus.damageShare,
-            tierPenalty = rewardStatus.tierPenalty,
-            variant = "Base",
-            trait = trait,
-            acquiredAt = os.time(),
-            pityAfter = pityAfter,
-            skipReveal = false,
-          }
-          local queued = DataManager.queueReward(entry.userId, reward)
-          if queued == true and player and entry.connected then
-            claimPendingRewards(player, true)
+          if data then
+            local reward = RewardRollMath.roll(entitlement, data, random)
+            local queued = DataManager.queueReward(entry.userId, reward)
+            if queued == true and player and entry.connected then
+              claimPendingRewards(player, true)
+            end
+          else
+            entitlement.skipReveal = true
+            local deferred = DataManager.deferReward(entry.userId, entitlement)
+            if deferred ~= true then
+              warn("[HatchPool] Deferred reward retained for retry for " .. tostring(entry.userId))
+            end
           end
         end)
         if not entryOk then
@@ -828,7 +821,7 @@ local function getShatterMultiplier()
   for _, player in ipairs(Players:GetPlayers()) do
     local ok, data = pcall(DataManager.getData, player)
     if not ok then
-      ok, data = pcall(DataManager.getDataSnapshot, player)
+      ok, data = pcall(DataManager.getCalculationData, player)
     end
     if ok then
       count += PetCombatMath.countEquippedTraits(data, "Shatter", GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
@@ -1182,7 +1175,7 @@ local function countCyclePets(entries)
   for _, entry in ipairs(entries) do
     local player = entry.player or Players:GetPlayerByUserId(tonumber(entry.userId) or 0)
     if player then
-      local ok, data = pcall(DataManager.getDataSnapshot, player)
+      local ok, data = pcall(DataManager.getCalculationData, player)
       if ok then
         count += PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
       end

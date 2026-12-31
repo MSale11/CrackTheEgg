@@ -232,6 +232,9 @@ function ServerStabilityProductionSpec.run(M, H)
 	end
 
 	local function setupFinishBoss(player)
+		HatchPoolService.__testClearPool()
+		H.remember(GameConfig.Boss, "HatchCelebrationDuration")
+		GameConfig.Boss.HatchCelebrationDuration = 1000000
 		local entry = {
 			userId = player.UserId,
 			player = player,
@@ -289,6 +292,53 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(#recovered.pets, 1, "Recovery retry duplicated the pet")
 		assertEqual(recovered.totalHatches, 1, "Recovery retry duplicated the hatch")
 		assertEqual(eventCount("HatchResult"), 1, "Recovery retry duplicated presentation")
+	end
+
+	local function induceMainLockLoss(player)
+		local session = DataManager.__testGetSession(player.UserId)
+		H.store.lockLostWhen = function(outgoing)
+			return outgoing.session ~= nil and outgoing.session.id == session.sessionId
+		end
+		assertEqual(DataManager.savePlayer(player), false)
+		assertEqual(DataManager.__testGetSession(player.UserId).lockLost, true)
+	end
+
+	local function deferredCount(userId)
+		local envelope = DataManager.__testGetDeferredEnvelope(userId)
+		local count = 0
+		for _ in pairs(envelope.entitlements) do
+			count += 1
+		end
+		return count, envelope
+	end
+
+	local function singleDeferred(userId)
+		local count, envelope = deferredCount(userId)
+		assertEqual(count, 1)
+		for entitlementId, entitlement in pairs(envelope.entitlements) do
+			return entitlementId, entitlement
+		end
+		error("Missing deferred entitlement")
+	end
+
+	local function rejoinDeferred(player)
+		H.store:expireSessions()
+		local recovered = DataManager.loadPlayer(player)
+		assertTrue(type(recovered) == "table", "Deferred rejoin failed")
+		TeamService.__testSetStation(player.UserId, { slotModels = {}, slots = {} })
+		return recovered
+	end
+
+	local function prepareDurableDeferred(userId)
+		local player, data = preparePlayer(userId)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		induceMainLockLoss(player)
+		HatchPoolService.__testFinishHatch()
+		local entitlementId = singleDeferred(player.UserId)
+		return player, data, entitlementId
 	end
 
 	function tests.saveCallerWaitsForItsOwnRevision()
@@ -417,24 +467,44 @@ function ServerStabilityProductionSpec.run(M, H)
 		recoverAndClaim(player, false)
 	end
 
-	function tests.finishHatchAfterLockLossPreservesLuckyOfflineReward()
+	function tests.finishHatchAfterLockLossDefersRollUntilAuthoritativeRejoin()
 		local player, data = preparePlayer(3002)
 		setRewardContext(player, 17, 4)
 		assertLuckyRoll(17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
 		setupFinishBoss(player)
 		H.setRandomNumber(0.5)
-		H.store.lockLostAll = true
-		assertEqual(DataManager.savePlayer(player), false)
+		induceMainLockLoss(player)
 		HatchPoolService.__testFinishHatch()
 		assertEqual(#data.pets, 0)
 		assertEqual(data.totalHatches, 0)
 		assertEqual(#data.pendingRewards, 0)
-		local offline = DataManager.__testGetOfflineRewards(player.UserId)
-		assertEqual(#offline, 1, "Pre-existing lock loss skipped queueReward")
-		assertEqual(offline[1].rarity, "Rare", "Rarity luck fell back to a neutral roll")
-		assertEqual(offline[1].pityAfter, 18)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+		local entitlementId, entitlement = singleDeferred(player.UserId)
+		assertEqual(entitlement.entitlementId, entitlementId)
+		assertEqual(entitlement.pityAfter, nil)
+		assertEqual(entitlement.rarity, nil)
+		assertEqual(entitlement.petId, nil)
+		assertEqual(entitlement.skipReveal, true)
 		assertEqual(eventCount("HatchResult"), 0)
-		recoverAndClaim(player, true)
+
+		local recovered = rejoinDeferred(player)
+		assertEqual(recovered.pity, 17)
+		assertEqual(#recovered.pendingRewards, 1)
+		assertEqual(recovered.pendingRewards[1].petUid, entitlementId)
+		assertEqual(recovered.pendingRewards[1].rarity, "Rare")
+		assertEqual(recovered.pendingRewards[1].pityAfter, 18)
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(claim(player, true), true)
+		assertEqual(recovered.pity, 18)
+		assertEqual(#recovered.pets, 1)
+		assertEqual(recovered.totalHatches, 1)
+		assertEqual(recovered.xp, 10)
+		assertEqual(eventCount("HatchResult"), 1)
+		assertEqual(claim(player, true), true)
+		assertEqual(#recovered.pets, 1)
+		assertEqual(recovered.totalHatches, 1)
+		assertEqual(eventCount("HatchResult"), 1)
 	end
 
 	function tests.healthyFinishHatchStillGrantsExactlyOneLuckyReward()
@@ -451,6 +521,271 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(#data.pendingRewards, 0)
 		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
 		assertEqual(eventCount("HatchResult"), 1)
+	end
+
+	function tests.healthyCycleNearMarkerLimitAvoidsSnapshotCopies()
+		local player, data = preparePlayer(3998)
+		DataManager.updatePlayer(player, function(current)
+			for index = 1, 4095 do
+				current.petIndex.processedRewards["benchmark-" .. tostring(index)] = true
+			end
+			current.petIndex.processedRewardCount = 4095
+		end)
+		local calculationCalls = 0
+		local snapshotCalls = 0
+		H.remember(DataManager, "getCalculationData")
+		H.remember(DataManager, "getDataSnapshot")
+		local originalCalculation = DataManager.getCalculationData
+		local originalSnapshot = DataManager.getDataSnapshot
+		DataManager.getCalculationData = function(...)
+			calculationCalls += 1
+			return originalCalculation(...)
+		end
+		DataManager.getDataSnapshot = function(...)
+			snapshotCalls += 1
+			return originalSnapshot(...)
+		end
+		local entry = setupFinishBoss(player)
+		H.setRandomNumber(0.1)
+		local startedAt = H.realClock()
+		local entries = HatchPoolService.__testBuildEntries()
+		HatchPoolService.__testCountCyclePets(entries)
+		HatchPoolService.__testGetLobbyDps(entries)
+		HatchPoolService.__testGetLobbyLevel(entries)
+		entry.damage = 100
+		HatchPoolService.__testFinishHatch()
+		local elapsed = H.realClock() - startedAt
+		assertEqual(calculationCalls, 5)
+		assertEqual(snapshotCalls, 0)
+		assertEqual(data.petIndex.processedRewardCount, 4096)
+		assertEqual(#data.pets, 1)
+		assertEqual(data.totalHatches, 1)
+		assertEqual(data.xp, 10)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(eventCount("HatchResult"), 1)
+		print(string.format(
+			"HEALTHY_CYCLE_READ_BENCHMARK markers=4095 calculation_calls=%d snapshot_calls=%d cycle_wall_seconds=%.6f",
+			calculationCalls,
+			snapshotCalls,
+			elapsed
+		))
+	end
+
+	function tests.lockLostHandoffUsesNewerDurableStateWithoutRegression()
+		local player, data = preparePlayer(3005)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		local key = GameConfig.DataStore.KeyPrefix .. tostring(player.UserId)
+		local durable = copyValue(H.store.data[key])
+		durable.pity = 40
+		durable.xp = 999
+		durable.totalHatches = 7
+		durable.cannon.caliber = 3
+		durable.cannon.fireRate = 2
+		durable.pets = {
+			{
+				uid = "durable-pet",
+				petId = "Hamster",
+				acquiredAt = 50,
+				rarity = "Epic",
+				tier = 2,
+				variant = "Base",
+			},
+		}
+		durable.slots.unlocked = 1
+		durable.slots.equipped = { [1] = "durable-pet" }
+		durable.monetization.rarityLuck = { stacks = 0, expiresAt = 0 }
+		durable.session = { id = "other-server", updatedAt = os.time(), revision = 99 }
+		H.store.data[key] = durable
+		induceMainLockLoss(player)
+		local entries = { { userId = player.UserId, player = player } }
+		assertEqual(HatchPoolService.__testGetLobbyDps(entries), 0, "Stale scaling DPS was used")
+		assertEqual(HatchPoolService.__testCountCyclePets(entries), 0, "Stale pets were used")
+		HatchPoolService.__testFinishHatch()
+		assertEqual(#data.pets, 0)
+		assertEqual(#data.pendingRewards, 0)
+		local entitlementId, entitlement = singleDeferred(player.UserId)
+		assertEqual(entitlement.pityAfter, nil)
+		assertEqual(entitlement.rarity, nil)
+
+		local recovered = rejoinDeferred(player)
+		local authoritativeDps = HatchPoolService.__testGetLobbyDps(entries)
+		assertTrue(authoritativeDps > 25, "Authoritative scaling was not loaded")
+		assertEqual(recovered.pity, 40)
+		assertEqual(recovered.xp, 999)
+		assertEqual(#recovered.pets, 1)
+		assertEqual(recovered.totalHatches, 7)
+		assertEqual(#recovered.pendingRewards, 1)
+		assertEqual(recovered.pendingRewards[1].petUid, entitlementId)
+		assertEqual(recovered.pendingRewards[1].rarity, "Common")
+		assertEqual(recovered.pendingRewards[1].pityAfter, 41)
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(claim(player, true), true)
+		assertEqual(recovered.pity, 41, "Durable pity regressed")
+		assertEqual(recovered.xp, 1009)
+		assertEqual(#recovered.pets, 2)
+		assertEqual(recovered.totalHatches, 8)
+		assertEqual(eventCount("HatchResult"), 1)
+		assertEqual(claim(player, true), true)
+		assertEqual(recovered.pity, 41)
+		assertEqual(recovered.xp, 1009)
+		assertEqual(#recovered.pets, 2)
+		assertEqual(recovered.totalHatches, 8)
+		assertEqual(eventCount("HatchResult"), 1)
+	end
+
+	function tests.deferredAcknowledgementFailureRetriesWithoutDuplicate()
+		local player, data, entitlementId = prepareDurableDeferred(3006)
+		H.store.failBeforeWhen = function(outgoing)
+			return outgoing.version == GameConfig.DataStore.DeferredVersion
+				and outgoing.entitlements ~= nil
+				and next(outgoing.entitlements) == nil
+		end
+		local recovered = rejoinDeferred(player)
+		assertEqual(#recovered.pendingRewards, 1)
+		assertEqual(recovered.pendingRewards[1].rarity, "Rare")
+		assertEqual(recovered.pendingRewards[1].pityAfter, 18)
+		assertEqual(DataManager.__testGetDeferredAcks(player.UserId)[entitlementId], true)
+		assertEqual(deferredCount(player.UserId), 1)
+		assertEqual(#data.pets, 0)
+		H.store.failBeforeWhen = nil
+		local retried = DataManager.loadPlayer(player)
+		assertTrue(type(retried) == "table")
+		assertEqual(#retried.pendingRewards, 1)
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(claim(player, true), true)
+		assertEqual(#retried.pets, 1)
+		assertEqual(retried.totalHatches, 1)
+		assertEqual(retried.xp, 10)
+		assertEqual(eventCount("HatchResult"), 1)
+		assertEqual(claim(player, true), true)
+		assertEqual(#retried.pets, 1)
+		assertEqual(eventCount("HatchResult"), 1)
+	end
+
+	function tests.deferredMainSaveFailureRetainsEntitlementForRetry()
+		local player, data, entitlementId = prepareDurableDeferred(3007)
+		H.store.failBeforeWhen = function(outgoing)
+			return outgoing.session ~= nil and outgoing.session.revision ~= nil
+		end
+		H.store:expireSessions()
+		local recovered = DataManager.loadPlayer(player)
+		assertEqual(recovered, nil)
+		local session = DataManager.__testGetSession(player.UserId)
+		assertEqual(session.saveFailed, true)
+		assertEqual(#session.data.pendingRewards, 1)
+		assertEqual(deferredCount(player.UserId), 1)
+		assertEqual(#data.pets, 0)
+		H.store.failBeforeWhen = nil
+		local retried = DataManager.loadPlayer(player)
+		assertTrue(type(retried) == "table")
+		assertEqual(#retried.pendingRewards, 1)
+		assertEqual(retried.pendingRewards[1].petUid, entitlementId)
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(claim(player, true), true)
+		assertEqual(#retried.pets, 1)
+		assertEqual(retried.totalHatches, 1)
+		assertEqual(retried.xp, 10)
+		assertEqual(claim(player, true), true)
+		assertEqual(#retried.pets, 1)
+		assertEqual(retried.totalHatches, 1)
+	end
+
+	function tests.deferredWriteFailureRetainsMemoryUntilRetry()
+		local player, data = preparePlayer(3008)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		induceMainLockLoss(player)
+		H.store.failBeforeWhen = function(outgoing)
+			return outgoing.version == GameConfig.DataStore.DeferredVersion
+		end
+		HatchPoolService.__testFinishHatch()
+		local entitlementId, entitlement = singleDeferred(player.UserId)
+		assertEqual(entitlement.pityAfter, nil)
+		assertEqual(DataManager.__testGetDeferredMemory(player.UserId)[entitlementId] ~= nil, true)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+		H.store.failBeforeWhen = nil
+		local recovered = rejoinDeferred(player)
+		assertEqual(#recovered.pendingRewards, 1)
+		assertEqual(recovered.pendingRewards[1].petUid, entitlementId)
+		assertEqual(recovered.pendingRewards[1].rarity, "Rare")
+		assertEqual(recovered.pendingRewards[1].pityAfter, 18)
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(claim(player, true), true)
+		assertEqual(#recovered.pets, 1)
+		assertEqual(recovered.totalHatches, 1)
+		assertEqual(claim(player, true), true)
+		assertEqual(#recovered.pets, 1)
+	end
+
+	function tests.studioMemoryDeferredHandoffDoesNotClaimDurablePersistence()
+		H.setStudio(true)
+		DataManager.__testSetStore(nil)
+		local player, data = preparePlayer(3011)
+		setRewardContext(player, 17, 4)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		DataManager.__testGetSession(player.UserId).lockLost = true
+		HatchPoolService.__testFinishHatch()
+		local entitlementId, entitlement = singleDeferred(player.UserId)
+		assertEqual(entitlement.pityAfter, nil)
+		assertEqual(DataManager.__testGetDeferredMemory(player.UserId)[entitlementId] ~= nil, true)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#data.pets, 0)
+		assertEqual(eventCount("HatchResult"), 0)
+		local recovered = rejoinDeferred(player)
+		assertEqual(#recovered.pendingRewards, 1)
+		assertEqual(recovered.pendingRewards[1].petUid, entitlementId)
+		assertEqual(recovered.pendingRewards[1].rarity, "Common")
+		assertEqual(recovered.pendingRewards[1].pityAfter, 1)
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(next(DataManager.__testGetDeferredMemory(player.UserId)), nil)
+		assertEqual(claim(player, true), true)
+		assertEqual(#recovered.pets, 1)
+		assertEqual(recovered.totalHatches, 1)
+		assertEqual(recovered.xp, 10)
+		assertEqual(recovered.pity, 1)
+		assertEqual(eventCount("HatchResult"), 1)
+		assertEqual(claim(player, true), true)
+		assertEqual(#recovered.pets, 1)
+		assertEqual(eventCount("HatchResult"), 1)
+	end
+
+	function tests.readOnlyFinishHatchDefersWithoutLocalRoll()
+		local player, data = preparePlayer(3009)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		DataManager.__testGetSession(player.UserId).readOnly = true
+		HatchPoolService.__testFinishHatch()
+		local _, entitlement = singleDeferred(player.UserId)
+		assertEqual(entitlement.pityAfter, nil)
+		assertEqual(entitlement.rarity, nil)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#data.pets, 0)
+		assertEqual(eventCount("HatchResult"), 0)
+	end
+
+	function tests.releasingFinishHatchDefersWithoutLocalRoll()
+		local player, data = preparePlayer(3010)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		DataManager.__testGetSession(player.UserId).releasing = true
+		HatchPoolService.__testFinishHatch()
+		local _, entitlement = singleDeferred(player.UserId)
+		assertEqual(entitlement.pityAfter, nil)
+		assertEqual(entitlement.rarity, nil)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#data.pets, 0)
+		assertEqual(eventCount("HatchResult"), 0)
 	end
 
 	function tests.lockLossBeforeGrantStopsAllLocalMutations()
@@ -1161,13 +1496,38 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertMixedScalingEqual(readMixedScaling(entries), expected)
 	end
 
-	function tests.mixedLobbyScalingSurvivesLockLoss()
+	local function assertLockedMixedScalingExcluded(actual, healthy)
+		assertTrue(actual.dps > 0)
+		assertTrue(actual.dps < healthy.dps, "Locked player was not removed from lobby DPS")
+		assertEqual(actual.level, 1)
+		assertEqual(actual.pets, 0)
+		assertEqual(actual.luck, 0)
+		assertEqual(actual.shatter, 1)
+	end
+
+	function tests.mixedLobbyScalingExcludesLockLostInput()
 		local locked, entries = setupMixedLobby(3111, 3112)
 		local expected = readMixedScaling(entries)
 		assertHealthyMixedScaling(expected)
 		H.store.lockLostAll = true
 		assertEqual(DataManager.savePlayer(locked), false)
-		assertMixedScalingEqual(readMixedScaling(entries), expected)
+		assertLockedMixedScalingExcluded(readMixedScaling(entries), expected)
+	end
+
+	function tests.mixedLobbyScalingExcludesReadOnlyInput()
+		local locked, entries = setupMixedLobby(3121, 3122)
+		local expected = readMixedScaling(entries)
+		assertHealthyMixedScaling(expected)
+		DataManager.__testGetSession(locked.UserId).readOnly = true
+		assertLockedMixedScalingExcluded(readMixedScaling(entries), expected)
+	end
+
+	function tests.mixedLobbyScalingExcludesReleasingInput()
+		local locked, entries = setupMixedLobby(3131, 3132)
+		local expected = readMixedScaling(entries)
+		assertHealthyMixedScaling(expected)
+		DataManager.__testGetSession(locked.UserId).releasing = true
+		assertLockedMixedScalingExcluded(readMixedScaling(entries), expected)
 	end
 
 	return tests

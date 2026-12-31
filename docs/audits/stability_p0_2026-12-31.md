@@ -318,3 +318,83 @@ Der erste Validatorenloop wurde wegen fehlendem `LUAU` in der Shell-Umgebung abg
 **UNVERIFIED** bleiben insbesondere echte Roblox-/Studio-/Geräte-Laufzeit, produktive DataStores und Bestandsdaten, echte UpdateAsync-/After-Write-/Lock-Timings, verteilte Snapshot-Freshness nach `lockLost`, Leave/Reward/Release/Rejoin-/Disconnect-Races, Prozessabsturz vor Rejoin, Multiplayer, reale Deep-Copy-Speicher-/FPS-Kosten, exactly-once externe Events sowie Store-, Audio- und Asset-Rechte-Abnahme. Server-lokale Offline-Kopien bleiben keine verteilte durable Queue.
 
 Keine Balancing-, Store-, XP-, Retention- oder Save-Versionsänderung. `MaxProcessedRewards = 4096`, die Owner-Optionen A/B/C und `totalHatches = 1e308` bleiben unverändert; Retention bleibt ein Merge-Blocker. Release-Bereitschaft wird nicht behauptet. Finale Diff-/Secret-Prüfung, normaler Push und CI für den exakten Delivery-Head werden im PR-Body festgehalten.
+
+## 10. Owner-Policy auf `d9b85c8`: autoritative Rolls und Deferred-Entitlement-Handoff
+
+### 10.1 Baseline, Entscheidung und Klassifikation
+
+Arbeits-Baseline ist `d9b85c84890a0261e245ce243b149407e6fb8a72` auf `vibe/technical-stability-audit-288d65`; lokaler Head und Remote waren zu Arbeitsbeginn identisch. Die PR-Basis bleibt `vibe/main-station-layout-288d65` bei `fe2c4918239a048ae11bb141e614bb146c10bed6`. `main` wurde nicht verwendet. Die bisherigen Abschnitte 8 und 9 bleiben historische Nachreviews; ihre pauschale Snapshot-Nutzung nach `lockLost` ist durch die ausdrückliche neuere Owner-Policy überholt.
+
+Owner-Policy: Lokale Snapshots dürfen produktiv nur bei `saveFailed` weiterverwendet werden. Nach `lockLost`, `readOnly` oder `releasing` dürfen alte lokale Daten nicht mehr für Lobby-DPS, Level, Pet-Anzahl, Server-Luck, Shatter oder Hatch-Pity/Luck verwendet werden. Für einen Reward-Anspruch ohne lesbaren autoritativen Stand hat der Owner ausdrücklich **Durable Entitlement + Handoff** gewählt, nicht Memory-only-Deferral oder einen Offline-Roll ohne Haupt-Lock.
+
+| ID | Klasse / Schwere | Code-Nachweis und reproduzierbares Szenario | Korrektur / verbleibende Grenze |
+| --- | --- | --- | --- |
+| R-06 | CONFIRMED BUG / Critical | Auf dem alten Stand konnte ein Server mit lokal Pity 17/Luck 4 trotz fremdem neueren Hauptstand alte DPS-, Pet-, Rarity- und Pity-Werte produktiv verwenden. Die isolierte Reproduktion ergab `stale_dps=25.000000`, `authoritative_dps=39.436605`, `stale_rarity=Rare`, `stale_pityAfter=18` und nach Recovery `recovered_pity=18` statt autoritativ 41; die durable Pity regressierte von 40 auf 18. | `SessionActionMath.canUseLocalSnapshot`, `DataManager.getCalculationData` und ausschließlich autoritative Rolls im Handoff. Gesunde Sessions lesen live ohne Copy, `saveFailed` weiter mit Copy; `lockLost`/`readOnly`/`releasing` werden ausgeschlossen. |
+| R-07 | CONFIRMED BUG / Critical | War ein berechtigter Teilnehmer vor `finishHatch` gesperrt oder nicht mehr verbunden, durfte der vorherige Snapshot-Fallback nach der neuen Policy nicht mehr den Reward erzeugen. Ein reiner Warnlog oder Neutral-Fallback würde entweder den Anspruch verlieren oder veraltete Pity/Luck-Werte übernehmen. | `finishHatch` erzeugt eine GUID-Entitlement-UID und schreibt bei fehlendem Calculation-Stand ein ungerolltes Deferred-Entitlement. Erst der Load unter dem Haupt-Lock rollt aus dem durable Stand; kein Fallback auf `entry.pity` oder `entry.rarityLuckBonus`. |
+| R-08 | POTENTIAL RISK / High | Haupt- und Deferred-Key sind zwei getrennte `UpdateAsync`-Operationen und damit keine atomare verteilte Transaktion. Server-lokale Memory-Kopien überleben keinen Prozessabsturz; Visuals, Telemetry und Remote-Events sind nicht exactly-once. | Idempotente Retry-State-Machine über die Entitlement-/Reward-UID: Roll unter Haupt-Lock → Pending-Haupt-Save → Deferred-Ack. UID-Prüfung gegen Pending, Processed und vorhandene Pets verhindert Doppel-Rolls. Echte Fencing-, Crash- und Rejoin-Timings bleiben **UNVERIFIED**. |
+| R-09 | POTENTIAL RISK / Medium | Die alte gesunde Cycle-Berechnung erzeugte bei 4095 Markern fünf volle Snapshot-Copies. Atomare Mutationen und der DataStore-Save besitzen weiterhin eigene Kopien; reale Roblox-Speicher-/FPS-Kosten sind nicht aus dem Fake ableitbar. | Gesunde Calculation-Reads verwenden den Live-Stand ohne Deep Copy; `saveFailed` kopiert weiterhin. Synthetische Vorher/Nachher-Messung unter 10.3, keine produktive DataStore-Messung. |
+| R-10 | CONFIRMED BUG / Medium | Die neuen No-Store-Deferred-Pfade referenzierten `persistenceRequired` vor seiner lokalen Deklaration. Luau-LSP meldete `Unknown global 'persistenceRequired'` und `LocalShadow`; im Studio-Memory-Fall wurde dadurch statt der lokalen Funktion ein nicht definiertes Global referenziert. | Forward-Deklaration in `src/server/DataManager.lua:141` und Zuweisung in `:335-337`. `studioMemoryDeferredHandoffDoesNotClaimDurablePersistence` in `tests/ServerStabilityProduction.spec.lua:726-757` durchläuft Deferral, Rejoin, autoritativen Memory-Roll, Claim und Duplikat-Retry ohne Store. |
+| D-02 | DESIGN DECISION / High | `MaxProcessedRewards = 4096`, Pending, Quarantäne, Offline-Kopien und jetzt auch Deferred-Entitlements benötigen eine langfristige Retention-Policy. `totalHatches = 1e308` bleibt ebenfalls separat offen. | Keine Erhöhung, Eviction, Legacy-Truncation, XP-Kappung oder Precision-Migration. Owner-Optionen A/B/C aus Abschnitt 6 und der extreme Zahlenfall bleiben Merge-Blocker. |
+
+### 10.2 Konkreter Handoff-Zustandsautomat
+
+- `src/shared/SessionActionMath.lua:39-54`: `canUseLocalSnapshot` priorisiert `lockLost`, danach `readOnly` und `releasing`; `saveFailed` allein bleibt lesbar, aber nicht mutierbar.
+- `src/server/DataManager.lua:770-788`: `getCalculationData` gibt gesund `session.data` ohne Copy zurück, bei `saveFailed` `deepCopy(session.data)` und sonst einen Fehler. `getDataSnapshot` bleibt eine ebenfalls gesperrte explizite Copy-API. `getData` und alle Mutations-Guards bleiben unverändert fail-closed. Deferred-Write steht in `:174-199`, der Handoff in `:564-630`, der Load in `:632-750` und die öffentliche Deferral-API in `:1056-1058`.
+- `src/shared/RewardRollMath.lua:27-85`: Versionierte Entitlements werden in `:27-54` validiert; `roll` ab `:56` verwendet ausschließlich das übergebene autoritative `data.pity` beziehungsweise `pityOverride` und `data.monetization.rarityLuck`. Die bisherige Zufallsreihenfolge Rarity → Pet-ID → Trait sowie `variant = "Base"` bleiben erhalten. Die Reward-UID ist die Entitlement-ID.
+- `src/server/HatchPoolService.lua:300-317`, `:441-473`, `:695-770`, `:819-830` und `:1173-1185`: `buildEntries`, `getLobbyDps`, `getLobbyLevel`, `finishHatch`, Shatter-Fallback und `countCyclePets` verwenden `getCalculationData`. Bei fehlendem erlaubten Stand wird `skipReveal = true` gesetzt und `DataManager.deferReward` aufgerufen; es gibt keinen gerollten Offline-Full-Reward aus altem Pity/Luck.
+- `src/server/MonetizationService.lua:34-42`: Server-/Rarity-Luck und DamageBoost lesen über denselben Calculation-Pfad. Die `saveFailed`-Mixed-Lobby bleibt erhalten; die drei anderen Sperrgründe liefern keinen alten Scaling-Input.
+- `src/shared/GameConfig.lua:348-349`: `DeferredKeyPrefix = "DeferredPlayer_"` und `DeferredVersion = 1`. Der Hauptspielstand bleibt **v9**; es gibt kein Main-Schema-v10 und keine XP-Migration.
+
+Der Handoff in `DataManager.loadPlayer` führt offene Ack- und Memory-Kopien zusammen, liest `DeferredPlayer_<userId>`, verwirft keine ungültigen oder unbekannten Bestände still und sortiert gültige Entitlements nach `acquiredAt`, dann ID. Fehlende UIDs werden unter dem erworbenen Haupt-Lock mit `RewardRollMath.roll` und einer über den Batch fortgeschriebenen `pityCursor`-Kette in `pendingRewards` eingereiht. Erst ein erfolgreicher `savePlayer` für diese Haupt-Revision erlaubt das Entfernen der Deferred-Entitlements.
+
+Dadurch gelten im Fake nachweisbar folgende Grenzen: Crash/Fehler vor dem Haupt-Save lässt das Entitlement bestehen; nach dem Haupt-Save vor dem Ack verhindern Pending-/Processed-/Pet-UIDs einen zweiten Roll; ein Ack-Fehler hinterlässt eine Ack-Kopie für den Retry, obwohl der Haupt-Reward bereits durable ist. Ein Deferred-Write-Fehler hinterlässt eine Memory-Kopie und meldet `false`; diese Kopie ist ausdrücklich **nicht** durable. Der Studio-Memory-Modus ist ebenso kein verteilter Persistenznachweis.
+
+### 10.3 Regressionen und synthetische Copy-Messung
+
+Aktuell lokal grün:
+
+```text
+366 tests passed
+SERVER_STABILITY_TESTS total=49 failures=0
+HEALTHY_CYCLE_READ_BENCHMARK markers=4095 calculation_calls=5 snapshot_calls=0
+BENCH_SUMMARY runs=5 min=0.024227 median=0.025115 max=0.025528
+```
+
+Die 49 Server-Fälle umfassen 46 produktionsnahe Service-Fälle und drei direkte `RewardRollMath`-Fälle. Neu abgedeckt sind insbesondere:
+
+- `finishHatchAfterLockLossDefersRollUntilAuthoritativeRejoin`: nach `lockLost` existiert nur ein ungerolltes Entitlement; nach Rejoin aus durablem Pity 17/Luck 4 entsteht genau ein `Rare/18`, danach genau ein Pet/Hatch/XP/Presentation und kein Duplikat beim zweiten Claim.
+- `tests/ServerStabilityProduction.spec.lua:574-637`, `lockLostHandoffUsesNewerDurableStateWithoutRegression`: alter lokaler Stand Pity 17/Luck 4 gegen durablem Fremdstand Pity 40/Luck 0, XP 999, ein Pet und sieben Hatches. Vor Rejoin sind Scaling-DPS und Pet-Zahl 0; das Entitlement enthält weder `rarity` noch `pityAfter`. Nach Rejoin wird autoritative DPS >25 geladen, der Pending-Reward ist `Common/41`; nach Claim stehen Pity 41, XP 1009, zwei Pets und acht Hatches mit genau einem `HatchResult` fest. Ein zweiter Claim ändert nichts.
+- `deferredMainSaveFailureRetainsEntitlementForRetry`, `deferredAcknowledgementFailureRetriesWithoutDuplicate` und `deferredWriteFailureRetainsMemoryUntilRetry`: getrennte Fehler vor Haupt-Save, vor Deferred-Ack und vor Deferred-Write.
+- `studioMemoryDeferredHandoffDoesNotClaimDurablePersistence`: ohne Store bleibt das Entitlement zunächst nur im Memory; nach Rejoin wird aus dem frischen Memory-Hauptstand `Common/1` statt aus dem verworfenen lokalen Pity 17/Luck 4 gerollt. Claim und Retry erzeugen genau ein Pet und ein `HatchResult`. Das ist ein Funktionstest des Memory-Modus, kein Durability-Nachweis.
+- `readOnlyFinishHatchDefersWithoutLocalRoll` und `releasingFinishHatchDefersWithoutLocalRoll`: kein lokaler Roll, Grant oder `HatchResult` nach diesen Sperrgründen.
+- `mixedLobbyScalingSurvivesSaveFailure` bleibt unverändert grün. `mixedLobbyScalingExcludesLockLostInput`, `...ReadOnlyInput` und `...ReleasingInput` belegen dagegen, dass nur der gesunde schwächere Spieler in DPS/Level/Pets/Scaling eingeht; Server-Luck wird 0 und Shatter 1, statt die Boosts des gesperrten stärkeren Spielers zu übernehmen.
+- `RewardRollMath.rollUsesAuthoritativePityAndActiveLuck`, `pityOverrideChainsWithoutFallingBackToStaleData` und `invalidEntitlementsAreRejected` testen den echten Roll samt UID, Luck, Pity-Kette und Validierung. `SessionActionMath.localSnapshotPolicyAllowsOnlyHealthyAndSaveFailedStates` testet auch die Priorität bei kombiniert gesetzten Flags.
+- `tests/ServerStabilityProduction.spec.lua:526-572`, `healthyCycleNearMarkerLimitAvoidsSnapshotCopies`: füllt 4095 Marker, zählt echte DataManager-Aufrufe und gewährt anschließend genau einmal bis 4096 Marker mit einem Pet, einem Hatch, 10 XP und einem `HatchResult`.
+
+Vor der Optimierung maß derselbe synthetische Fake-Harness bei 4095 Markern fünf volle Deep Copies mit Median **539,714 µs pro Copy**, **0,002861 s** für die fünf Snapshot-Zugriffe und **0,028977 s** Cycle-Wall-Time (fünf Läufe). In fünf finalen optimierten Läufen blieb die Suite jeweils bei 49/49 grün und erreichte `calculation_calls=5`, `snapshot_calls=0`; die Wall-Time betrug median **0,025115 s** bei Minimum **0,024227 s** und Maximum **0,025528 s**. Das ist eine streuende synthetische Größenordnungsmessung ohne Signifikanzaussage, keine produktive DataStore- oder Roblox-FPS-Messung; atomare Mutations-Backups und Save-Copies bleiben bestehen. Reale Speicher-, CPU- und FPS-Auswirkungen sind **UNVERIFIED**.
+
+Weitere final lokal ausgeführte Checks:
+
+```text
+LUAU_SYNTAX_OK=150
+Release-Gate-Unit-Tests: Ran 7 tests / OK
+SOURCE_VALIDATORS_OK=20 / BUILT_VALIDATORS_OK=19
+ANALYZE_EXIT=0
+Selene: 0 errors / 3062 warnings / 0 parse errors
+STYLUA_EXIT=0
+REQUIRES_OK total=548 script_relative=300 shared=248 client_init=21 missing=0
+REMOTE_WIRING_OK registry=40 incoming=24 guards=24 outgoing=16 client=24
+BALANCE_BASELINE_OK scenarios=192 mixed=4 joinLeave=20 reproducible=True
+PLACE_BYTES=12108950
+SHA-256 f3792624c1abc9ab5edfd51cf5cbf547c69197c551144b894d051a51cb9004e8
+PLACE_REPRO_OK
+ARTIFACT_REPRO_OK runtime=14 store_png=2 animal_config=1
+RELEASE_GATE_SUMMARY ready=false blocked=7
+SECRET_SCAN_OK mode=working files=16 findings=0
+```
+
+### 10.4 Aussagegrenze und offene Owner-Punkte
+
+Die Tests laden die echten Luau-Module und injizieren Fehler an DataManager-, HatchPool-, PetIndex-, Team-, Quest- und Monetization-Grenzen. Sie beweisen keine echte Roblox-Laufzeit, keine echte `UpdateAsync`-Atomarität und keine verteilte Exactly-once-Garantie. **UNVERIFIED** bleiben insbesondere Studio/Geräte, produktive DataStores und Bestandsdaten, reale Bytegrößen/Quotas, Lock-Fencing und After-Write-Timings, Prozessabsturz vor Rejoin, Leave/Reward/Release/Rejoin-/Disconnect-Races, Multiplayer, externe Events sowie Store-/Audio-/Asset-Rechte-Abnahme.
+
+Keine Balancing-, Store-, XP-, Retention- oder Haupt-Save-Versionsänderung. `MaxProcessedRewards = 4096`, Owner-Optionen A/B/C und `totalHatches = 1e308` bleiben unverändert; Retention bleibt ein Merge-Blocker. Der Release-Gate darf weiterhin `ready=false blocked=7` melden. Release-Bereitschaft wird nicht behauptet; finale Diff-/Secret-Prüfung und CI für den exakten Delivery-Head werden im PR-Body festgehalten.

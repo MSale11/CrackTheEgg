@@ -9,6 +9,7 @@ local BossEggConfig = require(Shared.BossEggConfig)
 local CannonConfig = require(Shared.CannonConfig)
 local EggTiers = require(Shared.EggTiers)
 local HatchRewardMath = require(Shared.HatchRewardMath)
+local RewardRollMath = require(Shared.RewardRollMath)
 local PetCombatMath = require(Shared.PetCombatMath)
 local PetIndexConfig = require(Shared.PetIndexConfig)
 local PetIndexMath = require(Shared.PetIndexMath)
@@ -25,8 +26,11 @@ local SessionActionMath = require(Shared.SessionActionMath)
 local DataManager = {}
 local sessions: { [number]: any } = {}
 local offlineRewards = {}
+local offlineDeferredRewards = {}
+local offlineDeferredAcks = {}
 local store = nil
 local initialized = false
+local rewardRandom = Random.new()
 
 local deepCopy = PlayerDataMath.deepCopy
 
@@ -132,13 +136,185 @@ local function getKey(userId)
   return GameConfig.DataStore.KeyPrefix .. tostring(userId)
 end
 
-local function isSessionFailure(err)
+local isSessionFailure
+local retry
+local persistenceRequired
+
+local function getDeferredKey(userId)
+  return GameConfig.DataStore.DeferredKeyPrefix .. tostring(userId)
+end
+
+local function newDeferredEnvelope()
+  return {
+    version = GameConfig.DataStore.DeferredVersion,
+    entitlements = {},
+  }
+end
+
+local function migrateDeferredEnvelope(oldData)
+  if oldData == nil then
+    return newDeferredEnvelope()
+  end
+  assert(
+    type(oldData) == "table" and oldData.version == GameConfig.DataStore.DeferredVersion,
+    "Unsupported deferred reward version"
+  )
+  local envelope = deepCopy(oldData)
+  if type(envelope.entitlements) ~= "table" then
+    envelope.entitlements = {}
+  end
+  return envelope
+end
+
+local function rememberDeferredReward(userId, entitlement)
+  offlineDeferredRewards[userId] = offlineDeferredRewards[userId] or {}
+  offlineDeferredRewards[userId][entitlement.entitlementId] = deepCopy(entitlement)
+end
+
+local function writeDeferredEntitlement(userId, entitlement)
+  assert(RewardRollMath.isValidEntitlement(entitlement), "Invalid reward entitlement")
+  local entitlementId = entitlement.entitlementId
+  if not store then
+    rememberDeferredReward(userId, entitlement)
+    return not persistenceRequired()
+  end
+  local ok, err = retry(function()
+    return store:UpdateAsync(getDeferredKey(userId), function(oldData)
+      local envelope = migrateDeferredEnvelope(oldData)
+      envelope.entitlements[entitlementId] = deepCopy(entitlement)
+      return envelope
+    end)
+  end)
+  if ok then
+    if offlineDeferredRewards[userId] then
+      offlineDeferredRewards[userId][entitlementId] = nil
+    end
+    return true
+  end
+  rememberDeferredReward(userId, entitlement)
+  warn("[DataManager] Deferred reward retained for " .. tostring(userId) .. ": " .. tostring(err))
+  return false
+end
+
+local function flushDeferredMemory(userId)
+  local pending = offlineDeferredRewards[userId]
+  if not pending then
+    return true
+  end
+  local ids = {}
+  for entitlementId in pairs(pending) do
+    table.insert(ids, entitlementId)
+  end
+  table.sort(ids)
+  local allOk = true
+  for _, entitlementId in ipairs(ids) do
+    if not writeDeferredEntitlement(userId, pending[entitlementId]) then
+      allOk = false
+    end
+  end
+  return allOk
+end
+
+local function acknowledgeDeferred(userId, entitlementIds)
+  if #entitlementIds == 0 then
+    return true
+  end
+  if not store then
+    for _, entitlementId in ipairs(entitlementIds) do
+      if offlineDeferredRewards[userId] then
+        offlineDeferredRewards[userId][entitlementId] = nil
+      end
+      if offlineDeferredAcks[userId] then
+        offlineDeferredAcks[userId][entitlementId] = nil
+      end
+    end
+    return true
+  end
+  local ok, err = retry(function()
+    return store:UpdateAsync(getDeferredKey(userId), function(oldData)
+      local envelope = migrateDeferredEnvelope(oldData)
+      for _, entitlementId in ipairs(entitlementIds) do
+        envelope.entitlements[entitlementId] = nil
+      end
+      return envelope
+    end)
+  end)
+  if ok then
+    for _, entitlementId in ipairs(entitlementIds) do
+      if offlineDeferredRewards[userId] then
+        offlineDeferredRewards[userId][entitlementId] = nil
+      end
+      if offlineDeferredAcks[userId] then
+        offlineDeferredAcks[userId][entitlementId] = nil
+      end
+    end
+    return true
+  end
+  offlineDeferredAcks[userId] = offlineDeferredAcks[userId] or {}
+  for _, entitlementId in ipairs(entitlementIds) do
+    offlineDeferredAcks[userId][entitlementId] = true
+  end
+  warn("[DataManager] Deferred acknowledgement retained for " .. tostring(userId) .. ": " .. tostring(err))
+  return false
+end
+
+local function flushDeferredAcks(userId)
+  local pending = offlineDeferredAcks[userId]
+  if not pending then
+    return true
+  end
+  local ids = {}
+  for entitlementId in pairs(pending) do
+    table.insert(ids, entitlementId)
+  end
+  table.sort(ids)
+  return acknowledgeDeferred(userId, ids)
+end
+
+local function readDeferredEnvelope(userId)
+  local envelope = nil
+  if store then
+    local ok, result = retry(function()
+      return migrateDeferredEnvelope(store:GetAsync(getDeferredKey(userId)))
+    end)
+    if not ok then
+      warn("[DataManager] Deferred reward read failed for " .. tostring(userId) .. ": " .. tostring(result))
+      return nil
+    end
+    envelope = result
+  else
+    envelope = newDeferredEnvelope()
+  end
+  for entitlementId, entitlement in pairs(offlineDeferredRewards[userId] or {}) do
+    envelope.entitlements[entitlementId] = deepCopy(entitlement)
+  end
+  return envelope
+end
+
+local function hasRewardUid(data, entitlementId)
+  for _, reward in ipairs(data.pendingRewards or {}) do
+    if reward.petUid == entitlementId then
+      return true
+    end
+  end
+  if data.petIndex and data.petIndex.processedRewards and data.petIndex.processedRewards[entitlementId] == true then
+    return true
+  end
+  for _, pet in ipairs(data.pets or {}) do
+    if pet.uid == entitlementId then
+      return true
+    end
+  end
+  return false
+end
+
+isSessionFailure = function(err)
   local message = tostring(err)
   return string.find(message, "Session lock lost", 1, true) ~= nil
     or string.find(message, "Session missing", 1, true) ~= nil
 end
 
-local function retry(operation)
+retry = function(operation)
   local lastError = nil
   for attempt = 1, GameConfig.DataStore.MaxRetries do
     local ok, result = pcall(operation)
@@ -156,7 +332,7 @@ local function retry(operation)
   return false, lastError
 end
 
-local function persistenceRequired()
+persistenceRequired = function()
   return not RunService:IsStudio() or GameConfig.DataStore.EnabledInStudio
 end
 
@@ -385,6 +561,74 @@ function DataManager.init()
   end)
 end
 
+local function handoffDeferredRewards(player, session)
+  local userId = player.UserId
+  if session.readOnly == true then
+    return false, "ReadOnlySession"
+  end
+  flushDeferredAcks(userId)
+  flushDeferredMemory(userId)
+  local envelope = readDeferredEnvelope(userId)
+  if not envelope then
+    return false, "DeferredReadFailed"
+  end
+  local entitlements = {}
+  for entitlementId, entitlement in pairs(envelope.entitlements) do
+    if RewardRollMath.isValidEntitlement(entitlement) and entitlement.entitlementId == entitlementId then
+      table.insert(entitlements, entitlement)
+    else
+      warn("[DataManager] Invalid deferred entitlement retained for " .. tostring(userId))
+    end
+  end
+  table.sort(entitlements, function(left, right)
+    if left.acquiredAt == right.acquiredAt then
+      return left.entitlementId < right.entitlementId
+    end
+    return left.acquiredAt < right.acquiredAt
+  end)
+  if #entitlements == 0 then
+    return true
+  end
+
+  local acknowledgeIds = {}
+  local pityCursor = tonumber(session.data.pity) or 0
+  local ok, err = pcall(function()
+    DataManager.updatePlayerAtomic(player, function(data)
+      for _, entitlement in ipairs(entitlements) do
+        local entitlementId = entitlement.entitlementId
+        if hasRewardUid(data, entitlementId) then
+          table.insert(acknowledgeIds, entitlementId)
+        else
+          local reward = RewardRollMath.roll(entitlement, data, rewardRandom, pityCursor)
+          pityCursor = reward.pityAfter
+          if HatchRewardMath.enqueue(data.pendingRewards, reward, data.petIndex and data.petIndex.processedRewards) then
+            table.insert(acknowledgeIds, entitlementId)
+          elseif hasRewardUid(data, entitlementId) then
+            table.insert(acknowledgeIds, entitlementId)
+          else
+            error("DeferredRewardEnqueueFailed")
+          end
+        end
+      end
+      HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
+      PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+      PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
+    end)
+  end)
+  if not ok then
+    warn("[DataManager] Deferred reward handoff failed for " .. tostring(userId) .. ": " .. tostring(err))
+    return false, tostring(err)
+  end
+  if #acknowledgeIds == 0 then
+    return true
+  end
+  if DataManager.savePlayer(player) ~= true then
+    return false, "DeferredMainSaveFailed"
+  end
+  acknowledgeDeferred(userId, acknowledgeIds)
+  return true
+end
+
 function DataManager.loadPlayer(player)
   local userId = player.UserId
   local releaseWaitStarted = os.clock()
@@ -396,9 +640,9 @@ function DataManager.loadPlayer(player)
   end
   local existing = sessions[userId]
   if existing then
-    if existing.lockLost == true then
+    if existing.lockLost == true or existing.readOnly == true then
       if existing.actionRunning then
-        return nil, "Session lock lost"
+        return nil, if existing.lockLost == true then "Session lock lost" else "ReadOnlySession"
       end
       sessions[userId] = nil
     else
@@ -427,6 +671,10 @@ function DataManager.loadPlayer(player)
       end
       existing.orphaned = false
       existing.releaseRetryCount = 0
+      local handoffOk, handoffError = handoffDeferredRewards(player, existing)
+      if not handoffOk then
+        return nil, handoffError
+      end
       return existing.data
     end
   end
@@ -492,6 +740,12 @@ function DataManager.loadPlayer(player)
     }
   end
   sessions[userId] = session
+  if not readOnly then
+    local handoffOk, handoffError = handoffDeferredRewards(player, session)
+    if not handoffOk then
+      return nil, handoffError
+    end
+  end
   return data
 end
 
@@ -516,6 +770,19 @@ end
 function DataManager.getDataSnapshot(playerOrUserId)
   local userId = getUserId(playerOrUserId)
   local session = assert(sessions[userId], "Player data is not loaded: " .. tostring(userId))
+  local blockReason = SessionActionMath.canUseLocalSnapshot(session)
+  assert(not blockReason, blockReason)
+  return deepCopy(session.data)
+end
+
+function DataManager.getCalculationData(playerOrUserId)
+  local userId = getUserId(playerOrUserId)
+  local session = assert(sessions[userId], "Player data is not loaded: " .. tostring(userId))
+  local blockReason = SessionActionMath.canUseLocalSnapshot(session)
+  assert(not blockReason, blockReason)
+  if SessionActionMath.canMutate(session) == nil then
+    return session.data
+  end
   return deepCopy(session.data)
 end
 
@@ -784,6 +1051,10 @@ function DataManager.releasePlayer(player)
     scheduleOrphanedRelease(userId, player, session)
   end
   return result == true
+end
+
+function DataManager.deferReward(userId, entitlement)
+  return writeDeferredEntitlement(userId, entitlement)
 end
 
 function DataManager.queueReward(userId, reward)

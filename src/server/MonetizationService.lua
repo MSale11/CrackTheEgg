@@ -32,10 +32,7 @@ local function getData(player)
 end
 
 local function getReadData(player)
-  local ok, data = pcall(DataManager.getData, player)
-  if not ok then
-    ok, data = pcall(DataManager.getDataSnapshot, player)
-  end
+  local ok, data = pcall(DataManager.getCalculationData, player)
   if not ok or type(data) ~= "table" then
     return nil
   end

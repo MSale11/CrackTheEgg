@@ -36,6 +36,22 @@ function SessionActionMath.canMutate(state)
   return nil
 end
 
+function SessionActionMath.canUseLocalSnapshot(state)
+  if type(state) ~= "table" then
+    return "InvalidSession"
+  end
+  if state.lockLost == true then
+    return "SessionLockLost"
+  end
+  if state.readOnly == true then
+    return "ReadOnlySession"
+  end
+  if state.releasing == true then
+    return "SessionReleasing"
+  end
+  return nil
+end
+
 function SessionActionMath.canSave(state)
   if type(state) ~= "table" then
     return "InvalidSession"

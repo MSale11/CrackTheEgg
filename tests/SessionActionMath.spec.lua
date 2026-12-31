@@ -212,6 +212,22 @@ function SessionActionMathSpec.run(SessionActionMath)
 		assertEqual(SessionActionMath.canRollback(state), "SessionLockLost")
 	end
 
+	function tests.localSnapshotPolicyAllowsOnlyHealthyAndSaveFailedStates()
+		local state = SessionActionMath.createState()
+		assertEqual(SessionActionMath.canUseLocalSnapshot(state), nil)
+		state.saveFailed = true
+		assertEqual(SessionActionMath.canUseLocalSnapshot(state), nil)
+		state.lockLost = true
+		assertEqual(SessionActionMath.canUseLocalSnapshot(state), "SessionLockLost")
+		state.lockLost = false
+		state.readOnly = true
+		assertEqual(SessionActionMath.canUseLocalSnapshot(state), "ReadOnlySession")
+		state.readOnly = false
+		state.releasing = true
+		assertEqual(SessionActionMath.canUseLocalSnapshot(state), "SessionReleasing")
+		assertEqual(SessionActionMath.canUseLocalSnapshot(nil), "InvalidSession")
+	end
+
 	return tests
 end
 
