@@ -129,6 +129,9 @@ jobs:
       - name: Check stability audit contracts
         run: python3 scripts/validate_stability_audit.py
 
+      - name: Check stability follow-up contracts
+        run: python3 scripts/validate_stability_followup.py
+
       - name: Check reproducible balance baseline
         run: python3 scripts/validate_balance_baseline.py --check-generated
 
@@ -176,6 +179,9 @@ jobs:
 
       - name: Check stability audit in built place
         run: python3 scripts/validate_stability_audit.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check stability follow-up in built place
+        run: python3 scripts/validate_stability_followup.py --place /tmp/ColossusHatch.rbxlx
 
       - name: Check combo rotation in built place
         run: python3 scripts/validate_combo_rotation.py --place /tmp/ColossusHatch.rbxlx
