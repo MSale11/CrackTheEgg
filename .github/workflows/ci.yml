@@ -222,9 +222,9 @@ jobs:
         run: python3 scripts/validate_animal_scaling.py --place /tmp/ColossusHatch.rbxlx
 
       - name: Upload playable place artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: ColossusHatch-${{ github.sha }}
+          name: ColossusHatch-${{ github.event.pull_request.head.sha || github.sha }}
           path: /tmp/ColossusHatch.rbxlx
           if-no-files-found: error
           retention-days: 14
