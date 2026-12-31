@@ -16,6 +16,12 @@ local activeBeam = nil
 local lightGeneration = 0
 
 local function bossPosition()
+  local world = TeamService.getWorld()
+  local boss = world and world.FindFirstChild and world:FindFirstChild("EggBoss") or nil
+  local anchor = boss and boss.FindFirstChild and boss:FindFirstChild("Boss_CorePetAnchor", true) or nil
+  if anchor then
+    return anchor.Position
+  end
   local position = GameConfig.Boss.Position
   return Vector3.new(position.X, position.Y, position.Z)
 end

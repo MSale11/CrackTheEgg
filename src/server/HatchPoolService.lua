@@ -59,6 +59,16 @@ local function getBossModel()
   return getWorld():FindFirstChild("EggBoss")
 end
 
+local function updateCoreAnchor()
+  local model = getBossModel()
+  local layerModel = boss and boss.layerModels and boss.layerModels[boss.currentLayer] or nil
+  local primaryPart = layerModel and layerModel.PrimaryPart or nil
+  local anchor = model and model.FindFirstChild and model:FindFirstChild("Boss_CorePetAnchor", true) or nil
+  if anchor and primaryPart then
+    anchor.CFrame = CFrame.new(primaryPart.Position)
+  end
+end
+
 local function presentLayerBreak(layerModel, element)
   local ok, err = pcall(JuiceService.layerBroken, layerModel, element)
   if not ok then
@@ -289,6 +299,7 @@ local function createBossVisual()
   core.CanQuery = false
   core.Parent = model
   model.Parent = getWorld()
+  updateCoreAnchor()
   for _, layerModel in pairs(boss.layerModels) do
     AssetFactory.alignArmorPlates(layerModel)
     AssetFactory.spawnWeakspots(layerModel)
@@ -802,6 +813,7 @@ local function handleLayerBreak(player)
   end)
   QuestService.notifyChanged(player)
   local layerModel = boss.layerModels[brokenLayer]
+  updateCoreAnchor()
   if layerModel then
     presentLayerBreak(layerModel, boss.layers[brokenLayer].element or "Neutral")
     layerModel:Destroy()
@@ -823,6 +835,7 @@ local function handleLayerBreak(player)
 
   boss.currentLayer += 1
   boss.armorCrackUntil = os.clock() + GameConfig.Boss.ArmorCrackDuration
+  updateCoreAnchor()
   activateWeakspotLayer(boss.currentLayer, os.clock())
   presentLayerElement(boss.layers[boss.currentLayer].element or "Neutral")
   updateWeakspotAnchor()
