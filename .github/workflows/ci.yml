@@ -135,6 +135,11 @@ jobs:
       - name: Check reproducible balance baseline
         run: python3 scripts/validate_balance_baseline.py --check-generated
 
+      - name: Check reward retention measurement
+        run: |
+          python3 scripts/validate_reward_retention.py --check-generated
+          python3 -m unittest tests/test_reward_retention_measurement.py -v
+
       - name: Check leaderboard size and single-line entries
         run: python3 scripts/validate_leaderboard_display.py
 

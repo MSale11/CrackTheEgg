@@ -478,3 +478,27 @@ RELEASE_GATE_SUMMARY ready=false blocked=7
 Keine neuen Keys, Schemas, Features oder Retention-Regeln; keine Balancing-, Store-, XP- oder Haupt-Save-Versionsänderung. `MaxProcessedRewards = 4096` und `totalHatches = 1e308` bleiben unverändert. Variante A ist eine Architekturfreigabe für die vorhandene `DeferredPlayer_`-Warteliste, keine rückwirkende Freigabe, kein Merge und keine produktive Migration.
 
 Echte Roblox-/Studio-/DataStore-Prüfungen, Bestandsdaten, Lock-Fencing, Rejoin und Multiplayer bleiben **UNVERIFIED**. After-write ist nur mit dem ausdrücklich geforderten neueren Fremdstand getestet; ein mehrdeutiges After-Write-Ergebnis ohne neueren Fremdstand ist nicht als atomar gelöst dargestellt. Memory-Kopien bleiben nicht durable und externe Events nicht exactly-once. Release-Bereitschaft wird nicht behauptet.
+
+## 12. Retention „Messen + kompakt“ auf `9762230`
+
+### 12.1 Owner-Auswahl und unveränderter produktiver Stand
+
+Der Owner hat auf Baseline `9762230da669ff40de25711f83f9643a376c9ea0` **„Messen + kompakt“** gewählt. Diese Auswahl ersetzt nicht die noch offene konkrete Kapazitätszahl und ist keine Implementierungs-, Migrations- oder Merge-Freigabe. `MaxProcessedRewards = 4096`, DataStore **v9** und die freigegebene `DeferredPlayer_`-Warteliste bleiben unverändert. Es gibt keine Eviction, Legacy-Truncation, XP-Kappung, neuen DataStore-Keys oder Balancing-/Store-Änderungen. Ausschließlich lokale Modelle und Python-Stdlib wurden verwendet; es fanden keine externen DataStore-Zugriffe statt.
+
+### 12.2 Messprotokoll und lokale Ergebnisse
+
+Das reproduzierbare [Messprotokoll](reward_retention_2026-12-31.md) und sein [JSON-Nachweis](reward_retention_2026-12-31.json) messen deterministisches Compact-JSON als **lokale Schätzwerte**, nicht als Roblox-Serialisierung. Erfasst sind 0/3.476/4.096 Marker, zusätzliche 5.120 für die Kapazitätsprojektion sowie 8 Pending-, 8 Pet-, 4+4 Quarantäne- und 8 Deferred-Datensätze. Die UID-Mischung ist synthetisch; 90/10 GUID/Legacy ist ein Sensitivitätsfall und kein Bestandswert.
+
+| Lokale Schätzung | current | Full-UID-Array | R2 |
+| --- | ---: | ---: | ---: |
+| 4.096 kanonische GUIDs, nur Marker | 180.274 B | 159.794 B | 122.964 B |
+| 4.096 kanonische GUIDs, Reward-Teilmenge + Deferred | 186.672 B | 166.192 B | 129.362 B |
+| 4.096 Legacy-UIDs, nur Marker | 139.314 B | 118.834 B | 139.348 B |
+
+R2 spart im kanonischen Modell 31,790 % bei den Markern und 30,701 % in der Reward-Teilmenge, bei ausschließlichen Legacy-UIDs praktisch nichts. Die synthetische Python-Messung (fünf Prozesse × sieben Wiederholungen) zeigt geringere Decode-Peaks für R2, aber einen langsameren GUID-/Base64URL-Lookup als die Current-Map; das Full-UID-Array ist wegen linearer Suche am langsamsten. Diese Werte sind **keine Luau-/Roblox-CPU-, Speicher- oder FPS-Aussage**.
+
+### 12.3 Bedingter Vorschlag und offene Freigabe
+
+Die [einseitige Owner-Vorlage](reward_retention_proposal_2026-12-31.md) spezifiziert R2 innerhalb des vorhandenen `processedRewards`-Feldes: volle 128 Bit als 22 Base64URL-Zeichen für kanonische GUIDs, unveränderte Full-UIDs in einem separaten Fallback-Namespace, kein Kürzen von Hashes. Migration, Dedup über Processed/Pending/Pets/Deferred, Tests und Rollback durch verlustfreie Expansion sind beschrieben. **5120 Marker** werden nur bedingt vorgeschlagen (+25 %), wenn der real gemessene UID-Mix mindestens 10 % Byte-Reserve gegenüber dem heutigen 4096er Payload desselben Bestands lässt. Lokal sind das 14,244 % kanonisch und 11,197 % im 90/10-Mix, aber −23,917 % bei nur Legacy.
+
+`REWARD_RETENTION_OK selfTests=OK markerCases=9 combinedCases=9 maxProcessedRewards=4096 proposed=5120 reproducible=True` und **6/6 Unittests** belegen die Modell-Roundtrips und Scope-Grenzen. Reale Bestandsdaten, UID-Mischung, Roblox-Bytegrößen/Quotas, Luau-Kosten, Migration und Rejoin bleiben **UNVERIFIED**. Für die finale Zahl ist eine separate ausdrückliche Freigabe echter DataStore-Testkopien erforderlich; bis dahin bleibt 4096 maßgeblich und Retention ein Merge-Blocker.
