@@ -239,3 +239,82 @@ Zentrale Referenzen im korrigierten Stand: `src/server/DataManager.lua:503-516` 
 Die vorhandenen 19 Persistenz-/Legacy-Fälle und 365 Standalone-Tests bleiben grün. Final verifiziert sind **148 Syntaxdateien**, **30/30 Produktions-Fälle**, **7 Release-Gate-Unit-Tests**, **20 Source- und 19 Built-Validatoren**, Luau-LSP Exit `0`, Selene **0 Errors / 3.053 Warnungen / 0 Parse Errors**, StyLua Exit `0`, **538 Requires ohne fehlende Referenz** und Remote-Wiring **40/24/24/16/24**. `BALANCE_BASELINE_OK scenarios=192 mixed=4 joinLeave=20 reproducible=True` bleibt unverändert. Der Rojo-Place umfasst **12.070.216 Bytes** mit SHA-256 `9c31c35da3795ae545ea17f7bbd5f86171b9ba18e70fd2268592e32d1ba76521`; ein zweiter Place sowie **14 Runtime-Dateien und 2 Store-PNGs** sind byteidentisch. Das Release-Gate bleibt erwartungsgemäß bei **`ready=false blocked=7`**. `git diff --check` ist sauber; finale Working-/Staged-Secret-Scans und der CI-Status für den neuen Head werden vor Delivery im PR-Body festgehalten.
 
 Keine Änderung an Balancing, Store, XP-Kurve, Retention oder Save-Version. `MaxProcessedRewards = 4096` und die Owner-Optionen A/B/C aus Abschnitt 6 bleiben unverändert und weiter ein Merge-Blocker. Echte Roblox-Schuss-/Weakspot-/Pet-Visual-Races, produktive DataStores und Bestandsdaten, echte Lock-Fencing-Timings, Rejoin/Multiplayer und genau einmalige externe Events bleiben **UNVERIFIED**.
+
+## 9. Nachreview auf `78f7b0c`: Reward-Verlust und Skalierungsregression durch die Lesesperre
+
+### 9.1 Baseline und reproduzierter Befund
+
+Die Remote-Prüfung bestätigte zu Arbeitsbeginn `78f7b0c4973706ec795098730ac00db6391862a0` als Head von `vibe/technical-stability-audit-288d65`; die PR-Basis bleibt `vibe/main-station-layout-288d65` bei `fe2c4918239a048ae11bb141e614bb146c10bed6`. Die Baseline-CI 53017582329 war erfolgreich. Ein frisches `git archive` dieser Baseline erhielt ausschließlich den finalen Testgenerator und die finalen Tests; alle Produktionsquellen blieben unverändert:
+
+```text
+BASELINE_EXIT=1
+SERVER_STABILITY_TESTS total=36 failures=4
+```
+
+Rot waren genau:
+
+```text
+finishHatchAfterSaveFailurePreservesLuckyOfflineReward:
+  Pre-existing save failure skipped queueReward: expected 1, got 0
+finishHatchAfterLockLossPreservesLuckyOfflineReward:
+  Pre-existing lock loss skipped queueReward: expected 1, got 0
+mixedLobbyScalingSurvivesSaveFailure:
+  Locked player was removed from lobby DPS: expected 86.03815789473684, got 25
+mixedLobbyScalingSurvivesLockLoss:
+  Locked player was removed from lobby DPS: expected 86.03815789473684, got 25
+```
+
+`healthyFinishHatchStillGrantsExactlyOneLuckyReward` und `snapshotLuckReadsAfterSaveFailureDoNotNormalizeData` blieben auf der Baseline grün. Auf dem korrigierten Stand lautet das Ergebnis `SERVER_STABILITY_TESTS total=36 failures=0`.
+
+| ID | Klasse / Schwere | Code-Nachweis und reproduzibles Szenario | Korrektur und Nebenwirkungen |
+| --- | --- | --- | --- |
+| R-03 | CONFIRMED BUG / Critical | War ein verbundener, berechtigter Teilnehmer vor `finishHatch` bereits durch `saveFailed` oder `lockLost` gesperrt, warf `DataManager.getData` vor der Reward-Erzeugung. Der äußere `pcall` protokollierte nur „Reward failed“; `queueReward` wurde nie erreicht. Es entstand weder Pending- noch Offline-Recovery, obwohl der Hatch abgeschlossen wurde. | `finishHatch` liest Pity/Luck aus einem Deep-Copy-Snapshot und erreicht `queueReward` auch bei bestehender Sperre. Bei Snapshot-Fehler bleiben die initialisierten Pool-Werte erhalten statt neutral auf 0 zu fallen. `queueReward` bleibt fail-closed; die Offline-Kopie wird erst nach Rejoin gemergt und claimed. Keine zusätzliche Release-Ausnahme. |
+| R-04 | CONFIRMED BUG / High | Dieselbe Guard-Regression entfernte gesperrte Spieler aus `getLobbyDps`, `getLobbyLevel`, `countCyclePets`, Server-Luck und Shatter. Ein äußerer Snapshot allein hätte DamageBoost noch auf 1 fallen lassen, weil `getNominalDps` erneut den gesperrten Monetization-Pfad aufrief. Die Mixed-Lobby verlor nachweislich DPS 86,03815789473684 → 25. | Reine Cycle-/Reward-Berechnungen verwenden `DataManager.getDataSnapshot`; DamageBoost wird aus demselben Snapshot berechnet. Server-/Rarity-Luck und Shatter lesen bei gesunden Sessions weiter live und nutzen den Snapshot nur nach einem fehlgeschlagenen gesperrten Live-Zugriff. Gesunde Schüsse erhalten dadurch keinen zusätzlichen Deep Copy pro Schuss. |
+| R-05 | POTENTIAL RISK / Medium | Snapshots können bei großen Processed-/Legacy-Beständen Speicher und Rechenzeit benötigen. Die Freshness des letzten lokalen Standes nach einem echten verteilten `lockLost` ist mit dem Fake nicht beweisbar. | Deep Copies sind auf Cycle-/Reward-Berechnungen und den Fehlerfallback begrenzt, nicht auf jeden gesunden Schuss. Reale Speicher-/FPS-Kosten und verteilte Freshness bleiben **UNVERIFIED**; es wird keine verteilte Konsistenzgarantie behauptet. |
+
+Die Skalierungsausgrenzung wird damit ausdrücklich als **durch den neuen Guard eingeführte Regression**, nicht als akzeptierte Design-Entscheidung klassifiziert. Das Lesen eines Snapshots ist keine Mutationsfreigabe: `getData`, `assertMutable`, Update-, Receipt- und Gameplay-Guards bleiben bestehen.
+
+### 9.2 Konkrete Umsetzung
+
+Zentrale Referenzen im korrigierten Stand:
+
+- `src/server/DataManager.lua:516`: `getDataSnapshot` gibt ausschließlich `deepCopy(session.data)` zurück und ändert keinen Session-Zustand.
+- `src/server/HatchPoolService.lua:300`, `:429-469`, `:695`, `:826`, `:1180`, `:1335`: Snapshot-basierte Entries, nominale/Lobby-DPS, Level, Reward-Pity/Luck, Shatter-Fallback, Pet-Zählung und Join-Cache.
+- `src/server/MonetizationService.lua:34`, `:61-79`, `:299`: Live-Read mit Snapshot-Fallback, Normalisierung im Sperrfall nur auf der Kopie und optionales Datenargument für den Damage-Multiplikator.
+- `finishHatch` claimt weiterhin nur bei `queued == true`. FIFO, `isCurrentActionBeforeRelease`, Pending → Grant → Acknowledge und Offline-Recovery wurden nicht verändert.
+
+### 9.3 Regressionstests und Aussagegrenze
+
+- Die beiden `finishHatch`-Fälle sperren die echte DataManager-Session **vor** dem Hatch-Abschluss. Entry-Caches starten bewusst neutral, damit ein reiner Cache-Fallback den Fehler nicht verdeckt. Mit kontrolliertem Roll 50 ergeben Pity 17/Luck 4 nach der echten `HatchMath` **Rare**, ohne Luck **Common**. Der Offline-Reward muss Rare und `pityAfter = 18` enthalten, vor Recovery darf kein Grant/Presentation erfolgen.
+- Recovery wird für Save-Fehler und Lock-Verlust getrennt durch den echten Load-/Merge-/Claim-Pfad getrieben. Danach existieren genau ein Pet, ein Hatch, Pity 18 und eine Presentation; ein zweiter Claim erzeugt keine Duplikate. Der Lock-Verlust-Test simuliert Lock-Timeout und Rejoin, nicht echte Roblox-Verteilung.
+- Die Healthy-Kontrolle durchläuft denselben Lucky-Reward normal durable und erzeugt im Test genau ein Ergebnis.
+- Beide Mixed-Lobbys messen zuerst zwei gesunde Spieler und dann denselben Stand mit einem gesperrten stärkeren Spieler. DPS, Level, Pet-Anzahl, Server-Luck und Shatter müssen identisch bleiben; DamageBoost ist konfiguriert und owned, damit ein neutraler Multiplikator nicht unbemerkt akzeptiert wird.
+- `snapshotLuckReadsAfterSaveFailureDoNotNormalizeData` belegt, dass `ensureData` auf der Kopie das leere echte `monetization`-Table nicht verändert.
+
+Final lokal verifiziert:
+
+```text
+365 tests passed
+SERVER_STABILITY_TESTS total=36 failures=0
+Baseline git archive 78f7b0c: SERVER_STABILITY_TESTS total=36 failures=4
+LUAU_SYNTAX_OK=148
+Release-Gate-Unit-Tests: Ran 7 tests / OK
+SOURCE_VALIDATORS_OK=20 / BUILT_VALIDATORS_OK=19
+ANALYZE_EXIT=0
+Selene: 0 errors / 3053 warnings / 0 parse errors
+STYLUA_EXIT=0
+REQUIRES_OK total=538 script_relative=299 shared=239 client_init=21 missing=0
+REMOTE_WIRING_OK registry=40 incoming=24 guards=24 outgoing=16 client=24
+BALANCE_BASELINE_OK scenarios=192 mixed=4 joinLeave=20 reproducible=True
+PLACE_BYTES=12078928
+SHA-256 bdd17d1a6a5636c09f1f24166192b0713f7d3d34901704526a61c49ae4e1c385
+PLACE_REPRO_OK
+ARTIFACT_REPRO_OK runtime=14 store_png=2
+RELEASE_GATE_SUMMARY ready=false blocked=7
+```
+
+Der erste Validatorenloop wurde wegen fehlendem `LUAU` in der Shell-Umgebung abgebrochen und anschließend mit `export LUAU=/tmp/colossus-hatch-luau/luau` vollständig erfolgreich wiederholt; das war kein Code- oder Testfehler. Der Animal-Generator erzeugte alle Assets byteidentisch; seine tabbasierte Luau-Zwischenausgabe wurde mit dem Repository-StyLua auf den checked-in Stand formatiert, ebenso byteidentisch.
+
+**UNVERIFIED** bleiben insbesondere echte Roblox-/Studio-/Geräte-Laufzeit, produktive DataStores und Bestandsdaten, echte UpdateAsync-/After-Write-/Lock-Timings, verteilte Snapshot-Freshness nach `lockLost`, Leave/Reward/Release/Rejoin-/Disconnect-Races, Prozessabsturz vor Rejoin, Multiplayer, reale Deep-Copy-Speicher-/FPS-Kosten, exactly-once externe Events sowie Store-, Audio- und Asset-Rechte-Abnahme. Server-lokale Offline-Kopien bleiben keine verteilte durable Queue.
+
+Keine Balancing-, Store-, XP-, Retention- oder Save-Versionsänderung. `MaxProcessedRewards = 4096`, die Owner-Optionen A/B/C und `totalHatches = 1e308` bleiben unverändert; Retention bleibt ein Merge-Blocker. Release-Bereitschaft wird nicht behauptet. Finale Diff-/Secret-Prüfung, normaler Push und CI für den exakten Delivery-Head werden im PR-Body festgehalten.

@@ -74,6 +74,18 @@ end
 function HatchPoolService.__testClaimPendingRewards(player, presentReveal)
   return claimPendingRewards(player, presentReveal)
 end
+function HatchPoolService.__testGetLobbyDps(entries)
+  return getLobbyDps(entries)
+end
+function HatchPoolService.__testGetLobbyLevel(entries)
+  return getLobbyLevel(entries)
+end
+function HatchPoolService.__testCountCyclePets(entries)
+  return countCyclePets(entries)
+end
+function HatchPoolService.__testGetShatterMultiplier()
+  return getShatterMultiplier()
+end
 ''',
     "CannonService": r'''
 function CannonService.__testFire(player, payload, automatic)
@@ -200,6 +212,11 @@ end
 
 function harness.advance(seconds)
   scheduler.now += seconds
+end
+
+local randomNumber = 0.1
+function harness.setRandomNumber(value)
+  randomNumber = value
 end
 
 function harness.remember(target, key)
@@ -546,7 +563,7 @@ Random = {
   new = function()
     return {
       NextNumber = function()
-        return 0.1
+        return randomNumber
       end,
       NextInteger = function(_, minimum, _)
         return minimum
@@ -626,6 +643,8 @@ for _, name in ipairs({
   "MonetizationConfig",
   "PetCombatMath",
   "HatchRewardMath",
+  "HatchMath",
+  "EggTiers",
   "RemoteSchemas",
   "SchemaValidate",
   "PlayerDataMath",
@@ -641,6 +660,7 @@ harness.installSpies = function()
   M.QuestService.notifyChanged = function() end
 end
 harness.afterReset = function()
+  randomNumber = 0.1
   RunService.Heartbeat.listeners = {}
   Players.PlayerRemoving.listeners = {}
   Players.PlayerAdded.listeners = {}

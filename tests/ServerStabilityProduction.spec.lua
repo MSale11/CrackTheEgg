@@ -64,6 +64,8 @@ function ServerStabilityProductionSpec.run(M, H)
 	local MonetizationService = M.MonetizationService
 	local PetCombatMath = M.PetCombatMath
 	local HatchRewardMath = M.HatchRewardMath
+	local HatchMath = M.HatchMath
+	local EggTiers = M.EggTiers
 	local RemoteSchemas = M.RemoteSchemas
 	local SchemaValidate = M.SchemaValidate
 	local GameConfig = M.GameConfig
@@ -229,6 +231,66 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(DataManager.savePlayer(player), false)
 	end
 
+	local function setupFinishBoss(player)
+		local entry = {
+			userId = player.UserId,
+			player = player,
+			connected = true,
+			damage = 100,
+			eligible = true,
+			pity = 0,
+			rarityLuckBonus = 0,
+		}
+		HatchPoolService.__testSetPoolEntry(player.UserId, entry)
+		HatchPoolService.__testSetBoss({
+			cycleId = 7700 + player.UserId,
+			tier = 1,
+			startedAt = os.clock(),
+			participants = { entry },
+			combos = {},
+			active = true,
+			transitioning = false,
+			layerModels = {},
+		})
+		return entry
+	end
+
+	local function setRewardContext(player, pity, luck)
+		DataManager.updatePlayer(player, function(data)
+			data.pity = pity
+			data.monetization.rarityLuck = { stacks = luck, expiresAt = os.time() + 900 }
+		end)
+	end
+
+	local function assertLuckyRoll(pity, luck)
+		local lucky = HatchMath.rollRarity(50, pity, luck, EggTiers.Rarities, GameConfig.Hatch)
+		local neutral = HatchMath.rollRarity(50, pity, 0, EggTiers.Rarities, GameConfig.Hatch)
+		assertEqual(lucky, "Rare")
+		assertEqual(neutral, "Common")
+		return lucky
+	end
+
+	local function recoverAndClaim(player, lockLost)
+		if lockLost then
+			H.store.lockLostAll = false
+			H.store:expireSessions()
+		end
+		local recovered = DataManager.loadPlayer(player)
+		assertTrue(type(recovered) == "table", "Reward recovery load failed")
+		TeamService.__testSetStation(player.UserId, { slotModels = {}, slots = {} })
+		assertEqual(claim(player, true), true)
+		assertEqual(#recovered.pets, 1)
+		assertEqual(recovered.pets[1].rarity, "Rare")
+		assertEqual(recovered.totalHatches, 1)
+		assertEqual(recovered.pity, 18)
+		assertEqual(#recovered.pendingRewards, 0)
+		assertEqual(eventCount("HatchResult"), 1)
+		assertEqual(claim(player, true), true)
+		assertEqual(#recovered.pets, 1, "Recovery retry duplicated the pet")
+		assertEqual(recovered.totalHatches, 1, "Recovery retry duplicated the hatch")
+		assertEqual(eventCount("HatchResult"), 1, "Recovery retry duplicated presentation")
+	end
+
 	function tests.saveCallerWaitsForItsOwnRevision()
 		local player = preparePlayer(1001)
 		local store = H.store
@@ -334,6 +396,61 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(session.saveFailed, true)
 		local ok = pcall(DataManager.updatePlayer, player, function() end)
 		assertFalse(ok, "Mutation continued after save failure")
+	end
+
+	function tests.finishHatchAfterSaveFailurePreservesLuckyOfflineReward()
+		local player, data = preparePlayer(3001)
+		setRewardContext(player, 17, 4)
+		assertLuckyRoll(17, 4)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		failNextSave(player)
+		HatchPoolService.__testFinishHatch()
+		assertEqual(#data.pets, 0)
+		assertEqual(data.totalHatches, 0)
+		assertEqual(#data.pendingRewards, 0)
+		local offline = DataManager.__testGetOfflineRewards(player.UserId)
+		assertEqual(#offline, 1, "Pre-existing save failure skipped queueReward")
+		assertEqual(offline[1].rarity, "Rare", "Rarity luck fell back to a neutral roll")
+		assertEqual(offline[1].pityAfter, 18)
+		assertEqual(eventCount("HatchResult"), 0)
+		recoverAndClaim(player, false)
+	end
+
+	function tests.finishHatchAfterLockLossPreservesLuckyOfflineReward()
+		local player, data = preparePlayer(3002)
+		setRewardContext(player, 17, 4)
+		assertLuckyRoll(17, 4)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		H.store.lockLostAll = true
+		assertEqual(DataManager.savePlayer(player), false)
+		HatchPoolService.__testFinishHatch()
+		assertEqual(#data.pets, 0)
+		assertEqual(data.totalHatches, 0)
+		assertEqual(#data.pendingRewards, 0)
+		local offline = DataManager.__testGetOfflineRewards(player.UserId)
+		assertEqual(#offline, 1, "Pre-existing lock loss skipped queueReward")
+		assertEqual(offline[1].rarity, "Rare", "Rarity luck fell back to a neutral roll")
+		assertEqual(offline[1].pityAfter, 18)
+		assertEqual(eventCount("HatchResult"), 0)
+		recoverAndClaim(player, true)
+	end
+
+	function tests.healthyFinishHatchStillGrantsExactlyOneLuckyReward()
+		local player, data = preparePlayer(3003)
+		setRewardContext(player, 17, 4)
+		assertLuckyRoll(17, 4)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		HatchPoolService.__testFinishHatch()
+		assertEqual(#data.pets, 1)
+		assertEqual(data.pets[1].rarity, "Rare")
+		assertEqual(data.totalHatches, 1)
+		assertEqual(data.pity, 18)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+		assertEqual(eventCount("HatchResult"), 1)
 	end
 
 	function tests.lockLossBeforeGrantStopsAllLocalMutations()
@@ -944,6 +1061,113 @@ function ServerStabilityProductionSpec.run(M, H)
 		local multiplier = MonetizationService.getDamageMultiplier(player)
 		assertEqual(multiplier, 1)
 		assertEqual(data.monetization, nil)
+	end
+
+	function tests.snapshotLuckReadsAfterSaveFailureDoNotNormalizeData()
+		local player, data = preparePlayer(3004)
+		DataManager.updatePlayer(player, function(current)
+			current.monetization = {}
+		end)
+		failNextSave(player)
+		assertEqual(MonetizationService.getServerLuckBonus(), 0)
+		assertEqual(MonetizationService.getRarityLuckBonus(player), 0)
+		assertEqual(next(data.monetization), nil, "Snapshot normalization mutated the locked live data")
+	end
+
+	local function setupMixedLobby(firstId, secondId)
+		local first = preparePlayer(firstId)
+		local second = preparePlayer(secondId)
+		DataManager.updatePlayer(first, function(data)
+			data.xp = 0
+			data.cannon.caliber = 1
+			data.cannon.fireRate = 1
+			data.pets = {}
+			data.slots.equipped = {}
+		end)
+		local offer = M.MonetizationConfig.Offers.DamageBoost
+		H.remember(offer, "StoreId")
+		offer.StoreId = 990300 + secondId
+		DataManager.updatePlayer(second, function(data)
+			data.xp = 1200
+			data.cannon.caliber = 3
+			data.cannon.fireRate = 2
+			data.slots.unlocked = 2
+			data.pets = {
+				{
+					uid = "mixed-shatter-" .. tostring(secondId),
+					petId = "Hamster",
+					acquiredAt = 1,
+					rarity = "Common",
+					tier = 1,
+					variant = "Base",
+					trait = "Shatter",
+				},
+				{
+					uid = "mixed-overclock-" .. tostring(secondId),
+					petId = "Hamster",
+					acquiredAt = 2,
+					rarity = "Common",
+					tier = 1,
+					variant = "Base",
+					trait = "Overclock",
+				},
+			}
+			data.slots.equipped = {
+				[1] = "mixed-shatter-" .. tostring(secondId),
+				[2] = "mixed-overclock-" .. tostring(secondId),
+			}
+			data.monetization.passes.DamageBoost = true
+			data.monetization.passStoreIds.DamageBoost = offer.StoreId
+			data.monetization.serverLuck = { stacks = 2, expiresAt = os.time() + 900 }
+		end)
+		local entries = {
+			{ userId = first.UserId, player = first },
+			{ userId = second.UserId, player = second },
+		}
+		return second, entries
+	end
+
+	local function readMixedScaling(entries)
+		return {
+			dps = HatchPoolService.__testGetLobbyDps(entries),
+			level = HatchPoolService.__testGetLobbyLevel(entries),
+			pets = HatchPoolService.__testCountCyclePets(entries),
+			luck = MonetizationService.getServerLuckBonus(),
+			shatter = HatchPoolService.__testGetShatterMultiplier(),
+		}
+	end
+
+	local function assertHealthyMixedScaling(scaling)
+		assertTrue(scaling.dps > 0)
+		assertTrue(scaling.level > 1)
+		assertEqual(scaling.pets, 2)
+		assertEqual(scaling.luck, 2)
+		assertTrue(math.abs(scaling.shatter - 1.12) < 0.000001)
+	end
+
+	local function assertMixedScalingEqual(actual, expected)
+		assertEqual(actual.dps, expected.dps, "Locked player was removed from lobby DPS")
+		assertEqual(actual.level, expected.level, "Locked player was removed from lobby level")
+		assertEqual(actual.pets, expected.pets, "Locked player was removed from pet scaling")
+		assertEqual(actual.luck, expected.luck, "Locked player was removed from server luck")
+		assertEqual(actual.shatter, expected.shatter, "Locked player was removed from Shatter scaling")
+	end
+
+	function tests.mixedLobbyScalingSurvivesSaveFailure()
+		local locked, entries = setupMixedLobby(3101, 3102)
+		local expected = readMixedScaling(entries)
+		assertHealthyMixedScaling(expected)
+		failNextSave(locked)
+		assertMixedScalingEqual(readMixedScaling(entries), expected)
+	end
+
+	function tests.mixedLobbyScalingSurvivesLockLoss()
+		local locked, entries = setupMixedLobby(3111, 3112)
+		local expected = readMixedScaling(entries)
+		assertHealthyMixedScaling(expected)
+		H.store.lockLostAll = true
+		assertEqual(DataManager.savePlayer(locked), false)
+		assertMixedScalingEqual(readMixedScaling(entries), expected)
 	end
 
 	return tests

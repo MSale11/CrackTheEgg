@@ -513,6 +513,12 @@ function DataManager.getData(playerOrUserId)
   return session.data
 end
 
+function DataManager.getDataSnapshot(playerOrUserId)
+  local userId = getUserId(playerOrUserId)
+  local session = assert(sessions[userId], "Player data is not loaded: " .. tostring(userId))
+  return deepCopy(session.data)
+end
+
 function DataManager.isReadOnly(playerOrUserId)
   local userId = getUserId(playerOrUserId)
   local session = sessions[userId]

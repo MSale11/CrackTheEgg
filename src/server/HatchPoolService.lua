@@ -304,9 +304,10 @@ local function buildEntries()
       entry.userId = userId
       entry.damage = 0
       entry.eligible = true
-      local ok, data = pcall(DataManager.getData, entry.player)
+      local ok, data = pcall(DataManager.getDataSnapshot, entry.player)
       if ok and type(data) == "table" then
         entry.pity = tonumber(data.pity) or 0
+        entry.rarityLuckBonus = MonetizationService.getRarityLuckBonus(entry.player, data)
       end
       table.insert(entries, entry)
     end
@@ -427,7 +428,7 @@ end
 
 local function getNominalDps(player, data)
   local damageMultiplier = RebirthMath.getDamageMultiplier(data.rebirths, RebirthConfig)
-    * MonetizationService.getDamageMultiplier(player)
+    * MonetizationService.getDamageMultiplier(player, data)
   local cannonDps = CannonConfig.getDps(data.cannon.caliber, data.cannon.fireRate) * damageMultiplier
   local petDps = PetCombatMath.calculateEquippedDps(data, EggTiers.Pets, GameConfig, TraitConfig) * damageMultiplier
   return {
@@ -440,7 +441,7 @@ end
 local function getLobbyDps(entries)
   local totalDps = 0
   for _, entry in ipairs(entries or {}) do
-    local ok, data = pcall(DataManager.getData, entry.player)
+    local ok, data = pcall(DataManager.getDataSnapshot, entry.player)
     if ok and type(data) == "table" then
       local dpsOk, stats = pcall(getNominalDps, entry.player, data)
       if dpsOk then
@@ -461,7 +462,7 @@ end
 local function getLobbyLevel(entries)
   local levels = {}
   for _, entry in ipairs(entries or {}) do
-    local ok, data = pcall(DataManager.getData, entry.player)
+    local ok, data = pcall(DataManager.getDataSnapshot, entry.player)
     if ok and type(data) == "table" then
       table.insert(levels, BossEggMath.getLevelStatus(data.xp, BossEggConfig).level)
     end
@@ -720,10 +721,12 @@ local function finishHatch()
           local pity = entry.pity or 0
           local luckBonus = entry.rarityLuckBonus or 0
           if player and entry.connected then
-            local data = DataManager.getData(player)
-            pity = tonumber(data.pity) or pity
-            entry.rarityLuckBonus = MonetizationService.getRarityLuckBonus(player, data)
-            luckBonus = entry.rarityLuckBonus
+            local dataOk, data = pcall(DataManager.getDataSnapshot, player)
+            if dataOk and type(data) == "table" then
+              pity = tonumber(data.pity) or pity
+              entry.rarityLuckBonus = MonetizationService.getRarityLuckBonus(player, data)
+              luckBonus = entry.rarityLuckBonus
+            end
           end
           local rarity =
             HatchMath.rollRarity(random:NextNumber() * 100, pity, luckBonus, EggTiers.Rarities, GameConfig.Hatch)
@@ -824,6 +827,9 @@ local function getShatterMultiplier()
   local count = 0
   for _, player in ipairs(Players:GetPlayers()) do
     local ok, data = pcall(DataManager.getData, player)
+    if not ok then
+      ok, data = pcall(DataManager.getDataSnapshot, player)
+    end
     if ok then
       count += PetCombatMath.countEquippedTraits(data, "Shatter", GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
     end
@@ -1176,7 +1182,7 @@ local function countCyclePets(entries)
   for _, entry in ipairs(entries) do
     local player = entry.player or Players:GetPlayerByUserId(tonumber(entry.userId) or 0)
     if player then
-      local ok, data = pcall(DataManager.getData, player)
+      local ok, data = pcall(DataManager.getDataSnapshot, player)
       if ok then
         count += PetCombatMath.countEquippedPets(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
       end
@@ -1343,6 +1349,7 @@ local function handleJoin(player)
   entry.connected = true
   entry.eligible = true
   entry.pity = data.pity
+  entry.rarityLuckBonus = MonetizationService.getRarityLuckBonus(player, data)
   pool[player.UserId] = entry
   claimPendingRewards(player)
   if not HatchPoolService.isCycleInProgress() then
