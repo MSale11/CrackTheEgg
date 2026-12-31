@@ -341,6 +341,9 @@ function FakeStore:UpdateAsync(key, transform)
   end
   self.data[key] = deepCopy(newValue)
   table.insert(self.writes, { call = call, value = deepCopy(newValue) })
+  if self.lockLostAfterWhen and self.lockLostAfterWhen(newValue) then
+    error("Session lock lost")
+  end
   if self.failAfterAll or (self.failAfterWhen and self.failAfterWhen(newValue)) then
     error("Injected failure after write")
   end

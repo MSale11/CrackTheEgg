@@ -561,6 +561,14 @@ function DataManager.init()
   end)
 end
 
+local function finitePity(value)
+  local number = tonumber(value)
+  if not number or number ~= number or number == math.huge or number == -math.huge then
+    return nil
+  end
+  return math.max(0, number)
+end
+
 local function handoffDeferredRewards(player, session)
   local userId = player.UserId
   if session.readOnly == true then
@@ -591,9 +599,19 @@ local function handoffDeferredRewards(player, session)
   end
 
   local acknowledgeIds = {}
-  local pityCursor = tonumber(session.data.pity) or 0
   local ok, err = pcall(function()
     DataManager.updatePlayerAtomic(player, function(data)
+      HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
+      PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
+      PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
+      local pityCursor = finitePity(data.pity) or 0
+      local pendingCount = #data.pendingRewards
+      if pendingCount > 0 then
+        local pendingPity = finitePity(data.pendingRewards[pendingCount].pityAfter)
+        if pendingPity then
+          pityCursor = pendingPity
+        end
+      end
       for _, entitlement in ipairs(entitlements) do
         local entitlementId = entitlement.entitlementId
         if hasRewardUid(data, entitlementId) then
@@ -610,9 +628,6 @@ local function handoffDeferredRewards(player, session)
           end
         end
       end
-      HatchRewardMath.migrateLegacyData(data, PetIndexConfig)
-      PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
-      PetIndexMath.ensureData(data, EggTiers, PetIndexConfig)
     end)
   end)
   if not ok then
@@ -1057,22 +1072,66 @@ function DataManager.deferReward(userId, entitlement)
   return writeDeferredEntitlement(userId, entitlement)
 end
 
+local function discardRolledReward(pendingRewards, reward)
+  if type(pendingRewards) ~= "table" then
+    return
+  end
+  for index = #pendingRewards, 1, -1 do
+    local candidate = pendingRewards[index]
+    if
+      type(candidate) == "table"
+      and candidate.petUid == reward.petUid
+      and candidate.cycleId == reward.cycleId
+      and candidate.acquiredAt == reward.acquiredAt
+    then
+      table.remove(pendingRewards, index)
+    end
+  end
+end
+
+local function deferBlockedRewardRoll(userId, session, reward)
+  if SessionActionMath.canUseLocalSnapshot(session) == nil then
+    return false
+  end
+  local entitlement = RewardRollMath.fromReward(reward)
+  if not entitlement then
+    return false
+  end
+  discardRolledReward(offlineRewards[userId], reward)
+  if type(session.data) == "table" then
+    discardRolledReward(session.data.pendingRewards, reward)
+  end
+  writeDeferredEntitlement(userId, entitlement)
+  return true
+end
+
 function DataManager.queueReward(userId, reward)
   local session = sessions[userId]
   if not session then
     return queueOfflineReward(userId, reward)
   end
+  local deferred = false
   local ok, result = enqueueAction(session, {
     kind = "reward",
     run = function()
       if sessions[userId] ~= session then
+        if deferBlockedRewardRoll(userId, session, reward) then
+          deferred = true
+          return false
+        end
         return queueOfflineReward(userId, reward)
       end
       return mutateRewardSession(userId, session, reward, isCurrentActionBeforeRelease(session))
     end,
   })
+  if deferred then
+    return false
+  end
   if ok and result == true then
     return true
+  end
+  if deferBlockedRewardRoll(userId, session, reward) then
+    return false
   end
   if not ok then
     warn("[DataManager] Reward action failed for " .. tostring(userId) .. ": " .. tostring(result))

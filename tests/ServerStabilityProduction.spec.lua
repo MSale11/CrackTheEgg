@@ -341,6 +341,94 @@ function ServerStabilityProductionSpec.run(M, H)
 		return player, data, entitlementId
 	end
 
+	local function makeDeferredEntitlement(userId, entitlementId, acquiredAt)
+		return M.RewardRollMath.createEntitlement(
+			7700 + userId,
+			1,
+			{ rewardTier = 1, damageShare = 1, tierPenalty = 0 },
+			entitlementId,
+			acquiredAt,
+			true
+		)
+	end
+
+	local function makeForeignData(player)
+		local key = GameConfig.DataStore.KeyPrefix .. tostring(player.UserId)
+		local foreign = copyValue(H.store.data[key])
+		foreign.pity = 40
+		foreign.xp = 999
+		foreign.totalHatches = 7
+		foreign.pendingRewards = {}
+		foreign.pets = {
+			{
+				uid = "foreign-pet-" .. tostring(player.UserId),
+				petId = "Hamster",
+				acquiredAt = 50,
+				rarity = "Epic",
+				tier = 2,
+				variant = "Base",
+			},
+		}
+		foreign.slots.unlocked = 1
+		foreign.slots.equipped = { [1] = foreign.pets[1].uid }
+		foreign.monetization.rarityLuck = { stacks = 0, expiresAt = 0 }
+		foreign.session = { id = "other-server", updatedAt = os.time(), revision = 99 }
+		return key, foreign
+	end
+
+	local function assertUnrolledDeferred(userId, rolledUid)
+		assertTrue(type(rolledUid) == "string" and rolledUid ~= "", "Missing rolled reward UID")
+		local entitlementId, entitlement = singleDeferred(userId)
+		assertEqual(entitlementId, rolledUid)
+		assertEqual(entitlement.pityAfter, nil)
+		assertEqual(entitlement.rarity, nil)
+		assertEqual(entitlement.petId, nil)
+		assertEqual(entitlement.skipReveal, true)
+		return entitlementId
+	end
+
+	local function assertAuthoritativeDeferredRejoin(player, rolledUid, entitlementId)
+		H.setRandomNumber(0.1)
+		local recovered = rejoinDeferred(player)
+		assertEqual(recovered.pity, 40)
+		assertEqual(recovered.xp, 999)
+		assertEqual(#recovered.pets, 1)
+		assertEqual(recovered.totalHatches, 7)
+		assertEqual(#recovered.pendingRewards, 1)
+		assertEqual(recovered.pendingRewards[1].petUid, entitlementId)
+		assertEqual(recovered.pendingRewards[1].petUid, rolledUid)
+		assertEqual(recovered.pendingRewards[1].rarity, "Common")
+		assertEqual(recovered.pendingRewards[1].pityAfter, 41)
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+		assertEqual(claim(player, true), true)
+		assertEqual(recovered.pity, 41)
+		assertEqual(recovered.xp, 1009)
+		assertEqual(#recovered.pets, 2)
+		assertEqual(recovered.totalHatches, 8)
+		assertEqual(eventCount("HatchResult"), 1)
+		assertEqual(claim(player, true), true)
+		assertEqual(recovered.pity, 41)
+		assertEqual(recovered.xp, 1009)
+		assertEqual(#recovered.pets, 2)
+		assertEqual(recovered.totalHatches, 8)
+		assertEqual(eventCount("HatchResult"), 1)
+	end
+
+	local function preparePendingHandoff(userId, pendingReward, entitlementIds)
+		local player, data = preparePlayer(userId)
+		DataManager.updatePlayer(player, function(current)
+			current.pity = 17
+			current.monetization.rarityLuck = { stacks = 0, expiresAt = 0 }
+		end)
+		enqueuePending(player, pendingReward)
+		assertEqual(DataManager.savePlayer(player), true)
+		for index, entitlementId in ipairs(entitlementIds) do
+			assertEqual(DataManager.deferReward(userId, makeDeferredEntitlement(userId, entitlementId, index)), true)
+		end
+		return player, data
+	end
+
 	function tests.saveCallerWaitsForItsOwnRevision()
 		local player = preparePlayer(1001)
 		local store = H.store
@@ -786,6 +874,229 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(#data.pendingRewards, 0)
 		assertEqual(#data.pets, 0)
 		assertEqual(eventCount("HatchResult"), 0)
+	end
+
+	function tests.inFlightLockLossBeforeWriteDefersSameUid()
+		local player, data = preparePlayer(4001)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		local key, foreign = makeForeignData(player)
+		H.store.data[key] = foreign
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		H.remember(DataManager, "queueReward")
+		local originalQueue = DataManager.queueReward
+		local rolledUid = nil
+		DataManager.queueReward = function(userId, reward)
+			rolledUid = reward.petUid
+			return originalQueue(userId, reward)
+		end
+		HatchPoolService.__testFinishHatch()
+		local offline = DataManager.__testGetOfflineRewards(player.UserId)
+		assertEqual(
+			#offline,
+			0,
+			"In-flight lock loss created offline roll "
+				.. tostring(offline[1] and offline[1].rarity)
+				.. "/"
+				.. tostring(offline[1] and offline[1].pityAfter)
+		)
+		local entitlementId = assertUnrolledDeferred(player.UserId, rolledUid)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#data.pets, 0)
+		assertEqual(eventCount("HatchResult"), 0)
+		assertAuthoritativeDeferredRejoin(player, rolledUid, entitlementId)
+	end
+
+	function tests.inFlightLockLossAfterWriteDefersSameUid()
+		local player, data = preparePlayer(4002)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		local key, foreign = makeForeignData(player)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		local sessionId = DataManager.__testGetSession(player.UserId).sessionId
+		H.remember(DataManager, "queueReward")
+		local originalQueue = DataManager.queueReward
+		local rolledUid = nil
+		DataManager.queueReward = function(userId, reward)
+			rolledUid = reward.petUid
+			return originalQueue(userId, reward)
+		end
+		H.store.lockLostAfterWhen = function(outgoing)
+			if
+				outgoing.session ~= nil
+				and outgoing.session.id == sessionId
+				and type(outgoing.pendingRewards) == "table"
+				and #outgoing.pendingRewards > 0
+			then
+				H.store.data[key] = foreign
+				return true
+			end
+			return false
+		end
+		HatchPoolService.__testFinishHatch()
+		assertEqual(H.store.data[key].pity, 40)
+		assertEqual(#H.store.data[key].pendingRewards, 0)
+		local offline = DataManager.__testGetOfflineRewards(player.UserId)
+		assertEqual(
+			#offline,
+			0,
+			"After-write lock loss created offline roll "
+				.. tostring(offline[1] and offline[1].rarity)
+				.. "/"
+				.. tostring(offline[1] and offline[1].pityAfter)
+		)
+		local entitlementId = assertUnrolledDeferred(player.UserId, rolledUid)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#data.pets, 0)
+		assertEqual(eventCount("HatchResult"), 0)
+		assertAuthoritativeDeferredRejoin(player, rolledUid, entitlementId)
+	end
+
+	function tests.readOnlyAfterHealthyRollDefersInsteadOfOfflineReward()
+		local player, data = preparePlayer(4003)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		H.remember(DataManager, "queueReward")
+		local originalQueue = DataManager.queueReward
+		local rolledUid = nil
+		DataManager.queueReward = function(userId, reward)
+			rolledUid = reward.petUid
+			DataManager.__testGetSession(userId).readOnly = true
+			return originalQueue(userId, reward)
+		end
+		HatchPoolService.__testFinishHatch()
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+		assertUnrolledDeferred(player.UserId, rolledUid)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#data.pets, 0)
+		assertEqual(eventCount("HatchResult"), 0)
+	end
+
+	function tests.releasingAfterHealthyRollDefersInsteadOfOfflineReward()
+		local player, data = preparePlayer(4004)
+		setRewardContext(player, 17, 4)
+		assertEqual(DataManager.savePlayer(player), true)
+		setupFinishBoss(player)
+		H.setRandomNumber(0.5)
+		H.remember(DataManager, "queueReward")
+		local originalQueue = DataManager.queueReward
+		local rolledUid = nil
+		DataManager.queueReward = function(userId, reward)
+			rolledUid = reward.petUid
+			DataManager.__testGetSession(userId).releasing = true
+			return originalQueue(userId, reward)
+		end
+		HatchPoolService.__testFinishHatch()
+		assertEqual(#DataManager.__testGetOfflineRewards(player.UserId), 0)
+		assertUnrolledDeferred(player.UserId, rolledUid)
+		assertEqual(#data.pendingRewards, 0)
+		assertEqual(#data.pets, 0)
+		assertEqual(eventCount("HatchResult"), 0)
+	end
+
+	function tests.deferredHandoffMigratesPendingBeforeRollingAndUsesPendingPity()
+		local legacy = legacyReward({
+			petId = "Frog",
+			cycleId = 3,
+			acquiredAt = 50,
+			rarity = "Rare",
+			tier = 2,
+			pityAfter = 18,
+		})
+		local player = preparePendingHandoff(4005, legacy, { "deferred-pity-single" })
+		local calls = {}
+		H.remember(HatchRewardMath, "migrateLegacyData")
+		H.remember(M.RewardRollMath, "roll")
+		local originalMigrate = HatchRewardMath.migrateLegacyData
+		local originalRoll = M.RewardRollMath.roll
+		HatchRewardMath.migrateLegacyData = function(...)
+			table.insert(calls, "migrate")
+			return originalMigrate(...)
+		end
+		M.RewardRollMath.roll = function(...)
+			table.insert(calls, "roll")
+			return originalRoll(...)
+		end
+		H.setRandomNumber(0.1)
+		local recovered = DataManager.loadPlayer(player)
+		assertTrue(type(recovered) == "table")
+		assertEqual(#recovered.pendingRewards, 2)
+		local actualPity = recovered.pendingRewards[2] and recovered.pendingRewards[2].pityAfter
+		assertTrue(
+			calls[1] == "migrate" and calls[2] == "roll" and actualPity == 19,
+			"order=" .. table.concat(calls, ",") .. " pityAfter=" .. tostring(actualPity)
+		)
+		assertTrue(type(recovered.pendingRewards[1].petUid) == "string")
+		assertEqual(recovered.pendingRewards[2].petUid, "deferred-pity-single")
+		assertEqual(recovered.pendingRewards[2].rarity, "Common")
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(claim(player, true), true)
+		assertEqual(recovered.pity, 19)
+		assertEqual(#recovered.pets, 2)
+		assertEqual(recovered.totalHatches, 2)
+		assertEqual(recovered.xp, 20)
+		assertEqual(eventCount("HatchResult"), 2)
+		assertEqual(claim(player, true), true)
+		assertEqual(recovered.pity, 19)
+		assertEqual(#recovered.pets, 2)
+		assertEqual(eventCount("HatchResult"), 2)
+	end
+
+	function tests.deferredHandoffChainsMultipleEntitlementsAndRetry()
+		local player = preparePendingHandoff(
+			4006,
+			modernReward("pending-existing", { pityAfter = 18 }),
+			{ "deferred-pity-a", "deferred-pity-b" }
+		)
+		local rollCalls = 0
+		H.remember(M.RewardRollMath, "roll")
+		local originalRoll = M.RewardRollMath.roll
+		M.RewardRollMath.roll = function(...)
+			rollCalls += 1
+			return originalRoll(...)
+		end
+		H.store.failBeforeWhen = function(outgoing)
+			return outgoing.version == GameConfig.DataStore.DeferredVersion
+				and outgoing.entitlements ~= nil
+				and next(outgoing.entitlements) == nil
+		end
+		H.setRandomNumber(0.1)
+		local recovered = DataManager.loadPlayer(player)
+		assertTrue(type(recovered) == "table")
+		assertEqual(#recovered.pendingRewards, 3)
+		local pitySequence = string.format(
+			"%s/%s/%s",
+			tostring(recovered.pendingRewards[1].pityAfter),
+			tostring(recovered.pendingRewards[2].pityAfter),
+			tostring(recovered.pendingRewards[3].pityAfter)
+		)
+		assertEqual(pitySequence, "18/19/20")
+		assertEqual(rollCalls, 2)
+		assertEqual(deferredCount(player.UserId), 2)
+		H.store.failBeforeWhen = nil
+		local retried = DataManager.loadPlayer(player)
+		assertTrue(type(retried) == "table")
+		assertEqual(rollCalls, 2)
+		assertEqual(deferredCount(player.UserId), 0)
+		assertEqual(#retried.pendingRewards, 3)
+		assertEqual(retried.pendingRewards[1].pityAfter, 18)
+		assertEqual(retried.pendingRewards[2].pityAfter, 19)
+		assertEqual(retried.pendingRewards[3].pityAfter, 20)
+		assertEqual(claim(player, true), true)
+		assertEqual(retried.pity, 20)
+		assertEqual(#retried.pets, 3)
+		assertEqual(retried.totalHatches, 3)
+		assertEqual(retried.xp, 30)
+		assertEqual(eventCount("HatchResult"), 3)
+		assertEqual(claim(player, true), true)
+		assertEqual(retried.pity, 20)
+		assertEqual(#retried.pets, 3)
+		assertEqual(retried.totalHatches, 3)
+		assertEqual(eventCount("HatchResult"), 3)
 	end
 
 	function tests.lockLossBeforeGrantStopsAllLocalMutations()

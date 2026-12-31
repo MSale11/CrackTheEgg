@@ -53,6 +53,27 @@ function RewardRollMath.createEntitlement(cycleId, bossTier, rewardStatus, entit
   return entitlement
 end
 
+function RewardRollMath.fromReward(reward)
+  if type(reward) ~= "table" then
+    return nil
+  end
+  local entitlement = {
+    version = 1,
+    entitlementId = reward.petUid,
+    cycleId = reward.cycleId,
+    bossTier = reward.bossTier,
+    tier = reward.tier,
+    damageShare = reward.damageShare,
+    tierPenalty = reward.tierPenalty,
+    acquiredAt = reward.acquiredAt,
+    skipReveal = true,
+  }
+  if not RewardRollMath.isValidEntitlement(entitlement) then
+    return nil
+  end
+  return entitlement
+end
+
 function RewardRollMath.roll(entitlement, data, random, pityOverride)
   assert(RewardRollMath.isValidEntitlement(entitlement), "Invalid reward entitlement")
   assert(type(data) == "table", "Invalid reward roll data")

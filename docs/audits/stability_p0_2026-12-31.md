@@ -398,3 +398,83 @@ SECRET_SCAN_OK mode=working files=16 findings=0
 Die Tests laden die echten Luau-Module und injizieren Fehler an DataManager-, HatchPool-, PetIndex-, Team-, Quest- und Monetization-Grenzen. Sie beweisen keine echte Roblox-Laufzeit, keine echte `UpdateAsync`-Atomarität und keine verteilte Exactly-once-Garantie. **UNVERIFIED** bleiben insbesondere Studio/Geräte, produktive DataStores und Bestandsdaten, reale Bytegrößen/Quotas, Lock-Fencing und After-Write-Timings, Prozessabsturz vor Rejoin, Leave/Reward/Release/Rejoin-/Disconnect-Races, Multiplayer, externe Events sowie Store-/Audio-/Asset-Rechte-Abnahme.
 
 Keine Balancing-, Store-, XP-, Retention- oder Haupt-Save-Versionsänderung. `MaxProcessedRewards = 4096`, Owner-Optionen A/B/C und `totalHatches = 1e308` bleiben unverändert; Retention bleibt ein Merge-Blocker. Der Release-Gate darf weiterhin `ready=false blocked=7` melden. Release-Bereitschaft wird nicht behauptet; finale Diff-/Secret-Prüfung und CI für den exakten Delivery-Head werden im PR-Body festgehalten.
+
+## 11. Variante A, In-flight-Lock-Verlust und Pending-Pity-Cursor auf `543b765`
+
+### 11.1 Entscheidungszeitpunkt und Baseline
+
+Arbeits-Baseline ist `543b7650e0758b8bb32160d1fbd667d4229fd117`; lokaler Head, Remote-Taskbranch und PR #15 waren zu Arbeitsbeginn identisch. Die Referenzbasis bleibt `vibe/main-station-layout-288d65` bei `fe2c4918239a048ae11bb141e614bb146c10bed6`. `main` wurde nicht verwendet.
+
+Der Owner hat **Variante A – separate Warteliste über `DeferredPlayer_` – erst im Review-Auftrag vom `2026-12-31T19:56:20Z` als Architektur freigegeben**. Diese Freigabe wird nicht rückwirkend auf frühere Stände oder Reviews bezogen. Der Hauptspielstand bleibt **DataStore v9**. Sie ist keine Freigabe für einen Merge oder eine produktive Migration; Implementierung und QA bleiben in Owner-Checkliste 7d offen. Die offene Retention-Entscheidung aus 7c wird dadurch nicht aufgelöst.
+
+| ID | Klasse / Schwere | Code-Nachweis und Szenario | Korrektur |
+| --- | --- | --- | --- |
+| R-11 | CONFIRMED BUG / Critical | Ein Roll konnte healthy beginnen und danach vor oder während `queueReward` durch `lockLost`, `readOnly` oder `releasing` gesperrt werden. Der Fehlerfallback legte dennoch einen fertigen Offline-Reward mit alter Rarity und `pityAfter` an. Vor-write und after-write mit neuem Fremdstand reproduzierten jeweils `Rare/18`. | `RewardRollMath.fromReward` und `deferBlockedRewardRoll` erzeugen nur ein ungerolltes Entitlement mit derselben UID. Matching lokale Kopien werden nur bei identischer UID, `cycleId` und `acquiredAt` verworfen. `saveFailed` behält den bisherigen Offline-Pfad. |
+| R-12 | CONFIRMED BUG / High | `handoffDeferredRewards` initialisierte `pityCursor` nur aus `data.pity` und migrierte Legacy-Pending erst nach den neuen Rolls. Durable Pity 17 plus Pending `pityAfter = 18` erzeugte daher fälschlich 18 statt 19; mehrere Entitlements ergaben 18/18/19 statt 18/19/20. | Migration und Normalisierung laufen vor dem Roll. Der Cursor folgt dem letzten Pending-`pityAfter` in FIFO-/Claim-Reihenfolge und anschließend der Kette der neuen Rewards. |
+
+### 11.2 Rot-Nachweis auf der unveränderten Baseline
+
+Ein frisches `git archive` von `543b7650e0758b8bb32160d1fbd667d4229fd117` erhielt ausschließlich die neuen Tests und die After-Write-Fault-Injection des Harness; alle Produktionsquellen blieben unverändert:
+
+```text
+BASELINE_EXIT=1
+SERVER_STABILITY_TESTS total=55 failures=6
+```
+
+Rot waren genau:
+
+```text
+deferredHandoffChainsMultipleEntitlementsAndRetry:
+  expected 18/19/20, got 18/18/19
+deferredHandoffMigratesPendingBeforeRollingAndUsesPendingPity:
+  order=roll,migrate,migrate pityAfter=18
+inFlightLockLossAfterWriteDefersSameUid:
+  After-write lock loss created offline roll Rare/18: expected 0, got 1
+inFlightLockLossBeforeWriteDefersSameUid:
+  In-flight lock loss created offline roll Rare/18: expected 0, got 1
+readOnlyAfterHealthyRollDefersInsteadOfOfflineReward:
+  expected 0, got 1
+releasingAfterHealthyRollDefersInsteadOfOfflineReward:
+  expected 0, got 1
+```
+
+Die anderen 49 Fälle blieben auf der Baseline grün. Logs: `/tmp/p4-baseline-red-archive.log` und nach der letzten Testpräzisierung `/tmp/p4-baseline-red-final-tests.log`.
+
+### 11.3 Umsetzung und grüne Regressionen
+
+- `src/shared/RewardRollMath.lua:56-75`: `fromReward` überträgt nur die bereits versionierten Entitlement-Felder, setzt `skipReveal = true` und validiert das Ergebnis. Rewards ohne vollständige Metadaten behalten das bisherige Verhalten anderer `queueReward`-Aufrufer.
+- `src/server/DataManager.lua:1075-1106`: `discardRolledReward` und `deferBlockedRewardRoll` verwerfen nur blockierte Rolls mit identischer UID, `cycleId` und `acquiredAt` aus lokalen Pending-/Offline-Kopien und schreiben anschließend das ungerollte Entitlement. `src/server/DataManager.lua:1108-1142`: `queueReward` nutzt diesen Pfad auch bei einem Session-Wechsel während der FIFO-Action.
+- `src/server/DataManager.lua:564-570`: `finitePity` akzeptiert nur endliche Werte. `src/server/DataManager.lua:572-645`: Der Handoff migriert und normalisiert zuerst, liest danach den letzten Pending-`pityAfter` und erst anschließend die Deferred-Entitlements. Ein fehlender oder ungültiger Pending-Wert fällt auf den durable Pity-Stand zurück; ein legitimer Pity-Reset durch den letzten Pending-Reward bleibt erhalten.
+- `tests/ServerStabilityProduction.spec.lua:879-955`: Vor-write und after-write starten den Roll healthy und ersetzen den DataStore-Stand durch einen neueren Fremdstand mit Pity 40, XP 999, einem Pet und sieben Hatches. Nach dem Fix existieren weder Offline- noch lokale Pending-Kopien des alten `Rare/18`-Rolls, sondern nur das ungerollte Entitlement mit derselben UID. Rejoin rollt autoritativ `Common/41`; Claim und Retry erzeugen genau ein Ergebnis ohne Pity-Regression.
+- `tests/ServerStabilityProduction.spec.lua:957-999`: `readOnly` und `releasing` werden erst nach dem gesunden Roll vor `queueReward` gesetzt. Auch hier bleibt nur das ungerollte Entitlement; der bisherige `saveFailed`-Fall `finishHatchDoesNotClaimFailedRewardSave` bleibt grün und behält seinen Offline-Reward.
+- `tests/ServerStabilityProduction.spec.lua:1001-1047`: Ein Legacy-Pending-Reward wird nachweislich vor dem Roll migriert (`migrate` vor `roll`). Durable Pity 17 plus Pending 18 ergibt Deferred Common mit Pity 18 und `pityAfter = 19`; Claim und zweiter Claim bleiben duplikatfrei.
+- `tests/ServerStabilityProduction.spec.lua:1049-1101`: Zwei Deferred-Entitlements ergeben zusammen mit Pending 18 die Sequenz **18/19/20**. Ein Ack-Fehler und Retry lassen die Roll-Anzahl bei zwei, entfernen die Warteliste erst nach dem Haupt-Save und erzeugen nach Claim genau drei Pets/Hatches/XP-Ergebnisse ohne Pity-Regression.
+
+Aktuell lokal grün:
+
+```text
+SERVER_STABILITY_TESTS total=55 failures=0
+Baseline git archive 543b765: SERVER_STABILITY_TESTS total=55 failures=6
+366 tests passed
+LUAU_SYNTAX_OK=150
+Release-Gate-Unit-Tests: Ran 7 tests / OK
+SOURCE_VALIDATORS_OK=20 / BUILT_VALIDATORS_OK=19
+ANALYZE_EXIT=0
+Selene: 0 errors / 3062 warnings / 0 parse errors
+STYLUA_EXIT=0
+REQUIRES_OK total=548 script_relative=300 shared=248 client_init=21 missing=0
+REMOTE_WIRING_OK registry=40 incoming=24 guards=24 outgoing=16 client=24
+BALANCE_BASELINE_OK scenarios=192 mixed=4 joinLeave=20 reproducible=True
+BENCH_SUMMARY runs=5 min=0.022891 median=0.023156 max=0.024619
+PLACE_BYTES=12122300
+SHA-256 ac7ea9e838fd15cd06f0593ab3a92715a1e1153419c8c2515d16dd906d6701df
+PLACE_REPRO_OK
+ARTIFACT_REPRO_OK runtime=14 store_png=2 animal_config=1
+RELEASE_GATE_SUMMARY ready=false blocked=7
+```
+
+### 11.4 Scope und UNVERIFIED
+
+Keine neuen Keys, Schemas, Features oder Retention-Regeln; keine Balancing-, Store-, XP- oder Haupt-Save-Versionsänderung. `MaxProcessedRewards = 4096` und `totalHatches = 1e308` bleiben unverändert. Variante A ist eine Architekturfreigabe für die vorhandene `DeferredPlayer_`-Warteliste, keine rückwirkende Freigabe, kein Merge und keine produktive Migration.
+
+Echte Roblox-/Studio-/DataStore-Prüfungen, Bestandsdaten, Lock-Fencing, Rejoin und Multiplayer bleiben **UNVERIFIED**. After-write ist nur mit dem ausdrücklich geforderten neueren Fremdstand getestet; ein mehrdeutiges After-Write-Ergebnis ohne neueren Fremdstand ist nicht als atomar gelöst dargestellt. Memory-Kopien bleiben nicht durable und externe Events nicht exactly-once. Release-Bereitschaft wird nicht behauptet.

@@ -44,6 +44,7 @@ REQUIRED = {
     "src/shared/RewardRollMath.lua": [
         "function RewardRollMath.isValidEntitlement",
         "function RewardRollMath.createEntitlement",
+        "function RewardRollMath.fromReward(reward)",
         "function RewardRollMath.roll(entitlement, data, random, pityOverride)",
         "entitlement.entitlementId",
         "data.monetization",
@@ -104,11 +105,16 @@ REQUIRED = {
         "local function getDeferredKey(userId)",
         "local function writeDeferredEntitlement(userId, entitlement)",
         "local function acknowledgeDeferred(userId, entitlementIds)",
+        "local function finitePity(value)",
         "local function handoffDeferredRewards(player, session)",
-        "local pityCursor = tonumber(session.data.pity) or 0",
+        "local pendingCount = #data.pendingRewards",
+        "pityCursor = pendingPity",
         "RewardRollMath.roll(entitlement, data, rewardRandom, pityCursor)",
         "if DataManager.savePlayer(player) ~= true then",
         "function DataManager.deferReward(userId, entitlement)",
+        "local function discardRolledReward(pendingRewards, reward)",
+        "local function deferBlockedRewardRoll(userId, session, reward)",
+        "RewardRollMath.fromReward(reward)",
         "local function isCurrentActionBeforeRelease",
         "local function mutateRewardSession(userId, session, reward, allowReleasing)",
         "SessionActionMath.beginRelease(session)",
@@ -245,6 +251,12 @@ REQUIRED = {
         "function tests.mixedLobbyScalingExcludesLockLostInput()",
         "function tests.mixedLobbyScalingExcludesReadOnlyInput()",
         "function tests.mixedLobbyScalingExcludesReleasingInput()",
+        "function tests.inFlightLockLossBeforeWriteDefersSameUid()",
+        "function tests.inFlightLockLossAfterWriteDefersSameUid()",
+        "function tests.readOnlyAfterHealthyRollDefersInsteadOfOfflineReward()",
+        "function tests.releasingAfterHealthyRollDefersInsteadOfOfflineReward()",
+        "function tests.deferredHandoffMigratesPendingBeforeRollingAndUsesPendingPity()",
+        "function tests.deferredHandoffChainsMultipleEntitlementsAndRetry()",
     ],
     "scripts/test_server_stability.py": [
         "def hooked_source",
@@ -265,6 +277,7 @@ REQUIRED = {
         "function DataManager.__testGetDeferredAcks",
         "function harness.setRandomNumber",
         "function harness.setStudio(value)",
+        "self.lockLostAfterWhen and self.lockLostAfterWhen(newValue)",
         "harness.realClock = realOs.clock",
         'sources["Tests/RewardRollMath"]',
         "rewardRollModule.run(M.RewardRollMath)",
@@ -298,9 +311,13 @@ REQUIRED = {
         "DataManager.getCalculationData",
         "DataManager.getDataSnapshot",
         "Deferred Reward Entitlement v1 und Lock-Handoff",
+        "In-flight-Rolls und Pending-Pity-Cursor",
+        "RewardRollMath.fromReward",
         "DeferredPlayer_<userId>",
         "DeferredVersion = 1",
+        "2026-12-31T19:56:20Z",
         "pityCursor",
+        "letzten Pending-Reward in FIFO-/Claim-Reihenfolge",
         "keine atomare verteilte Transaktion",
         "Merge-Blocker",
     ],
@@ -316,6 +333,9 @@ REQUIRED = {
         "## 60. P0-Nachreview: autoritative Reward-Rolls und Deferred-Handoff",
         "d9b85c84890a0261e245ce243b149407e6fb8a72",
         "Durable Entitlement + Handoff",
+        "## 61. Variante A sowie In-flight- und Pending-Pity-Stability",
+        "543b7650e0758b8bb32160d1fbd667d4229fd117",
+        "2026-12-31T19:56:20Z",
         "DeferredPlayer_<userId>",
         "MaxProcessedRewards = 4096",
     ],
@@ -336,6 +356,13 @@ REQUIRED = {
         "## 10. Owner-Policy auf `d9b85c8`",
         "d9b85c84890a0261e245ce243b149407e6fb8a72",
         "SERVER_STABILITY_TESTS total=49 failures=0",
+        "## 11. Variante A, In-flight-Lock-Verlust und Pending-Pity-Cursor",
+        "543b7650e0758b8bb32160d1fbd667d4229fd117",
+        "SERVER_STABILITY_TESTS total=55 failures=6",
+        "SERVER_STABILITY_TESTS total=55 failures=0",
+        "2026-12-31T19:56:20Z",
+        "inFlightLockLossAfterWriteDefersSameUid",
+        "deferredHandoffChainsMultipleEntitlementsAndRetry",
         "Durable Entitlement + Handoff",
         "lockLostHandoffUsesNewerDurableStateWithoutRegression",
         "HEALTHY_CYCLE_READ_BENCHMARK markers=4095 calculation_calls=5 snapshot_calls=0",
@@ -344,7 +371,10 @@ REQUIRED = {
     ],
     "docs/owner_checklist_v1.md": [
         "7c. Retention-Strategie für Reward-Deduplizierung entscheiden",
-        "7d. Deferred-Reward-Policy entschieden: Durable Entitlement + Handoff",
+        "- [ ] **7d. Variante A",
+        "2026-12-31T19:56:20Z",
+        "Implementierung und QA offen",
+        "keine Freigabe für einen Merge oder eine produktive Migration",
         "DeferredPlayer_<userId>",
         "MaxProcessedRewards = 4096",
     ],
@@ -355,6 +385,7 @@ FORBIDDEN = {
         "if session.readOnly then\n    return true",
         "SessionActionMath.findPending(session, \"save\")",
         "mutator(session.data)\n  session.dirty = true\n  return session.data\nend\n\nfunction DataManager.updatePlayerAtomic",
+        "local pityCursor = tonumber(session.data.pity) or 0",
         "__test",
     ],
     "src/server/HatchPoolService.lua": [
@@ -391,6 +422,18 @@ def check_source(errors: list[str]) -> None:
         for snippet in FORBIDDEN.get(relative, []):
             if snippet in text:
                 errors.append(f"{relative}: forbidden {snippet!r}")
+    data_manager = (ROOT / "src/server/DataManager.lua").read_text()
+    handoff_start = data_manager.find("local function handoffDeferredRewards")
+    handoff_end = data_manager.find("function DataManager.loadPlayer", handoff_start)
+    if handoff_start < 0 or handoff_end < 0:
+        errors.append("src/server/DataManager.lua: deferred handoff boundaries missing")
+    else:
+        handoff = data_manager[handoff_start:handoff_end]
+        migrate = handoff.find("HatchRewardMath.migrateLegacyData")
+        cursor = handoff.find("local pendingCount = #data.pendingRewards")
+        roll = handoff.find("RewardRollMath.roll")
+        if not (0 <= migrate < cursor < roll):
+            errors.append("src/server/DataManager.lua: pending migration and pity cursor must precede deferred rolls")
     cannon = (ROOT / "src/server/CannonService.lua").read_text()
     accepted_shot = cannon.find("HatchPoolService.recordShot")
     accepted_tracer = cannon.find("pcall(spawnTracer, muzzle, payload.aimPosition, acceptedWeakspot")
@@ -425,7 +468,11 @@ def main() -> int:
                 "function DataManager.getCalculationData",
                 "function DataManager.deferReward(userId, entitlement)",
                 "local function handoffDeferredRewards(player, session)",
+                "local pendingCount = #data.pendingRewards",
+                "pityCursor = pendingPity",
+                "local function deferBlockedRewardRoll(userId, session, reward)",
                 "persistenceRequired = function()",
+                "function RewardRollMath.fromReward(reward)",
                 "function RewardRollMath.roll(entitlement, data, random, pityOverride)",
                 'DeferredKeyPrefix = "DeferredPlayer_"',
                 "DeferredVersion = 1",
