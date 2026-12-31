@@ -220,3 +220,11 @@ jobs:
 
       - name: Check animal template scaling in built place
         run: python3 scripts/validate_animal_scaling.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Upload playable place artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ColossusHatch-${{ github.sha }}
+          path: /tmp/ColossusHatch.rbxlx
+          if-no-files-found: error
+          retention-days: 14
