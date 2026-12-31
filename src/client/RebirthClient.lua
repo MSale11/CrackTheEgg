@@ -31,7 +31,6 @@ local reasonMessages = {
   InvalidData = "Player data is currently unavailable.",
   InvalidPayload = "Invalid request.",
   Unavailable = "Rebirth is currently unavailable.",
-  ArchiveFailed = "The Index history could not be archived; nothing was reset.",
   MaxRebirth = "The maximum Rebirth Level has been reached.",
   CycleActive = "Rebirth is only possible between two Egg cycles.",
   RewardsPending = "Claim all pending Hatch Rewards first.",
@@ -409,7 +408,7 @@ local function createInterface()
     panel,
     "KeepPane",
     "KEPT",
-    "• Unlocked Pet Slots\n• Shards, Rarity Shards and Gems\n• Lifetime Hatches and Tier Record\n• Pity\n• Server/Rarity Luck and Receipts\n• Pass data, Team Slot purchases and Monetization\n• Discovered Pet Index Collection",
+    "• Unlocked Pet Slots\n• Shards, Rarity Shards and Gems\n• Lifetime Hatches and Tier Record\n• Level and XP\n• Pity\n• Server/Rarity Luck and Receipts\n• Pass data, Team Slot purchases and Monetization\n• Discovered Pet Index Collection",
     UDim2.new(0.5, 6, 0, 154),
     Color3.fromRGB(52, 211, 153)
   )

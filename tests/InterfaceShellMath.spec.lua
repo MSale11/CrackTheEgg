@@ -75,51 +75,8 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		assertEqual(InterfaceShellMath.getToolSlotState, nil)
 	end
 
-	function tests.persistentCollectionTabAlwaysHasRealData()
-		local state = InterfaceShellMath.getCollectionTabState(1, 0, 10)
-		assertEqual(state.State, "Collection")
-		assertEqual(state.Unlocked, true)
-		assertEqual(state.HasData, true)
-		assertEqual(state.RequiredRebirths, 0)
-	end
-
-	function tests.collectionTabIsFollowedDirectlyByRebirthHistory()
-		local pets = InterfaceShellMath.getCollectionTabState(1, 0, 10, false)
-		assertEqual(pets.State, "Collection")
-		local firstArchive = InterfaceShellMath.getCollectionTabState(2, 1, 10, true)
-		assertEqual(firstArchive.State, "History")
-		assertEqual(firstArchive.Rebirth, 1)
-		assertEqual(firstArchive.RequiredRebirths, 1)
-		local tenthArchive = InterfaceShellMath.getCollectionTabState(11, 10, 10, true)
-		assertEqual(tenthArchive.State, "History")
-		assertEqual(tenthArchive.Rebirth, 10)
-		assertEqual(InterfaceShellMath.getCollectionTabState(12, 10, 10, true).State, "Invalid")
-	end
-
-	function tests.rebirthTabsUnlockAtTheirOwnRebirthThreshold()
-		assertEqual(InterfaceShellMath.getCollectionTabState(2, 0, 10, true).State, "Locked")
-		local first = InterfaceShellMath.getCollectionTabState(2, 1, 10, true)
-		assertEqual(first.State, "History")
-		assertEqual(first.Unlocked, true)
-		assertEqual(first.HasData, true)
-		assertEqual(first.Rebirth, 1)
-		local missing = InterfaceShellMath.getCollectionTabState(2, 1, 10, false)
-		assertEqual(missing.State, "MissingHistory")
-		assertEqual(missing.HasData, false)
-		assertEqual(InterfaceShellMath.getCollectionTabState(3, 1, 10, true).State, "Locked")
-		assertEqual(InterfaceShellMath.getCollectionTabState(3, 2, 10, true).State, "History")
-	end
-
-	function tests.collectionTabsRejectInvalidAndOutOfRangeValues()
-		assertEqual(InterfaceShellMath.getCollectionTabState(0, 10, 10).State, "Invalid")
-		assertEqual(InterfaceShellMath.getCollectionTabState(1.5, 10, 10).State, "Invalid")
-		assertEqual(InterfaceShellMath.getCollectionTabState(12, 10, 10).State, "Invalid")
-		assertEqual(InterfaceShellMath.getCollectionTabState(2, -4, 10).State, "Locked")
-		assertEqual(InterfaceShellMath.getCollectionTabState(11, 10, 10, true).State, "History")
-		assertEqual(InterfaceShellMath.getCollectionTabState(11, 10, 10, true).Rebirth, 10)
-		assertEqual(InterfaceShellMath.getCollectionTabState(2, 1, -1).State, "Invalid")
-		assertEqual(InterfaceShellMath.getCollectionTabState(2, 1, math.huge).State, "Invalid")
-		assertEqual(InterfaceShellMath.getCollectionTabState(math.huge, 1, 10).State, "Invalid")
+	function tests.collectionTabStateIsRemovedWithArchiveFeature()
+		assertEqual(InterfaceShellMath.getCollectionTabState, nil)
 	end
 
 	function tests.coloredButtonTextAlwaysUsesTheLightRole()

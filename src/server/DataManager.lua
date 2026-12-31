@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
+local BossEggConfig = require(Shared.BossEggConfig)
 local CannonConfig = require(Shared.CannonConfig)
 local EggTiers = require(Shared.EggTiers)
 local HatchRewardMath = require(Shared.HatchRewardMath)
@@ -43,6 +44,7 @@ local function defaultData()
     coins = 0,
     shards = 0,
     gems = 0,
+    xp = 0,
     cannon = {
       caliber = 1,
       fireRate = 1,
@@ -103,12 +105,13 @@ local function migrateData(oldData)
   local data = if type(oldData) ~= "table" then defaultData() else deepCopy(oldData)
   PetCombatMath.migrateSlotProgress(data, QuestConfig)
   CannonConfig.migrateData(data)
+  PlayerDataMath.migrateV7(data)
+  PlayerDataMath.migrateV8(data, BossEggConfig)
   fillMissing(data, defaultData())
   if type(data.processedReceipts) ~= "table" then
     data.processedReceipts = {}
   end
   MonetizationMath.ensureData(data, MonetizationConfig, os.time())
-  PlayerDataMath.migrateV7(data)
   PetCombatMath.normalizeEquipment(data, GameConfig.Slots.MaxSlots, GameConfig.Slots.PassSlots)
   EggTiers.migratePetVariants(data)
   PetItemMath.ensureData(data, PetItemConfig, TraitConfig)

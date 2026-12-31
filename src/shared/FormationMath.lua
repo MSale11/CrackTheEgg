@@ -120,6 +120,74 @@ function FormationMath.getPetCenterOffset(primaryHeight, slotsConfig)
   return height / 2 + (0.25 + lift) * visualScale
 end
 
+function FormationMath.getPodiumRadius(slotsConfig)
+  if type(slotsConfig) ~= "table" then
+    return nil
+  end
+  local visualScale = finiteNumber(slotsConfig.VisualScale)
+  if visualScale == nil then
+    visualScale = 1
+  end
+  if visualScale < 0 then
+    return nil
+  end
+  return 0.82 * visualScale
+end
+
+function FormationMath.getSocketOverhangLimit(slotsConfig)
+  if type(slotsConfig) ~= "table" then
+    return nil
+  end
+  local radius = FormationMath.getPodiumRadius(slotsConfig)
+  local overhang = finiteNumber(slotsConfig.SocketPetOverhang)
+  if radius == nil or overhang == nil or overhang < 0 then
+    return nil
+  end
+  return radius * overhang
+end
+
+function FormationMath.getSocketWidthLimit(slotsConfig)
+  local radius = FormationMath.getPodiumRadius(slotsConfig)
+  local overhang = FormationMath.getSocketOverhangLimit(slotsConfig)
+  if radius == nil or overhang == nil then
+    return nil
+  end
+  return 2 * (radius + overhang)
+end
+
+function FormationMath.getSocketOverhang(finalMaximum, slotsConfig)
+  local maximum = finiteNumber(finalMaximum)
+  local radius = FormationMath.getPodiumRadius(slotsConfig)
+  if maximum == nil or maximum < 0 or radius == nil then
+    return nil
+  end
+  return math.max(0, (maximum - 2 * radius) / 2)
+end
+
+function FormationMath.getMinimumNeighborDistance(slotsConfig)
+  if type(slotsConfig) ~= "table" then
+    return nil
+  end
+  local maxSlots = math.floor(tonumber(slotsConfig.MaxSlots) or 0)
+  local radiusX = finiteNumber(slotsConfig.FormationRadiusX)
+  local radiusZ = finiteNumber(slotsConfig.FormationRadiusZ)
+  if maxSlots < 2 or radiusX == nil or radiusZ == nil or radiusX < 0 or radiusZ < 0 then
+    return nil
+  end
+  local minimum = math.huge
+  for index = 1, maxSlots do
+    local first = FormationMath.getSlotOffset(index, slotsConfig)
+    local second = FormationMath.getSlotOffset((index % maxSlots) + 1, slotsConfig)
+    if first == nil or second == nil then
+      return nil
+    end
+    local deltaX = second.X - first.X
+    local deltaZ = second.Z - first.Z
+    minimum = math.min(minimum, math.sqrt(deltaX * deltaX + deltaZ * deltaZ))
+  end
+  return minimum
+end
+
 function FormationMath.getSocketHologramTransparency(equippedUid)
   return if equippedUid == nil then 0.35 else 1
 end

@@ -10,6 +10,7 @@ TEMPLATE_PATH = ROOT / "assets/runtime/AnimalTemplates.rbxmx"
 MANIFEST_PATH = ROOT / "assets/runtime/AnimalTemplates.manifest.json"
 FACTORY_PATH = ROOT / "src/server/AssetFactory.lua"
 CONFIG_PATH = ROOT / "src/shared/GameConfig.lua"
+FORMATION_PATH = ROOT / "src/shared/FormationMath.lua"
 REVEAL_PATH = ROOT / "src/server/JuiceService.lua"
 
 
@@ -102,9 +103,28 @@ def check_runtime_guard():
     ):
         raise ScalingError("native size, source scale, canonical scale, or final-size diagnostics are missing")
     config = CONFIG_PATH.read_text(encoding="utf-8")
+    formation = FORMATION_PATH.read_text(encoding="utf-8")
     reveal = REVEAL_PATH.read_text(encoding="utf-8")
-    if "PetVisualScale = 0.85 * 2.75" not in config or "SocketPetVisualScale = 0.18 * 2.75" not in config:
+    if (
+        "PetVisualScale = 0.85 * 2.75" not in config
+        or "SocketPetVisualScale = 2.25" not in config
+        or "SocketPetOverhang = 0.5" not in config
+        or "SocketPetLift = 0.15" not in config
+    ):
         raise ScalingError("socket/reveal scale configuration changed unexpectedly")
+    for snippet in (
+        "function FormationMath.getPodiumRadius(slotsConfig)",
+        "function FormationMath.getSocketOverhangLimit(slotsConfig)",
+        "function FormationMath.getSocketWidthLimit(slotsConfig)",
+        "function FormationMath.getSocketOverhang(finalMaximum, slotsConfig)",
+        "function FormationMath.getMinimumNeighborDistance(slotsConfig)",
+        "return 0.82 * visualScale",
+        "return radius * overhang",
+        "return 2 * (radius + overhang)",
+        "return math.max(0, (maximum - 2 * radius) / 2)",
+    ):
+        if snippet not in formation:
+            raise ScalingError(f"podium overhang/neighbor guard is missing: {snippet}")
     if "GameConfig.Slots.PetVisualScale * JuiceConfig.RevealPetScale" not in reveal:
         raise ScalingError("hatch reveal no longer uses its independent scale")
     return True
@@ -120,7 +140,9 @@ def main():
     print(
         f"ANIMAL_SCALING_OK models=161 scale_relations={validated} bones={bone_count} "
         "relative_scale_guard=true final_size_guard=true diagnostics=true "
-        "socket_scale=0.495 socket_increase=1.5 reveal_independent=true"
+        "socket_scale=2.25 tier1=3.6 tier8=6.435 podium_radius=2.255 "
+        "overhang=0.5 overhang_limit=1.1275 actual_overhang=0.9625 "
+        "width_limit=6.765 neighbor_min=7.694538 reveal_independent=true"
     )
     return 0
 

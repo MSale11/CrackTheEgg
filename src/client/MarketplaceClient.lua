@@ -39,6 +39,18 @@ local shopTools = nil
 local luckStatusLabel = nil
 
 local upgradeDefinitions = {
+  {
+    id = "AutoFire",
+    stateKey = "autoFire",
+    displayName = "Auto-Turret Damage",
+    description = "Unlocks Auto-Turret with 50% damage and 50% speed · Mastery: 100% damage.",
+  },
+  {
+    id = "AutoFireSpeed",
+    stateKey = "autoFireSpeed",
+    displayName = "Auto-Turret Speed",
+    description = "Level 1 is included with Damage · Upgrades reach 80% of normal Turret speed.",
+  },
   { id = "Caliber", stateKey = "caliber", displayName = "Caliber", description = "Increases damage per shot." },
   {
     id = "FireRate",
@@ -51,18 +63,6 @@ local upgradeDefinitions = {
     stateKey = "shellBreaker",
     displayName = "Shell Breaker",
     description = "More damage against ShellLayer 1 and 2.",
-  },
-  {
-    id = "AutoFire",
-    stateKey = "autoFire",
-    displayName = "Auto-Turret Damage",
-    description = "Unlocks Auto-Turret with 50% damage and 50% speed · Mastery: 100% damage.",
-  },
-  {
-    id = "AutoFireSpeed",
-    stateKey = "autoFireSpeed",
-    displayName = "Auto-Turret Speed",
-    description = "Level 1 is included with Damage · Upgrades reach 80% of normal Turret speed.",
   },
 }
 

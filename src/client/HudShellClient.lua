@@ -20,6 +20,9 @@ local questCurrencyPanel = nil
 local questCurrencyValue = nil
 local dpsPanel = nil
 local dpsValue = nil
+local levelPanel = nil
+local levelValue = nil
+local xpProgressFill = nil
 local autoStatusLabel = nil
 
 local function addCorner(instance, radius)
@@ -264,6 +267,39 @@ local function createNavigationInterface()
   dpsValue.TextWrapped = false
   dpsValue.TextScaled = true
 
+  levelPanel = Instance.new("Frame")
+  levelPanel.Name = "LevelMeter"
+  levelPanel.AnchorPoint = Vector2.new(1, 0)
+  levelPanel.Position = UDim2.new(1, -16, 0, 184)
+  levelPanel.Size = UDim2.new(0, 220, 0, 52)
+  levelPanel.BackgroundColor3 = C.Panel
+  levelPanel.BorderSizePixel = 0
+  levelPanel.Parent = gui
+  addCorner(levelPanel, 12)
+  addStroke(levelPanel, C.Outline, 2)
+  addGradient(levelPanel, C.PanelLight, C.Panel)
+  levelValue =
+    makeLabel(levelPanel, "Value", "LEVEL 1 · 0/50 XP", UDim2.new(0, 8, 0, 5), UDim2.new(1, -16, 0, 25), 15, C.Text)
+  levelValue.Font = Enum.Font.GothamBlack
+  levelValue.TextXAlignment = Enum.TextXAlignment.Center
+  levelValue.TextWrapped = false
+  levelValue.TextScaled = true
+  local xpTrack = Instance.new("Frame")
+  xpTrack.Name = "XpTrack"
+  xpTrack.Position = UDim2.new(0, 10, 1, -12)
+  xpTrack.Size = UDim2.new(1, -20, 0, 6)
+  xpTrack.BackgroundColor3 = C.Background
+  xpTrack.BorderSizePixel = 0
+  xpTrack.Parent = levelPanel
+  addCorner(xpTrack, 3)
+  xpProgressFill = Instance.new("Frame")
+  xpProgressFill.Name = "XpFill"
+  xpProgressFill.Size = UDim2.new(0, 0, 1, 0)
+  xpProgressFill.BackgroundColor3 = C.Cyan
+  xpProgressFill.BorderSizePixel = 0
+  xpProgressFill.Parent = xpTrack
+  addCorner(xpProgressFill, 3)
+
   local navigation = InterfaceShellMath.Navigation
   navigationPanel = Instance.new("Frame")
   navigationPanel.Name = "MainNavigation"
@@ -367,6 +403,7 @@ local function createNavigationInterface()
   UIStyleClient.stylePill(gemPlus, "ActionGreen")
   UIStyleClient.stylePill(optionsButton, "PrimaryBlue")
   UIStyleClient.stylePill(dpsPanel, "ActionGreen")
+  UIStyleClient.stylePill(levelPanel, "ActionPurple")
   local camera = workspace.CurrentCamera
   if camera then
     camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateNavigationScale)
@@ -395,6 +432,31 @@ function HudShellClient.setDps(value)
   end
   local formatted = string.format("%.1f", amount):gsub("%.0$", "")
   dpsValue.Text = formatted .. "/sec"
+end
+
+function HudShellClient.setLevel(state)
+  if not levelValue or not xpProgressFill or type(state) ~= "table" then
+    return
+  end
+  local level = math.max(1, math.floor(tonumber(state.level) or 1))
+  local current = tonumber(state.levelXp) or 0
+  local required = tonumber(state.nextLevelXp) or 0
+  if current ~= current or current == math.huge or current == -math.huge then
+    current = 0
+  end
+  if required ~= required or required == math.huge or required == -math.huge then
+    required = 0
+  end
+  current = math.max(0, current)
+  required = math.max(0, required)
+  local maxReached = state.levelMaxReached == true or required <= 0
+  if maxReached then
+    levelValue.Text = string.format("LEVEL %d · MAX", level)
+  else
+    levelValue.Text = string.format("LEVEL %d · %d/%d XP", level, math.floor(current), math.floor(required))
+  end
+  local ratio = if maxReached then 1 else math.clamp(current / required, 0, 1)
+  xpProgressFill.Size = UDim2.new(ratio, 0, 1, 0)
 end
 
 function HudShellClient.setQuestCurrencies(currencies)

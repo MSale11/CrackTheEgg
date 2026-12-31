@@ -1,5 +1,4 @@
 local PetIndexConfig = {
-  MaxHistory = 10,
   Milestones = {
     {
       Id = "Discover1",

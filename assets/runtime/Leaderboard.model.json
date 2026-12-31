@@ -7,30 +7,30 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          60,
-          0.6,
-          8
+          54,
+          1.0,
+          26
         ],
         "CFrame": [
-          42.43,
-          0.3,
-          -17.43,
-          -0.37998214284770215,
+          55.0,
+          0.5,
+          65.0,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
-          0.09019607843137255,
-          0.13725490196078433,
-          0.23529411764705882
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
         ],
-        "Material": "Metal",
+        "Material": "Rock",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": true,
@@ -50,34 +50,264 @@
       }
     },
     {
-      "Name": "LeaderboardRoof",
+      "Name": "LeaderboardTop",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          60,
-          0.6,
-          2
+          54,
+          0.2,
+          26
         ],
         "CFrame": [
-          43.354993822204705,
-          19.2,
-          -17.8099821428477,
-          -0.37998214284770215,
+          55.0,
+          1.0999999999999999,
+          65.0,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
-          0.5450980392156862,
-          0.3607843137254902,
-          0.9647058823529412
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
         ],
-        "Material": "Metal",
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_Step_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.3,
+          1.55
+        ],
+        "CFrame": [
+          55.0,
+          0.15000000000000002,
+          83.25,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_Step_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.6,
+          1.55
+        ],
+        "CFrame": [
+          55.0,
+          0.3,
+          81.75,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_Step_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.8999999999999999,
+          1.55
+        ],
+        "CFrame": [
+          55.0,
+          0.44999999999999996,
+          80.25,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_Step_4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          1.2,
+          1.55
+        ],
+        "CFrame": [
+          55.0,
+          0.6,
+          78.75,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          81.5,
+          2.4,
+          76.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": false,
@@ -96,46 +326,874 @@
       "Children": []
     },
     {
-      "Name": "LeaderboardAnchor",
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          81.5,
+          2.4,
+          70.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          81.5,
+          2.4,
+          65.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          81.5,
+          2.4,
+          59.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          81.5,
+          2.4,
+          54.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_Rail",
       "ClassName": "Part",
       "Properties": {
         "Size": [
           0.25,
           0.25,
-          0.25
+          24
         ],
         "CFrame": [
-          38.73002471118118,
-          1.5,
-          -15.910071428609191,
-          -0.37998214284770215,
+          81.5,
+          3.4000000000000004,
+          65.0,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
-          1.0,
-          1.0,
-          1.0
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
         ],
-        "Material": "SmoothPlastic",
-        "Transparency": 1,
+        "Material": "Concrete",
+        "Transparency": 0,
         "Anchored": true,
         "CanCollide": false,
-        "CanQuery": false,
-        "CanTouch": false,
+        "CanQuery": true,
+        "CanTouch": true,
         "Shape": "Block",
         "Attributes": {
           "BaseTransparency": {
-            "Float64": 1
+            "Float64": 0
           },
           "BaseCanQuery": {
-            "Bool": false
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          28.5,
+          2.4,
+          76.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          28.5,
+          2.4,
+          70.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          28.5,
+          2.4,
+          65.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          28.5,
+          2.4,
+          59.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_RailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          28.5,
+          2.4,
+          54.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_Rail",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          24
+        ],
+        "CFrame": [
+          28.5,
+          3.4000000000000004,
+          65.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_BackRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          80.0,
+          2.4,
+          52.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_BackRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          71.66666666666666,
+          2.4,
+          52.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_BackRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          63.333333333333336,
+          2.4,
+          52.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_BackRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          55.0,
+          2.4,
+          52.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_BackRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          46.666666666666664,
+          2.4,
+          52.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_BackRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          38.333333333333336,
+          2.4,
+          52.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_BackRailPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          2.4,
+          0.45
+        ],
+        "CFrame": [
+          30.0,
+          2.4,
+          52.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Leaderboard_BackRail",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          52,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          55.0,
+          3.4000000000000004,
+          52.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
           }
         }
       },
@@ -146,23 +1204,69 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.6,
-          19.5,
-          0.6
+          1,
+          18,
+          1
         ],
         "CFrame": [
-          53.99449382194037,
-          9.75,
-          8.089844878884026,
-          -0.37998214284770215,
+          80.0,
+          10.2,
+          63.0,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardPostTrim",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.4,
+          0.5,
+          1.4
+        ],
+        "CFrame": [
+          80.0,
+          19.2,
+          63.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
         ],
         "Color": [
           0.9686274509803922,
@@ -192,23 +1296,69 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.6,
-          19.5,
-          0.6
+          1,
+          18,
+          1
         ],
         "CFrame": [
-          32.71549382246904,
-          9.75,
-          -43.709809164579426,
-          -0.37998214284770215,
+          30.0,
+          10.2,
+          63.0,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardPostTrim",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.4,
+          0.5,
+          1.4
+        ],
+        "CFrame": [
+          30.0,
+          19.2,
+          63.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
         ],
         "Color": [
           0.9686274509803922,
@@ -238,23 +1388,23 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          19,
-          18,
+          15,
+          16,
           0.8
         ],
         "CFrame": [
-          51.4171335902611,
-          9.6,
-          0.49990322982253943,
-          -0.37998214284770215,
+          72.0,
+          9.5,
+          63.0,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
           0.09019607843137255,
@@ -284,23 +1434,23 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          18.2,
-          17.2,
+          14.2,
+          15.2,
           0.12
         ],
         "CFrame": [
-          50.97313655560284,
-          9.6,
-          0.6822946583894343,
-          -0.37998214284770215,
+          72.0,
+          9.5,
+          63.480000000000004,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
           1.0,
@@ -448,23 +1598,23 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          19,
-          18,
+          15,
+          16,
           0.8
         ],
         "CFrame": [
-          43.817490733307054,
-          9.6,
-          -17.999973214271552,
-          -0.37998214284770215,
+          55.0,
+          9.5,
+          63.0,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
           0.09019607843137255,
@@ -494,23 +1644,23 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          18.2,
-          17.2,
+          14.2,
+          15.2,
           0.12
         ],
         "CFrame": [
-          43.3734936986488,
-          9.6,
-          -17.817581785704657,
-          -0.37998214284770215,
+          55.0,
+          9.5,
+          63.48,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
           0.15294117647058825,
@@ -658,23 +1808,23 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          19,
-          18,
+          15,
+          16,
           0.8
         ],
         "CFrame": [
-          36.21784787635301,
-          9.6,
-          -36.49984965836565,
-          -0.37998214284770215,
+          38.0,
+          9.5,
+          63.0,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
           0.09019607843137255,
@@ -704,23 +1854,23 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          18.2,
-          17.2,
+          14.2,
+          15.2,
           0.12
         ],
         "CFrame": [
-          35.77385084169475,
-          9.6,
-          -36.317458229798746,
-          -0.37998214284770215,
+          38.0,
+          9.5,
+          63.48,
+          -1.0,
           0.0,
-          0.9249938222047045,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
-          -0.9249938222047046,
+          -1.2246467991473532e-16,
           0.0,
-          -0.3799821428477021
+          -1.0
         ],
         "Color": [
           0.5450980392156862,
@@ -862,6 +2012,838 @@
           ]
         }
       ]
+    },
+    {
+      "Name": "LeaderboardRoof",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          54,
+          0.8,
+          3
+        ],
+        "CFrame": [
+          55.0,
+          19.0,
+          63.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardSign",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          22,
+          2.4,
+          0.6
+        ],
+        "CFrame": [
+          55.0,
+          20.5,
+          63.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "LeaderboardSignText",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "TextLabel",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "LEADERBOARD",
+                "TextColor3": [
+                  0.9686274509803922,
+                  0.7843137254901961,
+                  0.2627450980392157
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "LeaderboardCrown",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          1.8,
+          1
+        ],
+        "CFrame": [
+          58.0,
+          22.3,
+          63.0,
+          -0.9659258262890683,
+          -0.25881904510252074,
+          1.2246467991473532e-16,
+          -0.25881904510252074,
+          0.9659258262890683,
+          0.0,
+          -1.1829179713786698e-16,
+          -3.169619151431765e-17,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardCrown",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          2.6,
+          1
+        ],
+        "CFrame": [
+          56.5,
+          22.3,
+          63.0,
+          -0.9914448613738104,
+          -0.13052619222005157,
+          1.2246467991473532e-16,
+          -0.13052619222005157,
+          0.9914448613738104,
+          0.0,
+          -1.2141697760125282e-16,
+          -1.5984848350717833e-17,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardCrown",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          1.8,
+          1
+        ],
+        "CFrame": [
+          55.0,
+          22.3,
+          63.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardCrown",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          2.6,
+          1
+        ],
+        "CFrame": [
+          53.5,
+          22.3,
+          63.0,
+          -0.9914448613738104,
+          0.13052619222005157,
+          1.2246467991473532e-16,
+          0.13052619222005157,
+          0.9914448613738104,
+          0.0,
+          -1.2141697760125282e-16,
+          1.5984848350717833e-17,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardCrown",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.2,
+          1.8,
+          1
+        ],
+        "CFrame": [
+          52.0,
+          22.3,
+          63.0,
+          -0.9659258262890683,
+          0.25881904510252074,
+          1.2246467991473532e-16,
+          0.25881904510252074,
+          0.9659258262890683,
+          0.0,
+          -1.1829179713786698e-16,
+          3.169619151431765e-17,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardPodium",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          4,
+          2.2,
+          4
+        ],
+        "CFrame": [
+          55.0,
+          2.3,
+          82.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardPodiumLabel",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3.4,
+          0.8,
+          0.25
+        ],
+        "CFrame": [
+          55.0,
+          3.6,
+          84.1,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "LeaderboardPodiumLabelText",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "TextLabel",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "1st",
+                "TextColor3": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "LeaderboardPodium",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          4,
+          1.5,
+          4
+        ],
+        "CFrame": [
+          60.0,
+          1.95,
+          82.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7647058823529411,
+          0.803921568627451,
+          0.8431372549019608
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardPodiumLabel",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3.4,
+          0.8,
+          0.25
+        ],
+        "CFrame": [
+          60.0,
+          2.9,
+          84.1,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "LeaderboardPodiumLabelText",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "TextLabel",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "2nd",
+                "TextColor3": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "LeaderboardPodium",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          4,
+          1.1,
+          4
+        ],
+        "CFrame": [
+          50.0,
+          1.75,
+          82.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.803921568627451,
+          0.49019607843137253,
+          0.2549019607843137
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "LeaderboardPodiumLabel",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3.4,
+          0.8,
+          0.25
+        ],
+        "CFrame": [
+          50.0,
+          2.5,
+          84.1,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.09019607843137255,
+          0.13725490196078433,
+          0.23529411764705882
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "LeaderboardPodiumLabelText",
+          "ClassName": "SurfaceGui",
+          "Properties": {
+            "Face": "Front"
+          },
+          "Children": [
+            {
+              "Name": "TextLabel",
+              "ClassName": "TextLabel",
+              "Properties": {
+                "BackgroundTransparency": 1,
+                "Font": "GothamBold",
+                "Text": "3rd",
+                "TextColor3": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "TextScaled": true,
+                "TextWrapped": true,
+                "TextXAlignment": "Center",
+                "TextYAlignment": "Center",
+                "TextStrokeColor3": [
+                  0.09019607843137255,
+                  0.13725490196078433,
+                  0.23529411764705882
+                ],
+                "TextStrokeTransparency": 0.2,
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              },
+              "Children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "LeaderboardAnchor",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "CFrame": [
+          55.0,
+          1.5,
+          75.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 1
+          },
+          "BaseCanQuery": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": []
     }
   ],
   "attributes": {
@@ -870,6 +2852,12 @@
     },
     "StaticWorld": {
       "Bool": true
+    },
+    "WorldPositioned": {
+      "Bool": true
+    },
+    "MaxEntries": {
+      "Float64": 8
     },
     "Rojo_Target_PrimaryPart": "LeaderboardPrimaryPart"
   }

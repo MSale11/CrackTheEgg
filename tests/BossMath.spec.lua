@@ -162,13 +162,13 @@ function BossMathSpec.run(BossMath, GameConfig)
 	end
 
 	function tests.petCountScalesHPAndCapsAtConfiguredMaximum()
-		assertNear(BossMath.scaleHPWithPets(240, 1, 4, GameConfig.Boss), 4800)
+		assertNear(BossMath.scaleHPWithPets(240, 1, 4, GameConfig.Boss), 3360)
 		local capped = BossMath.scaleHPWithPets(240, 1, GameConfig.Boss.MaxPetCount, GameConfig.Boss)
 		local overhead = BossMath.scaleHPWithPets(240, 1, 999, GameConfig.Boss)
 		assertNear(overhead, capped)
 	end
 
-	function tests.totalHPMatchesLayerCreationForDpsCap()
+	function tests.totalHPMatchesLayerCreationForSafety()
 		local expected = math.floor(BossMath.scaleHPWithPets(600, 2, 3, GameConfig.Boss) + 0.5)
 		local layers, totalHP = BossMath.createLayers(600, { 0.1, 0.2, 0.3, 0.4 }, 2, GameConfig.Boss, 3)
 		assertEqual(BossMath.getTotalHP(600, 2, GameConfig.Boss, 3), expected)

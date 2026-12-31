@@ -1,5 +1,5 @@
 local CannonConfig = {
-  BaseDamage = 5,
+  BaseDamage = 10,
   CaliberGrowth = 1.18,
   BaseCooldown = 0.4,
   CooldownReduction = 0.02,

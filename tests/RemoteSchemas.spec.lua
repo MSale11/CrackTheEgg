@@ -380,6 +380,16 @@ function RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, WiringManifest)
     assertFalse(SchemaValidate.validate(schema, payload, vectorAdapters))
   end
 
+  function tests.petIndexSnapshotOmitsLegacyHistory()
+    local schema = RemoteSchemas.Snapshots.PetIndex
+    assertEqual(schema.Fields.history, nil)
+    local payload = makeValid(schema)
+    payload.history = { { rebirth = 1 } }
+    local ok, errs = SchemaValidate.validate(schema, payload, vectorAdapters)
+    assertFalse(ok)
+    assertContains(errs, "unknown field history")
+  end
+
   function tests.wiringManifestMatchesBothDirections()
     assertSet(
       WiringManifest.Incoming,

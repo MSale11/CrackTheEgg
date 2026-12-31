@@ -8,6 +8,7 @@ local ComboMath = require("../src/shared/ComboMath")
 local WeakspotMath = require("../src/shared/WeakspotMath")
 local WeakspotVisualMath = require("../src/shared/WeakspotVisualMath")
 local MusicMath = require("../src/shared/MusicMath")
+local AudioSettingsMath = require("../src/shared/AudioSettingsMath")
 local BossEggConfig = require("../src/shared/BossEggConfig")
 local BossEggMath = require("../src/shared/BossEggMath")
 local CannonConfig = require("../src/shared/CannonConfig")
@@ -27,6 +28,7 @@ local QuestMath = require("../src/shared/QuestMath")
 local UIAssetConfig = require("../src/shared/UIAssetConfig")
 local UIThemeConfig = require("../src/shared/UIThemeConfig")
 local FormationMath = require("../src/shared/FormationMath")
+local PortraitMath = require("../src/shared/PortraitMath")
 local StationLayoutMath = require("../src/shared/StationLayoutMath")
 local GalleryLayoutMath = require("../src/shared/GalleryLayoutMath")
 local NatureDecorConfig = require("../src/shared/NatureDecorConfig")
@@ -56,6 +58,7 @@ local ComboMathSpec = require("../tests/ComboMath.spec")
 local WeakspotMathSpec = require("../tests/WeakspotMath.spec")
 local WeakspotVisualMathSpec = require("../tests/WeakspotVisualMath.spec")
 local MusicMathSpec = require("../tests/MusicMath.spec")
+local AudioSettingsMathSpec = require("../tests/AudioSettingsMath.spec")
 local BossEggMathSpec = require("../tests/BossEggMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
 local TurretMathSpec = require("../tests/TurretMath.spec")
@@ -71,6 +74,7 @@ local QuestMathSpec = require("../tests/QuestMath.spec")
 local UIAssetConfigSpec = require("../tests/UIAssetConfig.spec")
 local UIThemeConfigSpec = require("../tests/UIThemeConfig.spec")
 local FormationMathSpec = require("../tests/FormationMath.spec")
+local PortraitMathSpec = require("../tests/PortraitMath.spec")
 local SocketScaleCatalogSpec = require("../tests/SocketScaleCatalog.spec")
 local StationLayoutMathSpec = require("../tests/StationLayoutMath.spec")
 local GalleryLayoutMathSpec = require("../tests/GalleryLayoutMath.spec")
@@ -97,6 +101,7 @@ local suites = {
 	{ name = "WeakspotMath", tests = WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig) },
 	{ name = "WeakspotVisualMath", tests = WeakspotVisualMathSpec.run(WeakspotVisualMath, GameConfig) },
 	{ name = "MusicMath", tests = MusicMathSpec.run(MusicMath, GameConfig) },
+	{ name = "AudioSettingsMath", tests = AudioSettingsMathSpec.run(AudioSettingsMath) },
 	{ name = "BossEggMath", tests = BossEggMathSpec.run(BossEggMath, BossEggConfig) },
 	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig, GameConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },
@@ -112,6 +117,7 @@ local suites = {
 	{ name = "UIAssetConfig", tests = UIAssetConfigSpec.run(UIAssetConfig) },
 	{ name = "UIThemeConfig", tests = UIThemeConfigSpec.run(UIThemeConfig, InterfaceShellMath) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath, GameConfig) },
+	{ name = "PortraitMath", tests = PortraitMathSpec.run(PortraitMath, EggTiers, AnimalVariants) },
 	{ name = "SocketScaleCatalog", tests = SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, GameConfig) },
 	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath) },
 	{ name = "GalleryLayoutMath", tests = GalleryLayoutMathSpec.run(GalleryLayoutMath, GameConfig, StationLayoutMath, FormationMath, NatureDecorConfig) },
@@ -124,7 +130,7 @@ local suites = {
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
 	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
-	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath) },
+	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig) },
 	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
 }
 

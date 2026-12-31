@@ -126,21 +126,43 @@ function GalleryLayoutMathSpec.run(GalleryLayoutMath, GameConfig, StationLayoutM
     local services = StationLayoutMath.getServiceFootprints(GameConfig)
     local players = StationLayoutMath.getPlayerFootprints(GameConfig, FormationMath)
     local nature = StationLayoutMath.getNatureFootprints(NatureDecorConfig)
-    for _, group in ipairs({ services, players, nature }) do
+    local structures = StationLayoutMath.getMainStructureFootprints(GameConfig.World)
+    local terrace = StationLayoutMath.getTerraceFootprint(GameConfig.World)
+    for _, group in ipairs({ services, players, nature, structures, { terrace } }) do
       for _, footprint in ipairs(group) do
         table.insert(current, footprint)
       end
     end
-    local currentMaximum = StationLayoutMath.getMaximumRadius(current)
+    local minimumDistance = math.huge
     for index = 1, #config.Angles do
-      local bridge = GalleryLayoutMath.getBridge(index, config, GameConfig.World.MainPlatformRadius)
       local footprint = GalleryLayoutMath.getBridgeFootprint(index, config, GameConfig.World.MainPlatformRadius)
-      assert(bridge.StartRadius > currentMaximum)
       for _, other in ipairs(current) do
         local distance = StationLayoutMath.getDistance(footprint, other)
+        minimumDistance = math.min(minimumDistance, distance)
         assert(distance > 0, string.format("%s overlaps %s", footprint.Id, other.Id))
       end
     end
+    assertNear(minimumDistance, 2.311011, 0.0001)
+    local bridgeFootprints = {}
+    for index = 1, #config.Angles do
+      table.insert(bridgeFootprints, GalleryLayoutMath.getBridgeFootprint(index, config, GameConfig.World.MainPlatformRadius))
+    end
+    local serviceMinimum = StationLayoutMath.getMinimumClearance(services, bridgeFootprints)
+    assertNear(serviceMinimum.Distance, 17.865989, 0.0001)
+    assertEqual(serviceMinimum.FirstId, "Recycle")
+    assertEqual(serviceMinimum.SecondId, "GalleryBridge_03")
+    local structureMinimum = StationLayoutMath.getMinimumClearance(structures, bridgeFootprints)
+    assertNear(structureMinimum.Distance, 50.175335, 0.0001)
+    assertEqual(structureMinimum.FirstId, "Fountain")
+    assertEqual(structureMinimum.SecondId, "GalleryBridge_04")
+    local terraceMinimum = StationLayoutMath.getMinimumClearance({ terrace }, bridgeFootprints)
+    assertNear(terraceMinimum.Distance, 14.456369, 0.0001)
+    assertEqual(terraceMinimum.FirstId, "PlayerTerrace")
+    assertEqual(terraceMinimum.SecondId, "GalleryBridge_08")
+    local playerMinimum = StationLayoutMath.getMinimumClearance(bridgeFootprints, players)
+    assertNear(playerMinimum.Distance, 21.655553, 0.0001)
+    assertEqual(playerMinimum.FirstId, "GalleryBridge_08")
+    assertEqual(playerMinimum.SecondId, "Player_3_Slot_3")
   end
 
   function tests.invalidInputsReturnNil()

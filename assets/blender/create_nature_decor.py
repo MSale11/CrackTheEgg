@@ -26,11 +26,12 @@ STRIP_PROPERTIES = {
     "NeedsPivotMigration",
 }
 ENTRY_PATTERN = re.compile(
-    r'\{ Id = "([^"]+)", Category = "([^"]+)", Template = "([^"]+)", '
-    r'X = (-?[0-9.]+), Z = (-?[0-9.]+), Scale = (-?[0-9.]+), RotationY = (-?[0-9.]+), '
-    r'Width = (-?[0-9.]+), Height = (-?[0-9.]+), Depth = (-?[0-9.]+) \}'
+    r'\{\s*Id = "([^"]+)"\s*,\s*Category = "([^"]+)"\s*,\s*Template = "([^"]+)"\s*,\s*'
+    r'X = (-?[0-9.]+)\s*,\s*Z = (-?[0-9.]+)\s*,\s*Scale = (-?[0-9.]+)\s*,\s*RotationY = (-?[0-9.]+)\s*,\s*'
+    r'Width = (-?[0-9.]+)\s*,\s*Height = (-?[0-9.]+)\s*,\s*Depth = (-?[0-9.]+)\s*,?\s*\}',
+    re.DOTALL,
 )
-SCALAR_PATTERN = re.compile(r"^\t(SourceAssetId|PlatformTopY|RailClearanceRadius|MinimumWorldClearance|MinimumNatureClearance) = (-?[0-9.]+),$", re.MULTILINE)
+SCALAR_PATTERN = re.compile(r"^[ \t]*(SourceAssetId|PlatformTopY|RailClearanceRadius|MinimumWorldClearance|MinimumNatureClearance) = (-?[0-9.]+),\s*$", re.MULTILINE)
 CFRAME_KEYS = ("X", "Y", "Z", "R00", "R01", "R02", "R10", "R11", "R12", "R20", "R21", "R22")
 
 

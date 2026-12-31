@@ -37,6 +37,7 @@ local HatchPoolService = {}
 local pool = {}
 local boss = nil
 local cycleCounter = 0
+local consecutiveSlowCycles = 0
 local random = Random.new()
 local remotes = {}
 local rewardClaims = {}
@@ -456,6 +457,17 @@ local function getLobbyDps(entries)
   return totalDps
 end
 
+local function getLobbyLevel(entries)
+  local levels = {}
+  for _, entry in ipairs(entries or {}) do
+    local ok, data = pcall(DataManager.getData, entry.player)
+    if ok and type(data) == "table" then
+      table.insert(levels, BossEggMath.getLevelStatus(data.xp, BossEggConfig).level)
+    end
+  end
+  return BossEggMath.getTrimmedLobbyLevel(levels, BossEggConfig)
+end
+
 local function getStateForPlayer(player)
   local data = DataManager.getData(player)
   local now = os.clock()
@@ -469,6 +481,7 @@ local function getStateForPlayer(player)
   local rewardStatus = getRewardStatus(player, boss)
   local groupContext = TeamService.getGroupContext(player)
   local dpsStats = getNominalDps(player, data)
+  local levelStatus = BossEggMath.getLevelStatus(data.xp, BossEggConfig)
   return {
     cycleId = boss and boss.cycleId or 0,
     active = boss ~= nil and boss.active == true,
@@ -483,8 +496,17 @@ local function getStateForPlayer(player)
     petCount = boss and boss.petCount or 0,
     dps = dpsStats.totalDps,
     lobbyDps = boss and boss.lobbyDps or 0,
-    dpsTierCap = boss and boss.dpsTierCap or 1,
-    dpsTargetSeconds = BossEggConfig.DpsTargetSeconds,
+    lobbyLevel = boss and boss.lobbyLevel or levelStatus.level,
+    level = levelStatus.level,
+    xp = levelStatus.xp,
+    levelXp = levelStatus.levelXp,
+    nextLevelXp = levelStatus.nextLevelXp,
+    levelMaxReached = levelStatus.maxReached,
+    safetyTierCap = boss and boss.safetyTierCap or 1,
+    safetyTargetSeconds = BossEggConfig.SafetyTargetSeconds,
+    rolledTier = boss and boss.rolledTier or 0,
+    safetyRerolled = boss ~= nil and boss.safetyRerolled == true,
+    recoveryApplied = boss ~= nil and boss.recoveryApplied == true,
     bossLuck = boss and boss.luckBonus or MonetizationService.getServerLuckBonus(),
     bossLuckCap = BossEggConfig.MaxServerLuck,
     damageShare = rewardStatus.damageShare,
@@ -577,6 +599,8 @@ local function grantReward(player, reward, presentReveal)
     end
   end
   reward.slot = slot
+  reward.levelUp = indexResult.levelUp
+  indexResult.levelUp = nil
   reward.index = indexResult
   remotes.HatchResult:FireClient(player, reward)
   PetIndexService.notifyChanged(player)
@@ -628,6 +652,14 @@ local function finishHatch()
   local finished = boss
   if not finished then
     return
+  end
+  local clearSeconds = math.max(0, os.clock() - (finished.startedAt or os.clock()))
+  finished.clearSeconds = clearSeconds
+  TelemetryService.recordCycleFinished(finished.cycleId, finished.tier, clearSeconds)
+  if clearSeconds > BossEggConfig.RecoverySeconds then
+    consecutiveSlowCycles += 1
+  else
+    consecutiveSlowCycles = 0
   end
   finished.transitioning = true
   finished.active = false
@@ -1153,17 +1185,31 @@ function HatchPoolService.startCycle()
     return
   end
   local luckBonus = MonetizationService.getServerLuckBonus()
-  local rolledTier = BossEggMath.rollTier(random:NextNumber() * 100, luckBonus, BossEggConfig)
   local petCount = countCyclePets(entries)
   local lobbyDps = getLobbyDps(entries)
+  local lobbyLevel = getLobbyLevel(entries)
   local scaledHpByTier = {}
   for tier = 1, BossEggConfig.MaxTier do
     local candidate = EggTiers.getTier(tier)
     scaledHpByTier[tier] = BossMath.getTotalHP(candidate.BaseHP, #entries, GameConfig.Boss, petCount)
   end
-  local dpsTierCap = BossEggMath.getDpsTierCap(lobbyDps, scaledHpByTier, BossEggConfig)
-  local cappedTier = math.min(rolledTier, dpsTierCap)
-  local tierConfig = EggTiers.getTier(cappedTier)
+  local safetyTierCap = BossEggMath.getSafetyTierCap(lobbyDps, scaledHpByTier, BossEggConfig)
+  local probabilities = BossEggMath.getTierProbabilities(lobbyLevel, luckBonus, BossEggConfig)
+  local rolledTier = BossEggMath.rollWeightedTier(random:NextNumber() * 100, probabilities)
+  local spawnTier = rolledTier
+  local safetyRerolled = false
+  if not BossEggMath.isTierSafe(spawnTier, lobbyDps, scaledHpByTier, BossEggConfig) then
+    local safeProbabilities =
+      BossEggMath.getSafeTierProbabilities(probabilities, lobbyDps, scaledHpByTier, BossEggConfig)
+    spawnTier = BossEggMath.rollWeightedTier(random:NextNumber() * 100, safeProbabilities)
+    safetyRerolled = true
+  end
+  local recoveryApplied = false
+  spawnTier, recoveryApplied = BossEggMath.applyRecoveryTier(spawnTier, consecutiveSlowCycles, BossEggConfig)
+  if recoveryApplied then
+    consecutiveSlowCycles = 0
+  end
+  local tierConfig = EggTiers.getTier(spawnTier)
   local layers, totalHP =
     BossMath.createLayers(tierConfig.BaseHP, tierConfig.LayerWeights, #entries, GameConfig.Boss, petCount)
   for index, layer in ipairs(layers) do
@@ -1176,11 +1222,14 @@ function HatchPoolService.startCycle()
     active = true,
     transitioning = false,
     eggId = tierConfig.EggId,
-    tier = cappedTier,
+    tier = spawnTier,
     rolledTier = rolledTier,
     lobbyDps = lobbyDps,
-    dpsTierCap = dpsTierCap,
-    dpsTargetSeconds = BossEggConfig.DpsTargetSeconds,
+    lobbyLevel = lobbyLevel,
+    safetyTierCap = safetyTierCap,
+    safetyTargetSeconds = BossEggConfig.SafetyTargetSeconds,
+    safetyRerolled = safetyRerolled,
+    recoveryApplied = recoveryApplied,
     luckBonus = luckBonus,
     layers = layers,
     layerModels = {},
@@ -1198,7 +1247,15 @@ function HatchPoolService.startCycle()
   createBossVisual()
   presentLayerElement(boss.layers[boss.currentLayer].element or "Neutral")
   broadcastState()
-  TelemetryService.recordCycleStarted(boss.cycleId, boss.tier, boss.participants, tierConfig.EggId)
+  TelemetryService.recordCycleStarted(boss.cycleId, boss.tier, boss.participants, tierConfig.EggId, {
+    rolledTier = rolledTier,
+    lobbyLevel = lobbyLevel,
+    lobbyDps = lobbyDps,
+    safetyTierCap = safetyTierCap,
+    safetyTargetSeconds = BossEggConfig.SafetyTargetSeconds,
+    safetyRerolled = safetyRerolled,
+    recoveryApplied = recoveryApplied,
+  })
 end
 
 function HatchPoolService.autoEquipBest(player, payload)
