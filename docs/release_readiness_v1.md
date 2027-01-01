@@ -27,7 +27,7 @@ Die abgehakten Owner-Punkte sind eine Attestierung und ersetzen keine Belege. Zu
 
 | Bereich | Vorbereitet | Noch erforderlich |
 | --- | --- | --- |
-| Code und statische QA | Vertical Slice, 363 Luau-Tests, Source-/Built-Validatoren, CI für Baseline 6006aa6 | Echte Roblox-Laufzeit-, Geräte- und Mehrspieler-Abnahme; CI für den Follow-up-Head erst nach Beobachtung |
+| Code und statische QA | 380 Standalone-/383 Studio-Tests, 154 Syntaxdateien, 22 Source-/19 Built-Validatoren; vollständiger CI-Lauf 53148076698 für 91aa5bd grün | Echte Geräte-, verbleibende Studio-, DataStore- und Mehrspieler-Abnahme; PR #17 weiterhin Draft |
 | Store-Grafiken | Eigene reproduzierbare Icon-/Thumbnail-Drafts mit DRAFT-Markierung | Owner-Freigabe oder echte Screenshots, Upload und Store-Seitenprüfung |
 | Store-Texte | Englische Kurz-/Vollbeschreibung und Promo-Vorlagen | Freigabe erst nach bestätigtem Feature-Umfang |
 | Monetarisierung | Acht Offers, Server-Logik, Receipts und deaktivierte ID-0-Buttons | Echte IDs, Preise, Trial-/Refund-Regeln und Live-Käufe |

@@ -186,7 +186,7 @@ REQUIRED = {
         "GroupId = 153704805",
         "Store-IDs sind 0",
         "Audio-Raumplanung",
-        "Nicht durch Linux-Tests ersetzbar",
+        "Nicht durch statische Tests ersetzbar",
     ],
 }
 

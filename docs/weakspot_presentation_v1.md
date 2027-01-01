@@ -51,11 +51,13 @@ Die Ellipsoid-Projektion dient nur noch der Vorauswahl und Abstandsbewertung von
 
 `scripts/validate_weakspot_presentation.py` prüft Source und Built-Place auf Raycast-Reihenfolge und -Formel, Geometrie und Abstände, Optikwerte, Lifetime-Schema, Client-Interpolation und Animationen. `scripts/validate_boss_visuals.py` bleibt für Combo, Armor, Crit und die bisherigen Boss-Verträge aktiv. CI führt beide Validatoren vor und nach dem Rojo-Build aus.
 
-## Aktueller Verifikationsstand
+## Verifikationsstand
 
-Lokal verifiziert: **295 Standalone-Tests**, **135 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 2.933 erlaubte Warnungen / 0 Parse Errors**, StyLua, **500 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24**, reproduzierbare statische Stationen und ein Rojo-Build mit **11.314.636 Bytes**. `WEAKSPOT_PRESENTATION_OK lifetime=8 equator=0.25 raycast=true scale=1.45 glow=255,235,110 fill=0.65 pop=true hit=true pulse=true built=true` sowie alle bisherigen Built-Place-Validatoren sind grün.
+> **Historische Gesamtwerte vor dem Live-QA-Fix-Paket; aktuell verbindlich: [`gdd_completion_v1.md`](gdd_completion_v1.md).**
 
-Nicht in der Linux-Sandbox prüfbar sind die echte Mesh-Raycast-Normale von Roblox, sichtbare Kantenabdichtung auf allen Ei-Meshes, Glow-/Füllwirkung, Pop-/Puls-/Hit-Timing, Countdown-Synchronisation und Treffergefühl in Studio und auf physischen Geräten. Diese Punkte bleiben ausdrückliche Studio-/Geräte-QA.
+Damals lokal verifiziert: **295 Standalone-Tests**, **135 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 2.933 erlaubte Warnungen / 0 Parse Errors**, StyLua, **500 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24**, reproduzierbare statische Stationen und ein Rojo-Build mit **11.314.636 Bytes**. `WEAKSPOT_PRESENTATION_OK lifetime=8 equator=0.25 raycast=true scale=1.45 glow=255,235,110 fill=0.65 pop=true hit=true pulse=true built=true` sowie alle bisherigen Built-Place-Validatoren waren grün.
+
+Nicht durch statische Prüfungen ersetzbar sind die echte Mesh-Raycast-Normale von Roblox, sichtbare Kantenabdichtung auf allen Ei-Meshes, Glow-/Füllwirkung, Pop-/Puls-/Hit-Timing, Countdown-Synchronisation und Treffergefühl in Studio und auf physischen Geräten. Diese Punkte bleiben ausdrückliche Studio-/Geräte-QA.
 
 ```bash
 luau scripts/standalone-tests.lua

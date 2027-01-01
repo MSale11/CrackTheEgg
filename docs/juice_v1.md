@@ -42,7 +42,7 @@ Helligkeit und Reichweite stehen pro Element in `JuiceConfig.LayerStyles`. Ein L
 
 - Alle Presentation-Aufrufe aus `HatchPoolService` sind mit `pcall` gekapselt. Ein VFX-Fehler wird mit `[Juice]` protokolliert und bricht weder Schaden noch Reward oder Next-Cycle ab.
 - Debris- und Reveal-Caps begrenzen Partikel beziehungsweise Modelle. Es gibt keine globale TimeScale-Änderung und keine Kamera-Arbeit in effektfreien Frames.
-- Die tatsächlichen **60 FPS auf Mittelklasse-Desktops und 30–45 FPS auf Mobilgeräten** müssen weiterhin in Roblox Studio mit 1/2/4/8 Spielern gemessen werden; die Linux-Sandbox kann das nicht bestätigen.
+- Die tatsächlichen **60 FPS auf Mittelklasse-Desktops und 30–45 FPS auf Mobilgeräten** müssen weiterhin in Roblox Studio mit 1/2/4/8 Spielern gemessen werden; eine entsprechende FPS-Messung liegt noch nicht vor.
 
 ## Object Pooling und Hit-Effekte
 
@@ -54,4 +54,4 @@ Debris-Bursts verwenden jetzt einen Pool aus maximal **8 Models à 10 Fragmenten
 
 ## Verifikation
 
-`tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der Gesamtstand umfasst inzwischen 148 Tests einschließlich der drei `CannonConfig`-Evolutionstests, fünf `JoinIntroMath`-Tests, sechs `CrossPlatformMath`-Tests, drei `EffectPoolMath`-Tests, vier `TelemetryMath`-Tests und elf `MonetizationMath`-Tests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.
+`tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der historische Gesamtstand vor dem Live-QA-Fix-Paket (aktuell verbindlich: [`gdd_completion_v1.md`](gdd_completion_v1.md)) umfasste 148 Tests einschließlich der drei `CannonConfig`-Evolutionstests, fünf `JoinIntroMath`-Tests, sechs `CrossPlatformMath`-Tests, drei `EffectPoolMath`-Tests, vier `TelemetryMath`-Tests und elf `MonetizationMath`-Tests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.
