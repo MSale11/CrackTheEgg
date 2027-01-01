@@ -6,10 +6,12 @@ local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
+local AudioSettingsMath = require(Shared.AudioSettingsMath)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local InventoryClient = require(script.Parent.InventoryClient)
 local MarketplaceClient = require(script.Parent.MarketplaceClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
+local AudioSettingsClient = require(script.Parent.AudioSettingsClient)
 local PetTooltipClient = require(script.Parent.PetTooltipClient)
 local HudShellClient = require(script.Parent.HudShellClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
@@ -31,6 +33,7 @@ local settingsPanel = nil
 local settingsCloseButton = nil
 local toastList = nil
 local settingButtons = {}
+local audioRows = {}
 local activeToasts = {}
 local toastSerial = 0
 local lastCoins = nil
@@ -270,6 +273,33 @@ local function applyActionVisibility()
   HudShellClient.setNavigationState(seated, settings.Compact)
 end
 
+local function applyAudioSettings()
+  local audioSettings = AudioSettingsClient.getSettings()
+  for category, row in pairs(audioRows) do
+    local channel = audioSettings[category]
+    if channel then
+      row.Fill.Size = UDim2.new(channel.Volume, 0, 1, 0)
+      row.Knob.Position = UDim2.new(channel.Volume, 0, 0.5, 0)
+      row.Value.Text = string.format("%.0f%%", channel.Volume * 100)
+      row.Toggle.Text = if channel.Enabled then "ON" else "OFF"
+      row.Toggle:SetAttribute("AudioEnabled", channel.Enabled)
+    end
+  end
+end
+
+local function setAudioVolume(category, volume)
+  AudioSettingsClient.setVolume(category, volume)
+  applyAudioSettings()
+end
+
+local function toggleAudio(category)
+  local channel = AudioSettingsClient.getSettings()[category]
+  if channel then
+    AudioSettingsClient.setEnabled(category, not channel.Enabled)
+    applyAudioSettings()
+  end
+end
+
 local function applySettings()
   if settingButtons.Animations then
     settingButtons.Animations.Text = "HUD Animations: " .. (if settings.Animations then "ON" else "OFF")
@@ -280,6 +310,7 @@ local function applySettings()
   if settingButtons.Compact then
     settingButtons.Compact.Text = "Compact HUD: " .. (if settings.Compact then "ON" else "OFF")
   end
+  applyAudioSettings()
   PetTooltipClient.setEnabled(settings.Tooltips)
   applyActionVisibility()
 end
@@ -335,15 +366,14 @@ local function updateBoss(state)
   local hp = tonumber(state.hp) or 0
   local maxHP = tonumber(state.maxHP) or 1
   local ratio = math.clamp(hp / maxHP, 0, 1)
-  local color = if ratio > 0.5 then C.Cyan elseif ratio > 0.25 then C.Gold else C.Red
   if bossFillGradient then
     bossFillGradient.Color = ColorSequence.new({
-      ColorSequenceKeypoint.new(0, color),
-      ColorSequenceKeypoint.new(1, color:Lerp(C.Panel, 0.35)),
+      ColorSequenceKeypoint.new(0, C.BossHP),
+      ColorSequenceKeypoint.new(1, C.BossHPBottom),
     })
   end
   local eggName = string.upper(tostring(state.eggName or "COLOSSUS EGG"))
-  bossTitle.Text = string.format("%s  ·  TIER %d", eggName, state.tier or 1)
+  bossTitle.Text = string.format("✦ %s  ·  TIER %d ✦", eggName, state.tier or 1)
   bossHpLabel.Text = string.format("%.0f / %.0f HP", hp, maxHP)
   bossLayerLabel.Text = string.format("LAYER %d/%d", state.layer or 0, state.layerCount or 0)
   local rewardText = if state.rewardTier
@@ -359,18 +389,19 @@ local function updateBoss(state)
   )
   tween(bossFill, FAST_TWEEN, {
     Size = UDim2.new(ratio, 0, 1, 0),
-    BackgroundColor3 = color,
+    BackgroundColor3 = C.BossHP,
   })
 end
 
 local function updateOffers(state)
   local active = (tonumber(state.autoFire) or 0) > 0
   local paused = active and state.seated == true
-  local percentage = math.floor((tonumber(state.autoFireMultiplier) or 0.8) * 100 + 0.5)
+  local damagePercentage = math.floor((tonumber(state.autoFireMultiplier) or 0.5) * 100 + 0.5)
+  local speedPercentage = math.floor((tonumber(state.autoFireSpeedMultiplier) or 0.5) * 100 + 0.5)
   local text = if paused
     then "AUTO paused · Manual 100%"
-    elseif active then string.format("AUTO-TURRET · %d%% Damage/Speed", percentage)
-    else "AUTO-TURRET INACTIVE · Activate at the Marketplace"
+    elseif active then string.format("AUTO-TURRET · %d%% Damage · %d%% Speed", damagePercentage, speedPercentage)
+    else "AUTO-TURRET INACTIVE · Buy Damage Level 1 at the Marketplace"
   HudShellClient.setAutoStatus(text, if active and not paused then C.Green else C.Gold)
 end
 
@@ -382,6 +413,7 @@ local function applyState(state)
   updateCash(state.coins)
   HudShellClient.setGemBalance(state.gems)
   HudShellClient.setDps(state.dps)
+  HudShellClient.setLevel(state)
   updateBoss(state)
   updateOffers(state)
   applyActionVisibility()
@@ -398,127 +430,136 @@ end
 
 local function createMainInterface()
   local gui = makeScreen("ColossusHatchMainHUD", 10)
-  local cashPanel = makePanel(gui, "Cash", UDim2.new(1, -16, 0, 16), UDim2.new(0, 190, 0, 56), C.Panel, C.Gold)
+  local cashPanel = makePanel(gui, "Cash", UDim2.new(1, -16, 0, 12), UDim2.new(0, 230, 0, 56), C.Panel, C.Gold)
   cashPanel.AnchorPoint = Vector2.new(1, 0)
-  makeLabel(
-    cashPanel,
-    "Caption",
-    "COINS",
-    UDim2.new(0, 14, 0, 7),
-    UDim2.new(1, -64, 0, 16),
-    10,
-    Enum.Font.GothamBold,
-    C.Gold
-  )
+  local cashHeader = cashPanel:FindFirstChild("AccentHeader")
+  if cashHeader then
+    cashHeader.Visible = false
+  end
   cashLabel = makeLabel(
     cashPanel,
     "Value",
     "0",
-    UDim2.new(0, 14, 0, 24),
-    UDim2.new(1, -64, 0, 28),
+    UDim2.new(0.2, 0, 0, 0),
+    UDim2.new(0.72, 0, 1, 0),
     22,
-    Enum.Font.GothamBold,
+    Enum.Font.GothamBlack,
     C.Text
   )
-  local coinBadge = Instance.new("Frame")
-  coinBadge.Name = "CoinBadge"
-  coinBadge.BackgroundColor3 = C.Gold
-  coinBadge.BorderSizePixel = 0
-  coinBadge.Position = UDim2.new(1, -46, 0, 12)
-  coinBadge.Size = UDim2.new(0, 32, 0, 32)
-  coinBadge.Parent = cashPanel
-  addCorner(coinBadge, 8)
-  addStroke(coinBadge, C.Outline, 2)
-  if UIAssetClient.Icons.Coins then
-    local icon = UIAssetClient.createIcon(
-      coinBadge,
-      "Icon",
-      UIAssetClient.Icons.Coins,
-      UDim2.new(0.12, 0, 0.12, 0),
-      UDim2.new(0.76, 0, 0.76, 0)
-    )
-    icon.ZIndex = cashPanel.ZIndex + 1
-  else
-    local coinLetter =
-      makeLabel(coinBadge, "Letter", "C", UDim2.new(), UDim2.new(1, 0, 1, 0), 18, Enum.Font.GothamBold, C.Background)
-    coinLetter.TextXAlignment = Enum.TextXAlignment.Center
-    coinLetter.TextStrokeTransparency = 1
-  end
+  cashLabel.TextXAlignment = Enum.TextXAlignment.Center
+  cashLabel.TextWrapped = false
+  cashLabel.TextScaled = true
+  local coinIcon = UIAssetClient.createIcon(
+    cashPanel,
+    "CoinIcon",
+    UIAssetClient.Icons.Coins,
+    UDim2.new(0, -14, 0, 2),
+    UDim2.new(0, 52, 0, 52),
+    "Coins"
+  )
+  coinIcon.ZIndex = cashPanel.ZIndex + 3
 
-  bossPanel = makePanel(gui, "BossHP", UDim2.new(0.5, 0, 0, 16), UDim2.new(0.34, 0, 0, 82), C.Panel, C.Cyan)
+  bossPanel = makePanel(gui, "BossHP", UDim2.new(0.5, 0, 0, 12), UDim2.new(0.42, 0, 0, 116), C.Panel, C.Cyan)
   bossPanel.AnchorPoint = Vector2.new(0.5, 0)
   bossPanel.Visible = false
   local bossConstraint = Instance.new("UISizeConstraint")
-  bossConstraint.MaxSize = Vector2.new(470, 82)
-  bossConstraint.MinSize = Vector2.new(300, 82)
+  bossConstraint.MaxSize = Vector2.new(520, 116)
+  bossConstraint.MinSize = Vector2.new(320, 116)
   bossConstraint.Parent = bossPanel
   bossTitle = makeLabel(
     bossPanel,
-    "Title",
-    "COLOSSUS EGG",
-    UDim2.new(0, 14, 0, 7),
-    UDim2.new(1, -200, 0, 22),
-    14,
-    Enum.Font.GothamBold,
+    "BossTitle",
+    "✦ COLOSSUS EGG ✦",
+    UDim2.new(0, 12, 0, 3),
+    UDim2.new(1, -24, 0, 28),
+    20,
+    Enum.Font.FredokaOne,
     C.Text
   )
-  bossHpLabel = makeLabel(
-    bossPanel,
-    "HP",
-    "0 / 0 HP",
-    UDim2.new(1, -186, 0, 7),
-    UDim2.new(0, 172, 0, 22),
-    13,
-    Enum.Font.GothamBold,
-    C.Text
-  )
-  bossHpLabel.TextXAlignment = Enum.TextXAlignment.Right
+  bossTitle.TextXAlignment = Enum.TextXAlignment.Center
+  bossTitle.TextWrapped = false
+  bossTitle.TextScaled = true
+
+  local layerPill = Instance.new("Frame")
+  layerPill.Name = "LayerPill"
+  layerPill.AnchorPoint = Vector2.new(0.5, 0)
+  layerPill.Position = UDim2.new(0.5, 0, 0, 33)
+  layerPill.Size = UDim2.new(0, 116, 0, 24)
+  layerPill.BackgroundColor3 = C.Cyan
+  layerPill.BorderSizePixel = 0
+  layerPill.Parent = bossPanel
+  addCorner(layerPill, 12)
+  addStroke(layerPill, C.Text, 2)
+  addGradient(layerPill, UIStyleClient.Gradients.PrimaryBlue[1], UIStyleClient.Gradients.PrimaryBlue[2])
+  bossLayerLabel =
+    makeLabel(layerPill, "Layer", "LAYER 0/0", UDim2.new(), UDim2.new(1, 0, 1, 0), 12, Enum.Font.GothamBlack, C.Text)
+  bossLayerLabel.TextXAlignment = Enum.TextXAlignment.Center
+  bossLayerLabel.TextWrapped = false
+
   local bar = Instance.new("Frame")
-  bar.BackgroundColor3 = C.Background
+  bar.Name = "HPBar"
+  bar.BackgroundColor3 = C.InnerDark
   bar.BorderSizePixel = 0
-  bar.Position = UDim2.new(0, 14, 0, 37)
-  bar.Size = UDim2.new(1, -28, 0, 18)
+  bar.Position = UDim2.new(0, 14, 0, 63)
+  bar.Size = UDim2.new(1, -28, 0, 25)
   bar.Parent = bossPanel
-  addCorner(bar, 8)
-  addStroke(bar, C.Outline, 1)
+  addCorner(bar, 13)
+  addStroke(bar, C.Outline, 2)
   bossFill = Instance.new("Frame")
-  bossFill.BackgroundColor3 = C.Cyan
+  bossFill.Name = "HPFill"
+  bossFill.BackgroundColor3 = C.BossHP
   bossFill.BorderSizePixel = 0
   bossFill.Size = UDim2.new(1, 0, 1, 0)
   bossFill.Parent = bar
-  addCorner(bossFill, 8)
-  bossFillGradient = addGradient(bossFill, C.Cyan, C.Cyan:Lerp(C.Panel, 0.35))
-  bossLayerLabel = makeLabel(
-    bar,
-    "Layer",
-    "LAYER 0/0",
-    UDim2.new(0, 8, 0, 0),
-    UDim2.new(1, -16, 1, 0),
+  addCorner(bossFill, 13)
+  bossFillGradient = addGradient(bossFill, C.BossHP, C.BossHPBottom)
+  bossHpLabel =
+    makeLabel(bar, "HP", "0 / 0 HP", UDim2.new(0, 8, 0, 0), UDim2.new(1, -16, 1, 0), 14, Enum.Font.GothamBlack, C.Text)
+  bossHpLabel.TextXAlignment = Enum.TextXAlignment.Center
+  bossHpLabel.TextWrapped = false
+  bossHpLabel.TextScaled = true
+  bossTotalLabel = makeLabel(
+    bossPanel,
+    "Total",
+    "",
+    UDim2.new(0, 12, 0, 92),
+    UDim2.new(1, -24, 0, 18),
     11,
-    Enum.Font.GothamBold,
-    C.Text
+    Enum.Font.GothamBlack,
+    C.Muted
   )
-  bossLayerLabel.TextXAlignment = Enum.TextXAlignment.Center
-  bossLayerLabel.TextStrokeColor3 = C.Background
-  bossLayerLabel.TextStrokeTransparency = 0.10
-  bossTotalLabel =
-    makeLabel(bossPanel, "Total", "", UDim2.new(0, 14, 0, 60), UDim2.new(1, -28, 0, 16), 11, Enum.Font.Gotham, C.Muted)
+  bossTotalLabel.TextXAlignment = Enum.TextXAlignment.Center
+  bossTotalLabel.TextWrapped = false
+  bossTotalLabel.TextScaled = true
+  local totalConstraint = Instance.new("UITextSizeConstraint")
+  totalConstraint.MinTextSize = 8
+  totalConstraint.MaxTextSize = 11
+  totalConstraint.Parent = bossTotalLabel
+
+  UIStyleClient.styleTree(gui, true)
+  UIStyleClient.stylePanel(bossPanel, C.Cyan, false)
+  UIStyleClient.stylePill(cashPanel, "ActionGold")
+  UIStyleClient.stylePill(layerPill, "PrimaryBlue")
+  local barCorner = bar:FindFirstChildOfClass("UICorner")
+  if barCorner then
+    barCorner.CornerRadius = UDim.new(0.5, 0)
+  end
 end
 
 local function createSettingsInterface()
   local gui = makeScreen("ColossusHatchSettings", 45)
   settingsPanel =
-    makePanel(gui, "SettingsPanel", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.82, 0, 0.72, 0), C.Panel, C.Purple)
+    makePanel(gui, "SettingsPanel", UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.86, 0, 0.86, 0), C.Panel, C.Purple)
   settingsPanel.AnchorPoint = Vector2.new(0.5, 0.5)
   settingsPanel.Active = true
   settingsPanel.Visible = false
   local constraint = Instance.new("UISizeConstraint")
-  constraint.MaxSize = Vector2.new(600, 460)
+  constraint.MaxSize = Vector2.new(600, 620)
   constraint.Parent = settingsPanel
   makeLabel(
     settingsPanel,
     "Title",
-    "EINSTELLUNGEN",
+    "OPTIONS",
     UDim2.new(0, 20, 0, 16),
     UDim2.new(1, -90, 0, 34),
     22,
@@ -530,75 +571,224 @@ local function createSettingsInterface()
   settingsCloseButton.Activated:Connect(function()
     setSettingsOpen(false)
   end)
-  settingButtons.Animations = makeButton(
-    settingsPanel,
-    "Animations",
-    "HUD Animations: ON",
-    UDim2.new(0, 20, 0, 70),
-    UDim2.new(1, -40, 0, 40),
-    C.Cyan
-  )
+
+  local scroll = Instance.new("ScrollingFrame")
+  scroll.Name = "SettingsContent"
+  scroll.Position = UDim2.new(0, 10, 0, 60)
+  scroll.Size = UDim2.new(1, -20, 1, -72)
+  scroll.BackgroundTransparency = 1
+  scroll.BorderSizePixel = 0
+  scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  scroll.CanvasSize = UDim2.new()
+  scroll.ScrollBarThickness = 6
+  scroll.ScrollBarImageColor3 = C.SteelBlue
+  scroll.Parent = settingsPanel
+  local content = Instance.new("Frame")
+  content.Name = "SettingsList"
+  content.Position = UDim2.new(0, 18, 0, 0)
+  content.Size = UDim2.new(1, -36, 0, 0)
+  content.AutomaticSize = Enum.AutomaticSize.Y
+  content.BackgroundTransparency = 1
+  content.BorderSizePixel = 0
+  content.Parent = scroll
+  local listLayout = Instance.new("UIListLayout")
+  listLayout.Padding = UDim.new(0, 10)
+  listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+  listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+  listLayout.Parent = content
+
+  settingButtons.Animations =
+    makeButton(content, "Animations", "HUD Animations: ON", UDim2.new(), UDim2.new(1, 0, 0, 40), C.Cyan)
+  settingButtons.Animations.LayoutOrder = 1
   settingButtons.Animations.Activated:Connect(function()
     settings.Animations = not settings.Animations
     applySettings()
   end)
-  settingButtons.Tooltips = makeButton(
-    settingsPanel,
-    "Tooltips",
-    "Pet Tooltips: ON",
-    UDim2.new(0, 20, 0, 120),
-    UDim2.new(1, -40, 0, 40),
-    C.Cyan
-  )
+  settingButtons.Tooltips =
+    makeButton(content, "Tooltips", "Pet Tooltips: ON", UDim2.new(), UDim2.new(1, 0, 0, 40), C.Cyan)
+  settingButtons.Tooltips.LayoutOrder = 2
   settingButtons.Tooltips.Activated:Connect(function()
     settings.Tooltips = not settings.Tooltips
     applySettings()
   end)
-  settingButtons.Compact = makeButton(
-    settingsPanel,
-    "Compact",
-    "Compact HUD: OFF",
-    UDim2.new(0, 20, 0, 170),
-    UDim2.new(1, -40, 0, 40),
-    C.Purple
-  )
+  settingButtons.Compact =
+    makeButton(content, "Compact", "Compact HUD: OFF", UDim2.new(), UDim2.new(1, 0, 0, 40), C.Purple)
+  settingButtons.Compact.LayoutOrder = 3
   settingButtons.Compact.Activated:Connect(function()
     settings.Compact = not settings.Compact
     applySettings()
   end)
+
+  local draggingCategory = nil
+  local draggingInput = nil
+  local function updateDrag(input)
+    local row = audioRows[draggingCategory]
+    if not row or row.Track.AbsoluteSize.X <= 0 then
+      return
+    end
+    local volume = (input.Position.X - row.Track.AbsolutePosition.X) / row.Track.AbsoluteSize.X
+    setAudioVolume(draggingCategory, volume)
+  end
+
+  local function createAudioRow(category, labelText, layoutOrder)
+    local row = Instance.new("Frame")
+    row.Name = category .. "VolumeRow"
+    row.Size = UDim2.new(1, 0, 0, 78)
+    row.LayoutOrder = layoutOrder
+    row.BackgroundColor3 = C.InnerPanel
+    row.BackgroundTransparency = 0.15
+    row.BorderSizePixel = 0
+    row.Parent = content
+    addCorner(row, 10)
+    addStroke(row, C.Outline, 2)
+    local label = makeLabel(
+      row,
+      "Label",
+      labelText,
+      UDim2.new(0, 12, 0, 6),
+      UDim2.new(0.52, -12, 0, 28),
+      15,
+      Enum.Font.GothamBold,
+      C.Text
+    )
+    label.TextWrapped = false
+    label.TextScaled = true
+    local labelConstraint = Instance.new("UITextSizeConstraint")
+    labelConstraint.MinTextSize = 10
+    labelConstraint.MaxTextSize = 16
+    labelConstraint.Parent = label
+    local value = makeLabel(
+      row,
+      "Value",
+      "100%",
+      UDim2.new(0.55, 0, 0, 6),
+      UDim2.new(0.15, -8, 0, 28),
+      14,
+      Enum.Font.GothamBlack,
+      C.Gold
+    )
+    value.TextXAlignment = Enum.TextXAlignment.Center
+    value.TextWrapped = false
+    value.TextScaled = true
+    local toggle = makeButton(row, "Toggle", "ON", UDim2.new(1, -82, 0, 6), UDim2.new(0, 70, 0, 28), C.Purple)
+    toggle.Activated:Connect(function()
+      toggleAudio(category)
+    end)
+    local minus = makeButton(row, "Decrease", "-", UDim2.new(0, 12, 0, 44), UDim2.new(0, 34, 0, 26), C.Cyan)
+    minus.Activated:Connect(function()
+      local channel = AudioSettingsClient.getSettings()[category]
+      if channel then
+        setAudioVolume(category, AudioSettingsMath.stepVolume(channel.Volume, -1))
+      end
+    end)
+    local plus = makeButton(row, "Increase", "+", UDim2.new(1, -46, 0, 44), UDim2.new(0, 34, 0, 26), C.Cyan)
+    plus.Activated:Connect(function()
+      local channel = AudioSettingsClient.getSettings()[category]
+      if channel then
+        setAudioVolume(category, AudioSettingsMath.stepVolume(channel.Volume, 1))
+      end
+    end)
+    local track = Instance.new("TextButton")
+    track.Name = "VolumeTrack"
+    track.Position = UDim2.new(0, 56, 0, 48)
+    track.Size = UDim2.new(1, -114, 0, 18)
+    track.BackgroundColor3 = C.InnerDark
+    track.BorderSizePixel = 0
+    track.AutoButtonColor = false
+    track.Text = ""
+    track.Active = true
+    track.Selectable = false
+    track.Parent = row
+    addCorner(track, 9)
+    addStroke(track, C.Outline, 2)
+    local fill = Instance.new("Frame")
+    fill.Name = "Fill"
+    fill.Size = UDim2.new(1, 0, 1, 0)
+    fill.BackgroundColor3 = if category == "Music" then C.Purple else C.Cyan
+    fill.BorderSizePixel = 0
+    fill.ZIndex = track.ZIndex + 1
+    fill.Parent = track
+    addCorner(fill, 9)
+    local knob = Instance.new("Frame")
+    knob.Name = "VolumeKnob"
+    knob.AnchorPoint = Vector2.new(0.5, 0.5)
+    knob.Position = UDim2.new(1, 0, 0.5, 0)
+    knob.Size = UDim2.new(0, 14, 0, 26)
+    knob.BackgroundColor3 = C.Text
+    knob.BorderSizePixel = 0
+    knob.ZIndex = track.ZIndex + 2
+    knob.Parent = track
+    addCorner(knob, 7)
+    addStroke(knob, C.Outline, 2)
+    track.InputBegan:Connect(function(input)
+      if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        draggingCategory = category
+        draggingInput = input
+        updateDrag(input)
+      end
+    end)
+    audioRows[category] = {
+      Track = track,
+      Fill = fill,
+      Knob = knob,
+      Value = value,
+      Toggle = toggle,
+    }
+  end
+
+  createAudioRow("Music", "Music Volume", 4)
+  createAudioRow("SFX", "Sound Effects Volume", 5)
+  UserInputService.InputChanged:Connect(function(input)
+    if draggingInput == input then
+      updateDrag(input)
+    end
+  end)
+  UserInputService.InputEnded:Connect(function(input)
+    if draggingInput == input then
+      draggingInput = nil
+      draggingCategory = nil
+    end
+  end)
+
   local info = makeLabel(
-    settingsPanel,
+    content,
     "CameraInfo",
     "CAMERA / MOUSE\nYour pre-Turret state is restored when you dismount.",
-    UDim2.new(0, 20, 0, 224),
-    UDim2.new(1, -40, 0, 48),
+    UDim2.new(),
+    UDim2.new(1, 0, 0, 48),
     12,
     Enum.Font.Gotham,
     C.Muted
   )
+  info.LayoutOrder = 6
   info.TextYAlignment = Enum.TextYAlignment.Top
   local help = makeLabel(
-    settingsPanel,
+    content,
     "Help",
-    "CONTROLS\nI Bag · 2 Market · 3 Fusion · 4 Rebirth · 5 Index\n1 is free · E interact · LMB/F/R2 fire · Esc/B close · F3 Debug\nQuests: Daily/Weekly/Normal · Rewards in Coins/Shards/Gems.",
-    UDim2.new(0, 20, 0, 278),
-    UDim2.new(1, -40, 0, 68),
+    "CONTROLS\nI Bag · 2 Market · 3 Fusion · 4 Rebirth · 5 Index\n1 is free · E interact · LMB/F/R2 fire · Esc/B close · F3 Debug\nQuests: Daily/Weekly/Normal/Rebirth · Rewards in Coins/Shards/Gems.",
+    UDim2.new(),
+    UDim2.new(1, 0, 0, 76),
     11,
     Enum.Font.Gotham,
     C.Text
   )
+  help.LayoutOrder = 7
   help.TextYAlignment = Enum.TextYAlignment.Top
   local credit = makeLabel(
-    settingsPanel,
+    content,
     "Credit",
-    "UIverse Main HUD Kit (Free) by BeePlayz000 · Simulator GUI Pack by Vexyron_PluginDev (style reference only).\nOriginal Luau implementation · no original scripts, decals, or asset files.",
-    UDim2.new(0, 20, 0, 356),
-    UDim2.new(1, -40, 0, 58),
+    "Berry Basic UI Pack (fallback icons) · Owner-provided simulator UI references.\nOriginal Luau implementation · procedural EditableImage icons · no reference pixels copied.",
+    UDim2.new(),
+    UDim2.new(1, 0, 0, 58),
     11,
     Enum.Font.Gotham,
     C.Gold
   )
+  credit.LayoutOrder = 8
   credit.TextYAlignment = Enum.TextYAlignment.Top
+  UIStyleClient.fitPanelToViewport(settingsPanel, 600, 620, 0.86, 0.86)
+  UIStyleClient.styleScreen(gui, settingsPanel, C.Purple)
+  applyAudioSettings()
 end
 
 local function createToastInterface()
@@ -687,6 +877,9 @@ function GameHudClient.init()
     end
     if result.index and result.index.ok and result.index.newProgressEntry then
       message ..= string.format(" · Index %d/%d", result.index.progressCount, result.index.progressTotal)
+    end
+    if result.levelUp then
+      message ..= string.format(" · LEVEL %d", result.levelUp)
     end
     showToast(message, "success")
   end)

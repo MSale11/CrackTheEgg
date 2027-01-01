@@ -233,6 +233,7 @@ GERMAN_PATTERN = re.compile(
 REQUIRED = {
     "src/shared/InterfaceShellMath.lua": [
         '{ Id = "PetSlots", Label = "PET SLOTS" }',
+        '{ Id = "Rebirth", Label = "REBIRTH", Enabled = true }',
     ],
     "src/shared/PetItemConfig.lua": [
         '{ Id = "Extract", Label = "EXTRACT TRAIT" }',
@@ -248,29 +249,59 @@ REQUIRED = {
         'DisplayName = "Galaxy"',
     ],
     "src/client/PetIndexClient.lua": [
-        "for tabIndex = 1, RebirthConfig.MaxRebirths + 2 do",
-        'button.Text = "PETS"',
-        'button.Text = "REBIRTH"',
-        "if activeTab >= 3 then",
-        "renderRebirthHistory()",
-        "if activeTab == 2 then",
-        "renderMilestones()",
+        "Current Pet Collection · Rebirth Milestones: Quests",
+        'list.Name = "PetIndexList"',
+        'Remotes.waitFor("RequestPetIndex")',
+        'Remotes.waitFor("PetIndexChanged")',
+    ],
+    "src/client/QuestClient.lua": [
+        "local function renderRebirthMilestones()",
+        "Remotes.waitFor(\"RequestPetIndex\")",
+        "Remotes.waitFor(\"ClaimPetIndexReward\")",
+        "Remotes.waitFor(\"PetIndexChanged\")",
         '"REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH"',
-        '"REBIRTH %d · NOT RECORDED"',
+        "local tabCount = #InterfaceShellMath.QuestTabs",
     ],
     "assets/blender/create_static_stations.py": [
         '"MARKETPLACE"',
         '"FUSION LAB\\nBASE → GOLD → DIAMOND → RAINBOW\\nTRAITS & RARITY"',
         '"REBIRTH\\nRESET FOR A PERMANENT BONUS"',
-        '"Collection 0 / 0 · Rebirth 0 / 0"',
         '"No entries yet"',
+    ],
+}
+FORBIDDEN = {
+    "src/client/PetIndexClient.lua": [
+        "renderRebirthHistory",
+        "latestHistoryLookup",
+        "NOT RECORDED",
+        "CollectionTabs",
+        "activeTab",
+        "RebirthConfig",
+    ],
+    "src/shared/PetIndexMath.lua": [
+        "function PetIndexMath.archiveRebirth",
+        "local function normalizeHistory",
+        "snapshot.history =",
+    ],
+    "src/shared/RemoteSchemas.lua": [
+        "local petIndexHistoryEntry",
+        "history = { Type = \"table\", Items = petIndexHistoryEntry }",
+    ],
+    "src/server/RebirthService.lua": [
+        "PetIndexMath.archiveRebirth",
+    ],
+    "src/shared/RebirthMath.lua": [
+        "beforeReset",
+        "ArchiveFailed",
+    ],
+    "src/client/RebirthClient.lua": [
+        "ArchiveFailed",
     ],
 }
 BUILT_REQUIRED = (
     "MARKETPLACE",
     "FUSION LAB",
     "RESET FOR A PERMANENT BONUS",
-    "Collection 0 / 0",
     "No entries yet",
 )
 
@@ -334,6 +365,9 @@ def check_required(errors: list[str]) -> None:
         for snippet in snippets:
             if snippet not in text:
                 errors.append(f"{relative}: missing required English text/wiring {snippet!r}")
+        for snippet in FORBIDDEN.get(relative, []):
+            if snippet in text:
+                errors.append(f"{relative}: forbidden removed archive path {snippet!r}")
 
 
 def check_built(errors: list[str], place: Path) -> int:
@@ -351,9 +385,28 @@ def check_built(errors: list[str], place: Path) -> int:
         if not any(snippet in value for value in values):
             errors.append(f"built place: missing visible English text {snippet!r}")
     raw = place.read_text(errors="replace")
-    for snippet in ("renderMilestones", "renderRebirthHistory", "MaxRebirths + 2"):
+    for snippet in (
+        "renderRebirthMilestones",
+        "RequestPetIndex",
+        "ClaimPetIndexReward",
+    ):
         if snippet not in raw:
             errors.append(f"built place: missing tab wiring {snippet!r}")
+    for snippet in (
+        "function PetIndexMath.archiveRebirth",
+        "PetIndexMath.archiveRebirth(current",
+        "local petIndexHistoryEntry",
+        "renderRebirthHistory",
+        "latestHistoryLookup",
+        "NOT RECORDED",
+        "ArchiveFailed",
+        "beforeReset",
+        "function InterfaceShellMath.getCollectionTabState",
+        "InterfaceShellMath.getCollectionTabState(",
+        "snapshot.history =",
+    ):
+        if snippet in raw:
+            errors.append(f"built place: forbidden removed archive path {snippet!r}")
     return len(values)
 
 
@@ -382,7 +435,8 @@ def main() -> int:
     print(
         "ENGLISH_GAME_TEXT_OK "
         f"lua_strings={lua_count} generator_strings={python_count} runtime_strings={runtime_count} "
-        f"tabs=PETS,REBIRTH,R1-R10 built_strings={built_count} built={str(args.place is not None).lower()}"
+        f"tabs=DAILY,WEEKLY,NORMAL,REBIRTH|PETS archives=removed built_strings={built_count} "
+        f"built={str(args.place is not None).lower()}"
     )
     return 0
 

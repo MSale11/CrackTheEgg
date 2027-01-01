@@ -2,9 +2,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
-local EggTiers = require(Shared.EggTiers)
-local PetIndexConfig = require(Shared.PetIndexConfig)
-local PetIndexMath = require(Shared.PetIndexMath)
 local RebirthConfig = require(Shared.RebirthConfig)
 local RebirthMath = require(Shared.RebirthMath)
 local QuestConfig = require(Shared.QuestConfig)
@@ -15,6 +12,7 @@ local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
 local HatchPoolService = require(script.Parent.HatchPoolService)
 local PetIndexService = require(script.Parent.PetIndexService)
+local QuestService = require(script.Parent.QuestService)
 
 local RebirthService = {}
 local remotes = {}
@@ -63,15 +61,7 @@ local function requestRebirth(player, payload)
   local response = nil
   local ok, err = pcall(function()
     DataManager.updatePlayer(player, function(data)
-      response = RebirthMath.applyRebirth(
-        data,
-        RebirthConfig,
-        GameConfig,
-        HatchPoolService.isCycleInProgress(),
-        function(current)
-          return PetIndexMath.archiveRebirth(current, os.time(), EggTiers, PetIndexConfig)
-        end
-      )
+      response = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, HatchPoolService.isCycleInProgress())
       if response.ok then
         QuestMath.addProgress(data, "rebirth", 1, QuestConfig, os.time())
       end
@@ -89,6 +79,7 @@ local function requestRebirth(player, payload)
     HatchPoolService.handleRebirth(player)
     TeamService.refreshAfterRebirth(player)
     PetIndexService.notifyChanged(player)
+    QuestService.notifyChanged(player)
     task.spawn(DataManager.savePlayer, player)
     remotes.Notice:FireClient(player, {
       code = "RebirthComplete",

@@ -4,6 +4,12 @@ local AnimalVariants = require("../src/shared/AnimalVariants")
 local HatchMath = require("../src/shared/HatchMath")
 local HatchRewardMath = require("../src/shared/HatchRewardMath")
 local BossMath = require("../src/shared/BossMath")
+local ComboMath = require("../src/shared/ComboMath")
+local DamageMeterMath = require("../src/shared/DamageMeterMath")
+local WeakspotMath = require("../src/shared/WeakspotMath")
+local WeakspotVisualMath = require("../src/shared/WeakspotVisualMath")
+local MusicMath = require("../src/shared/MusicMath")
+local AudioSettingsMath = require("../src/shared/AudioSettingsMath")
 local BossEggConfig = require("../src/shared/BossEggConfig")
 local BossEggMath = require("../src/shared/BossEggMath")
 local CannonConfig = require("../src/shared/CannonConfig")
@@ -21,8 +27,11 @@ local InterfaceShellMath = require("../src/shared/InterfaceShellMath")
 local QuestConfig = require("../src/shared/QuestConfig")
 local QuestMath = require("../src/shared/QuestMath")
 local UIAssetConfig = require("../src/shared/UIAssetConfig")
+local UIThemeConfig = require("../src/shared/UIThemeConfig")
 local FormationMath = require("../src/shared/FormationMath")
+local PortraitMath = require("../src/shared/PortraitMath")
 local StationLayoutMath = require("../src/shared/StationLayoutMath")
+local GalleryLayoutMath = require("../src/shared/GalleryLayoutMath")
 local NatureDecorConfig = require("../src/shared/NatureDecorConfig")
 local RebirthConfig = require("../src/shared/RebirthConfig")
 local RebirthMath = require("../src/shared/RebirthMath")
@@ -39,6 +48,7 @@ local TelemetryMath = require("../src/shared/TelemetryMath")
 local MonetizationConfig = require("../src/shared/MonetizationConfig")
 local MonetizationMath = require("../src/shared/MonetizationMath")
 local PlayerDataMath = require("../src/shared/PlayerDataMath")
+local SessionActionMath = require("../src/shared/SessionActionMath")
 local RemoteSchemas = require("../src/shared/RemoteSchemas")
 local SchemaValidate = require("../src/shared/SchemaValidate")
 local EggTiersSpec = require("../tests/EggTiers.spec")
@@ -46,6 +56,12 @@ local AnimalCatalogSpec = require("../tests/AnimalCatalog.spec")
 local HatchMathSpec = require("../tests/HatchMath.spec")
 local HatchRewardMathSpec = require("../tests/HatchRewardMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
+local ComboMathSpec = require("../tests/ComboMath.spec")
+local DamageMeterMathSpec = require("../tests/DamageMeterMath.spec")
+local WeakspotMathSpec = require("../tests/WeakspotMath.spec")
+local WeakspotVisualMathSpec = require("../tests/WeakspotVisualMath.spec")
+local MusicMathSpec = require("../tests/MusicMath.spec")
+local AudioSettingsMathSpec = require("../tests/AudioSettingsMath.spec")
 local BossEggMathSpec = require("../tests/BossEggMath.spec")
 local CannonConfigSpec = require("../tests/CannonConfig.spec")
 local TurretMathSpec = require("../tests/TurretMath.spec")
@@ -59,9 +75,12 @@ local MenuInputMathSpec = require("../tests/MenuInputMath.spec")
 local InterfaceShellMathSpec = require("../tests/InterfaceShellMath.spec")
 local QuestMathSpec = require("../tests/QuestMath.spec")
 local UIAssetConfigSpec = require("../tests/UIAssetConfig.spec")
+local UIThemeConfigSpec = require("../tests/UIThemeConfig.spec")
 local FormationMathSpec = require("../tests/FormationMath.spec")
+local PortraitMathSpec = require("../tests/PortraitMath.spec")
 local SocketScaleCatalogSpec = require("../tests/SocketScaleCatalog.spec")
 local StationLayoutMathSpec = require("../tests/StationLayoutMath.spec")
+local GalleryLayoutMathSpec = require("../tests/GalleryLayoutMath.spec")
 local RebirthMathSpec = require("../tests/RebirthMath.spec")
 local PetIndexMathSpec = require("../tests/PetIndexMath.spec")
 local LeaderboardMathSpec = require("../tests/LeaderboardMath.spec")
@@ -74,6 +93,8 @@ local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
 local PlayerDataMathSpec = require("../tests/PlayerDataMath.spec")
 local RemoteSchemasSpec = require("../tests/RemoteSchemas.spec")
 local RemoteWiringManifest = require("../tests/RemoteWiringManifest")
+local StabilityAuditSpec = require("../tests/StabilityAudit.spec")
+local SessionActionMathSpec = require("../tests/SessionActionMath.spec")
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
@@ -81,8 +102,14 @@ local suites = {
 	{ name = "HatchMath", tests = HatchMathSpec.run(HatchMath, GameConfig, EggTiers) },
 	{ name = "HatchRewardMath", tests = HatchRewardMathSpec.run(HatchRewardMath) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
+	{ name = "ComboMath", tests = ComboMathSpec.run(ComboMath, GameConfig) },
+	{ name = "DamageMeterMath", tests = DamageMeterMathSpec.run(DamageMeterMath) },
+	{ name = "WeakspotMath", tests = WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig) },
+	{ name = "WeakspotVisualMath", tests = WeakspotVisualMathSpec.run(WeakspotVisualMath, GameConfig) },
+	{ name = "MusicMath", tests = MusicMathSpec.run(MusicMath, GameConfig) },
+	{ name = "AudioSettingsMath", tests = AudioSettingsMathSpec.run(AudioSettingsMath) },
 	{ name = "BossEggMath", tests = BossEggMathSpec.run(BossEggMath, BossEggConfig) },
-	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig) },
+	{ name = "CannonConfig", tests = CannonConfigSpec.run(CannonConfig, GameConfig) },
 	{ name = "TurretMath", tests = TurretMathSpec.run(TurretMath) },
 	{ name = "PetCombatMath", tests = PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath) },
 	{ name = "PetAnimationMath", tests = PetAnimationMathSpec.run(PetAnimationMath, GameConfig) },
@@ -94,9 +121,12 @@ local suites = {
 	{ name = "InterfaceShellMath", tests = InterfaceShellMathSpec.run(InterfaceShellMath) },
 	{ name = "QuestMath", tests = QuestMathSpec.run(QuestMath, QuestConfig) },
 	{ name = "UIAssetConfig", tests = UIAssetConfigSpec.run(UIAssetConfig) },
+	{ name = "UIThemeConfig", tests = UIThemeConfigSpec.run(UIThemeConfig, InterfaceShellMath) },
 	{ name = "FormationMath", tests = FormationMathSpec.run(FormationMath, GameConfig) },
+	{ name = "PortraitMath", tests = PortraitMathSpec.run(PortraitMath, EggTiers, AnimalVariants) },
 	{ name = "SocketScaleCatalog", tests = SocketScaleCatalogSpec.run(EggTiers, AnimalVariants, FormationMath, GameConfig) },
 	{ name = "StationLayoutMath", tests = StationLayoutMathSpec.run(StationLayoutMath, GameConfig, NatureDecorConfig, FormationMath) },
+	{ name = "GalleryLayoutMath", tests = GalleryLayoutMathSpec.run(GalleryLayoutMath, GameConfig, StationLayoutMath, FormationMath, NatureDecorConfig) },
 	{ name = "RebirthMath", tests = RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "PetIndexMath", tests = PetIndexMathSpec.run(PetIndexMath, PetIndexConfig, EggTiers, RebirthMath, RebirthConfig, GameConfig) },
 	{ name = "LeaderboardMath", tests = LeaderboardMathSpec.run(LeaderboardMath) },
@@ -106,8 +136,28 @@ local suites = {
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
 	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
-	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath) },
+	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig) },
 	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
+	{ name = "SessionActionMath", tests = SessionActionMathSpec.run(SessionActionMath) },
+	{
+		name = "StabilityAudit",
+		tests = StabilityAuditSpec.run(
+			HatchRewardMath,
+			PetIndexMath,
+			PetIndexConfig,
+			EggTiers,
+			BossEggMath,
+			BossEggConfig,
+			QuestMath,
+			QuestConfig,
+			PetCombatMath,
+			PlayerDataMath,
+			RebirthMath,
+			RebirthConfig,
+			GameConfig,
+			BossMath
+		),
+	},
 }
 
 local total = 0

@@ -16,7 +16,8 @@ Der typische FTUE-Pfad ist **Join → Ei bereit → erster Cannon-Schuss → ers
 | --- | --- | --- |
 | `session_start` | `[HatchPool]` | Einmal pro Server; `placeId`, `ftueTargetSeconds = 120` |
 | `player_join` | `[HatchPool]` | Nach `DataManager.loadPlayer`; `isNew`, `userId`, `sessionTime` |
-| `cycle_started` | `[HatchPool]` | Pro Zyklus nach State-Broadcast; `cycleId`, `tier`, `playerCount` |
+| `cycle_started` | `[HatchPool]` | Pro Zyklus nach State-Broadcast; `cycleId`, `tier`, `playerCount`, `rolledTier`, `lobbyLevel`, `lobbyDps`, `safetyTierCap`, `safetyTargetSeconds`, `safetyRerolled`, `recoveryApplied` |
+| `cycle_finished` | `[HatchPool]` | Pro gehatchtem Zyklus; `cycleId`, `tier`, `clearSeconds` für Safety-/Recovery-Auswertung |
 | `egg_ready` | `[HatchPool]` | Erster bereiter Zyklus pro Spieler-Session; `cycleId`, `tier`, `eggId` |
 | `egg_submitted` | `[HatchPool]` | Jeder erfolgreiche Submit vor dem zugehörigen Cycle-Start; `eggId` |
 | `first_cannon_shot` | `[Cannon]` | Erster bestätigter Schuss pro Spieler-Session; `dealt`, `weakspot`, `automatic` |
@@ -47,6 +48,6 @@ Es gibt bewusst kein Event für jeden Cannon- oder Pet-Schuss. Dadurch bleibt di
 
 ## Verifikation und offene Abnahme
 
-Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** (davon 107 skriptrelativ), **14 Client-Module** und einen erfolgreichen Rojo-Build mit **645.968 Bytes**. Vier `TelemetryMath`-Tests decken Sanitizing, First-Markierung, FTUE-Grenzen und Funnel-Fortschritt ab. Der Static-Check kontrolliert Präfixe, Event-Reihenfolge, Online-only-Hatches, Actual-Formation, Receipt-Pfade, sensitive Felder und das Fehlen externer Aufrufe.
+Der aktuelle Stand umfasst **336 bestandene Standalone-Tests**, **143 fehlerfrei kompilierte Luau-Dateien**, **517 auflösbare Requires** (`282` script-relative / `235` shared / `21` client-init) und einen erfolgreichen Rojo-Build mit **11.967.835 Bytes**. Vier `TelemetryMath`-Tests decken Sanitizing, First-Markierung, FTUE-Grenzen und Funnel-Fortschritt ab. Der Static-Check kontrolliert Präfixe, Event-Reihenfolge, Online-only-Hatches, Actual-Formation, Receipt-Pfade, sensitive Felder und das Fehlen externer Aufrufe.
 
-Offen bleiben die Sichtprüfung der JSON-Zeilen in Roblox Studio, ein echter Neuer-Spieler-FTUE innerhalb/außerhalb von 120 Sekunden, Rejoin-Verhalten sowie Log-Volumen und Performance mit 1/2/4/8 Spielern. Ein externer Export ist ausdrücklich nicht Teil dieser Owner-Entscheidung.
+Offen bleiben die Sichtprüfung der JSON-Zeilen in Roblox Studio, ein echter Neuer-Spieler-FTUE innerhalb/außerhalb von 120 Sekunden, die Auswertung von Level-Roll, Safety-Reroll, Clear-Zeiten und Recovery im Balance-Playtest, Rejoin-Verhalten sowie Log-Volumen und Performance mit 1/2/4/8 Spielern. Ein externer Export ist ausdrücklich nicht Teil dieser Owner-Entscheidung.

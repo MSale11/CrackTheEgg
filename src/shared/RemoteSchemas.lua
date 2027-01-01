@@ -5,6 +5,20 @@ local optionalString = { Type = "string", Optional = true }
 local optionalNumber = { Type = "number", Optional = true }
 local optionalBoolean = { Type = "boolean", Optional = true }
 local optionalVector3 = { Type = "Vector3", Optional = true }
+local optionalVector3Array = {
+  Type = "table",
+  Items = { Type = "Vector3" },
+  MinItems = 0,
+  MaxItems = 5,
+  Optional = true,
+}
+local optionalWeakspotTimeArray = {
+  Type = "table",
+  Items = { Type = "number", Min = 0, Max = 8 },
+  MinItems = 5,
+  MaxItems = 5,
+  Optional = true,
+}
 local emptyPayload = { Type = "table", Fields = {} }
 local noReturn = { Type = "nil" }
 local stringArray = { Type = "table", Items = stringField }
@@ -94,22 +108,6 @@ local petIndexMilestone = {
     canClaim = booleanField,
   },
 }
-local petIndexHistoryEntry = {
-  Type = "table",
-  Fields = {
-    rebirth = numberField,
-    completedAt = numberField,
-    roundHatches = numberField,
-    collectionCount = numberField,
-    collectionTotal = numberField,
-    collectionPercent = numberField,
-    progressCount = numberField,
-    progressTotal = numberField,
-    progressPercent = numberField,
-    pets = { Type = "table", Items = petIndexEntry },
-    milestones = { Type = "table", Items = petIndexMilestone },
-  },
-}
 local petIndexSnapshot = {
   Type = "table",
   Fields = {
@@ -117,7 +115,6 @@ local petIndexSnapshot = {
     reason = optionalString,
     rebirths = numberField,
     roundHatches = numberField,
-    history = { Type = "table", Items = petIndexHistoryEntry },
     collectionCount = numberField,
     collectionTotal = numberField,
     collectionPercent = numberField,
@@ -247,8 +244,17 @@ local stateSnapshot = {
     petCount = numberField,
     dps = numberField,
     lobbyDps = numberField,
-    dpsTierCap = numberField,
-    dpsTargetSeconds = numberField,
+    lobbyLevel = numberField,
+    level = numberField,
+    xp = numberField,
+    levelXp = numberField,
+    nextLevelXp = numberField,
+    levelMaxReached = booleanField,
+    safetyTierCap = numberField,
+    safetyTargetSeconds = numberField,
+    rolledTier = numberField,
+    safetyRerolled = booleanField,
+    recoveryApplied = booleanField,
     bossLuck = numberField,
     bossLuckCap = numberField,
     damageShare = numberField,
@@ -257,6 +263,8 @@ local stateSnapshot = {
     aimPosition = optionalVector3,
     layerSize = optionalVector3,
     weakspotPosition = optionalVector3,
+    weakspotPositions = optionalVector3Array,
+    weakspotTimesRemaining = optionalWeakspotTimeArray,
     coins = numberField,
     shards = numberField,
     gems = numberField,
@@ -277,10 +285,17 @@ local stateSnapshot = {
     shellBreaker = numberField,
     autoFire = numberField,
     autoFireMultiplier = numberField,
+    autoFireSpeed = numberField,
+    autoFireSpeedMultiplier = numberField,
     teamSlotsPurchased = numberField,
     seated = booleanField,
     armorCrackActive = booleanField,
     weakspotMarkActive = booleanField,
+    combo = { Type = "number", Integer = true, Min = 0 },
+    lobbyCombo = { Type = "number", Integer = true, Min = 0 },
+    comboDamageMultiplier = { Type = "number", Min = 1, Max = 3.5 },
+    comboSpinMultiplier = { Type = "number", Min = 1, Max = 3.5 },
+    comboTimeRemaining = { Type = "number", Min = 0 },
   },
 }
 
@@ -355,6 +370,7 @@ local hatchResult = {
     compensationShards = optionalNumber,
     compensationPity = optionalNumber,
     pityAfter = numberField,
+    levelUp = optionalNumber,
     index = { Type = "table", Fields = hatchIndex.Fields, Optional = true },
     revealPosition = optionalVector3,
   },
@@ -407,7 +423,10 @@ local RemoteSchemas = {
       Arguments = {
         Type = "table",
         Fields = {
-          upgrade = { Type = "string", Values = { "Caliber", "FireRate", "ShellBreaker", "AutoFire" } },
+          upgrade = {
+            Type = "string",
+            Values = { "Caliber", "FireRate", "ShellBreaker", "AutoFire", "AutoFireSpeed" },
+          },
         },
       },
       Returns = {
@@ -479,6 +498,7 @@ local RemoteSchemas = {
           ok = booleanField,
           slotIndex = optionalNumber,
           cost = optionalNumber,
+          coinCost = optionalNumber,
           passUnlocked = optionalBoolean,
           requirementType = optionalString,
           requirements = { Type = "table", Items = slotRequirementStatus, Optional = true },

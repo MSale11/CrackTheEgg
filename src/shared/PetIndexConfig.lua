@@ -1,5 +1,6 @@
 local PetIndexConfig = {
-  MaxHistory = 10,
+  MaxProcessedRewards = 4096,
+  LegacyUidPrefix = "legacy-v1",
   Milestones = {
     {
       Id = "Discover1",

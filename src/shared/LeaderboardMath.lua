@@ -76,6 +76,43 @@ function LeaderboardMath.formatValue(kind, value)
   return string.format("%d DMG", math.floor(normalized + 0.5))
 end
 
+local MAX_DISPLAY_NAME_LENGTH = 16
+
+local function truncateDisplayName(value)
+  local displayName = tostring(value or "Unknown"):gsub("[\r\n]+", " ")
+  if displayName == "" then
+    displayName = "Unknown"
+  end
+  local length = utf8.len(displayName)
+  if length and length > MAX_DISPLAY_NAME_LENGTH then
+    return string.sub(displayName, 1, utf8.offset(displayName, MAX_DISPLAY_NAME_LENGTH + 1) - 1) .. "…"
+  end
+  return displayName
+end
+
+local function compactNumber(value)
+  local normalized = math.max(0, finiteNumber(value) or 0)
+  if normalized < 1000 then
+    return tostring(math.floor(normalized + 0.5))
+  end
+  if normalized >= 1e15 then
+    return (string.format("%.1e", normalized):gsub("%.0e", "e"))
+  end
+  for _, unit in ipairs({ { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } }) do
+    if normalized >= unit[1] then
+      return (string.format("%.1f", normalized / unit[1]):gsub("%.0$", "")) .. unit[2]
+    end
+  end
+  return tostring(math.floor(normalized + 0.5))
+end
+
+local function formatCompactValue(kind, value)
+  if kind == "tier" then
+    return "T" .. tostring(math.floor(math.max(0, finiteNumber(value) or 0) + 0.5))
+  end
+  return compactNumber(value)
+end
+
 function LeaderboardMath.formatEntries(entries, kind)
   if type(entries) ~= "table" or #entries == 0 then
     return "No entries yet"
@@ -84,10 +121,14 @@ function LeaderboardMath.formatEntries(entries, kind)
   for index, entry in ipairs(entries) do
     if type(entry) == "table" then
       local rank = finiteNumber(entry.rank) or index
-      local displayName = tostring(entry.displayName or "Unknown"):gsub("[\r\n]+", " ")
       table.insert(
         lines,
-        string.format("%d. %s · %s", rank, displayName, LeaderboardMath.formatValue(kind, entry.value))
+        string.format(
+          "%d. %s · %s",
+          rank,
+          truncateDisplayName(entry.displayName),
+          formatCompactValue(kind, entry.value)
+        )
       )
     end
   end

@@ -35,6 +35,37 @@ function UIAssetConfigSpec.run(UIAssetConfig)
 		assertEqual(count, 8)
 	end
 
+	function tests.proceduralIconsAreUniqueAndAliasesResolve()
+		assertEqual(UIAssetConfig.ProceduralSize, 128)
+		local lookup = {}
+		local count = 0
+		for _, name in ipairs(UIAssetConfig.ProceduralIcons) do
+			count += 1
+			assertEqual(type(name), "string")
+			assertEqual(lookup[name], nil, "Duplicate procedural icon " .. name)
+			lookup[name] = true
+		end
+		assertEqual(count, 28)
+		for alias, target in pairs(UIAssetConfig.IconAliases) do
+			assertEqual(lookup[alias], nil, "Alias shadows a canonical icon " .. alias)
+			assertEqual(lookup[target], true, "Unknown alias target " .. target)
+		end
+	end
+
+	function tests.fallbackGlyphsCoverEveryProceduralIcon()
+		local count = 0
+		for name, glyph in pairs(UIAssetConfig.FallbackGlyphs) do
+			count += 1
+			assertEqual(type(glyph), "string", name)
+			assert(#glyph > 0, "Empty glyph for " .. name)
+		end
+		assertEqual(count, 28)
+		for _, name in ipairs(UIAssetConfig.ProceduralIcons) do
+			assertEqual(type(UIAssetConfig.FallbackGlyphs[name]), "string", "Missing glyph for " .. name)
+		end
+		assertEqual(UIAssetConfig.FallbackGlyphs.Close, "×")
+	end
+
 	return tests
 end
 

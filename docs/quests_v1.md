@@ -30,14 +30,14 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 | `fusion` | `FusionService` erst nach erfolgreicher `FusionMath.applyFusion` |
 | `rebirth` | `RebirthService` erst nach erfolgreicher `RebirthMath.applyRebirth` |
 
-`QuestMath.addProgress` aktualisiert Daily, Weekly und Normal innerhalb der jeweiligen `DataManager.updatePlayer`-Mutation. Clients liefern keine Fortschrittswerte und können sich keine Belohnungen selbst gutschreiben.
+`QuestMath.addProgress` aktualisiert Daily, Weekly und Normal innerhalb der jeweiligen `DataManager.updatePlayer`-Mutation. Clients liefern keine Fortschrittswerte und können sich keine Belohnungen selbst gutschreiben. Nach tatsächlichem Fortschritt sendet `QuestService.notifyChanged` einen frischen `QuestChanged`-Snapshot: Hatch/Discovery über `HatchPoolService.grantReward`, Layer über `handleLayerBreak`, Fusion über `FusionService` und Rebirth über `RebirthService`. Claims senden weiterhin direkt nach erfolgreicher Mutation.
 
 ## Perioden und Migration
 
 - Der Periodenschlüssel für Daily ist das UTC-Datum `YYYY-MM-DD`.
 - Der Weekly-Schlüssel ist das UTC-Datum des Montags der aktuellen Woche.
 - Ein Periodenwechsel ersetzt nur die betroffene Daily- oder Weekly-Gruppe mit `progress = {}` und `claimed = {}`.
-- `quests` wurde in **v3** eingeführt; `GameConfig.Version` ist aktuell **6**. `DataManager` ergänzt alle Felder additiv und migriert auch den In-Memory-Fallback über `migrateData(nil)`.
+- `quests` wurde in **v3** eingeführt; `GameConfig.Version` ist aktuell **9**. `DataManager` ergänzt alle Felder additiv und migriert auch den In-Memory-Fallback über `migrateData(nil)`.
 - Beim ersten Anlegen der Normal-Gruppe werden vorhandene `totalHatches`, die Anzahl `petIndex.discovered` und `rebirths` als Startfortschritt übernommen.
 - Nicht rekonstruierbare historische Layer- und Fusionszahlen starten bei `0`. `totalLayerBreaks` übernimmt vorhandene Normal-Layerwerte soweit möglich; `totalQuestClaims` übernimmt vorhandene gültige Claims und wird bei jedem späteren erfolgreichen Claim genau einmal erhöht.
 - Daily und Weekly starten ohne rückwirkende Periode bei `0`.
@@ -53,20 +53,21 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 ## UI
 
 - Die linken Buttons heißen **BAG**, **INDEX**, **QUESTS** und **SHOP**. Interne Bezeichner wie `Navigation_Backpack` und `RequestPetIndex` bleiben aus Kompatibilitätsgründen unverändert.
-- Die Navigation ist auf maximal **140 Pixeln** begrenzt und hält **16 Pixel** Außenabstand. Buttons verwenden 48 Pixel Höhe, 2 Pixel Inset, 8 Pixel Abstand, 34 Pixel Icons und zentrierten, bei Bedarf skalierten Text von 9–13 Pixel.
-- `QuestClient` besitzt aktive Daily-/Weekly-/Normal-Tabs, Questbeschreibungen, Fortschrittsbalken, Belohnungstexte und Claim-Buttons. Abgeholt, in Arbeit, ladebereit und Claim-in-Flight haben eigene Zustände.
-- Das Fenster verwendet weiterhin `MenuInputClient`, DisplayOrder 58 sowie **Esc / B / X** zum Schließen. Offene Snapshots werden durch Hatch-, Layer-, Inventory-, State- und PetIndex-Events aktualisiert.
+- Die Navigation verwendet vier **76 × 76 Pixel** große Buttons mit **10 Pixeln** Abstand, **16 Pixeln** Außenabstand, 70 % Icon-Höhe und 30 % Label-Höhe.
+- `QuestClient` besitzt aktive Daily-/Weekly-/Normal-Tabs, Questbeschreibungen, Fortschrittsbalken, Belohnungstexte und Claim-Buttons. Abgeholt, in Arbeit, ladebereit und Claim-in-Flight haben eigene Zustände. Der vierte Tab **REBIRTH** ist keine vierte Quest-Gruppe, sondern zeigt die aktuellen PetIndex-Meilensteine über `RequestPetIndex`, `PetIndexChanged` und `ClaimPetIndexReward` mit unveränderten Server-Guards.
+- Das Fenster verwendet weiterhin `MenuInputClient`, DisplayOrder 58 sowie **Esc / B / X** zum Schließen. Beim Öffnen lädt `RequestQuests` einmal den aktuellen Stand; danach aktualisieren serverseitige `QuestChanged`-Pushes nur bei tatsächlichem Fortschritt. Generisches `StateChanged`-Polling und die dadurch verursachten wiederholten Listen-Rebuilds sind entfernt.
+- `UIStyleClient.fitPanelToViewport` begrenzt das Fenster auf den Viewport mit 16 Pixel seitlicher sowie 40/20 Pixel oberer/unterer Reserve und misst sichtbare Fenster zusätzlich pro `RenderStepped` nach. Tabs und Claims verwenden dauerhaft weiße Schrift ohne aktive Textkontur und mit `TextScaled`; Label-Konturen werden nicht doppelt angewendet. Der Gamepad-Fokus nutzt einen separaten `SelectionFocusStroke` und verändert keine Theme-Rahmen.
 - Die Anzeige unter Coins heißt jetzt **GEMS** und zeigt den echten Serverwert aus `RequestState`, `InventoryChanged` oder Quest-Snapshots. Sie ist kein deaktivierter Platzhalter mehr.
 
 ## Verifikation
 
-- **246 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims und lebenslangem `totalQuestClaims`.
-- Luau-LSP, Selene, StyLua, Remote-Wiring, Require-Auflösung und Rojo-Build sind grün; der GDD-Completion-Validator prüft die v7-Verträge und den Built-Place.
+- **336 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims, lebenslangem `totalQuestClaims`, Viewport-Clamps und Combo-Rotation.
+- Luau-LSP Exit `0`, Selene **0 Errors** bei 3.040 erlaubten Warnungen, StyLua, Remote-Wiring **40/24/24/16/24**, **517 Requires ohne fehlende Referenz** und Rojo-Build mit **11.967.835 Bytes** sind grün. Reference-UI-, English-, GDD-Completion-, Combo-Rotation-, Boss-Visuals- und weitere Validatoren prüfen Source und Built-Place; der Reference-Validator sichert zusätzlich die Quest-Push-Verdrahtung ohne generisches State-Polling.
 - Aktuelle Gesamtwerte und externe Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 ## Offene Abnahme
 
-1. Visuelle Prüfung der schmaleren Navigation, Quest-Tabs, Fortschrittsbalken, Claim-Zustände und Gems-Anzeige auf Desktop, Mobile und Gamepad.
-2. Echter DataStore-Test für die Migrationskette bis v5 → v6, Rejoin, UTC-Tages-/Wochenwechsel, erhaltene Normal-Claims und lebenslangen Claim-Zähler.
+1. Visuelle Prüfung der Navigation, Quest-Tabs, Fortschrittsbalken, Claim-Zustände, Gems-Anzeige und vollständigen Fensterränder auf Desktop, Mobile und Gamepad; insbesondere Rahmenstabilität während Boss-Schaden und tatsächlicher Quest-Pushes.
+2. Echter DataStore-Test für die Migrationskette bis **v9**, Rejoin, UTC-Tages-/Wochenwechsel, erhaltene Normal-Claims, lebenslangen Claim-Zähler und genau einmalig vergebene Hatch-XP.
 3. Doppelklick-/Remote-Spam-Test sowie gleichzeitige Claims und Belohnungsereignisse.
 4. Echte 1/2/4/8-Spieler-Läufe für Co-op-Hatches, Layer-Fortschritt, Fusion, Rebirth, Performance und Speicherverbrauch.

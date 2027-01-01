@@ -74,6 +74,29 @@ function JuiceMath.getDebrisVelocity(index, count, config)
   }
 end
 
+function JuiceMath.formatInteger(value)
+  local number = math.floor(finiteNumber(value) or 0)
+  local negative = number < 0
+  local digits = tostring(math.abs(number))
+  local groups = {}
+  while #digits > 3 do
+    table.insert(groups, 1, string.sub(digits, -3))
+    digits = string.sub(digits, 1, -4)
+  end
+  table.insert(groups, 1, digits)
+  return (if negative then "-" else "") .. table.concat(groups, ",")
+end
+
+function JuiceMath.formatDamageText(amount, kind)
+  local value = finiteNumber(amount)
+  if not value or value <= 0 then
+    return nil
+  end
+  local rounded = math.floor(value + 0.5)
+  local numberText = if rounded > 0 then JuiceMath.formatInteger(rounded) else string.format("%.1f", value)
+  return if kind == "Weakspot" then "CRIT! " .. numberText else numberText
+end
+
 function JuiceMath.isEffectActive(menuOpen, now, expiresAt)
   return menuOpen ~= true and finiteNumber(now) ~= nil and finiteNumber(expiresAt) ~= nil and now < expiresAt
 end

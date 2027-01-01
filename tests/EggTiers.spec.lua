@@ -37,7 +37,7 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		assertEqual(countKeys(EggTiers.Eggs), 8)
 		assertEqual(countKeys(EggTiers.Tiers), 8)
 		assertEqual(GameConfig.Coop.MaxTier, 8)
-		assertEqual(GameConfig.Version, 7)
+		assertEqual(GameConfig.Version, 9)
 		assertEqual(GameConfig.StarterEggId, "BasicEgg")
 		assertEqual(GameConfig.StartingEggs, nil)
 		assertEqual(GameConfig.FreeFallbackEggId, nil)
@@ -60,6 +60,9 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 			assertNear(egg.ShellSize[1], expectedWidth, 0.0000001)
 			assertNear(egg.ShellSize[2], 3.2999997, 0.0000001)
 			assertNear(egg.ShellSize[3], 2.5559518, 0.0000001)
+			local outerScale = GameConfig.Boss.BaseLayerScale + (tier - 1) * GameConfig.Boss.LayerScaleStep
+			local outerWidth = egg.ShellSize[1] * outerScale * GameConfig.Boss.VisualMultiplier
+			assert(outerWidth <= GameConfig.Boss.PlatformRadius * 2)
 		end
 		assertEqual(EggTiers.Tiers[9], nil)
 	end
@@ -68,7 +71,7 @@ function EggTiersSpec.run(EggTiers, GameConfig)
 		local expectedHP = { 240, 600, 1500, 3600, 8000, 16000, 32000, 64000 }
 		local expectedCoinTotals = { 120, 270, 720, 1800, 3750, 7500, 15000, 30000 }
 		local expectedShardTotals = { 0, 3, 8, 20, 40, 80, 160, 320 }
-		local expectedLayers = { 3, 4, 5, 6, 8, 9, 10, 11 }
+		local expectedLayers = { 3, 4, 5, 6, 7, 8, 9, 10 }
 		for tier = 1, 8 do
 			local config = EggTiers.getTier(tier)
 			local layerCount = expectedLayers[tier]

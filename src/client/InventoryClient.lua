@@ -11,6 +11,7 @@ local PetItemConfig = require(Shared.PetItemConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIPetCardClient = require(script.Parent.UIPetCardClient)
 
 local InventoryClient = {}
 local player = Players.LocalPlayer
@@ -50,17 +51,6 @@ local function isSlotAvailable(inventory, slotIndex)
   return false
 end
 
-local function isNearMarketplace()
-  local character = player.Character
-  local root = character and character:FindFirstChild("HumanoidRootPart")
-  local world = workspace:FindFirstChild("ColossusHatch-World")
-  local marketplace = world and world:FindFirstChild("Marketplace")
-  local counter = marketplace and (marketplace:FindFirstChild("MarketplaceCounter", true) or marketplace.PrimaryPart)
-  return root ~= nil
-    and counter ~= nil
-    and (root.Position - counter.Position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2
-end
-
 local reasonMessages = {
   UnknownPet = "Pet not found",
   NoFreeSlot = "No free unlocked Slot",
@@ -73,7 +63,7 @@ local reasonMessages = {
   MilestoneRequired = "Not enough Hatches yet",
   RebirthRequired = "The required Rebirth Level is missing",
   ProgressionRequired = "This unlock is currently unavailable",
-  TooFar = "Go to the Marketplace for this unlock",
+  TooFar = "Move closer to the Marketplace or the selected Pet Slot",
   NoUnlockedSlots = "Unlock a Pet Slot first",
   NoPets = "You have no valid Pets yet",
   Unavailable = "Action temporarily unavailable",
@@ -118,15 +108,11 @@ local function sendPetAction(pet)
 end
 
 local function sendUnlockSlot()
-  if not latestInventory then
+  if not latestInventory or not selectedSlotIndex then
     return
   end
-  local slotIndex = latestInventory.unlockedSlots + 1
+  local slotIndex = selectedSlotIndex
   if slotIndex > latestInventory.maxSlots then
-    return
-  end
-  if not isNearMarketplace() then
-    setStatus(reasonMessages.TooFar)
     return
   end
   local evaluation = PetCombatMath.evaluateInventorySlotUnlock(latestInventory, slotIndex, GameConfig)
@@ -156,7 +142,7 @@ local function sendUnlockSlot()
 end
 
 local function sendAutoEquipBest()
-  if autoEquipInFlight then
+  if autoEquipInFlight or not selectedSlotIndex then
     return
   end
   autoEquipInFlight = true
@@ -173,9 +159,10 @@ local function sendAutoEquipBest()
     end)
     autoEquipInFlight = false
     if autoEquipButton then
-      autoEquipButton.Active = true
-      autoEquipButton.Selectable = true
-      autoEquipButton.AutoButtonColor = true
+      local available = autoEquipButton.Visible and selectedSlotIndex ~= nil
+      autoEquipButton.Active = available
+      autoEquipButton.Selectable = available
+      autoEquipButton.AutoButtonColor = available
       autoEquipButton.Text = "AUTO-EQUIP BEST"
     end
     if not ok then
@@ -202,112 +189,55 @@ end
 
 local function clearList()
   for _, child in ipairs(list:GetChildren()) do
-    if not child:IsA("UIListLayout") then
+    if not child:IsA("UIListLayout") and not child:IsA("UIGridLayout") then
       child:Destroy()
     end
   end
 end
 
 local function createPetRow(parent, pet, index)
-  local row = Instance.new("Frame")
-  row.Name = "Pet_" .. pet.uid
-  row.Size = UDim2.new(1, -8, 0, 76)
-  row.BackgroundColor3 = if index % 2 == 0 then Color3.fromRGB(30, 41, 59) else Color3.fromRGB(15, 23, 42)
-  row.BackgroundTransparency = 0.1
-  row.BorderSizePixel = 0
-  row.LayoutOrder = index
-  row.Parent = parent
-  local corner = Instance.new("UICorner")
-  corner.CornerRadius = UDim.new(0, 10)
-  corner.Parent = row
-
-  local slotText = if pet.slotIndex then string.format("  |  Slot %d", pet.slotIndex) else "  |  Inventory"
-  local nameLabel = Instance.new("TextLabel")
-  nameLabel.BackgroundTransparency = 1
-  nameLabel.Position = UDim2.new(0, 12, 0, 7)
-  nameLabel.Size = UDim2.new(1, -150, 0, 24)
-  nameLabel.Font = Enum.Font.GothamBold
-  nameLabel.TextSize = 16
-  nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-  nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-  nameLabel.Text = (pet.displayName or pet.petId) .. slotText
-  nameLabel.Parent = row
-
-  local statsLabel = Instance.new("TextLabel")
-  statsLabel.BackgroundTransparency = 1
-  statsLabel.Position = UDim2.new(0, 12, 0, 33)
-  statsLabel.Size = UDim2.new(1, -150, 0, 38)
-  statsLabel.Font = Enum.Font.Gotham
-  statsLabel.TextSize = 12
-  statsLabel.TextColor3 = Color3.fromRGB(203, 213, 225)
-  statsLabel.TextXAlignment = Enum.TextXAlignment.Left
-  statsLabel.TextYAlignment = Enum.TextYAlignment.Top
-  statsLabel.TextWrapped = true
-  statsLabel.Text = string.format(
-    "%s | Tier %d | %s | Trait: %s\n%s | DPS %.1f | Hit %.1f | %.2fs",
-    pet.rarity,
-    pet.tier,
-    pet.variant,
-    pet.trait or "None",
-    pet.element,
-    pet.dps,
-    pet.damage,
-    pet.attackInterval
-  )
-  statsLabel.Parent = row
-
-  local actionButton = Instance.new("TextButton")
-  actionButton.AnchorPoint = Vector2.new(1, 0.5)
-  actionButton.Position = UDim2.new(1, -12, 0.5, 0)
-  actionButton.Size = UDim2.new(0, 122, 0, 36)
-  actionButton.BackgroundColor3 = if pet.slotIndex then Color3.fromRGB(100, 116, 139) else Color3.fromRGB(79, 70, 229)
-  actionButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-  actionButton.Font = Enum.Font.GothamBold
-  actionButton.TextSize = 14
-  actionButton.Text = if pet.slotIndex then "Unequip" else "Equip"
-  actionButton.Parent = row
-  local actionCorner = Instance.new("UICorner")
-  actionCorner.CornerRadius = UDim.new(0, 8)
-  actionCorner.Parent = actionButton
-  local actionStroke = Instance.new("UIStroke")
-  actionStroke.Color = if pet.slotIndex then Color3.fromRGB(148, 163, 184) else Color3.fromRGB(39, 229, 242)
-  actionStroke.Transparency = 0.35
-  actionStroke.Parent = actionButton
-  local actionGradient = Instance.new("UIGradient")
-  actionGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, if pet.slotIndex then Color3.fromRGB(100, 116, 139) else Color3.fromRGB(139, 92, 246)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 23, 42)),
+  local equipped = pet.slotIndex ~= nil
+  local actionText = if equipped then "UNEQUIP" else "EQUIP"
+  return UIPetCardClient.createCard(parent, pet, {
+    layoutOrder = index,
+    equipped = equipped,
+    footerText = string.format("DPS %.1f · %s", tonumber(pet.dps) or 0, actionText),
+    footerColor = if equipped then UIStyleClient.Colors.Muted else UIStyleClient.Colors.Mint,
+    onActivated = function()
+      sendPetAction(pet)
+    end,
   })
-  actionGradient.Rotation = 90
-  actionGradient.Parent = actionButton
-  actionButton.Activated:Connect(function()
-    sendPetAction(pet)
-  end)
-  return actionButton
 end
 
 local function updateUnlockButton()
   local inventory = latestInventory
-  if activeTab ~= "Pets" then
+  if activeTab ~= "Pets" or not inventory or not selectedSlotIndex then
     unlockButton.Visible = false
+    unlockButton.Active = false
+    unlockButton.Selectable = false
     return
   end
-  if not inventory then
-    unlockButton.Visible = false
-    return
-  end
-  local slotIndex = inventory.unlockedSlots + 1
+  local slotIndex = selectedSlotIndex
   if slotIndex > inventory.maxSlots then
     unlockButton.Visible = false
+    unlockButton.Active = false
+    unlockButton.Selectable = false
     return
   end
-  unlockButton.Visible = true
-  local passAvailable = isSlotAvailable(inventory, slotIndex) and slotIndex > inventory.unlockedSlots
+  local available = isSlotAvailable(inventory, slotIndex)
+  local passAvailable = available and slotIndex > inventory.unlockedSlots
   local evaluation = PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)
-  if passAvailable then
-    unlockButton.Text = string.format("Slot %d: Bonus Slot active · Free progression remains optional", slotIndex)
+  unlockButton.Visible = true
+  unlockButton.Active = not available and evaluation.ok
+  unlockButton.Selectable = unlockButton.Active
+  unlockButton.AutoButtonColor = unlockButton.Active
+  if slotIndex <= inventory.unlockedSlots then
+    unlockButton.Text = string.format("Slot %d: Unlocked", slotIndex)
+  elseif passAvailable then
+    unlockButton.Text = string.format("Slot %d: Bonus Slot active", slotIndex)
   elseif evaluation.ok then
-    unlockButton.Text = string.format("Slot %d: Unlock now · %d Coins", slotIndex, evaluation.cost or 0)
+    unlockButton.Text =
+      string.format("Slot %d: Unlock now · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
   else
     unlockButton.Text = string.format("Slot %d: %s", slotIndex, PetCombatMath.getSlotProgressText(evaluation))
   end
@@ -319,8 +249,21 @@ local function renderInventoryContent()
   end
   clearList()
   if activeTab == "Items" then
+    UIPetCardClient.configureList(list, 8)
+  else
+    UIPetCardClient.configureGrid(
+      list,
+      UIStyleClient.Theme.Metrics.PetCardSize,
+      UIStyleClient.Theme.Metrics.PetGridPadding
+    )
+  end
+  if activeTab == "Items" then
     autoEquipButton.Visible = false
+    autoEquipButton.Active = false
+    autoEquipButton.Selectable = false
     unlockButton.Visible = false
+    unlockButton.Active = false
+    unlockButton.Selectable = false
     if not latestInventory then
       summaryLabel.Text = "ITEMS · LOADING"
       return
@@ -378,7 +321,11 @@ local function renderInventoryContent()
   if not inventory then
     summaryLabel.Text = "Loading Inventory ..."
     unlockButton.Visible = false
+    unlockButton.Active = false
+    unlockButton.Selectable = false
     autoEquipButton.Visible = false
+    autoEquipButton.Active = false
+    autoEquipButton.Selectable = false
     return
   end
   local availableSlots = getAvailableSlots(inventory)
@@ -394,7 +341,10 @@ local function renderInventoryContent()
     inventory.maxSlots
   )
   updateUnlockButton()
-  autoEquipButton.Visible = #inventory.pets > 0 and #availableSlots > 0
+  autoEquipButton.Visible = selectedSlotIndex ~= nil and #inventory.pets > 0 and #availableSlots > 0
+  autoEquipButton.Active = autoEquipButton.Visible
+  autoEquipButton.Selectable = autoEquipButton.Visible
+  autoEquipButton.AutoButtonColor = autoEquipButton.Visible
   local firstAction = nil
   if #inventory.pets == 0 then
     local empty = Instance.new("TextLabel")
@@ -433,10 +383,11 @@ local function updateTabButtons()
         then Color3.fromRGB(71, 85, 105)
         elseif selected then Color3.fromRGB(59, 130, 246)
         else UIStyleClient.Colors.PanelLight
-      button.TextColor3 = if tab.Enabled and selected then UIStyleClient.Colors.Text else UIStyleClient.Colors.Muted
+      button.TextColor3 = UIStyleClient.Colors.Text
       button.Active = tab.Enabled
       button.Selectable = tab.Enabled
       button.AutoButtonColor = false
+      UIStyleClient.refreshTextContrast(button)
       local stroke = button:FindFirstChildOfClass("UIStroke")
       if stroke and GuiService.SelectedObject ~= button then
         stroke.Color = if selected and tab.Enabled then UIStyleClient.Colors.Cyan else UIStyleClient.Colors.Outline
@@ -479,7 +430,7 @@ local function createTabButton(parent, tab, index)
   button.Font = Enum.Font.GothamBold
   button.TextSize = 12
   button.Text = tab.Label
-  button.TextColor3 = UIStyleClient.Colors.Muted
+  button.TextColor3 = UIStyleClient.Colors.Text
   button.TextStrokeColor3 = UIStyleClient.Colors.Outline
   button.TextStrokeTransparency = 0.1
   button.Active = tab.Enabled
@@ -627,6 +578,7 @@ local function createInterface()
   sizeConstraint.Parent = panel
 
   local title = Instance.new("TextLabel")
+  title.Name = "Title"
   title.BackgroundTransparency = 1
   title.Position = UDim2.new(0, 16, 0, 12)
   title.Size = UDim2.new(1, -90, 0, 32)
@@ -634,10 +586,11 @@ local function createInterface()
   title.TextSize = 20
   title.TextColor3 = Color3.fromRGB(39, 229, 242)
   title.TextXAlignment = Enum.TextXAlignment.Left
-  title.Text = "BAG"
+  title.Text = "PET BAG"
   title.Parent = panel
 
   closeButton = Instance.new("TextButton")
+  closeButton.Name = "Close"
   closeButton.AnchorPoint = Vector2.new(1, 0)
   closeButton.Position = UDim2.new(1, -16, 0, 12)
   closeButton.Size = UDim2.new(0, 42, 0, 32)
@@ -683,7 +636,7 @@ local function createInterface()
   list = Instance.new("ScrollingFrame")
   list.Name = "PetList"
   list.Position = UDim2.new(0, 16, 0, 152)
-  list.Size = UDim2.new(1, -32, 1, -272)
+  list.Size = UDim2.new(1, -32, 1, -300)
   list.BackgroundColor3 = Color3.fromRGB(2, 6, 23)
   list.BackgroundTransparency = 0.25
   list.BorderSizePixel = 0
@@ -699,7 +652,7 @@ local function createInterface()
   autoEquipButton = Instance.new("TextButton")
   autoEquipButton.Name = "AutoEquipBest"
   autoEquipButton.AnchorPoint = Vector2.new(0, 1)
-  autoEquipButton.Position = UDim2.new(0, 16, 1, -84)
+  autoEquipButton.Position = UDim2.new(0, 16, 1, -108)
   autoEquipButton.Size = UDim2.new(1, -32, 0, 32)
   autoEquipButton.BackgroundColor3 = Color3.fromRGB(79, 70, 229)
   autoEquipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -727,15 +680,21 @@ local function createInterface()
   unlockButton = Instance.new("TextButton")
   unlockButton.Name = "UnlockSlot"
   unlockButton.AnchorPoint = Vector2.new(0, 1)
-  unlockButton.Position = UDim2.new(0, 16, 1, -44)
+  unlockButton.Position = UDim2.new(0, 16, 1, -62)
   unlockButton.Size = UDim2.new(1, -32, 0, 32)
   unlockButton.BackgroundColor3 = Color3.fromRGB(180, 83, 9)
   unlockButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   unlockButton.Font = Enum.Font.GothamBold
   unlockButton.TextSize = 13
+  unlockButton.TextScaled = true
+  unlockButton.TextWrapped = false
   unlockButton.Text = "Unlock Next Slot"
   unlockButton.Visible = false
   unlockButton.Parent = panel
+  local unlockTextConstraint = Instance.new("UITextSizeConstraint")
+  unlockTextConstraint.MinTextSize = 10
+  unlockTextConstraint.MaxTextSize = 14
+  unlockTextConstraint.Parent = unlockButton
   local unlockCorner = Instance.new("UICorner")
   unlockCorner.CornerRadius = UDim.new(0, 8)
   unlockCorner.Parent = unlockButton
@@ -751,14 +710,15 @@ local function createInterface()
   local footer = Instance.new("TextLabel")
   footer.BackgroundTransparency = 1
   footer.AnchorPoint = Vector2.new(0, 1)
-  footer.Position = UDim2.new(0, 16, 1, -12)
-  footer.Size = UDim2.new(1, -32, 0, 24)
+  footer.Position = UDim2.new(0, 16, 1, -6)
+  footer.Size = UDim2.new(1, -32, 0, 18)
   footer.Font = Enum.Font.Gotham
   footer.TextSize = 12
   footer.TextColor3 = Color3.fromRGB(148, 163, 184)
   footer.TextXAlignment = Enum.TextXAlignment.Left
   footer.Text = "I/Esc: close · Pets + Trait Items: real counts · Auto-Equip: DPS + element bonus."
   footer.Parent = panel
+  UIStyleClient.fitPanelToViewport(panel, 900, 680, 0.92, 0.88)
   UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Cyan)
 end
 
@@ -783,6 +743,9 @@ function InventoryClient.init()
     selectedSlotIndex = slotIndex
     setActiveTab("Pets")
     setOpen(true)
+    if panel.Visible then
+      renderInventory()
+    end
     setStatus(
       string.format("Slot %d selected · %s", slotIndex, PetCombatMath.getSlotUnlockText(slotIndex, GameConfig))
     )

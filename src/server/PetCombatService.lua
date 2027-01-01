@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local EggTiers = require(Shared.EggTiers)
 local PetCombatMath = require(Shared.PetCombatMath)
+local BossMath = require(Shared.BossMath)
 local TraitConfig = require(Shared.TraitConfig)
 local DataManager = require(script.Parent.DataManager)
 local TeamService = require(script.Parent.TeamService)
@@ -30,12 +31,8 @@ local function spawnProjectile(player, slotIndex, pet, definition, stats, target
   if not startPosition then
     return
   end
-  local angle = slotIndex * 2.399963
-  local targetOffset = Vector3.new(
-    math.cos(angle) * target.layerSize.X * 0.12,
-    math.sin(angle) * target.layerSize.Y * 0.12,
-    target.layerSize.Z * 0.20
-  )
+  local offset = BossMath.getPetTargetOffset(slotIndex, target.layerSize, GameConfig.PetCombat)
+  local targetOffset = Vector3.new(offset.X, offset.Y, offset.Z)
   local targetPosition = target.layerPosition + targetOffset
   if target.layerCFrame then
     targetPosition = (target.layerCFrame * CFrame.new(targetOffset)).Position

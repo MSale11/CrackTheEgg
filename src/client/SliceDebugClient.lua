@@ -45,6 +45,17 @@ local function renderState(state)
     state.caliber,
     state.fireRate,
     if state.seated then "Yes" else "No"
+  ) .. string.format(
+    "\nLevel %d | Lobby %.1f | XP %d/%d | Roll T%d | Safety T%d/%ds | Reroll %s | Recovery %s",
+    state.level or 1,
+    state.lobbyLevel or 0,
+    state.levelXp or 0,
+    state.nextLevelXp or 0,
+    state.rolledTier or 0,
+    state.safetyTierCap or 1,
+    state.safetyTargetSeconds or 0,
+    tostring(state.safetyRerolled == true),
+    tostring(state.recoveryApplied == true)
   )
 end
 

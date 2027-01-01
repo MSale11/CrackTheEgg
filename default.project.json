@@ -12,6 +12,9 @@
         "BossPlatform": {
           "$path": "assets/runtime/BossPlatform.model.json"
         },
+        "GalleryIslands": {
+          "$path": "assets/runtime/GalleryIslands.model.json"
+        },
         "Marketplace": {
           "$path": "assets/runtime/Marketplace.model.json"
         },

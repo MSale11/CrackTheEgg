@@ -49,9 +49,13 @@ Die acht verwendeten Image-IDs wurden direkt aus `Basic_UI_Pack/Templates/ImageL
 - `Inventory` → Bag, `Leaderboard` → Index, `Quests` → Quests, `Shop` → Shop.
 - `Settings` → Options, `Coins` → Coins, `Gems` → echte Gems-Anzeige, `Close` → zentrale Schließen-Buttons.
 
-`src/shared/UIAssetConfig.lua` enthält ausschließlich diese acht individuellen Image-IDs. `UIAssetClient` erzeugt eigene, nicht interaktive `ImageLabel`; die Pack-DemoGallery, ImageButtons, StringValues und Skripte werden nicht in die Laufzeit geladen. Die vorherigen Textbuchstaben bleiben nur als Fallback bei fehlender Config erhalten. Die vollständige Zuordnung steht in `docs/ui_shell_v1.md`.
+`src/shared/UIAssetConfig.lua` enthält ausschließlich diese acht individuellen Image-IDs. `UIAssetClient` erzeugt primär **28 eigene prozedurale 128×128-Icons** zur Laufzeit über `AssetService:CreateEditableImage`, Draw-Methoden und `Content.fromObject`. Wenn Roblox die API in einem veröffentlichten Spiel blockiert, verwendet dasselbe nicht interaktive `ImageLabel` bei diesen acht Namen eine Berry-ID als `PackFallback`; alle 28 Namen besitzen außerdem eine eigene konfigurierte `GlyphFallback`, damit kein Icon leer bleibt. Die Pack-DemoGallery, ImageButtons, StringValues und Skripte werden nicht in die Laufzeit geladen. Es werden keine neuen Berry- oder sonstigen Roblox-Asset-IDs erfunden. Die vollständige Zuordnung steht in `docs/ui_shell_v1.md` und `docs/reference_ui_v1.md`.
 
 **Credit:** Basic UI Pack by **AlgerDev**. Attribution ist laut Embedded-Lizenz optional und wird hier dennoch genannt. Eine eigenständige bezahlte Weiterverbreitung des Packs ist nicht Bestandteil dieses Tasks.
+
+### Owner-Referenzen und prozedurale Ergänzung
+
+Die drei zusätzlich owner-bereitgestellten Simulator-Referenzbilder und die danach gelieferte RGB-/Layout-Spezifikation dienen nur als visuelle Vorgabe. Es werden keine Referenzpixel, Screenshot-Hintergründe oder neuen Runtime-Asset-IDs in das Projekt kopiert. Fenster, BottomBevel, Rahmen, Glanzflächen, Icons und Pet-Karten werden aus eigenen Roblox-UI-Instanzen beziehungsweise prozeduralen Draw-Aufrufen erzeugt. Die Tier-Portraits clonen ausschließlich die bereits dokumentierten Owner-Animal-Templates; fehlende Varianten und Tints bleiben als prozedural gekennzeichnet. Die offene kommerzielle Rechteprüfung des Animals Packs bleibt davon unberührt.
 
 ## Stud Nature Starter Pack
 
@@ -81,3 +85,53 @@ Nicht integriert sind das Showcase-Layout, `Trees/Alternatives`, `Editable_PartV
 `assets/blender/create_animal_templates.py` liest ausschließlich den Owner-Export und erzeugt `assets/runtime/AnimalTemplates.rbxmx`, ein Manifest und `src/shared/AnimalVariants.lua`. Die abgeleiteten Templates enthalten die 161 Original-MeshParts, SurfaceAppearances, vorhandenen VFX-Instanzen und alle 3.563 für Skinning benötigten Bones; alte Texture-Instanzen, leere Animationscontroller/Animators und nicht benötigte Editor-/Physics-Metadaten werden entfernt. Die individuellen Mesh-/Textur-Referenzen stammen aus dem Export und werden nicht erfunden. Hamster-/Crab-Fehlvarianten und die Idle-Bewegung sind als prozedurale Ergänzungen dokumentiert.
 
 Die Nutzung erfolgt für den Owner in diesem Projekt. Vor einer öffentlichen Verteilung, einem Release oder einer eigenständigen Weitergabe des Packs beziehungsweise abgeleiteter Templates müssen Lizenz, kommerzielle Nutzung und Weitergaberechte mit dem Rechteinhaber geklärt werden. Die Store-Paket-ID wird nicht als einzelne Runtime-Mesh-ID verwendet und es gibt keinen `InsertService:LoadAsset`-Pfad.
+
+## Combo-Audio – Engine Loop und PowerDown
+
+### Engine Loop
+
+- **Asset:** [Engine Loop](https://create.roblox.com/store/asset/141268701/Engine-Loop)
+- **Asset-ID:** `141268701`
+- **Creator:** [iiSiv](https://www.roblox.com/users/19674004/profile)
+- **Technische Prüfung:** Die öffentliche [Roblox-Economy-API](https://economy.roblox.com/v2/assets/141268701/details) bestätigt `AssetTypeId = 3` für Audio und `IsPublicDomain = true`.
+- **Herkunftsangabe des Creators:** iiSiv beschreibt im Asset-Text, dass der Sound nicht von einem Automotor aufgenommen, sondern mit Software aus Frequenz-Tönen und Tremolo **von Grund auf selbst erzeugt** wurde. Das Asset ist als `looped` getaggt.
+
+### PowerDown
+
+- **Asset:** [PowerDown](https://create.roblox.com/store/asset/162611968)
+- **Asset-ID:** `162611968`
+- **Creator:** [FlyScript](https://www.roblox.com/users/9509309/profile)
+- **Technische Prüfung:** Die öffentliche [Roblox-Economy-API](https://economy.roblox.com/v2/assets/162611968/details) bestätigt `AssetTypeId = 3` für Audio und `IsPublicDomain = true`.
+- **Lizenzhinweis des Creators:** FlyScripts öffentlich indexierter Profiltext erklärt alle seine Audio-Assets für nichtkommerzielle **und kommerzielle** Nutzung unter Creative Commons für frei verwendbar, sofern nichts Abweichendes angegeben ist. Die Beschreibung von `PowerDown` enthält keinen solchen Ausnahmevermerk.
+
+### Roblox-Rahmen und Verwendung im Projekt
+
+[Roblox erklärt zu Public Domain](https://en.help.roblox.com/hc/en-us/articles/203313230-How-Do-I-Make-Something-Public-Domain), dass Kopieren erlaubt ist und Creator-Store-Assets zur Verwendung in eigenen Experiences in Studio veröffentlicht werden. Die [Audio-Dokumentation](https://create.roblox.com/docs/audio/assets) bezeichnet Creator-Store-Audio als free-to-use für eigene Spiele; die [Creator Store Terms](https://en.help.roblox.com/hc/en-us/articles/21308223046932-Creator-Store-Terms) begrenzen die Asset-Nutzung auf Roblox Studio.
+
+`GameConfig.Boss.Combo.RotationSoundId` verwendet `rbxassetid://141268701` und `PowerDownSoundId` verwendet `rbxassetid://162611968`. Die vorhandene `TurretClient`-Logik startet den Loop ab 2,0× Spin, folgt mit `PlaybackSpeed` und spielt Power-Down beim Verlust der letzten Lobby-Combo. Es wurden keine Audiodateien heruntergeladen oder hochgeladen und keine Pro-Sound-Effects-Assets verwendet.
+
+**Credits:** Engine Loop by **iiSiv**; PowerDown by **FlyScript**. Die Quellen und Lizenzhinweise sind hier bewusst mit Links dokumentiert. Diese Zusammenstellung ist keine Rechtsberatung; vor einer Veröffentlichung sollen die verlinkten Asset- und Profilhinweise erneut geprüft werden.
+
+## Turret-Schusssound – Short laser gun shot
+
+- **Roblox-Asset:** [mixkit-short-laser-gun-shot-1670](https://create.roblox.com/store/asset/134876319507428/mixkitshortlasergunshot1670)
+- **Asset-ID:** `134876319507428`
+- **Roblox-Uploader:** [WeezyNaye](https://www.roblox.com/users/7890955903/profile), Creator-ID `7890955903`
+- **Technische Prüfung:** Die öffentliche [Roblox-Economy-API](https://economy.roblox.com/v2/assets/134876319507428/details) bestätigt `AssetTypeId = 3` für Audio und `IsPublicDomain = true`.
+- **Ursprüngliche Quelle:** [Mixkit – Laser Sound Effects](https://mixkit.co/free-sound-effects/laser/) führt **Short laser gun shot** mit einer Dauer von etwa einer Sekunde.
+- **Lizenz:** Die [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/) erlaubt kommerzielle und nichtkommerzielle Projekte ausdrücklich einschließlich Videospielen und die Verwendung als Bestandteil eines größeren Endprodukts. Sie verbietet die Weitergabe des einzelnen Items als Stock, in einem Tool oder Template sowie mit Quelldateien und das Ausgeben als eigenes Werk.
+
+**Reupload-Risiko und Owner-Entscheidung:** Der verwendete Roblox-Eintrag ist ein Reupload durch WeezyNaye, nicht ein nachweislich direkter Upload von Mixkit. `IsPublicDomain = true` und das [Roblox Audio Upload License Agreement](https://en.help.roblox.com/hc/en-us/articles/23359485439124-Audio-Upload-License-Agreement) belegen nicht allein, dass der Uploader die zugrunde liegenden Rechte für diesen einzelnen Stock-Sound weitergeben durfte. Der Owner wurde auf dieses Risiko ausdrücklich hingewiesen und hat die Verwendung genau dieser verlinkten ID dennoch ausgewählt. Das ist eine dokumentierte Owner-Entscheidung, **keine abschließende Rechtsfreigabe**. Vor einer Veröffentlichung sollen Asset und Lizenz erneut geprüft werden; ein eigener Upload desselben Mixkit-Sounds durch den Owner wäre die eindeutigere Alternative.
+
+`GameConfig.Turret.ShotSoundId` verwendet `rbxassetid://134876319507428` ausschließlich nach einem serverseitig akzeptierten manuellen oder automatischen Cannon-Schuss. Es wurden keine Audiodateien heruntergeladen oder hochgeladen. Details stehen in [`cannon_audio_v1.md`](cannon_audio_v1.md).
+
+**Credits:** Short laser gun shot via **Mixkit**; Roblox-Uploader **WeezyNaye**. Die Nennung erfolgt zur transparenten Herkunftsdokumentation. Diese Zusammenstellung ist keine Rechtsberatung.
+
+## Hintergrundmusik – Owner-ausgewählte Roblox-Audio-Assets
+
+- **Track 1:** [Marimba Street Celebrations](https://create.roblox.com/store/asset/129345637953330/Marimba-Street-Celebrations?keyword=marimba&pageNumber=0&pagePosition=11), Asset-ID `129345637953330`.
+- **Track 2:** [Marimba Sunshine](https://create.roblox.com/store/asset/86098854099019/Marimba-Sunshine?keyword=marimba&pageNumber=0&pagePosition=6), Asset-ID `86098854099019`.
+
+Beide Links und IDs stammen ausdrücklich vom Owner. **Die Rechte wurden nicht unabhängig verifiziert**; aus der Owner-Auswahl allein werden weder Public Domain noch kommerzielle Nutzungs- oder Weitergaberechte abgeleitet. Vor einer Veröffentlichung sind Asset-Seiten, Uploader und Rechte erneut zu prüfen. Es wurden keine Audiodateien heruntergeladen, umcodiert oder hochgeladen und keine Creator-Angaben erfunden.
+
+`GameConfig.Music` enthält beide URIs in der oben genannten Reihenfolge und `Volume = 0.35`. `MusicClient` spielt sie klientseitig unter `SoundService` mit `Looped = false` und verkettet ihre natürlichen `Ended`-Events zu **Track 1 → Track 2 → Track 1 → …**. Es gibt kein neues Remote und kein Server-Audio; Combo- und Turret-Sounds bleiben unverändert. Details und offene Audio-Abnahme stehen in [`background_music_v1.md`](background_music_v1.md).

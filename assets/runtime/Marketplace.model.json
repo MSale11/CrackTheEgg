@@ -7,30 +7,30 @@
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          20,
-          1.0,
-          14
+          52,
+          0.39999999999999997,
+          30
         ],
         "CFrame": [
+          -65.0,
+          0.19999999999999998,
+          65.0,
+          -1.0,
           0.0,
-          0.5,
-          85.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
-          0.09019607843137255,
-          0.13725490196078433,
-          0.23529411764705882
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
         ],
-        "Material": "Metal",
+        "Material": "Rock",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": true,
@@ -50,95 +50,310 @@
       }
     },
     {
-      "Name": "MarketplaceCounter",
+      "Name": "MarketplaceTop",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          16,
-          2.8,
+          52,
+          0.2,
+          30
+        ],
+        "CFrame": [
+          -65.0,
+          0.5,
+          65.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.7058823529411765,
+          0.7137254901960784,
+          0.7450980392156863
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Marketplace_Step_1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.15,
+          1.55
+        ],
+        "CFrame": [
+          -65.0,
+          0.075,
+          85.25,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Marketplace_Step_2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.3,
+          1.55
+        ],
+        "CFrame": [
+          -65.0,
+          0.15,
+          83.75,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Marketplace_Step_3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.44999999999999996,
+          1.55
+        ],
+        "CFrame": [
+          -65.0,
+          0.22499999999999998,
+          82.25,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "Marketplace_Step_4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          12,
+          0.6,
+          1.55
+        ],
+        "CFrame": [
+          -65.0,
+          0.3,
+          80.75,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.5019607843137255,
+          0.5098039215686274,
+          0.5411764705882353
+        ],
+        "Material": "Concrete",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceSideCounter_Left",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          13,
+          1.8,
+          3
+        ],
+        "CFrame": [
+          -48.0,
+          1.5,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.611764705882353,
+          0.4,
+          0.21568627450980393
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "Functional": {
+            "Bool": false
+          },
+          "Decorative": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftCounterTop",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          13.8,
+          0.25,
           3.6
         ],
         "CFrame": [
+          -48.0,
+          2.5,
+          64.0,
+          -1.0,
           0.0,
-          2.4,
-          80.6,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
-          0.5450980392156862,
-          0.3607843137254902,
-          0.9647058823529412
+          0.803921568627451,
+          0.6078431372549019,
+          0.37254901960784315
         ],
-        "Material": "Metal",
-        "Transparency": 0,
-        "Anchored": true,
-        "CanCollide": true,
-        "CanQuery": true,
-        "CanTouch": true,
-        "Shape": "Block",
-        "Attributes": {
-          "BaseTransparency": {
-            "Float64": 0
-          },
-          "BaseCanQuery": {
-            "Bool": true
-          }
-        }
-      },
-      "Children": [
-        {
-          "Name": "MarketplacePrompt",
-          "ClassName": "ProximityPrompt",
-          "Properties": {
-            "ActionText": "Open Marketplace",
-            "ObjectText": "Cannon Upgrades",
-            "KeyboardKeyCode": "E",
-            "HoldDuration": 0,
-            "MaxActivationDistance": 16,
-            "RequiresLineOfSight": false,
-            "Enabled": true
-          },
-          "Children": []
-        }
-      ]
-    },
-    {
-      "Name": "MarketplaceCounterTop",
-      "ClassName": "Part",
-      "Properties": {
-        "Size": [
-          17.2,
-          0.5,
-          4.4
-        ],
-        "CFrame": [
-          0.0,
-          4.05,
-          80.6,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
-        ],
-        "Color": [
-          0.9686274509803922,
-          0.7843137254901961,
-          0.2627450980392157
-        ],
-        "Material": "Metal",
+        "Material": "Wood",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": true,
@@ -157,34 +372,34 @@
       "Children": []
     },
     {
-      "Name": "MarketplacePost",
+      "Name": "MarketplaceLeftPost",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.7,
-          11.0,
-          0.7
+          0.45,
+          5.4,
+          0.45
         ],
         "CFrame": [
-          -9.0,
-          6.0,
-          89.8,
+          -42.0,
+          3.3,
+          68.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
-          0.2,
-          0.2901960784313726,
-          0.47058823529411764
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
         ],
-        "Material": "Metal",
+        "Material": "Wood",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": true,
@@ -203,34 +418,34 @@
       "Children": []
     },
     {
-      "Name": "MarketplacePost",
+      "Name": "MarketplaceLeftPost",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.7,
-          11.0,
-          0.7
+          0.45,
+          5.4,
+          0.45
         ],
         "CFrame": [
-          9.0,
-          6.0,
-          89.8,
+          -42.0,
+          3.3,
+          60.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
-          0.2,
-          0.2901960784313726,
-          0.47058823529411764
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
         ],
-        "Material": "Metal",
+        "Material": "Wood",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": true,
@@ -249,34 +464,126 @@
       "Children": []
     },
     {
-      "Name": "MarketplaceRoof",
+      "Name": "MarketplaceLeftPost",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          20,
-          0.9,
-          14
+          0.45,
+          5.4,
+          0.45
         ],
         "CFrame": [
+          -54.0,
+          3.3,
+          68.0,
+          -1.0,
           0.0,
-          11.5,
-          85.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
-          0.5450980392156862,
-          0.3607843137254902,
-          0.9647058823529412
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
         ],
-        "Material": "Metal",
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -54.0,
+          3.3,
+          60.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -42.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.8431372549019608,
+          0.29411764705882354
+        ],
+        "Material": "Fabric",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": false,
@@ -295,27 +602,1930 @@
       "Children": []
     },
     {
+      "Name": "MarketplaceLeftAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -44.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -46.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.8431372549019608,
+          0.29411764705882354
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -48.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -50.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.8431372549019608,
+          0.29411764705882354
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -52.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -54.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.8431372549019608,
+          0.29411764705882354
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -45.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.8431372549019608,
+          0.29411764705882354
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -48.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.8431372549019608,
+          0.29411764705882354
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLeftProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -51.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.8431372549019608,
+          0.29411764705882354
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCounter",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          13,
+          1.8,
+          3
+        ],
+        "CFrame": [
+          -65.0,
+          1.5,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.611764705882353,
+          0.4,
+          0.21568627450980393
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "Functional": {
+            "Bool": true
+          },
+          "Decorative": {
+            "Bool": false
+          }
+        }
+      },
+      "Children": [
+        {
+          "Name": "MarketplacePrompt",
+          "ClassName": "ProximityPrompt",
+          "Properties": {
+            "ActionText": "Open Marketplace",
+            "ObjectText": "Cannon Upgrades",
+            "KeyboardKeyCode": "E",
+            "HoldDuration": 0,
+            "MaxActivationDistance": 16,
+            "RequiresLineOfSight": false,
+            "Enabled": true,
+            "GamepadKeyCode": "ButtonX",
+            "ClickablePrompt": true
+          },
+          "Children": []
+        }
+      ]
+    },
+    {
+      "Name": "MarketplaceCenterCounterTop",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          13.8,
+          0.25,
+          3.6
+        ],
+        "CFrame": [
+          -65.0,
+          2.5,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.803921568627451,
+          0.6078431372549019,
+          0.37254901960784315
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -59.0,
+          3.3,
+          68.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -59.0,
+          3.3,
+          60.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -71.0,
+          3.3,
+          68.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -71.0,
+          3.3,
+          60.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -59.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9215686274509803,
+          0.29411764705882354,
+          0.29411764705882354
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -61.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -63.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9215686274509803,
+          0.29411764705882354,
+          0.29411764705882354
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -65.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -67.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9215686274509803,
+          0.29411764705882354,
+          0.29411764705882354
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -69.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -71.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9215686274509803,
+          0.29411764705882354,
+          0.29411764705882354
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -62.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9215686274509803,
+          0.29411764705882354,
+          0.29411764705882354
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -65.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9215686274509803,
+          0.29411764705882354,
+          0.29411764705882354
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCenterProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -68.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9215686274509803,
+          0.29411764705882354,
+          0.29411764705882354
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceSideCounter_Right",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          13,
+          1.8,
+          3
+        ],
+        "CFrame": [
+          -82.0,
+          1.5,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.611764705882353,
+          0.4,
+          0.21568627450980393
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "Functional": {
+            "Bool": false
+          },
+          "Decorative": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightCounterTop",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          13.8,
+          0.25,
+          3.6
+        ],
+        "CFrame": [
+          -82.0,
+          2.5,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.803921568627451,
+          0.6078431372549019,
+          0.37254901960784315
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -76.0,
+          3.3,
+          68.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -76.0,
+          3.3,
+          60.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -88.0,
+          3.3,
+          68.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.45,
+          5.4,
+          0.45
+        ],
+        "CFrame": [
+          -88.0,
+          3.3,
+          60.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.3568627450980392,
+          0.2235294117647059,
+          0.13725490196078433
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -76.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -78.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -80.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -82.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -84.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -86.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightAwning",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          2,
+          0.3,
+          12
+        ],
+        "CFrame": [
+          -88.0,
+          6.2,
+          64.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "Fabric",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -79.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -82.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceRightProduce",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          -85.0,
+          3.0,
+          64.5,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          1.0,
+          0.4196078431372549,
+          0.20784313725490197
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Ball",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
       "Name": "MarketplaceSign",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          14,
-          2.4,
-          0.6
+          18,
+          2.5,
+          0.5
         ],
         "CFrame": [
+          -65.0,
+          8.2,
+          61.0,
+          -1.0,
           0.0,
-          9.2,
-          79.4,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
           0.09019607843137255,
@@ -359,7 +2569,7 @@
                   0.2627450980392157
                 ],
                 "TextScaled": true,
-                "TextWrapped": false,
+                "TextWrapped": true,
                 "TextXAlignment": "Center",
                 "TextYAlignment": "Center",
                 "TextStrokeColor3": [
@@ -388,34 +2598,34 @@
       ]
     },
     {
-      "Name": "MarketplaceSignGlow",
+      "Name": "MarketplaceLampLeftPost",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          12.8,
-          0.36,
-          0.24
+          0.28,
+          4,
+          0.28
         ],
         "CFrame": [
+          -42.0,
+          2.6,
+          73.0,
+          -1.0,
           0.0,
-          9.2,
-          79.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
-          0.15294117647058825,
-          0.8980392156862745,
-          0.9490196078431372
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
         ],
-        "Material": "Neon",
+        "Material": "Metal",
         "Transparency": 0,
         "Anchored": true,
         "CanCollide": false,
@@ -434,27 +2644,441 @@
       "Children": []
     },
     {
+      "Name": "MarketplaceLampLeftLight",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.85,
+          1,
+          0.85
+        ],
+        "CFrame": [
+          -42.0,
+          4.8,
+          73.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0.1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.1
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLampLeftCap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.1,
+          0.25,
+          1.1
+        ],
+        "CFrame": [
+          -42.0,
+          5.449999999999999,
+          73.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLampRightPost",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.28,
+          4,
+          0.28
+        ],
+        "CFrame": [
+          -88.0,
+          2.6,
+          73.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLampRightLight",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.85,
+          1,
+          0.85
+        ],
+        "CFrame": [
+          -88.0,
+          4.8,
+          73.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0.1,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.1
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceLampRightCap",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.1,
+          0.25,
+          1.1
+        ],
+        "CFrame": [
+          -88.0,
+          5.449999999999999,
+          73.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.29411764705882354,
+          0.3058823529411765,
+          0.34509803921568627
+        ],
+        "Material": "Metal",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCrate",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3,
+          3,
+          3
+        ],
+        "CFrame": [
+          -43.0,
+          2.1,
+          58.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.803921568627451,
+          0.6078431372549019,
+          0.37254901960784315
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceBarrel",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3,
+          2.4,
+          2.4
+        ],
+        "CFrame": [
+          -43.0,
+          1.8,
+          67.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.611764705882353,
+          0.4,
+          0.21568627450980393
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceCrate",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3,
+          3,
+          3
+        ],
+        "CFrame": [
+          -87.0,
+          2.1,
+          58.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.803921568627451,
+          0.6078431372549019,
+          0.37254901960784315
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplaceBarrel",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          3,
+          2.4,
+          2.4
+        ],
+        "CFrame": [
+          -87.0,
+          1.8,
+          67.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.611764705882353,
+          0.4,
+          0.21568627450980393
+        ],
+        "Material": "Wood",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": true,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
       "Name": "MarketplaceAnchor",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          0.5,
-          0.5,
-          0.5
+          0.25,
+          0.25,
+          0.25
         ],
         "CFrame": [
+          -65.0,
+          2.5,
+          73.0,
+          -1.0,
           0.0,
-          5.0,
-          78.6,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
           1.0,
@@ -480,27 +3104,73 @@
       "Children": []
     },
     {
-      "Name": "MarketplaceCoin",
+      "Name": "MarketplacePad",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          1.1,
-          1.1,
-          0.36
+          0.12,
+          5,
+          5
         ],
         "CFrame": [
-          -4.4,
-          7.1,
-          79.1,
+          -65.0,
+          0.08,
+          89.0,
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
           1.0,
           0.0,
           0.0,
           0.0,
+          1.2246467991473532e-16,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0.25,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Cylinder",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0.25
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplacePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          -67.25,
+          0.18,
+          89.0,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
           0.9686274509803922,
@@ -526,27 +3196,27 @@
       "Children": []
     },
     {
-      "Name": "MarketplaceCoin",
+      "Name": "MarketplacePadNode",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          1.1,
-          1.1,
-          0.36
+          0.35,
+          0.18,
+          0.35
         ],
         "CFrame": [
-          -2.2,
-          7.1,
-          79.1,
+          -66.94855715851499,
+          0.18,
+          87.875,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
           0.9686274509803922,
@@ -572,27 +3242,27 @@
       "Children": []
     },
     {
-      "Name": "MarketplaceCoin",
+      "Name": "MarketplacePadNode",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          1.1,
-          1.1,
-          0.36
+          0.35,
+          0.18,
+          0.35
         ],
         "CFrame": [
+          -66.125,
+          0.18,
+          87.05144284148501,
+          -1.0,
           0.0,
-          7.1,
-          79.1,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
           0.9686274509803922,
@@ -618,27 +3288,27 @@
       "Children": []
     },
     {
-      "Name": "MarketplaceCoin",
+      "Name": "MarketplacePadNode",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          1.1,
-          1.1,
-          0.36
+          0.35,
+          0.18,
+          0.35
         ],
         "CFrame": [
-          2.2,
-          7.1,
-          79.1,
+          -65.0,
+          0.18,
+          86.75,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0
+          -1.0
         ],
         "Color": [
           0.9686274509803922,
@@ -664,27 +3334,349 @@
       "Children": []
     },
     {
-      "Name": "MarketplaceCoin",
+      "Name": "MarketplacePadNode",
       "ClassName": "Part",
       "Properties": {
         "Size": [
-          1.1,
-          1.1,
-          0.36
+          0.35,
+          0.18,
+          0.35
         ],
         "CFrame": [
-          4.4,
-          7.1,
-          79.1,
+          -63.875,
+          0.18,
+          87.05144284148501,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplacePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          -63.05144284148501,
+          0.18,
+          87.875,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
           0.0,
           1.0,
           0.0,
+          -1.2246467991473532e-16,
           0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplacePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          -62.75,
+          0.18,
+          89.0,
+          -1.0,
           0.0,
-          1.0
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplacePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          -63.05144284148501,
+          0.18,
+          90.125,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplacePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          -63.875,
+          0.18,
+          90.94855715851499,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplacePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          -65.0,
+          0.18,
+          91.25,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplacePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          -66.125,
+          0.18,
+          90.94855715851499,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
+        ],
+        "Color": [
+          0.9686274509803922,
+          0.7843137254901961,
+          0.2627450980392157
+        ],
+        "Material": "Neon",
+        "Transparency": 0,
+        "Anchored": true,
+        "CanCollide": false,
+        "CanQuery": true,
+        "CanTouch": true,
+        "Shape": "Block",
+        "Attributes": {
+          "BaseTransparency": {
+            "Float64": 0
+          },
+          "BaseCanQuery": {
+            "Bool": true
+          }
+        }
+      },
+      "Children": []
+    },
+    {
+      "Name": "MarketplacePadNode",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          0.18,
+          0.35
+        ],
+        "CFrame": [
+          -66.94855715851499,
+          0.18,
+          90.125,
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          0.0,
+          1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0
         ],
         "Color": [
           0.9686274509803922,
@@ -717,8 +3709,17 @@
     "StaticWorld": {
       "Bool": true
     },
-    "VisualScale": {
+    "WorldPositioned": {
+      "Bool": true
+    },
+    "FunctionalStands": {
+      "Float64": 1
+    },
+    "DecorativeStands": {
       "Float64": 2
+    },
+    "VisualScale": {
+      "Float64": 1
     },
     "Rojo_Target_PrimaryPart": "MarketplacePrimaryPart"
   }

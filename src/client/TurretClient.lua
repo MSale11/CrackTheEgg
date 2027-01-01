@@ -3,15 +3,18 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
+local SoundService = game:GetService("SoundService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.GameConfig)
 local BossMath = require(Shared.BossMath)
+local ComboMath = require(Shared.ComboMath)
 local TurretMath = require(Shared.TurretMath)
 local CrossPlatformMath = require(Shared.CrossPlatformMath)
 local MenuInputMath = require(Shared.MenuInputMath)
 local Remotes = require(Shared.Remotes)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local ComboHudClient = require(script.Parent.ComboHudClient)
 
 local TurretClient = {}
 local player = Players.LocalPlayer
@@ -32,6 +35,10 @@ local dismountInFlight = false
 local outsideSeatState = nil
 local interfaceProtectionSuspended = false
 local interfaceSyncNeeded = false
+local renderedCycleId = nil
+local rotationSound = nil
+local powerDownSound = nil
+local powerDownArmed = false
 
 local function setCrosshairColor(color)
   for _, part in ipairs(crosshairParts) do
@@ -48,9 +55,14 @@ local function setHudVisible(visible)
   targetLabel.Visible = visible
   hintLabel.Visible = visible
   fireButton.Visible = visible
+  ComboHudClient.setHudVisible(visible)
   if not visible then
     fireHeld = false
     mobileHeld = false
+    powerDownArmed = false
+    if rotationSound then
+      rotationSound:Stop()
+    end
   end
 end
 
@@ -178,6 +190,58 @@ local function snapCameraToTarget()
   end)
 end
 
+local function updateComboAudio()
+  local state = latestState
+  if not state or state.seated ~= true or state.active ~= true or interfaceProtectionSuspended then
+    powerDownArmed = false
+    if rotationSound then
+      rotationSound:Stop()
+    end
+    return
+  end
+  local config = GameConfig.Boss.Combo
+  local lobbyCombo = tonumber(state.lobbyCombo) or 0
+  local spinMultiplier = tonumber(state.comboSpinMultiplier) or 1
+  if rotationSound then
+    rotationSound.PlaybackSpeed = ComboMath.getPlaybackSpeed(spinMultiplier, config)
+    local continuingPowerDown = lobbyCombo <= 0 and rotationSound.Playing and spinMultiplier > 1.02
+    local shouldPlay = spinMultiplier > 1.02
+      and ((lobbyCombo > 0 and ComboMath.isHighSpeed(spinMultiplier, config)) or continuingPowerDown)
+    if shouldPlay and not rotationSound.Playing then
+      rotationSound:Play()
+    elseif not shouldPlay and rotationSound.Playing then
+      rotationSound:Stop()
+    end
+  end
+  if lobbyCombo > 0 then
+    powerDownArmed = true
+  elseif powerDownArmed then
+    powerDownArmed = false
+    if powerDownSound then
+      powerDownSound:Play()
+    end
+  end
+end
+
+local function createConfiguredSound(id, name, looped, volume)
+  if type(id) ~= "string" or id == "" then
+    return nil
+  end
+  local sound = Instance.new("Sound")
+  sound.Name = name
+  sound.SoundId = id
+  sound.Looped = looped
+  sound.Volume = volume
+  sound.Parent = SoundService
+  return sound
+end
+
+local function createComboAudio()
+  local config = GameConfig.Boss.Combo
+  rotationSound = createConfiguredSound(config.RotationSoundId, "ComboRotation", true, config.RotationSoundVolume)
+  powerDownSound = createConfiguredSound(config.PowerDownSoundId, "ComboPowerDown", false, config.PowerDownSoundVolume)
+end
+
 local function renderState(state)
   latestState = state
   local seated = state.seated == true
@@ -194,6 +258,14 @@ local function renderState(state)
     end
   end
   wasSeated = seated
+  if renderedCycleId ~= state.cycleId then
+    renderedCycleId = state.cycleId
+    powerDownArmed = false
+    if rotationSound then
+      rotationSound:Stop()
+    end
+  end
+  ComboHudClient.renderState(state)
 end
 
 local function refresh()
@@ -226,24 +298,39 @@ local function dismountTurret()
 end
 
 local function getTouchWeakspotAssist(camera)
-  if not UserInputService.TouchEnabled or not latestState or not latestState.weakspotPosition then
+  if
+    not UserInputService.TouchEnabled
+    or not latestState
+    or (not latestState.weakspotPositions and not latestState.weakspotPosition)
+  then
     return nil
   end
-  local screenPosition, onScreen = camera:WorldToViewportPoint(latestState.weakspotPosition)
+  local positions = latestState.weakspotPositions
+    or if latestState.weakspotPosition then { latestState.weakspotPosition } else {}
   local viewportSize = camera.ViewportSize
-  if
-    CrossPlatformMath.isWeakspotAssistActive(
-      screenPosition.X,
-      screenPosition.Y,
-      viewportSize.X,
-      viewportSize.Y,
-      onScreen,
-      GameConfig.Turret.TouchWeakspotAssistRadius
-    )
-  then
-    return latestState.weakspotPosition
+  local center = Vector2.new(viewportSize.X / 2, viewportSize.Y / 2)
+  local bestPosition = nil
+  local bestDistance = math.huge
+  for _, worldPosition in ipairs(positions) do
+    local screenPosition, onScreen = camera:WorldToViewportPoint(worldPosition)
+    if
+      CrossPlatformMath.isWeakspotAssistActive(
+        screenPosition.X,
+        screenPosition.Y,
+        viewportSize.X,
+        viewportSize.Y,
+        onScreen,
+        GameConfig.Turret.TouchWeakspotAssistRadius
+      )
+    then
+      local distance = (Vector2.new(screenPosition.X, screenPosition.Y) - center).Magnitude
+      if distance < bestDistance then
+        bestDistance = distance
+        bestPosition = worldPosition
+      end
+    end
   end
-  return nil
+  return bestPosition
 end
 
 local function getAim()
@@ -251,11 +338,11 @@ local function getAim()
   local world = workspace:FindFirstChild("ColossusHatch-World")
   local boss = world and world:FindFirstChild("EggBoss") or nil
   if not camera or not boss or not latestState or not latestState.seated or not latestState.active then
-    return nil
+    return nil, nil
   end
   local assistedPosition = getTouchWeakspotAssist(camera)
   if assistedPosition then
-    return assistedPosition
+    return assistedPosition, nil
   end
   local viewportSize = camera.ViewportSize
   local ray = camera:ViewportPointToRay(viewportSize.X / 2, viewportSize.Y / 2)
@@ -272,23 +359,23 @@ local function getAim()
   end
   local hit = workspace:Raycast(ray.Origin, ray.Direction * GameConfig.Turret.AimRayDistance, params)
   if hit and boss:IsAncestorOf(hit.Instance) then
-    return hit.Position
+    return hit.Position, hit.Instance
   end
   local center = latestState.aimPosition
   local size = latestState.layerSize
   if not center or not size then
-    return nil
+    return nil, nil
   end
   local direction = ray.Direction.Unit
   local distance = TurretMath.getProjectionDistance(ray.Origin, direction, center, GameConfig.Turret.AimRayDistance)
   if not distance then
-    return nil
+    return nil, nil
   end
   local projected = ray.Origin + direction * distance
   if BossMath.isAimOnLayer(projected, center, size, GameConfig.Boss.AimTolerance) then
-    return projected
+    return projected, nil
   end
-  return nil
+  return nil, nil
 end
 
 local function updateCrosshair()
@@ -298,15 +385,28 @@ local function updateCrosshair()
   if os.clock() < noticeUntil then
     return
   end
-  local aim = getAim()
+  local aim, hitInstance = getAim()
   if not aim then
     setCrosshairColor(Color3.fromRGB(255, 255, 255))
     targetLabel.Text = if latestState.active then "Aim at the Egg" else "No active Egg"
     return
   end
+  if hitInstance and hitInstance:GetAttribute("ArmorPlate") == true then
+    setCrosshairColor(Color3.fromRGB(185, 205, 245))
+    targetLabel.Text = "ARMOR • BLOCKED"
+    return
+  end
   local weakspotRadius = tonumber(latestState.weakspotRadius) or GameConfig.Boss.WeakspotRadius
-  if latestState.weakspotPosition and (aim - latestState.weakspotPosition).Magnitude <= weakspotRadius then
-    setCrosshairColor(Color3.fromRGB(248, 113, 113))
+  local positions = latestState.weakspotPositions or { latestState.weakspotPosition }
+  local isWeakspot = false
+  for _, position in ipairs(positions) do
+    if position and (aim - position).Magnitude <= weakspotRadius then
+      isWeakspot = true
+      break
+    end
+  end
+  if isWeakspot then
+    setCrosshairColor(Color3.fromRGB(255, 215, 65))
     targetLabel.Text = "WEAKSPOT"
   else
     setCrosshairColor(Color3.fromRGB(39, 229, 242))
@@ -433,7 +533,9 @@ local function createInterface()
     end
   end)
   fireButton.Activated:Connect(attemptFire)
+  ComboHudClient.init()
   UIStyleClient.styleTree(gui, true)
+  createComboAudio()
 end
 
 function TurretClient.setInterfaceProtectionSuspended(suspended)
@@ -442,6 +544,7 @@ function TurretClient.setInterfaceProtectionSuspended(suspended)
     return
   end
   interfaceProtectionSuspended = newValue
+  ComboHudClient.setInterfaceProtectionSuspended(newValue)
   if newValue then
     interfaceSyncNeeded = false
     fireHeld = false
@@ -451,6 +554,10 @@ function TurretClient.setInterfaceProtectionSuspended(suspended)
     configureCameraForSeat(latestState.seated == true, true)
   end
   setHudVisible(latestState ~= nil and latestState.seated == true and not newValue)
+end
+
+function TurretClient.updateCombo(combo, dmgMult, spinMult, timeLeft, maxTime)
+  ComboHudClient.updateCombo(combo, dmgMult, spinMult, timeLeft, maxTime)
 end
 
 function TurretClient.init()
@@ -501,6 +608,7 @@ function TurretClient.init()
   end)
   RunService.RenderStepped:Connect(function()
     local now = os.clock()
+    updateComboAudio()
     if now - lastAimUpdate < 0.03 then
       return
     end

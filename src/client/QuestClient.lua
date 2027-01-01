@@ -17,18 +17,37 @@ local panel = nil
 local closeButton = nil
 local list = nil
 local statusLabel = nil
+local subtitleLabel = nil
 local tabButtons = {}
 local activeTab = "Daily"
 local latestSnapshot = nil
+local latestIndexSnapshot = nil
 local initialized = false
 local requestInFlight = false
+local indexRequestInFlight = false
+local indexClaimInFlight = false
+local indexClaimId = nil
 local claimInFlight = {}
 local openGeneration = 0
 local onSnapshot = nil
 local renderQuests = nil
 local requestSnapshot = nil
+local requestIndexSnapshot = nil
 local claimReward = nil
+local claimIndexReward = nil
 local setActiveTab = nil
+
+local indexReasonMessages = {
+  InvalidData = "Index data is currently unavailable.",
+  InvalidPayload = "Invalid Index request.",
+  InvalidReward = "This Reward is configured incorrectly.",
+  Unavailable = "Rebirth Milestones are currently unavailable.",
+  UnknownMilestone = "Unknown Milestone.",
+  AlreadyClaimed = "This Reward was already claimed in the current Rebirth round.",
+  MilestoneLocked = "This Milestone requires more different active Pets in the current Rebirth round.",
+  TooFar = "Move closer to the Index Wall Console.",
+  ClaimInFlight = "A Reward is already being processed.",
+}
 
 local function addCorner(instance, radius)
   local corner = Instance.new("UICorner")
@@ -113,10 +132,16 @@ local function setStatus(text, color)
 end
 
 local function updateTabButtons()
+  if subtitleLabel then
+    subtitleLabel.Text = if activeTab == "Rebirth"
+      then "Rebirth Milestones · Progress and Claims reset after Rebirth."
+      else "Daily: 00:00 UTC · Weekly: Mondays 00:00 UTC · Normal: persistent"
+  end
   for tabId, button in pairs(tabButtons) do
     local active = tabId == activeTab
-    button.BackgroundColor3 = if active then Orange else C.PanelLight
-    button.TextColor3 = if active then C.Text else C.Muted
+    button.BackgroundColor3 = if active then C.Cyan else C.PanelLight
+    button.TextColor3 = C.Text
+    UIStyleClient.refreshTextContrast(button)
   end
 end
 
@@ -129,6 +154,136 @@ local function notifySnapshot()
   end
 end
 
+local function renderRebirthMilestones()
+  if not latestIndexSnapshot then
+    setStatus("Loading Rebirth Milestones ...", C.Muted)
+    return
+  end
+  if latestIndexSnapshot.ok ~= true then
+    local reason = latestIndexSnapshot.reason or "Unavailable"
+    setStatus(indexReasonMessages[reason] or tostring(reason), C.Red)
+    return
+  end
+  local milestones = latestIndexSnapshot.milestones
+  if type(milestones) ~= "table" then
+    setStatus("Rebirth Milestones are currently unavailable.", C.Red)
+    return
+  end
+  local claimedCount = 0
+  for _, milestone in ipairs(milestones) do
+    if milestone.claimed then
+      claimedCount += 1
+    end
+  end
+  setStatus(
+    string.format(
+      "Rebirth Progress %d / %d (%d %%) · %d / %d claimed",
+      latestIndexSnapshot.progressCount or 0,
+      latestIndexSnapshot.progressTotal or 0,
+      latestIndexSnapshot.progressPercent or 0,
+      claimedCount,
+      #milestones
+    ),
+    C.Gold
+  )
+  local section = makeLabel(
+    list,
+    "Section_Rebirth",
+    "REBIRTH MILESTONES · CLAIM AGAIN AFTER REBIRTH",
+    UDim2.new(0, 12, 0, 4),
+    UDim2.new(1, -24, 0, 28),
+    15,
+    C.Gold
+  )
+  section.LayoutOrder = 0
+  section.TextScaled = true
+  section.TextWrapped = false
+  local sectionConstraint = Instance.new("UITextSizeConstraint")
+  sectionConstraint.MinTextSize = 11
+  sectionConstraint.MaxTextSize = 15
+  sectionConstraint.Parent = section
+  for index, milestone in ipairs(milestones) do
+    local accent = if milestone.claimed then C.Green elseif milestone.canClaim then C.Gold else C.Cyan
+    local row = makePanel(list, "Milestone_" .. milestone.id, UDim2.new(), UDim2.new(1, -8, 0, 110), accent)
+    row.LayoutOrder = index
+    makeLabel(
+      row,
+      "Name",
+      string.format("%s · %d different active Pets", milestone.name, milestone.requiredUnique or 0),
+      UDim2.new(0, 12, 0, 8),
+      UDim2.new(0.58, -18, 0, 28),
+      16,
+      C.Text
+    )
+    local reward =
+      makeLabel(row, "Reward", milestone.rewardText, UDim2.new(0.58, 0, 0, 8), UDim2.new(0.42, -24, 0, 28), 12, C.Gold)
+    reward.TextXAlignment = Enum.TextXAlignment.Right
+    local description = makeLabel(
+      row,
+      "Description",
+      "Active Pets in the current Rebirth round · Claim again after Rebirth.",
+      UDim2.new(0, 12, 0, 38),
+      UDim2.new(1, -24, 0, 26),
+      12,
+      C.Muted
+    )
+    description.TextYAlignment = Enum.TextYAlignment.Top
+    local bar = Instance.new("Frame")
+    bar.Name = "ProgressBar"
+    bar.BackgroundColor3 = C.Background
+    bar.BorderSizePixel = 0
+    bar.Position = UDim2.new(0, 12, 0, 72)
+    bar.Size = UDim2.new(1, -150, 0, 16)
+    bar.Parent = row
+    addCorner(bar, 7)
+    local required = milestone.requiredUnique or 0
+    local progress = math.min(latestIndexSnapshot.progressCount or 0, required)
+    local ratio = if required > 0 then math.clamp(progress / required, 0, 1) else 0
+    local fill = Instance.new("Frame")
+    fill.Name = "ProgressFill"
+    fill.BackgroundColor3 = accent
+    fill.BorderSizePixel = 0
+    fill.Size = UDim2.new(ratio, 0, 1, 0)
+    fill.Parent = bar
+    addCorner(fill, 7)
+    local progressLabel = makeLabel(
+      bar,
+      "Progress",
+      string.format("%d/%d", progress, required),
+      UDim2.new(0, 6, 0, 0),
+      UDim2.new(1, -12, 1, 0),
+      10,
+      C.Text
+    )
+    progressLabel.TextXAlignment = Enum.TextXAlignment.Center
+    local claiming = indexClaimInFlight and indexClaimId == milestone.id
+    local enabled = milestone.canClaim and not indexClaimInFlight
+    local text = if milestone.claimed
+      then "CLAIMED"
+      elseif claiming then "LOADING ..."
+      elseif milestone.canClaim then "CLAIM"
+      else "LOCKED"
+    local claim = makeButton(
+      row,
+      "Claim_" .. milestone.id,
+      text,
+      UDim2.new(1, -126, 0, 70),
+      UDim2.new(0, 116, 0, 34),
+      if enabled then C.Green elseif milestone.claimed then C.PanelLight else C.LockedGrey
+    )
+    claim.TextSize = 11
+    claim.Active = enabled
+    claim.Selectable = enabled
+    claim.AutoButtonColor = enabled
+    claim.Activated:Connect(function()
+      if milestone.canClaim and not indexClaimInFlight and claimIndexReward then
+        claimIndexReward(milestone.id)
+      end
+    end)
+  end
+  UIStyleClient.styleRenderedTree(list)
+end
+
 renderQuests = function()
   if not list then
     return
@@ -139,6 +294,10 @@ renderQuests = function()
     end
   end
   updateTabButtons()
+  if activeTab == "Rebirth" then
+    renderRebirthMilestones()
+    return
+  end
   if not latestSnapshot or latestSnapshot.ok ~= true then
     setStatus("Loading Quests ...", C.Muted)
     return
@@ -246,6 +405,32 @@ claimReward = function(questId)
   setStatus("Claim rejected: " .. tostring(reason), C.Red)
 end
 
+claimIndexReward = function(milestoneId)
+  if indexClaimInFlight then
+    return
+  end
+  indexClaimInFlight = true
+  indexClaimId = milestoneId
+  renderQuests()
+  local ok, response = pcall(function()
+    return Remotes.waitFor("ClaimPetIndexReward"):InvokeServer({ milestoneId = milestoneId })
+  end)
+  indexClaimInFlight = false
+  indexClaimId = nil
+  if ok and type(response) == "table" and response.ok then
+    if response.snapshot then
+      latestIndexSnapshot = response.snapshot
+    end
+    renderQuests()
+    setStatus("Reward credited: " .. tostring(response.rewardText or "Reward"), C.Green)
+    return
+  end
+  renderQuests()
+  local reason = if ok and type(response) == "table" then response.reason or "Unavailable" else "Unavailable"
+  local message = indexReasonMessages[reason] or ("Claim rejected: " .. tostring(reason))
+  setStatus(message, C.Red)
+end
+
 requestSnapshot = function()
   if requestInFlight or not panel or not panel.Visible then
     return
@@ -272,12 +457,44 @@ requestSnapshot = function()
   end
 end
 
+requestIndexSnapshot = function()
+  if indexRequestInFlight or not panel or not panel.Visible or activeTab ~= "Rebirth" then
+    return
+  end
+  indexRequestInFlight = true
+  local generation = openGeneration
+  local ok, snapshot = pcall(function()
+    return Remotes.waitFor("RequestPetIndex"):InvokeServer({})
+  end)
+  indexRequestInFlight = false
+  if generation ~= openGeneration or activeTab ~= "Rebirth" then
+    return
+  end
+  if ok and type(snapshot) == "table" then
+    latestIndexSnapshot = snapshot
+  else
+    latestIndexSnapshot = nil
+  end
+  renderQuests()
+  if not ok then
+    setStatus("Rebirth Milestones could not be loaded.", C.Red)
+  elseif type(snapshot) == "table" and snapshot.ok == false then
+    local reason = snapshot.reason or "Unavailable"
+    setStatus(indexReasonMessages[reason] or tostring(reason), C.Red)
+  end
+end
+
 setActiveTab = function(tabId)
   for _, tab in ipairs(InterfaceShellMath.QuestTabs) do
     if tab.Id == tabId and tab.Enabled then
       activeTab = tabId
+      if list then
+        list.CanvasPosition = Vector2.zero
+      end
       renderQuests()
-      if not latestSnapshot then
+      if tabId == "Rebirth" then
+        requestIndexSnapshot()
+      elseif not latestSnapshot then
         requestSnapshot()
       end
       return
@@ -299,6 +516,9 @@ local function setOpen(open)
     GuiService.AutoSelectGuiEnabled = UserInputService.GamepadEnabled
     GuiService.SelectedObject = closeButton
     requestSnapshot()
+    if activeTab == "Rebirth" then
+      requestIndexSnapshot()
+    end
     return
   end
   if not panel.Visible and not MenuInputClient.isOpen("Quests") then
@@ -330,7 +550,7 @@ local function createInterface()
   closeButton.Activated:Connect(function()
     setOpen(false)
   end)
-  makeLabel(
+  subtitleLabel = makeLabel(
     panel,
     "Subtitle",
     "Daily: 00:00 UTC · Weekly: Mondays 00:00 UTC · Normal: persistent",
@@ -346,13 +566,14 @@ local function createInterface()
   tabRow.Position = UDim2.new(0, 20, 0, 88)
   tabRow.Size = UDim2.new(1, -40, 0, 40)
   tabRow.Parent = panel
+  local tabCount = #InterfaceShellMath.QuestTabs
   for index, tab in ipairs(InterfaceShellMath.QuestTabs) do
     local button = makeButton(
       tabRow,
       "Tab_Quest_" .. tab.Id,
       tab.Label,
-      UDim2.new((index - 1) / 3, 4, 0, 0),
-      UDim2.new(1 / 3, -8, 1, 0),
+      UDim2.new((index - 1) / tabCount, 4, 0, 0),
+      UDim2.new(1 / tabCount, -8, 1, 0),
       C.PanelLight
     )
     button.Active = tab.Enabled
@@ -391,6 +612,7 @@ local function createInterface()
   )
   footer.TextXAlignment = Enum.TextXAlignment.Center
   updateTabButtons()
+  UIStyleClient.fitPanelToViewport(panel, 760, 540, 0.92, 0.86)
   UIStyleClient.styleScreen(gui, panel, Orange)
 end
 
@@ -414,13 +636,12 @@ function QuestClient.init(options)
       notifySnapshot()
     end
   end)
-  for _, eventName in ipairs({ "HatchResult", "LayerBroken", "InventoryChanged", "StateChanged", "PetIndexChanged" }) do
-    Remotes.waitFor(eventName).OnClientEvent:Connect(function()
-      if panel.Visible and not requestInFlight then
-        requestSnapshot()
-      end
-    end)
-  end
+  Remotes.waitFor("PetIndexChanged").OnClientEvent:Connect(function(snapshot)
+    latestIndexSnapshot = snapshot
+    if panel.Visible and activeTab == "Rebirth" then
+      renderQuests()
+    end
+  end)
 end
 
 return QuestClient

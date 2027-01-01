@@ -61,6 +61,10 @@ local function movePrimaryPartTo(model, position)
   end
 end
 
+local function movePrimaryPartToRotation(model, position, rotationY)
+  model:PivotTo(CFrame.new(position) * CFrame.Angles(0, math.rad(rotationY or 0), 0))
+end
+
 local function movePrimaryPartToFrame(model, position, frame)
   local primaryPart = model.PrimaryPart
   local rotation = primaryPart and primaryPart.CFrame.Rotation or CFrame.new()
@@ -99,8 +103,10 @@ local function ensureWorld()
   if not marketplace then
     local scale = GameConfig.Marketplace.VisualScale or 1
     marketplace = AssetFactory.createMarketplace(scale)
-    local position = GameConfig.Marketplace.Position
-    movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25 * scale, position.Z))
+    if marketplace:GetAttribute("WorldPositioned") ~= true then
+      local position = GameConfig.Marketplace.Position
+      movePrimaryPartTo(marketplace, Vector3.new(position.X, position.Y + 0.25 * scale, position.Z))
+    end
     marketplace.Parent = world
   end
   ensurePrimaryPart(marketplace, "MarketplaceBase")
@@ -163,6 +169,19 @@ function TeamService.isNearMarketplace(player)
   return (root.Position - counter.Position).Magnitude <= GameConfig.Marketplace.PromptDistance + 2
 end
 
+local function isNearPetSlot(player, slotIndex)
+  local index = PetCombatMath.normalizeSlotIndex(slotIndex, GameConfig.Slots.MaxSlots)
+  local station = stations[player.UserId]
+  local slotModel = station and index and station.slotModels[index]
+  local anchor = slotModel and (slotModel.PrimaryPart or station.slots[index])
+  local character = player.Character
+  local root = character and character:FindFirstChild("HumanoidRootPart")
+  if not root or not anchor then
+    return false
+  end
+  return (root.Position - anchor.Position).Magnitude <= GameConfig.Slots.InteractionDistance + 2
+end
+
 local function ensureFusionStation()
   local root = ensureWorld()
   local fusionStation = root:FindFirstChild("FusionStation")
@@ -171,7 +190,9 @@ local function ensureFusionStation()
     local position = GameConfig.FusionStation.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     fusionStation.Parent = root
-    fusionStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if fusionStation:GetAttribute("WorldPositioned") ~= true then
+      movePrimaryPartToRotation(fusionStation, basePosition, GameConfig.FusionStation.RotationY)
+    end
   end
   ensurePrimaryPart(fusionStation, "FusionStationBase")
   local fusionPrompt = fusionStation:FindFirstChild("FusionPrompt", true)
@@ -205,7 +226,9 @@ local function ensureRecycleStation()
     local position = GameConfig.RecycleStation.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     recycleStation.Parent = root
-    recycleStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if recycleStation:GetAttribute("WorldPositioned") ~= true then
+      movePrimaryPartToRotation(recycleStation, basePosition, GameConfig.RecycleStation.RotationY)
+    end
   end
   ensurePrimaryPart(recycleStation, "RecycleStationBase")
   local recyclePrompt = recycleStation:FindFirstChild("RecyclePrompt", true)
@@ -239,7 +262,9 @@ local function ensureRebirthStation()
     local position = GameConfig.RebirthStation.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     rebirthStation.Parent = root
-    rebirthStation:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if rebirthStation:GetAttribute("WorldPositioned") ~= true then
+      movePrimaryPartToRotation(rebirthStation, basePosition, GameConfig.RebirthStation.RotationY)
+    end
   end
   ensurePrimaryPart(rebirthStation, "RebirthStationBase")
   local rebirthPrompt = rebirthStation:FindFirstChild("RebirthPrompt", true)
@@ -278,7 +303,9 @@ local function ensurePetIndexStation()
     local position = GameConfig.PetIndexStation.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     indexWall.Parent = root
-    indexWall:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if indexWall:GetAttribute("WorldPositioned") ~= true then
+      movePrimaryPartToRotation(indexWall, basePosition, GameConfig.PetIndexStation.RotationY)
+    end
   end
   ensurePrimaryPart(indexWall, "IndexWallBase")
   local indexPrompt = indexWall:FindFirstChild("PetIndexPrompt", true)
@@ -312,7 +339,9 @@ local function ensureLeaderboard()
     local position = GameConfig.Leaderboards.Position
     local basePosition = Vector3.new(position.X, position.Y + 0.3, position.Z)
     leaderboard.Parent = root
-    leaderboard:PivotTo(CFrame.lookAt(basePosition, Vector3.new(0, basePosition.Y, 0)))
+    if leaderboard:GetAttribute("WorldPositioned") ~= true then
+      movePrimaryPartToRotation(leaderboard, basePosition, GameConfig.Leaderboards.RotationY)
+    end
   end
   ensurePrimaryPart(leaderboard, "LeaderboardBase")
   return leaderboard
@@ -782,8 +811,12 @@ function TeamService.getStationModel(player)
   return TeamService.createStation(player).model
 end
 
+function TeamService.getMuzzle(player)
+  return TeamService.createStation(player).muzzle
+end
+
 function TeamService.getMuzzlePosition(player)
-  return TeamService.createStation(player).muzzle.Position
+  return TeamService.getMuzzle(player).Position
 end
 
 function TeamService.getHatchRevealPosition(player)
@@ -922,14 +955,37 @@ function TeamService.toggleSeat(player)
   return { ok = true, seated = true }
 end
 
-function TeamService.addPet(player, pet)
+function TeamService.validatePetGrant(player, pet)
+  return PetCombatMath.validatePetGrant(DataManager.getData(player), pet, EggTiers.Pets)
+end
+
+function TeamService.addPet(player, pet, deferPresentation)
+  local validationError = TeamService.validatePetGrant(player, pet)
+  if validationError then
+    return nil, validationError
+  end
   local data = DataManager.getData(player)
-  if PetCombatMath.findPet(data, pet.uid) then
-    return findEquippedSlot(data, pet.uid)
+  local existingPet = PetCombatMath.findPet(data, pet.uid)
+  if existingPet then
+    local equippedSlot = findEquippedSlot(data, pet.uid)
+    if equippedSlot then
+      if deferPresentation ~= true then
+        local station = stations[player.UserId] or TeamService.createStation(player)
+        spawnPetVisual(station, equippedSlot, existingPet)
+        formationChanged(player)
+      end
+      return equippedSlot
+    end
+    pet = existingPet
   end
   local assignedSlot = nil
-  DataManager.updatePlayer(player, function(current)
-    table.insert(current.pets, pet)
+  DataManager.updatePlayerAtomic(player, function(current)
+    local currentPet = PetCombatMath.findPet(current, pet.uid)
+    if currentPet and not PetCombatMath.isSamePetIdentity(currentPet, pet) then
+      error("PetUidCollision")
+    elseif not currentPet then
+      table.insert(current.pets, pet)
+    end
     local unlocked = math.clamp(math.floor(tonumber(current.slots.unlocked) or 0), 0, GameConfig.Slots.MaxSlots)
     if unlocked < 1 then
       unlocked = 1
@@ -944,12 +1000,25 @@ function TeamService.addPet(player, pet)
       end
     end
   end)
+  if deferPresentation ~= true then
+    local station = stations[player.UserId] or TeamService.createStation(player)
+    if assignedSlot then
+      spawnPetVisual(station, assignedSlot, pet)
+    end
+    formationChanged(player)
+  end
+  return assignedSlot
+end
+
+function TeamService.presentPetGrant(player, pet, slotIndex)
+  local data = DataManager.getData(player)
+  local currentPet = PetCombatMath.findPet(data, pet.uid) or pet
+  local equippedSlot = slotIndex or findEquippedSlot(data, pet.uid)
   local station = stations[player.UserId] or TeamService.createStation(player)
-  if assignedSlot then
-    spawnPetVisual(station, assignedSlot, pet)
+  if equippedSlot then
+    spawnPetVisual(station, equippedSlot, currentPet)
   end
   formationChanged(player)
-  return assignedSlot
 end
 
 function TeamService.equipPet(player, payload)
@@ -1088,7 +1157,7 @@ function TeamService.autoEquipBest(player, targetInfo)
 end
 
 function TeamService.unlockSlot(player, payload)
-  if not TeamService.isNearMarketplace(player) then
+  if not TeamService.isNearMarketplace(player) and not isNearPetSlot(player, payload.slotIndex) then
     return { ok = false, reason = "TooFar" }
   end
   local groupContext = TeamService.refreshGroupMembership(player)

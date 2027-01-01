@@ -9,6 +9,7 @@ local RebirthConfig = require(Shared.RebirthConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
 local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIAssetClient = require(script.Parent.UIAssetClient)
 local GamepadNavigationClient = require(script.Parent.GamepadNavigationClient)
 
 local RebirthClient = {}
@@ -30,7 +31,6 @@ local reasonMessages = {
   InvalidData = "Player data is currently unavailable.",
   InvalidPayload = "Invalid request.",
   Unavailable = "Rebirth is currently unavailable.",
-  ArchiveFailed = "The Index history could not be archived; nothing was reset.",
   MaxRebirth = "The maximum Rebirth Level has been reached.",
   CycleActive = "Rebirth is only possible between two Egg cycles.",
   RewardsPending = "Claim all pending Hatch Rewards first.",
@@ -63,36 +63,75 @@ local function createPane(parent, name, header, body, position, accent)
   pane.Name = name
   pane.Position = position
   pane.Size = UDim2.new(0.5, -24, 0, 168)
-  pane.BackgroundColor3 = Color3.fromRGB(2, 6, 23)
-  pane.BackgroundTransparency = 0.15
+  pane.BackgroundColor3 = accent:Lerp(UIStyleClient.Colors.InnerDark, 0.82)
+  pane.BackgroundTransparency = 0.05
   pane.BorderSizePixel = 0
   pane.Parent = parent
   local corner = Instance.new("UICorner")
-  corner.CornerRadius = UDim.new(0, 10)
+  corner.CornerRadius = UDim.new(0, 12)
   corner.Parent = pane
   local stroke = Instance.new("UIStroke")
   stroke.Color = accent
-  stroke.Transparency = 0.45
+  stroke.Thickness = 3
+  stroke.Transparency = 0.1
   stroke.Parent = pane
+  local gradient = Instance.new("UIGradient")
+  gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, accent:Lerp(UIStyleClient.Colors.InnerDark, 0.55)),
+    ColorSequenceKeypoint.new(1, UIStyleClient.Colors.InnerDark),
+  })
+  gradient.Rotation = 90
+  gradient.Parent = pane
+
+  local headerBadge = Instance.new("Frame")
+  headerBadge.Name = "HeaderBadge"
+  headerBadge.Position = UDim2.new(0, 0, 0, 0)
+  headerBadge.Size = UDim2.new(1, 0, 0, 36)
+  headerBadge.BackgroundColor3 = accent
+  headerBadge.BorderSizePixel = 0
+  headerBadge.Parent = pane
+  local headerCorner = Instance.new("UICorner")
+  headerCorner.CornerRadius = UDim.new(0, 12)
+  headerCorner.Parent = headerBadge
+  local headerStroke = Instance.new("UIStroke")
+  headerStroke.Color = Color3.fromRGB(255, 255, 255)
+  headerStroke.Thickness = 2
+  headerStroke.Transparency = 0.25
+  headerStroke.Parent = headerBadge
+  local headerGradient = Instance.new("UIGradient")
+  headerGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, accent),
+    ColorSequenceKeypoint.new(1, accent:Lerp(UIStyleClient.Colors.Outline, 0.45)),
+  })
+  headerGradient.Rotation = 90
+  headerGradient.Parent = headerBadge
+  UIAssetClient.createIcon(
+    headerBadge,
+    "HeaderIcon",
+    nil,
+    UDim2.new(0.02, 0, 0.08, 0),
+    UDim2.new(0, 32, 0, 32),
+    if name == "ResetPane" then "Warning" else "Check"
+  )
   createTextLabel(
-    pane,
+    headerBadge,
     "Header",
     header,
-    UDim2.new(0, 12, 0, 10),
-    UDim2.new(1, -24, 0, 24),
-    14,
-    Enum.Font.GothamBold,
-    accent
+    UDim2.new(0, 42, 0, 3),
+    UDim2.new(1, -50, 0, 30),
+    16,
+    Enum.Font.FredokaOne,
+    Color3.fromRGB(255, 255, 255)
   )
   createTextLabel(
     pane,
     "Body",
     body,
-    UDim2.new(0, 12, 0, 40),
-    UDim2.new(1, -24, 1, -48),
+    UDim2.new(0, 12, 0, 44),
+    UDim2.new(1, -24, 1, -52),
     13,
     Enum.Font.Gotham,
-    Color3.fromRGB(203, 213, 225)
+    Color3.fromRGB(185, 205, 245)
   )
 end
 
@@ -108,7 +147,7 @@ local function renderStatusContent()
     confirmButton.Active = false
     confirmButton.Selectable = false
     confirmButton.AutoButtonColor = false
-    confirmButton.BackgroundColor3 = Color3.fromRGB(71, 85, 105)
+    confirmButton.BackgroundColor3 = Color3.fromRGB(70, 78, 98)
     confirmButton.Text = "LOADING STATUS"
     return
   end
@@ -156,9 +195,9 @@ local function renderStatusContent()
   confirmButton.Selectable = canConfirm
   confirmButton.AutoButtonColor = canConfirm
   confirmButton.BackgroundColor3 = if requestInFlight or not canConfirm
-    then Color3.fromRGB(71, 85, 105)
-    elseif confirmArmed then Color3.fromRGB(185, 28, 28)
-    else Color3.fromRGB(21, 128, 61)
+    then Color3.fromRGB(70, 78, 98)
+    elseif confirmArmed then Color3.fromRGB(255, 95, 95)
+    else Color3.fromRGB(255, 225, 75)
   confirmButton.Text = if requestInFlight
     then "REBIRTH IN PROGRESS ..."
     elseif confirmArmed then "RESET NOW — FINAL CONFIRMATION"
@@ -369,7 +408,7 @@ local function createInterface()
     panel,
     "KeepPane",
     "KEPT",
-    "• Unlocked Pet Slots\n• Shards, Rarity Shards and Gems\n• Lifetime Hatches and Tier Record\n• Pity\n• Server/Rarity Luck and Receipts\n• Pass data, Team Slot purchases and Monetization\n• Discovered Pet Index Collection",
+    "• Unlocked Pet Slots\n• Shards, Rarity Shards and Gems\n• Lifetime Hatches and Tier Record\n• Level and XP\n• Pity\n• Server/Rarity Luck and Receipts\n• Pass data, Team Slot purchases and Monetization\n• Discovered Pet Index Collection",
     UDim2.new(0.5, 6, 0, 154),
     Color3.fromRGB(52, 211, 153)
   )
@@ -399,7 +438,7 @@ local function createInterface()
   confirmButton.AnchorPoint = Vector2.new(0, 1)
   confirmButton.Position = UDim2.new(0, 18, 1, -54)
   confirmButton.Size = UDim2.new(1, -36, 0, 42)
-  confirmButton.BackgroundColor3 = Color3.fromRGB(71, 85, 105)
+  confirmButton.BackgroundColor3 = Color3.fromRGB(70, 78, 98)
   confirmButton.TextColor3 = Color3.fromRGB(255, 255, 255)
   confirmButton.Font = Enum.Font.GothamBold
   confirmButton.TextSize = 15
@@ -434,6 +473,7 @@ local function createInterface()
     Color3.fromRGB(148, 163, 184)
   )
   footer.AnchorPoint = Vector2.new(0, 1)
+  UIStyleClient.fitPanelToViewport(panel, 720, 650, 0.92, 0.86)
   UIStyleClient.styleScreen(gui, panel, UIStyleClient.Colors.Gold)
 end
 

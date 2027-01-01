@@ -59,7 +59,7 @@ function RebirthMath.getStatus(data, config, cycleInProgress)
   return status
 end
 
-function RebirthMath.applyRebirth(data, config, gameConfig, cycleInProgress, beforeReset)
+function RebirthMath.applyRebirth(data, config, gameConfig, cycleInProgress)
   local status = RebirthMath.getStatus(data, config, cycleInProgress)
   if not status.ok then
     return status
@@ -75,12 +75,6 @@ function RebirthMath.applyRebirth(data, config, gameConfig, cycleInProgress, bef
   if type(gameConfig) ~= "table" or type(data.slots) ~= "table" or type(data.cannon) ~= "table" then
     return { ok = false, reason = "InvalidData" }
   end
-  if beforeReset ~= nil then
-    local archiveOk, archiveResult = pcall(beforeReset, data)
-    if not archiveOk or (type(archiveResult) == "table" and archiveResult.ok == false) then
-      return { ok = false, reason = "ArchiveFailed" }
-    end
-  end
   local unlockedSlots = normalizeCount(data.slots.unlocked)
   data.rebirths = status.rebirths + 1
   data.coins = 0
@@ -93,6 +87,7 @@ function RebirthMath.applyRebirth(data, config, gameConfig, cycleInProgress, bef
     fireRate = 1,
     shellBreaker = 1,
     autoFire = 0,
+    autoFireSpeed = 0,
   }
   data.eggs = nil
   data.submittedEggId = nil

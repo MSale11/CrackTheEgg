@@ -100,8 +100,8 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 	function tests.slotUnlockTextMatchesImplementedRequirements()
 		assertEqual(GameConfig.Slots.GroupId, 153704805)
 		assertEqual(PetCombatMath.getSlotUnlockText(1, GameConfig), "First hatch")
-		assertEqual(PetCombatMath.getSlotUnlockText(2, GameConfig), "250 Coins or 1 Layer-Break")
-		assertEqual(PetCombatMath.getSlotUnlockText(3, GameConfig), "750 Coins or 3 Layer-Breaks")
+		assertEqual(PetCombatMath.getSlotUnlockText(2, GameConfig), "250 Coins")
+		assertEqual(PetCombatMath.getSlotUnlockText(3, GameConfig), "750 Coins")
 		assertEqual(PetCombatMath.getSlotUnlockText(4, GameConfig), "10 Hatches or Rebirth 1")
 		assertEqual(PetCombatMath.getSlotUnlockText(5, GameConfig), "35 Hatches or Rebirth 1")
 		assertEqual(PetCombatMath.getSlotUnlockText(6, GameConfig), "75 Hatches or Rebirth 1")
@@ -122,6 +122,7 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		local data = {
 			coins = 250,
 			totalHatches = 0,
+			totalLayerBreaks = 99,
 			rebirths = 0,
 			slots = { unlocked = 1 },
 		}
@@ -132,16 +133,18 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).reason, "InvalidSlot")
 		data.coins = 249
 		local insufficient = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
-		assertEqual(insufficient.reason, "ProgressionRequired")
+		assertEqual(insufficient.reason, "NotEnoughCoins")
 		assertEqual(insufficient.requirements[1].current, 249)
-		assertEqual(insufficient.requirements[2].current, 0)
+		assertEqual(insufficient.requirements[2], nil)
+		assertEqual(#insufficient.requirements, 1)
+		assertEqual(insufficient.coinCost, 250)
 		data.slots.unlocked = 2
 		data.coins = 750
 		local unlockThree = PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig)
 		assertEqual(unlockThree.ok, true)
 		assertEqual(unlockThree.cost, 750)
 		data.coins = 749
-		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).reason, "ProgressionRequired")
+		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).reason, "NotEnoughCoins")
 		data.slots.unlocked = 0
 		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig).reason, "InvalidSlot")
 	end
@@ -305,29 +308,31 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 4, GameConfig).ok, true)
 	end
 
-	function tests.layerBreakAlternativesReplaceCoinCostsAndFreeProgressWins()
+	function tests.layerBreaksNoLongerUnlockEarlySlots()
 		local data = {
 			coins = 0,
-			totalLayerBreaks = 1,
+			totalLayerBreaks = 99,
 			slots = { unlocked = 1 },
 		}
-		local layerUnlock = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
-		assertEqual(layerUnlock.ok, true)
-		assertEqual(layerUnlock.cost, 0)
-		assertEqual(layerUnlock.requirementType, "LayerBreaks")
-		data.coins = 250
-		local freePreferred = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
-		assertEqual(freePreferred.cost, 0)
-		assertEqual(freePreferred.requirementType, "LayerBreaks")
-		data.totalLayerBreaks = 0
-		local coinUnlock = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
-		assertEqual(coinUnlock.ok, true)
-		assertEqual(coinUnlock.cost, 250)
-		assertEqual(coinUnlock.requirementType, "Coins")
+		local two = PetCombatMath.evaluateSlotUnlock(data, 2, GameConfig)
+		assertEqual(two.ok, false)
+		assertEqual(two.reason, "NotEnoughCoins")
+		assertEqual(two.coinCost, 250)
+		assertEqual(two.requirementType, nil)
+		assertEqual(#two.requirements, 1)
+		assertEqual(two.requirements[1].type, "Coins")
 		data.slots.unlocked = 2
-		data.coins = 0
-		data.totalLayerBreaks = 3
-		assertEqual(PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig).cost, 0)
+		local three = PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig)
+		assertEqual(three.ok, false)
+		assertEqual(three.reason, "NotEnoughCoins")
+		assertEqual(three.coinCost, 750)
+		assertEqual(#three.requirements, 1)
+		data.coins = 750
+		local paid = PetCombatMath.evaluateSlotUnlock(data, 3, GameConfig)
+		assertEqual(paid.ok, true)
+		assertEqual(paid.cost, 750)
+		assertEqual(paid.coinCost, 750)
+		assertEqual(paid.requirementType, "Coins")
 	end
 
 	function tests.questClaimsAndServerGroupContextAreRealAlternatives()
@@ -385,38 +390,40 @@ function PetCombatMathSpec.run(PetCombatMath, GameConfig, EggTiers, BossMath)
 		assertEqual(data.totalQuestClaims, 7)
 	end
 
-	function tests.slotProgressTextExposesEveryAlternative()
+	function tests.slotProgressTextShowsOnlyCoinsForEarlySlots()
 		local evaluation = PetCombatMath.evaluateSlotUnlock({
 			coins = 10,
-			totalLayerBreaks = 0,
+			totalLayerBreaks = 99,
 			slots = { unlocked = 1 },
 		}, 2, GameConfig)
 		local text = PetCombatMath.getSlotProgressText(evaluation)
 		assert(string.find(text, "250 Coins: 10/250", 1, true) ~= nil)
-		assert(string.find(text, "1 Layer-Break: 0/1", 1, true) ~= nil)
+		assert(string.find(text, "Layer-Break", 1, true) == nil)
+		assertEqual(#evaluation.requirements, 1)
 	end
 
 	function tests.inventorySnapshotEvaluationAdaptsFlatSnapshotFields()
 		local inventory = {
 			coins = 0,
 			totalHatches = 0,
-			totalLayerBreaks = 1,
+			totalLayerBreaks = 99,
 			totalQuestClaims = 0,
 			rebirths = 0,
 			unlockedSlots = 1,
-			availableSlots = { 1, 2 },
+			availableSlots = { 1 },
 			groupConfigured = false,
 			groupMember = false,
 		}
-		local free = PetCombatMath.evaluateInventorySlotUnlock(inventory, 2, GameConfig)
-		assertEqual(free.ok, true)
-		assertEqual(free.cost, 0)
-		assertEqual(free.requirementType, "LayerBreaks")
+		local locked = PetCombatMath.evaluateInventorySlotUnlock(inventory, 2, GameConfig)
+		assertEqual(locked.ok, false)
+		assertEqual(locked.reason, "NotEnoughCoins")
+		assertEqual(locked.coinCost, 250)
+		assertEqual(#locked.requirements, 1)
 		inventory.coins = 250
-		inventory.totalLayerBreaks = 0
 		local paid = PetCombatMath.evaluateInventorySlotUnlock(inventory, 2, GameConfig)
 		assertEqual(paid.ok, true)
 		assertEqual(paid.cost, 250)
+		assertEqual(paid.coinCost, 250)
 		assertEqual(paid.requirementType, "Coins")
 		assertEqual(PetCombatMath.evaluateInventorySlotUnlock(nil, 2, GameConfig).reason, "InvalidSlot")
 		assertEqual(PetCombatMath.evaluateInventorySlotUnlock(inventory, "invalid", GameConfig).reason, "InvalidSlot")

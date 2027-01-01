@@ -7,6 +7,9 @@ local PetItemConfig = require(Shared.PetItemConfig)
 local TraitConfig = require(Shared.TraitConfig)
 local Remotes = require(Shared.Remotes)
 local MenuInputClient = require(script.Parent.MenuInputClient)
+local UIStyleClient = require(script.Parent.UIStyleClient)
+local UIAssetClient = require(script.Parent.UIAssetClient)
+local UIPetCardClient = require(script.Parent.UIPetCardClient)
 
 local PetItemClient = {}
 local player = Players.LocalPlayer
@@ -32,6 +35,7 @@ local recycleDetail = nil
 local recycleSummary = nil
 local recycleStatus = nil
 local recycleButton = nil
+local recyclePreview = nil
 
 local reasonMessages = {
   InvalidPayload = "Invalid request",
@@ -138,7 +142,7 @@ end
 
 local function clearList(list)
   for _, child in ipairs(list:GetChildren()) do
-    if not child:IsA("UIListLayout") then
+    if not child:IsA("UIListLayout") and not child:IsA("UIGridLayout") then
       child:Destroy()
     end
   end
@@ -183,6 +187,7 @@ local function createPanel(guiName, title, displayOrder)
   end)
   close.AnchorPoint = Vector2.new(1, 0)
   close.Position = UDim2.new(1, -16, 0, 12)
+  UIStyleClient.fitPanelToViewport(root, 850, 650, 0.92, 0.86)
   return root
 end
 
@@ -268,29 +273,26 @@ local function render()
   summaryLabel.Text = string.format("Gems: %d\n%s", tonumber(latestInventory.gems) or 0, shardText())
   clearList(petList)
   clearList(traitList)
+  UIPetCardClient.configureGrid(petList, 128, 8)
+  UIPetCardClient.configureList(traitList, 8)
   local firstButton = nil
   for index, pet in ipairs(latestInventory.pets) do
     local uid = pet.uid
-    local button = textButton(
-      petList,
-      "Pet_" .. uid,
-      petButtonText(pet),
-      UDim2.new(),
-      UDim2.new(1, -8, 0, 64),
-      function()
-        if not pet.slotIndex and not inFlight then
-          selectedPetUid = uid
-          if activeTab ~= "Apply" then
-            selectedTraitId = nil
-          end
-          render()
+    local button = UIPetCardClient.createCard(petList, pet, {
+      layoutOrder = index,
+      cellSize = 128,
+      selected = uid == selectedPetUid,
+      equipped = pet.slotIndex ~= nil,
+      active = not pet.slotIndex and not inFlight,
+      footerText = string.format("%s · %s", pet.variant or "Base", pet.trait or "No Trait"),
+      onActivated = function()
+        selectedPetUid = uid
+        if activeTab ~= "Apply" then
+          selectedTraitId = nil
         end
-      end
-    )
-    button.LayoutOrder = index
-    button.Active = not pet.slotIndex and not inFlight
-    button.Selectable = button.Active
-    button.BackgroundColor3 = if uid == selectedPetUid then Color3.fromRGB(76, 29, 149) else Color3.fromRGB(30, 41, 59)
+        render()
+      end,
+    })
     firstButton = firstButton or button
   end
   if activeTab == "Apply" then
@@ -332,6 +334,7 @@ local function render()
   if GuiService.SelectedObject == nil then
     GuiService.SelectedObject = firstButton
   end
+  UIStyleClient.styleRenderedTree(panel)
 end
 
 local function renderRecycle()
@@ -340,28 +343,51 @@ local function renderRecycle()
   end
   recycleSummary.Text = string.format("Gems: %d\n%s", tonumber(latestInventory.gems) or 0, shardText())
   clearList(recycleList)
+  UIPetCardClient.configureGrid(recycleList, 128, 8)
   for index, pet in ipairs(latestInventory.pets) do
     local uid = pet.uid
     local rarity = pet.rarity or "Common"
-    local button = textButton(
-      recycleList,
-      "RecyclePet_" .. uid,
-      petButtonText(pet) .. string.format("\nRecycle: +%d %s Shards", PetItemConfig.RecycleYields[rarity] or 0, rarity),
-      UDim2.new(),
-      UDim2.new(1, -8, 0, 76),
-      function()
-        if not pet.slotIndex and not inFlight then
-          recycleUid = uid
-          renderRecycle()
-        end
-      end
-    )
-    button.LayoutOrder = index
-    button.Active = not pet.slotIndex and not inFlight
-    button.Selectable = button.Active
-    button.BackgroundColor3 = if uid == recycleUid then Color3.fromRGB(76, 29, 149) else Color3.fromRGB(30, 41, 59)
+    UIPetCardClient.createCard(recycleList, pet, {
+      layoutOrder = index,
+      cellSize = 128,
+      selected = uid == recycleUid,
+      equipped = pet.slotIndex ~= nil,
+      active = not pet.slotIndex and not inFlight,
+      footerText = string.format("+%d %s Shards", PetItemConfig.RecycleYields[rarity] or 0, rarity),
+      footerColor = UIStyleClient.Colors.Gold,
+      onActivated = function()
+        recycleUid = uid
+        renderRecycle()
+      end,
+    })
   end
   local pet = findPet(recycleUid)
+  local previousPortrait = recyclePreview:FindFirstChild("PetViewport")
+  if previousPortrait then
+    previousPortrait:Destroy()
+  end
+  local previousIcon = recyclePreview:FindFirstChild("PreviewIcon")
+  if previousIcon then
+    previousIcon:Destroy()
+  end
+  if pet then
+    UIPetCardClient.createPetViewport(
+      recyclePreview,
+      pet,
+      "PetViewport",
+      UDim2.new(0.05, 0, 0.05, 0),
+      UDim2.new(0.9, 0, 0.9, 0)
+    )
+  else
+    UIAssetClient.createIcon(
+      recyclePreview,
+      "PreviewIcon",
+      nil,
+      UDim2.new(0.25, 0, 0.15, 0),
+      UDim2.new(0.5, 0, 0.7, 0),
+      "Recycle"
+    )
+  end
   if pet then
     local rarity = pet.rarity or "Common"
     recycleDetail.Text = string.format(
@@ -378,6 +404,7 @@ local function renderRecycle()
   recycleButton.Selectable = ready
   recycleButton.AutoButtonColor = ready
   recycleButton.BackgroundColor3 = if ready then Color3.fromRGB(190, 50, 70) else Color3.fromRGB(71, 85, 105)
+  UIStyleClient.styleRenderedTree(recyclePanel)
 end
 
 local function applyInventory(inventory)
@@ -626,12 +653,27 @@ local function createInterface()
     Color3.fromRGB(165, 180, 252)
   )
   recycleList = scrollingFrame(recycleContent, "RecyclePetList", UDim2.new(0, 0, 0, 88), UDim2.new(0.48, -12, 1, -148))
+  recyclePreview = Instance.new("Frame")
+  recyclePreview.Name = "RecyclePreview"
+  recyclePreview.Position = UDim2.new(0.52, 6, 0, 88)
+  recyclePreview.Size = UDim2.new(0.48, -12, 0.32, -44)
+  recyclePreview.BackgroundColor3 = UIStyleClient.Colors.InnerPanel
+  recyclePreview.BackgroundTransparency = 0.15
+  recyclePreview.BorderSizePixel = 0
+  recyclePreview.Parent = recycleContent
+  local previewCorner = Instance.new("UICorner")
+  previewCorner.CornerRadius = UDim.new(0, 12)
+  previewCorner.Parent = recyclePreview
+  local previewStroke = Instance.new("UIStroke")
+  previewStroke.Color = UIStyleClient.Colors.Purple
+  previewStroke.Thickness = 3
+  previewStroke.Parent = recyclePreview
   recycleDetail = textLabel(
     recycleContent,
     "Detail",
     "",
-    UDim2.new(0.52, 6, 0, 88),
-    UDim2.new(0.48, -12, 1, -148),
+    UDim2.new(0.52, 6, 0.46, 0),
+    UDim2.new(0.48, -12, 0.38, 0),
     14,
     Color3.fromRGB(226, 232, 240)
   )
@@ -649,6 +691,8 @@ local function createInterface()
   recycleButton.Active = false
   recycleButton.Selectable = false
   recycleButton.AutoButtonColor = false
+  UIStyleClient.styleScreen(panel.Parent, panel, UIStyleClient.Colors.Purple)
+  UIStyleClient.styleScreen(recyclePanel.Parent, recyclePanel, UIStyleClient.Colors.Purple)
 end
 
 function PetItemClient.init()

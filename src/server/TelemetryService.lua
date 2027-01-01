@@ -149,18 +149,22 @@ function TelemetryService.recordPlayerLeave(player)
   ftueCompleted[userId] = nil
 end
 
-function TelemetryService.recordCycleStarted(cycleId, tier, participants, eggId)
+function TelemetryService.recordCycleStarted(cycleId, tier, participants, eggId, diagnostics)
   local playerCount = 0
   for _, entry in ipairs(participants) do
     if entry.connected and entry.player then
       playerCount += 1
     end
   end
-  emit(Prefixes.HatchPool, "cycle_started", {
+  local fields = {
     cycleId = cycleId,
     tier = tier,
     playerCount = playerCount,
-  })
+  }
+  for key, value in pairs(diagnostics or {}) do
+    fields[key] = value
+  end
+  emit(Prefixes.HatchPool, "cycle_started", fields)
   for _, entry in ipairs(participants) do
     local player = entry.player
     if player and entry.connected then
@@ -171,6 +175,14 @@ function TelemetryService.recordCycleStarted(cycleId, tier, participants, eggId)
       })
     end
   end
+end
+
+function TelemetryService.recordCycleFinished(cycleId, tier, clearSeconds)
+  emit(Prefixes.HatchPool, "cycle_finished", {
+    cycleId = cycleId,
+    tier = tier,
+    clearSeconds = clearSeconds,
+  })
 end
 
 function TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)

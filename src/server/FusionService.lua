@@ -12,6 +12,7 @@ local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local RemoteValidation = require(script.Parent.RemoteValidation)
 local TeamService = require(script.Parent.TeamService)
+local QuestService = require(script.Parent.QuestService)
 
 local FusionService = {}
 
@@ -65,6 +66,7 @@ local function fusePets(player, payload)
   end
   if response.ok then
     TeamService.notifyInventoryChanged(player)
+    QuestService.notifyChanged(player)
     task.spawn(DataManager.savePlayer, player)
   end
   return response

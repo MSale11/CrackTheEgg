@@ -27,6 +27,7 @@ local upgradeKeys = {
   FireRate = "fireRate",
   ShellBreaker = "shellBreaker",
   AutoFire = "autoFire",
+  AutoFireSpeed = "autoFireSpeed",
 }
 
 local function spawnTracer(startPosition, endPosition, isWeakspot, evolutionStage)
@@ -72,6 +73,32 @@ local function hasLineOfSight(player, startPosition, targetPosition, targetModel
   return hit == nil
 end
 
+local function playShotSound(player)
+  local config = GameConfig.Turret
+  if type(config.ShotSoundId) ~= "string" or config.ShotSoundId == "" then
+    return
+  end
+  local muzzle = TeamService.getMuzzle(player)
+  if not muzzle then
+    return
+  end
+  local sound = muzzle:FindFirstChild("CannonShotSound")
+  if sound and not sound:IsA("Sound") then
+    return
+  end
+  if not sound then
+    sound = Instance.new("Sound")
+    sound.Name = "CannonShotSound"
+    sound.Looped = false
+    sound.Parent = muzzle
+  end
+  sound.SoundId = config.ShotSoundId
+  sound.Volume = config.ShotSoundVolume
+  sound.RollOffMaxDistance = config.ShotSoundMaxDistance
+  sound:Stop()
+  sound:Play()
+end
+
 local function fire(player, payload, automatic)
   automatic = automatic == true
   local function reject(code, message)
@@ -102,7 +129,8 @@ local function fire(player, payload, automatic)
     then CannonConfig.getAutoFireStats(
       data.cannon.caliber,
       data.cannon.fireRate,
-      MonetizationService.getAutoFireStatMultiplier(player)
+      MonetizationService.getAutoFireDamageMultiplier(player, data.cannon.autoFire),
+      CannonConfig.getAutoFireSpeedMultiplier(data.cannon.autoFireSpeed)
     )
     else nil
   local cooldown = if automaticStats then automaticStats.Cooldown else CannonConfig.getCooldown(data.cannon.fireRate)
@@ -115,9 +143,13 @@ local function fire(player, payload, automatic)
     reject("InvalidAim", "Invalid target position")
     return
   end
-  local weakspotDistance = (payload.aimPosition - target.weakspotPosition).Magnitude
+  local armorHit = BossMath.getArmorHit(payload.aimPosition, target.armorPlates, GameConfig.Boss.ArmorAimTolerance)
+  local weakspotIndex = if not automatic and not armorHit
+    then HatchPoolService.getWeakspotHit(payload.aimPosition, target)
+    else nil
   if
-    not BossMath.isAimOnLayer(
+    not armorHit
+    and not BossMath.isAimOnLayer(
       payload.aimPosition,
       target.layerPosition,
       target.layerSize,
@@ -140,19 +172,35 @@ local function fire(player, payload, automatic)
   end
 
   shotHistory[player.UserId] = now
-  local weakspotRadius = GameConfig.Boss.WeakspotRadius
-  local isWeakspot = not automatic and weakspotDistance <= weakspotRadius
+  local isWeakspot = weakspotIndex ~= nil
   local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
   local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
   local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)
-  local tracerOk, tracerErr = pcall(spawnTracer, muzzle, payload.aimPosition, isWeakspot, evolutionStage)
+  local shotAccepted = false
+  local acceptedWeakspot = false
+  if armorHit then
+    shotAccepted = HatchPoolService.recordArmorBlock(player, payload.aimPosition)
+    if shotAccepted then
+      reject("ArmorBlocked", "BLOCKED • Armor interrupted your combo")
+    end
+  else
+    local shotOk, dealt, weakspotAccepted =
+      HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition, automatic)
+    shotAccepted = shotOk
+    acceptedWeakspot = weakspotAccepted == true
+    if shotOk then
+      TelemetryService.recordCannonShot(player, dealt, acceptedWeakspot, automatic)
+    end
+  end
+  local tracerOk, tracerErr = pcall(spawnTracer, muzzle, payload.aimPosition, acceptedWeakspot, evolutionStage)
   if not tracerOk then
     warn("[Cannon] Tracer presentation failed: " .. tostring(tracerErr))
   end
-  local shotOk, dealt =
-    HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition)
-  if shotOk then
-    TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
+  if shotAccepted then
+    local audioOk, audioErr = pcall(playShotSound, player)
+    if not audioOk then
+      warn("[Cannon] Shot audio failed: " .. tostring(audioErr))
+    end
   end
 end
 
@@ -170,6 +218,12 @@ local function upgrade(player, payload)
   local result = nil
   DataManager.updatePlayer(player, function(current)
     local currentLevel = tonumber(current.cannon[key]) or 0
+    local lockReason =
+      CannonConfig.getUpgradeLockReason(payload.upgrade, currentLevel, tonumber(current.cannon.autoFire) or 0)
+    if lockReason then
+      result = { ok = false, reason = lockReason }
+      return
+    end
     local cost = CannonConfig.getUpgradeCost(payload.upgrade, currentLevel)
     if not cost then
       result = { ok = false, reason = "MaxLevel" }
@@ -181,6 +235,9 @@ local function upgrade(player, payload)
     end
     current.coins -= cost
     current.cannon[key] = currentLevel + 1
+    if payload.upgrade == "AutoFire" and currentLevel == 0 then
+      current.cannon.autoFireSpeed = 1
+    end
     result = { ok = true, level = current.cannon[key], cost = cost }
   end)
   if not result.ok then

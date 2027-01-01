@@ -237,17 +237,21 @@ end
 
 local function updateFocusHighlight()
   clearFocusHighlight()
+  if not UserInputService.GamepadEnabled then
+    return
+  end
   local selected = GuiService.SelectedObject
   if not selected or not selected:IsA("GuiButton") or not selected.Visible then
     return
   end
-  local stroke = selected:FindFirstChildOfClass("UIStroke")
+  local stroke = selected:FindFirstChild("SelectionFocusStroke")
   local created = stroke == nil
   if created then
     stroke = Instance.new("UIStroke")
     stroke.Name = "SelectionFocusStroke"
     stroke.Parent = selected
   end
+  stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
   focusedStroke = stroke
   focusStrokeCreated = created
   focusOriginal = if created
@@ -270,6 +274,7 @@ function MenuInputClient.init()
   end
   initialized = true
   GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(updateFocusHighlight)
+  UserInputService:GetPropertyChangedSignal("GamepadEnabled"):Connect(updateFocusHighlight)
   updateFocusHighlight()
 end
 

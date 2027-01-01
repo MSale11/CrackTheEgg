@@ -23,9 +23,10 @@ local function makeData()
 		traitItems = { Volt = 2 },
 		rarityShards = { Common = 40 },
 		slots = { unlocked = 6, equipped = { ["1"] = "pet-1" } },
-		cannon = { caliber = 4, fireRate = 3, shellBreaker = 2, autoFire = 1 },
+		cannon = { caliber = 4, fireRate = 3, shellBreaker = 2, autoFire = 1, autoFireSpeed = 1 },
 		shards = 120,
 		gems = 7,
+		xp = 300,
 		highestEggTier = 4,
 		pity = { BasicEgg = 12 },
 		consumables = { LuckBoost = 2 },
@@ -115,11 +116,13 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.cannon.fireRate, 1)
 		assertEqual(data.cannon.shellBreaker, 1)
 		assertEqual(data.cannon.autoFire, 0)
+		assertEqual(data.cannon.autoFireSpeed, 0)
 		assertEqual(data.eggs, nil)
 		assertEqual(data.submittedEggId, nil)
 		assertEqual(data.autoRefill, nil)
 		assertEqual(data.shards, 120)
 		assertEqual(data.gems, 7)
+		assertEqual(data.xp, 300)
 		assertEqual(data.totalHatches, 10)
 		assertEqual(data.totalLayerBreaks, 12)
 		assertEqual(data.totalQuestClaims, 4)
@@ -178,18 +181,26 @@ function RebirthMathSpec.run(RebirthMath, RebirthConfig, GameConfig)
 		assertEqual(data.coins, 500)
 	end
 
-	function tests.archiveFailurePreventsEveryResetMutation()
+	function tests.rebirthPreservesLegacyHistoryWithoutArchiveCallback()
 		local data = makeData()
-		local result = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, false, function()
-			return { ok = false, reason = "InvalidData" }
-		end)
-		assertEqual(result.ok, false)
-		assertEqual(result.reason, "ArchiveFailed")
-		assertEqual(data.rebirths, 0)
-		assertEqual(data.coins, 500)
-		assertEqual(#data.pets, 1)
-		assertEqual(data.petIndex.roundHatches, 10)
-		assertEqual(data.petIndex.progress.StarterPup, true)
+		local legacyHistory = {
+			["1"] = {
+				completedAt = 1000,
+				roundHatches = 10,
+				unknownFutureField = { keep = true },
+			},
+		}
+		data.petIndex.history = legacyHistory
+		local result = RebirthMath.applyRebirth(data, RebirthConfig, GameConfig, false)
+		assertEqual(result.ok, true)
+		assertEqual(result.reason, nil)
+		assertEqual(data.rebirths, 1)
+		assertEqual(data.petIndex.history, legacyHistory)
+		assertEqual(data.petIndex.history["2"], nil)
+		assertEqual(data.petIndex.history["1"].unknownFutureField.keep, true)
+		assertEqual(data.petIndex.progress.StarterPup, nil)
+		assertEqual(data.petIndex.claimed.Discover1, nil)
+		assertEqual(data.petIndex.roundHatches, 0)
 	end
 
 	return tests

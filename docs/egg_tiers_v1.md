@@ -1,6 +1,6 @@
 # Egg-Tiers, automatische Boss-Runden & Studio-Assets
 
-Status: **acht echte Ei-Meshes, 42 Tierarten und automatische Zufalls-Runden mit DataStore v7**. Es gibt seit v7 kein Ei-Inventar und kein manuelles Einlegen mehr. `docs/GDD.md` definiert die aktuelle Runde; `docs/GDD.prev.md` bleibt als historische Fassung unverändert.
+Status: **acht echte Ei-Meshes, 42 Tierarten und levelbasierte Boss-Runden mit DataStore v9**. Es gibt seit v7 kein Ei-Inventar und kein manuelles Einlegen mehr. `docs/GDD.md` definiert die aktuelle Runde; `docs/GDD.prev.md` bleibt als historische Fassung unverändert.
 
 ## Quellen und Scope
 
@@ -25,7 +25,7 @@ Die sichtbaren Anzeigenamen folgen der englischen UI-Regel; `Style` und `ModelNa
 
 ### HP- und Layer-Reward-Staffel
 
-Bei `n` Layern lautet das HP-Gewicht der Schicht `i`: **`i / (n × (n + 1) / 2)`**. Die Gewichte steigen linear und summieren sich auf 1. `BaseHP`, die tatsächlichen Gesamt-HP inklusive Spieler-/Pet-Skalierung und damit der DPS-Cap bleiben unverändert; nur die Verteilung auf mehr Schichten ändert sich.
+Bei `n` Layern lautet das HP-Gewicht der Schicht `i`: **`i / (n × (n + 1) / 2)`**. Die Gewichte steigen linear und summieren sich auf 1. `BaseHP` und die Verteilung auf mehr Schichten ändern sich nicht; die tatsächlichen Gesamt-HP inklusive Spieler-/Pet-Skalierung bilden weiterhin die Grundlage des Safety-Budgets. Seit v8 erhöht jedes ausgerüstete Pet die HP um **10 %** statt zuvor 25 %.
 
 Die Coin-Werte steigen je Tier streng an. Shards sind nicht fallend und erhalten bei jedem Tier mit Shard-Budget einen zusätzlichen Bonus auf der letzten Schicht. Die bisherigen **Coin- und Shard-Gesamtsummen pro Ei bleiben erhalten**. Greed, Rebirth und Monetarisierung multiplizieren die Coins weiterhin pro Layer-Break wie bisher.
 
@@ -42,46 +42,45 @@ Die Coin-Werte steigen je Tier streng an. Shards sind nicht fallend und erhalten
 
 **Tier-1-Beispiel:** Solo entstehen weiterhin 2.400 Gesamt-HP, jetzt als **400 / 800 / 1.200 HP**. Die Belohnung lautet exakt **20 / 40 / 60 Coins** bei weiterhin insgesamt 120 Coins und 0 Shards.
 
-## Automatische Zufalls-Runde
+## Levelbasierte Boss-Runde
 
-`HatchPoolService.startCycle` rollt bei jeder neuen Runde genau ein gemeinsames Ei über `BossEggMath.rollTier`. Es gibt keinen `SubmitEgg`-Remote, keine Ei-Bestände, kein `submittedEggId`, kein Auto-Refill und keinen Co-op-Pool-Durchschnitt mehr.
+`HatchPoolService.startCycle` rollt bei jeder neuen Runde genau ein gemeinsames Ei. Es gibt keinen `SubmitEgg`-Remote, keine Ei-Bestände, kein `submittedEggId`, kein Auto-Refill und keinen Co-op-Pool-Durchschnitt mehr.
 
-Die Basisverteilung beträgt **80 % Tier 1** und **20 % für Tier 2–8**, darin linear absteigend:
+Jeder berechtigte Hatch vergibt **10 XP** in derselben deduplizierten Mutation wie `totalHatches` und Questfortschritt. Für das nächste Level werden `50 + 10 × (aktuelles Level − 1)` XP benötigt; das Maximum ist **Level 80**. Beim ersten v7→v8-Load wird fehlende XP aus `totalHatches × 10` abgeleitet, damit Bestandsspieler ihren Fortschritt behalten; vorhandene XP wird nicht überschrieben. XP und Level bleiben bei Rebirth erhalten.
 
-```text
-Tier 1 = 80 %
-Tier 2 = 5 %
-Tier 3 = 4,285714 %
-Tier 4 = 3,571429 %
-Tier 5 = 2,857143 %
-Tier 6 = 2,142857 %
-Tier 7 = 1,428571 %
-Tier 8 = 0,714286 %
-```
+Die Wahrscheinlichkeiten für Tier 1–8 werden aus dem Lobby-Level linear interpoliert:
 
-`ServerLuckBoost` erhöht beim Spawn die Gewichte der Tiers 2–8 mit `1 + L`, während Tier 1 unverändert bleibt. `L` ist die Summe der aktiven Server-Luck-Stacks aller verbundenen Spieler, maximal **+4**. Das laufende Ei ändert sich nicht nachträglich; neue Werte gelten ab der nächsten Runde. Details und Beispiele stehen in [`monetization_v1.md`](monetization_v1.md).
+| Level | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 90 | 8 | 2 | 0 | 0 | 0 | 0 | 0 |
+| 5 | 70 | 20 | 8 | 2 | 0 | 0 | 0 | 0 |
+| 10 | 50 | 25 | 15 | 7 | 3 | 0 | 0 | 0 |
+| 20 | 25 | 25 | 20 | 15 | 10 | 5 | 0 | 0 |
+| 40 | 10 | 15 | 20 | 20 | 15 | 10 | 6 | 4 |
+| 60 | 5 | 10 | 15 | 20 | 20 | 15 | 10 | 5 |
+| 80 | 2 | 5 | 10 | 15 | 20 | 20 | 18 | 10 |
 
-### Verbindlicher DPS-Cap
+Für den Lobby-Durchschnitt werden bei 1–2 Spielern alle Level gemittelt, bei 3 der Median verwendet und ab 4 je ein niedrigster und höchster Wert entfernt. `ServerLuckBoost` multipliziert danach die Gewichte der Tiers 2–8 mit `1 + L`, maximal **+4**; Tier 1 bleibt unverändert. Details stehen in [`monetization_v1.md`](monetization_v1.md).
 
-Nach dem Luck-Roll begrenzt `HatchPoolService.startCycle` das Ei anhand der aktuellen nominalen DPS. Pro Spieler berechnet der Server **manuelle Turret-DPS = Kaliber-Schaden / FireRate-Cooldown** plus die DPS aller gültigen, freigeschalteten und eindeutig ausgerüsteten Pets. Tier, Rarity, Variante und Overclock fließen über `PetCombatMath.calculateStats` ein; permanente Rebirth- und Damage-Boosts multiplizieren beide Anteile. Weakspot-, Element-, Armor-Crack-, Shatter- und sonstige situative oder Team-Boni sind nicht enthalten. Die HUD zeigt diesen persönlichen Wert als grüne **`/sec`**-Anzeige direkt unter GEMS.
+### Safety-Reroll und Recovery
 
-Für den Cap werden die persönlichen Werte aller Teilnehmer **summiert**, nicht gemittelt. Für jeden Tier berechnet `BossMath.getTotalHP` dieselbe gerundete Gesamt-HP wie die anschließende Layer-Erzeugung, einschließlich Spielerzahl und ausgerüsteter Pet-Anzahl. Es gilt:
+Pro Spieler berechnet der Server weiterhin die nominale DPS aus manueller Turret und gültig ausgerüsteten Pets inklusive permanenter Boosts, ohne situative Boni. Die Startkanone hat jetzt **25 DPS**. Die persönlichen Werte aller Teilnehmer werden für das Safety-Budget summiert.
 
-```text
-Budget = Lobby-DPS × BossEggConfig.DpsTargetSeconds (60)
-dpsTierCap = höchster Tier mit skalierter Gesamt-HP <= Budget
-spawnTier = min(Luck-Roll, dpsTierCap), mindestens Tier 1
-```
+Ein gerollter Tier ist sicher, wenn seine mit Spielern und Pets skalierte Gesamt-HP höchstens **`Lobby-DPS × 180 Sekunden`** betragen. Bei einem unsicheren Roll entfernt der Server unsichere Tiers aus der Gewichtung, normiert die übrigen Wahrscheinlichkeiten und rollt erneut. Tier 1 bleibt immer als Fallback möglich. Der frühere harte `min(Roll, DPS-Cap)` ist damit ersetzt; starke Lobbys werden nicht mehr allein durch denselben Cap auf niedrige Tiers begrenzt.
 
-Tier 1 bleibt auch bei einem zu kleinen Budget erlaubt. Der Cap wird beim Spawn eingefroren; Equip-, Pass-, Rebirth- und Luck-Änderungen während des laufenden Bosses verändern weder sein Tier noch seine HP und gelten erst für die nächste Runde. `StateChanged` repliziert `dps`, `lobbyDps`, `dpsTierCap` und `dpsTargetSeconds` über den vorhandenen State-Vertrag.
+Nach **zwei aufeinanderfolgenden Runden über 240 Sekunden** wird der nächste Spawn um eine Tier-Stufe gesenkt, mindestens Tier 1. Es gibt keinen starren Spawn-Timer. Spawn- und Clear-Zeiten werden über die lokale Telemetry als `cycle_started` und `cycle_finished` protokolliert. Equip-, Pass-, Rebirth- und Luck-Änderungen während eines laufenden Bosses gelten weiterhin erst für die nächste Runde.
+
+Die HUD zeigt persönliche DPS und darunter **Level samt XP-Fortschritt**. `StateChanged` repliziert außerdem Lobby-Level, ursprünglichen Roll, Safety-Cap und Recovery-Status; F3 enthält dieselben Diagnosewerte.
 
 ## Persönliche Reward-Tiers
 
 Nur Teilnehmer mit tatsächlichem Schaden erhalten ein Pet. Bei mindestens 10 % Schadensanteil bleibt der Boss-Tier erhalten; bei 5–<10 % gilt −1 Tier, bei 1–<5 % −2 und bei >0–<1 % −3. Der Reward-Tier wird auf mindestens 1 begrenzt. Die Pet-Art kommt aus dem Lootpool dieses persönlichen Reward-Tiers. Die Rarity wird davon getrennt über Pity und höchstens vier persönliche `RarityLuckBoost`-Stacks bestimmt; Server-Luck wirkt nicht auf Rarity.
 
-## DataStore-Migration v6 → v7
+## DataStore-Migrationen
 
-`GameConfig.Version` ist **7**. `DataManager` führt die vorhandenen Slot-, Equipment-, Varianten-, Item-, Index- und Quest-Migrationen weiter aus und ergänzt:
+### Bestand v6 → v7
+
+Für die ältere Migration galt `GameConfig.Version = 7`. `DataManager` führt die vorhandenen Slot-, Equipment-, Varianten-, Item-, Index- und Quest-Migrationen weiter aus und ergänzte:
 
 - `MonetizationMath.ensureData` für Pass-IDs, zwei TeamSlot-Kaufstufen sowie persistente Server-/Rarity-Luck-Einträge mit `expiresAt` und `stacks`.
 - `PlayerDataMath.migrateV7` löscht ausdrücklich `eggs`, `submittedEggId`, `autoRefill`, `tierShield`, `pityCharm`, `serverLuckUntil`, `starterPackClaimed` und `starterLuckUntil`.
@@ -91,11 +90,15 @@ Nur Teilnehmer mit tatsächlichem Schaden erhalten ein Pet. Bei mindestens 10 % 
 
 Die echte Migration mit vorhandenen Produktivdaten und Rejoin bleibt eine separate Abnahme.
 
+### Migration v7 → v8 und aktueller Stand v9
+
+`GameConfig.Version` ist jetzt **9**. `PlayerDataMath.migrateV8` ergänzte `xp` additiv und leitete fehlende XP beim ersten Wechsel aus `totalHatches × 10` ab; vorhandene XP wird nicht überschrieben. v9 ergänzt atomare Reward-Mutationen, kollisionsgeprüfte Legacy-UID-Reparatur/Quarantäne, Fail-closed-Retention und serielle Save-/Release-Verarbeitung. Pets, Slots, Coins, Shards, Gems, Cannon-Upgrades, Quests, Index-Daten einschließlich dormanter Legacy-Rohdaten, Receipts und Pending-Rewards bleiben erhalten. Jeder später berechtigte Hatch erhöht XP um 10 in derselben atomaren Reward-Mutation; Rebirth setzt XP nicht zurück. Die echte Migration bis v9 und Rejoin bleiben externe Abnahme.
+
 ## Ei-Visual-Vertrag
 
 `AssetFactory.createEggShell(layer, scale, egg)` erzeugt für konfigurierte Eier über `AssetService:CreateMeshPartAsync` ein echtes `MeshPart` und setzt die zur Laufzeit änderbare `TextureContent`. Pro aktivem Boss-Layer wird genau ein Ei-Mesh erzeugt. Mesh-Templates werden lazy gecacht und geclont; ein prozeduraler Fallback bleibt für Ladefehler erhalten.
 
-`BossMath.getLayerScale` erhält die bisherigen Schritte bis zu fünf Layern und reduziert den Schritt bei höheren Layer-Anzahlen nur so weit, dass die innerste Schicht mindestens **0.8** beträgt; Layer 11 bleibt damit positiv skalierbar. `EggBoss` und die Layer-Modelle replizieren `EggId`, `EggTier`, `EggName`, `EggStyle`, `EggModel` und `AssetStatus`. `ShellLayer_1`–`ShellLayer_11`, `PrimaryPart`, `Boss_WeakspotAnchor`, `Boss_CorePetAnchor` und die serverseitige Layer-Sichtbarkeit bleiben verbindlich. `StateChanged` enthält zusätzlich `bossLuck`, `bossLuckCap`, `dps`, `lobbyDps`, `dpsTierCap`, `dpsTargetSeconds`, `damageShare`, `rewardTier` und `rewardTierPenalty`. Es gibt keinen Debug-Button zum Einlegen mehr.
+`BossMath.getLayerScale` folgt dem Matroschka-Prinzip mit `BaseLayerCount = 3`, `BaseLayerScale = 2.5`, `LayerScaleStep = 0.1` und `MinLayerScale = 2.3`. Tier 1 verwendet **2,5 / 2,4 / 2,3**; sein Layer 3 bleibt das unverändert kleinste Innen-Ei aller Tiers. Jeder höhere Tier besitzt genau eine zusätzliche äußere Schale, während alle bisherigen Größen um einen Index nach innen wandern und innen weiterhin bei **2,3** enden. `EggBoss` und die Layer-Modelle replizieren `EggId`, `EggTier`, `EggName`, `EggStyle`, `EggModel` und `AssetStatus`. `ShellLayer_1`–`ShellLayer_10`, `PrimaryPart`, `Boss_WeakspotAnchor`, `Boss_CorePetAnchor` und die serverseitige Layer-Sichtbarkeit bleiben verbindlich. Der Core-Anker folgt beim Layer-Wechsel der jeweils sichtbaren Schale. `StateChanged` enthält zusätzlich `bossLuck`, `bossLuckCap`, `dps`, `lobbyDps`, `lobbyLevel`, `level`, `xp`, `levelXp`, `nextLevelXp`, `levelMaxReached`, `safetyTierCap`, `safetyTargetSeconds`, `rolledTier`, `safetyRerolled`, `recoveryApplied`, `damageShare`, `rewardTier` und `rewardTierPenalty`. Es gibt keinen Debug-Button zum Einlegen mehr.
 
 ## Animal-Lootpols und Darstellung
 
@@ -105,6 +108,6 @@ Pro sichtbarem Animal-Pet clont `AssetFactory.createPet` das Template der persis
 
 ## Verifikation und offene Abnahme
 
-`tests/EggTiers.spec.lua` prüft die acht Asset-Zuordnungen, Layer-Summen, HP-/Reward-Werte und Legacy-Pets. `tests/BossEggMath.spec.lua` prüft die Verteilung, Luck-Cap, Roll-Grenzen, 60-Sekunden-DPS-Cap und Damage-Reward-Staffeln. `tests/BossMath.spec.lua` sichert identische Cap-/Layer-HP, `tests/PetCombatMath.spec.lua` die gültig ausgerüstete Pet-DPS und `tests/CannonConfig.spec.lua` die DPS-erhaltende Turret-Kurve. `tests/PlayerDataMath.spec.lua` prüft die v7-Löschung und den Erhalt von Pets/Pending-Rewards. `scripts/validate_boss_egg_v7.py` validiert zusätzlich die 3–11-Layer-Staffel, lineare HP-Gewichte, streng steigende Coins, Final-Shard-Boni und unveränderte Budgets numerisch sowie DPS-Cap-, State- und HUD-Verdrahtung statisch und nach dem Rojo-Build im Place.
+`tests/EggTiers.spec.lua` prüft die acht Asset-Zuordnungen, Layer-Summen, HP-/Reward-Werte und Legacy-Pets. `tests/BossEggMath.spec.lua` prüft XP-Kurve, Level-Interpolation, Roll-Grenzen, Trimmed Mean, Luck-Cap, 180-Sekunden-Safety, Renormalisierung, Recovery und Damage-Reward-Staffeln. `tests/BossMath.spec.lua` sichert identische Safety-/Layer-HP mit der neuen Pet-Skalierung, `tests/CannonConfig.spec.lua` die verdoppelte Start-DPS. `tests/PlayerDataMath.spec.lua` prüft die v7-Löschung, v8-XP-Ableitung und den Erhalt von Pets, Pending-Rewards, Währungen und Legacy-Rohdaten. `scripts/validate_boss_egg_v7.py` behält seinen Dateinamen aus CI-Kompatibilität, validiert aber den v9-Vertrag einschließlich Level-Tabelle, Safety-, Recovery-, State- und HUD-Verdrahtung statisch und nach dem Rojo-Build im Place.
 
-Offen bleiben die Sichtprüfung aller Eier, Tierarten, Varianten und VFX in Roblox Studio, echte DataStore-Migration v6 → v7 und Rejoin, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern.
+Offen bleiben die Sichtprüfung aller Eier, Tierarten, Varianten und VFX in Roblox Studio, echte DataStore-Migration bis v9 und Rejoin, tatsächliche Level-/XP-Darstellung, Mesh-/Textur-Darstellung auf Desktop und Mobile sowie Instance Count, Speicher und FPS mit 1/2/4/8 Spielern. Die tatsächliche Balance der Level-Wahrscheinlichkeiten und des 180-Sekunden-Safety-Budgets muss im Playtest gemessen werden.
