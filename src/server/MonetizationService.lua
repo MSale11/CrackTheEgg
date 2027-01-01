@@ -31,6 +31,15 @@ local function getData(player)
   return data
 end
 
+local function getReadData(player)
+  local ok, data = pcall(DataManager.getCalculationData, player)
+  if not ok or type(data) ~= "table" then
+    return nil
+  end
+  MonetizationMath.ensureData(data, MonetizationConfig, os.time())
+  return data
+end
+
 local function getOffer(offerId)
   return MonetizationConfig.getOffer(offerId)
 end
@@ -52,7 +61,7 @@ end
 local function computeServerLuckBonus()
   local entries = {}
   for _, player in ipairs(Players:GetPlayers()) do
-    local data = getData(player)
+    local data = getReadData(player)
     if data then
       table.insert(entries, data.monetization.serverLuck)
     end
@@ -61,7 +70,7 @@ local function computeServerLuckBonus()
 end
 
 local function computeRarityLuckBonus(player, data)
-  local resolved = data or getData(player)
+  local resolved = data or getReadData(player)
   if not resolved then
     return 0
   end
@@ -287,11 +296,11 @@ function MonetizationService.isPassOwned(player, offerId)
   return isPassOwned(player, offerId)
 end
 
-function MonetizationService.getDamageMultiplier(player)
-  local data = getData(player)
+function MonetizationService.getDamageMultiplier(player, data)
+  local resolved = data or getData(player)
   return MonetizationMath.getDamageMultiplier(
-    isPassOwnedInData(data, getOffer("DamageBoost")),
-    isPassOwnedInData(data, getOffer("CombatBundle")),
+    isPassOwnedInData(resolved, getOffer("DamageBoost")),
+    isPassOwnedInData(resolved, getOffer("CombatBundle")),
     MonetizationConfig
   )
 end

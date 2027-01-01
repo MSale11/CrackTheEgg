@@ -38,7 +38,7 @@ Die Tab-Leiste enthält **FUSION / TRAIT ABZIEHEN / TRAIT ANLEGEN / RARITY**. Da
 
 Das Panel **RECYCLING STATION** öffnet ausschließlich über den E-/Gamepad-X-Prompt des Recyclers. Der Marktplatz enthält nur noch **TURRET** und **PET-SOCKEL**; sein früherer Recycling-Tab und der serverseitige Marktplatz-Distanz-Fallback sind entfernt. `RecyclePet` akzeptiert höchstens 8 Studs zur RecycleStation. Ein nicht ausgerüstetes Pet wird endgültig aus `data.pets` entfernt und die Shards seiner Rarity gutgeschrieben. Die Pet-Index-Sammlung bleibt erhalten.
 
-## Items, Snapshots und DataStore v8
+## Items, Snapshots und DataStore v9
 
 **BAG → ITEMS** zeigt echte Trait-Item-Stapel mit Beschreibung/Anzahl sowie Gems und alle sechs Rarity-Shard-Bestände. `RequestInventory` und `InventoryChanged` enthalten:
 
@@ -52,7 +52,7 @@ rarityShards = {
 }
 ```
 
-`GameConfig.Version` ist **8**; `xp` wird additiv migriert und von den Item-Systemen nicht verändert. `PetItemMath.ensureData` ergänzt `traitItems` und `rarityShards` additiv, normalisiert Anzahlen auf nichtnegative ganze Zahlen und entfernt unbekannte Trait-Item-IDs. Beim Rebirth werden Pets und Trait-Items geleert; XP/Level, Gems, allgemeine Shards, Rarity-Shards, `totalLayerBreaks` und `totalQuestClaims` bleiben erhalten. Dieselben Snapshots enthalten außerdem die neuen Fortschritts- und Gruppenfelder für die Slot-Anzeige.
+`GameConfig.Version` ist **9**; `xp` wurde in v8 additiv migriert und wird von den Item-Systemen und der v9-Reward-Stability-Migration nicht verändert. `PetItemMath.ensureData` ergänzt `traitItems` und `rarityShards` additiv, normalisiert Anzahlen auf nichtnegative ganze Zahlen und entfernt unbekannte Trait-Item-IDs. Beim Rebirth werden Pets und Trait-Items geleert; XP/Level, Gems, allgemeine Shards, Rarity-Shards, `totalLayerBreaks` und `totalQuestClaims` bleiben erhalten. Dieselben Snapshots enthalten außerdem die neuen Fortschritts- und Gruppenfelder für die Slot-Anzeige.
 
 Neue Remotes:
 
@@ -68,4 +68,4 @@ Trait-/Rarity-Aktionen prüfen die Fusionslab-Nähe erneut. Alle Kosten, Besitze
 
 `tests/PetItemMath.spec.lua` deckt Preset, Extraktion, Anlegung, fehlende Gems/Items/Shards, ausgerüstete Pets, UID-Erhalt, alle Recycling-Werte, Maximum und Normalisierung ab. `tests/FusionMath.spec.lua` prüft niedrigste Rarity, gemischte Traits und unanimous Vererbung. `tests/RebirthMath.spec.lua` prüft Reset und Erhalt. `scripts/validate_main_layout.py` prüft Remotes-unabhängige Modellmerkmale, Schilder, Prompt-Anzahl, PrimaryParts und Layout-Abstände in Source und Built-Place; die bestehenden Remote- und UI-Validatoren bleiben ebenfalls grün. Die CI führt alle drei Runtime-Generatoren aus und verlangt byte-identische Runtime-Dateien vor dem Rojo-Build. Aktuell sind **336 Tests**, **143 Syntaxdateien**, Analyzer Exit `0`, Selene **0 Errors**, StyLua, **517 Requires**, alle **17 Source-/16 Built-Validatoren** und der Build mit **11.967.835 Bytes** grün.
 
-Offen bleiben echte Roblox-Studio-Bedienung auf Desktop/Mobile/Gamepad, Drag-and-drop im bestehenden Fusionsfenster, Lesbarkeit auf kleinen Viewports, visuelle Stationsposition, echte DataStore-Migration bis v7→v8 einschließlich erhaltener XP und Rejoin, Remote-Spam/Doppelklicks und Live-Economy-Balancing. Die Linux-Sandbox ersetzt diese Abnahmen nicht.
+Offen bleiben echte Roblox-Studio-Bedienung auf Desktop/Mobile/Gamepad, Drag-and-drop im bestehenden Fusionsfenster, Lesbarkeit auf kleinen Viewports, visuelle Stationsposition, echte DataStore-Migration bis v9 einschließlich erhaltener XP, Legacy-Reward-Reparatur und Rejoin, Remote-Spam/Doppelklicks und Live-Economy-Balancing. Die Linux-Sandbox ersetzt diese Abnahmen nicht.

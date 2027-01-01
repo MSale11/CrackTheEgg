@@ -132,6 +132,9 @@ local function normalizeIndex(index, eggTiers, config)
     progress = {},
     claimed = {},
     processedRewards = {},
+    processedRewardCount = 0,
+    quarantinedRewards = {},
+    quarantinedPets = {},
     roundHatches = 0,
   }
   if type(index) ~= "table" or type(eggTiers) ~= "table" or type(eggTiers.Pets) ~= "table" then
@@ -143,11 +146,18 @@ local function normalizeIndex(index, eggTiers, config)
   if type(index.history) == "table" then
     normalized.history = index.history
   end
+  if type(index.quarantinedRewards) == "table" then
+    normalized.quarantinedRewards = index.quarantinedRewards
+  end
+  if type(index.quarantinedPets) == "table" then
+    normalized.quarantinedPets = index.quarantinedPets
+  end
   normalized.roundHatches = normalizeCount(index.roundHatches, 0)
   if type(index.processedRewards) == "table" then
     for rewardUid, value in pairs(index.processedRewards) do
       if type(rewardUid) == "string" and rewardUid ~= "" and value == true then
         normalized.processedRewards[rewardUid] = true
+        normalized.processedRewardCount += 1
       end
     end
   end
@@ -267,6 +277,13 @@ function PetIndexMath.recordHatch(data, petId, acquiredAt, eggTiers, config, rew
     duplicate.duplicate = true
     return duplicate
   end
+  local maxProcessedRewards = tonumber(config and config.MaxProcessedRewards)
+  if
+    hasRewardUid
+    and (not maxProcessedRewards or index.processedRewardCount >= math.max(0, math.floor(maxProcessedRewards)))
+  then
+    return { ok = false, reason = "RewardRetentionLimit" }
+  end
   local timestamp = normalizeCount(acquiredAt, 0)
   local existing = index.discovered[petId]
   local newCollectionEntry = existing == nil
@@ -289,6 +306,7 @@ function PetIndexMath.recordHatch(data, petId, acquiredAt, eggTiers, config, rew
   index.roundHatches += 1
   if hasRewardUid then
     index.processedRewards[rewardUid] = true
+    index.processedRewardCount += 1
   end
   local result = buildHatchResult(index, petId, eggTiers)
   result.newCollectionEntry = newCollectionEntry

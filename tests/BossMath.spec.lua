@@ -56,19 +56,31 @@ function BossMathSpec.run(BossMath, GameConfig)
 		assertEqual(sum, totalHP)
 	end
 
-	function tests.layerScaleSupportsElevenLayersAndPreservesExistingSteps()
-		for index = 1, 5 do
-			assertNear(BossMath.getLayerScale(index, 5, GameConfig.Boss), 3 - (index - 1) * 0.35)
+	function tests.layerScaleGrowsOutwardFromSharedInnerEgg()
+		local expectedCounts = { 3, 4, 5, 6, 7, 8, 9, 10 }
+		local previous = nil
+		for tier, count in ipairs(expectedCounts) do
+			local scales = {}
+			for index = 1, count do
+				scales[index] = BossMath.getLayerScale(index, count, GameConfig.Boss)
+			end
+			assertNear(scales[1], 2.5 + (tier - 1) * 0.1)
+			assertNear(scales[count], 2.3)
+			for index = 2, count do
+				assertNear(scales[index - 1] - scales[index], 0.1)
+			end
+			if previous then
+				assertEqual(#scales, #previous + 1)
+				for index = 1, #previous do
+					assertNear(scales[index + 1], previous[index])
+				end
+			end
+			previous = scales
 		end
-		assertNear(BossMath.getLayerScale(1, 1, GameConfig.Boss), 3)
-		assertNear(BossMath.getLayerScale(1, 11, GameConfig.Boss), 3)
-		assertNear(BossMath.getLayerScale(11, 11, GameConfig.Boss), 0.8)
-		for index = 2, 11 do
-			local previous = BossMath.getLayerScale(index - 1, 11, GameConfig.Boss)
-			local current = BossMath.getLayerScale(index, 11, GameConfig.Boss)
-			assert(current >= 0.8)
-			assert(current < previous)
-		end
+		assertNear(BossMath.getLayerScale(1, 1, GameConfig.Boss), 2.3)
+		assertNear(BossMath.getLayerScale(1, 10, GameConfig.Boss), 3.2)
+		assertNear(BossMath.getLayerScale(10, 10, GameConfig.Boss), 2.3)
+		assert(GameConfig.Boss.LayerScaleStep < 0.35)
 	end
 
 	function tests.weakspotRadiusScalesWithEveryLayer()

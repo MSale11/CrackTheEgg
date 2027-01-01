@@ -1,5 +1,5 @@
 local GameConfig = {
-  Version = 8,
+  Version = 9,
   MaxPlayers = 8,
   World = {
     MainPlatformRadius = 180,
@@ -121,12 +121,13 @@ local GameConfig = {
     WeakspotRadius = 2.5,
     ArmorAimTolerance = 2,
     MaxAimDistance = 500,
-    Position = { X = 0, Y = 99.5, Z = -330 },
+    Position = { X = 0, Y = 83, Z = -330 },
     PlatformPosition = { X = 0, Y = 0, Z = -330 },
     PlatformRadius = 90,
-    BaseLayerScale = 3,
-    LayerScaleStep = 0.35,
-    MinLayerScale = 0.8,
+    BaseLayerCount = 3,
+    BaseLayerScale = 2.5,
+    LayerScaleStep = 0.1,
+    MinLayerScale = 2.3,
     VisualMultiplier = 20,
   },
 
@@ -209,6 +210,10 @@ local GameConfig = {
     RefreshInterval = 0.5,
     MaxEntries = 8,
     RotationY = 180,
+  },
+
+  DamageMeter = {
+    WindowSeconds = 5,
   },
 
   PetCombat = {
@@ -345,6 +350,8 @@ local GameConfig = {
   DataStore = {
     Name = "ColossusHatch.PlayerData",
     KeyPrefix = "Player_",
+    DeferredKeyPrefix = "DeferredPlayer_",
+    DeferredVersion = 1,
     EnabledInStudio = false,
     SaveInterval = 30,
     MaxRetries = 3,

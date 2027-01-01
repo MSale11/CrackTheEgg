@@ -225,7 +225,7 @@ local function createNavigationInterface()
     currencyHeader.Visible = false
   end
   questCurrencyValue =
-    makeLabel(questCurrencyPanel, "Value", "0", UDim2.new(0.2, 0, 0, 0), UDim2.new(0.56, 0, 1, 0), 22, C.Text)
+    makeLabel(questCurrencyPanel, "Value", "0", UDim2.new(0.2, 0, 0, 0), UDim2.new(0.72, 0, 1, 0), 22, C.Text)
   questCurrencyValue.Font = Enum.Font.GothamBlack
   questCurrencyValue.TextXAlignment = Enum.TextXAlignment.Center
   questCurrencyValue.TextWrapped = false
@@ -239,16 +239,6 @@ local function createNavigationInterface()
     "Gems"
   )
   gemIcon.ZIndex = questCurrencyPanel.ZIndex + 3
-  local gemPlus =
-    makeButton(questCurrencyPanel, "BuyGems", "+", UDim2.new(1, -40, 0.5, 0), UDim2.new(0, 32, 0, 32), C.Green)
-  gemPlus.AnchorPoint = Vector2.new(1, 0.5)
-  gemPlus:SetAttribute("UIThemeRole", "ActionGreen")
-  addCorner(gemPlus, 16)
-  gemPlus.Activated:Connect(function()
-    if callbacks.onShop then
-      callbacks.onShop()
-    end
-  end)
 
   dpsPanel = Instance.new("Frame")
   dpsPanel.Name = "DpsMeter"
@@ -400,7 +390,6 @@ local function createNavigationInterface()
   end)
   UIStyleClient.styleTree(gui, true)
   UIStyleClient.stylePill(questCurrencyPanel, "ActionPurple")
-  UIStyleClient.stylePill(gemPlus, "ActionGreen")
   UIStyleClient.stylePill(optionsButton, "PrimaryBlue")
   UIStyleClient.stylePill(dpsPanel, "ActionGreen")
   UIStyleClient.stylePill(levelPanel, "ActionPurple")

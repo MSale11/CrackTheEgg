@@ -25,7 +25,7 @@ RETIRED_OFFERS = [
     "PityCharm",
     "InstantCoreCrack",
 ]
-EXPECTED_LAYERS = [3, 4, 5, 6, 8, 9, 10, 11]
+EXPECTED_LAYERS = [3, 4, 5, 6, 7, 8, 9, 10]
 EXPECTED_BASE_HP = [240, 600, 1500, 3600, 8000, 16000, 32000, 64000]
 EXPECTED_COIN_TOTALS = [120, 270, 720, 1800, 3750, 7500, 15000, 30000]
 EXPECTED_SHARD_TOTALS = [0, 3, 8, 20, 40, 80, 160, 320]
@@ -162,7 +162,22 @@ def main():
     check_weights(errors)
     check_layer_progression(errors)
     check_offers(errors)
-    require(errors, "src/shared/GameConfig.lua", ["Version = 8", "PetHPScale = 0.10", "MinLayerScale = 0.8"])
+    require(errors, "src/shared/GameConfig.lua", [
+        "Version = 9",
+        "PetHPScale = 0.10",
+        "BaseLayerCount = 3",
+        "BaseLayerScale = 2.5",
+        "LayerScaleStep = 0.1",
+        "MinLayerScale = 2.3",
+        "WindowSeconds = 5",
+    ])
+    require(errors, "src/shared/DamageMeterMath.lua", [
+        "function DamageMeterMath.record",
+        "function DamageMeterMath.getDps",
+        "function DamageMeterMath.prune",
+        "sampleTime > cutoff",
+        "totalDamage / window",
+    ])
     require(errors, "src/shared/CannonConfig.lua", [
         "BaseDamage = 10",
         "BaseCooldown = 0.4",
@@ -170,7 +185,12 @@ def main():
         "MinCooldown = 0.125",
         "function CannonConfig.getDps",
     ])
-    require(errors, "src/shared/BossMath.lua", ["function BossMath.getTotalHP", "function BossMath.getLayerScale"])
+    require(errors, "src/shared/BossMath.lua", [
+        "function BossMath.getTotalHP",
+        "function BossMath.getLayerScale",
+        "count - baseCount - safeIndex + 1",
+        "math.max(minimumScale, scale)",
+    ])
     require(errors, "src/shared/PetCombatMath.lua", ["function PetCombatMath.calculateEquippedDps"])
     require(errors, "src/shared/BossEggConfig.lua", [
         "MaxServerLuck = 4",
@@ -207,12 +227,17 @@ def main():
         "BossMath.getLayerScale(index, #boss.layers, GameConfig.Boss)",
         "tierConfig.LayerCoinRewards[brokenLayer]",
         "tierConfig.LayerShardRewards[brokenLayer]",
-        "dps = dpsStats.totalDps",
+        "dps = if boss and boss.active then getActualDps(player, now) else 0",
+        "DamageMeterMath.record(entry.damageSamples, amount, now, GameConfig.DamageMeter.WindowSeconds)",
+        "DamageMeterMath.getDps(entry.damageSamples, now, GameConfig.DamageMeter.WindowSeconds)",
+        "recordActualDamage(entry, dealt, now)",
+        "recordActualDamage(entry, secondaryDealt, now)",
         "MonetizationService.getServerLuckBonus()",
         "MonetizationService.getRarityLuckBonus(player, data)",
         "BossEggMath.getRewardTier(finished.tier, entry.damage, totalDamage, BossEggConfig)",
         "entry.damage = 0",
-        "HatchRewardMath.enqueue(data.pendingRewards, reward)",
+        "DataManager.queueReward(entry.userId, reward)",
+        "HatchRewardMath.migrateLegacyData(data, PetIndexConfig)",
     ])
     forbid(errors, "src/server/HatchPoolService.lua", [
         "SubmitEgg",
@@ -225,6 +250,7 @@ def main():
         "dpsTierCap",
         "DpsTargetSeconds",
         "cappedTier",
+        "dps = dpsStats.totalDps",
     ])
     require(errors, "src/server/CannonService.lua", ["TeamService.notifyCurrencyChanged(player)"])
     require(errors, "src/client/HudShellClient.lua", [
@@ -334,8 +360,13 @@ def main():
                 "getLayerScale",
                 "LayerCoinRewards",
                 "LayerShardRewards",
-                "MinLayerScale = 0.8",
+                "BaseLayerCount = 3",
+                "BaseLayerScale = 2.5",
+                "LayerScaleStep = 0.1",
+                "MinLayerScale = 2.3",
                 "DpsMeter",
+                "DamageMeterMath",
+                "WindowSeconds = 5",
                 "LevelMeter",
             ):
                 if snippet not in place:
@@ -359,12 +390,12 @@ def main():
             built = not errors
     if errors:
         for error in errors:
-            print(f"BOSS_EGG_V8_ERROR {error}")
+            print(f"BOSS_EGG_V9_ERROR {error}")
         return 1
     print(
-        "BOSS_EGG_V8_OK version=8 offers=8 level_rows=7 max_level=80 xp_per_hatch=10 "
+        "BOSS_EGG_V9_OK version=9 offers=8 level_rows=7 max_level=80 xp_per_hatch=10 "
         "luck_cap=4 safety_target=180 recovery_seconds=240 reward_thresholds=4 "
-        "egg_inventory=false layers=3-11 budgets=preserved "
+        "egg_inventory=false layers=3-10 budgets=preserved "
         f"built={str(built).lower()}"
     )
     return 0

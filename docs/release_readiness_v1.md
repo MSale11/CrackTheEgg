@@ -27,13 +27,13 @@ Die abgehakten Owner-Punkte sind eine Attestierung und ersetzen keine Belege. Zu
 
 | Bereich | Vorbereitet | Noch erforderlich |
 | --- | --- | --- |
-| Code und statische QA | Vertical Slice, 330 Luau-Tests, Source-/Built-Validatoren, CI | Echte Roblox-Laufzeit-, Geräte- und Mehrspieler-Abnahme |
+| Code und statische QA | Vertical Slice, 363 Luau-Tests, Source-/Built-Validatoren, CI für Baseline 6006aa6 | Echte Roblox-Laufzeit-, Geräte- und Mehrspieler-Abnahme; CI für den Follow-up-Head erst nach Beobachtung |
 | Store-Grafiken | Eigene reproduzierbare Icon-/Thumbnail-Drafts mit DRAFT-Markierung | Owner-Freigabe oder echte Screenshots, Upload und Store-Seitenprüfung |
 | Store-Texte | Englische Kurz-/Vollbeschreibung und Promo-Vorlagen | Freigabe erst nach bestätigtem Feature-Umfang |
 | Monetarisierung | Acht Offers, Server-Logik, Receipts und deaktivierte ID-0-Buttons | Echte IDs, Preise, Trial-/Refund-Regeln und Live-Käufe |
 | Audio | Musik, Combo- und Turret-Sounds sowie owner-akzeptierter Mix-Vorschlag | Vier fehlende Effekt-Sounds und Rechte, Verdrahtung mit den akzeptierten Werten sowie Geräte-Test |
 | Rechte | Herkunft und vorhandene Lizenzhinweise dokumentiert | Schriftliche kommerzielle Freigabe insbesondere für Animals Pack und Musik |
-| Daten und Co-op | Schema v8, XP-Migration, Level-Roll, Safety/Recovery, Outbox, Guards und Pooling | Echte DataStores, Rejoin, 1/2/4/8 Spieler, Level-Balance und Performance |
+| Daten und Co-op | Schema v9, atomare Reward-Mutationen, Legacy-UID-Reparatur/Quarantäne, 4096-Marker-Fail-closed, serielle Save-/Release-Queue, Level-Roll, Safety/Recovery und Guards | Echte DataStores, Migration mit Bestandsdaten, Save-/Release-Races, Rejoin, 1/2/4/8 Spieler, Level-Balance und Performance |
 | Launch | Release-Gate, QA-Plan, Store-Entwürfe, dokumentierter Verzicht auf Promo-Codes und entfernte Index-Archivfunktion bei erhaltenen Legacy-Rohdaten | Externe Nachweise, grüner Gate, Owner-Merge und Veröffentlichung |
 
 Details stehen in der [Owner-Checkliste](owner_checklist_v1.md), der [GDD-Abdeckung](gdd_completion_v1.md) und den [Store-Texten](store_presence_v1.md).

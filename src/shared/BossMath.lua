@@ -22,11 +22,12 @@ end
 function BossMath.getLayerScale(index, layerCount, config)
   local count = math.max(1, math.floor(tonumber(layerCount) or 1))
   local safeIndex = math.clamp(math.floor(tonumber(index) or 1), 1, count)
-  local baseScale = tonumber(config.BaseLayerScale) or 3
-  local minimumScale = math.max(0.01, tonumber(config.MinLayerScale) or 0.8)
-  local preferredStep = math.max(0, tonumber(config.LayerScaleStep) or 0)
-  local step = if count > 1 then math.max(0, math.min(preferredStep, (baseScale - minimumScale) / (count - 1))) else 0
-  return math.max(minimumScale, baseScale - (safeIndex - 1) * step)
+  local baseCount = math.max(1, math.floor(tonumber(config.BaseLayerCount) or 3))
+  local baseScale = tonumber(config.BaseLayerScale) or 2.5
+  local minimumScale = math.max(0.01, tonumber(config.MinLayerScale) or 2.3)
+  local step = math.max(0, tonumber(config.LayerScaleStep) or 0.1)
+  local scale = baseScale + (count - baseCount - safeIndex + 1) * step
+  return math.max(minimumScale, scale)
 end
 
 function BossMath.getWeakspotRadius(nativeRadius, scale)

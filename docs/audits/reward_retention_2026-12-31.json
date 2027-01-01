@@ -1,0 +1,545 @@
+{
+  "baseline": "9762230da669ff40de25711f83f9643a376c9ea0",
+  "capacityProposal": {
+    "additionalMarkers": 1024,
+    "additionalMarkersBeyondLevel80": 1644,
+    "canonicalHeadroomBytes": 26590,
+    "canonicalHeadroomPercentOfCurrent": 14.244,
+    "capacityIncreasePercent": 25.0,
+    "condition": "Final number requires real test-copy UID-mix and Roblox serialization measurement; no DataStore limit is assumed",
+    "currentCanonicalCombinedBytes": 186672,
+    "currentCapacity": 4096,
+    "legacyCurrentCombinedBytes": 145712,
+    "legacyHeadroomBytes": -34850,
+    "legacyHeadroomPercentOfCurrent": -23.917,
+    "legacyProposedR2CombinedBytes": 180562,
+    "mixedCurrentCombinedBytes": 182572,
+    "mixedHeadroomBytes": 20443,
+    "mixedHeadroomPercentOfCurrent": 11.197,
+    "mixedProposedR2CombinedBytes": 162129,
+    "proposedR2CanonicalCombinedBytes": 160082,
+    "recommendedCapacity": 5120,
+    "safetyPolicy": "Provisional 5120 only with at least 10 percent modeled byte headroom for the measured UID mix; 10 percent is a planning margin, not a Roblox limit",
+    "status": "PROPOSED_LOCAL_ESTIMATE_NOT_APPROVED"
+  },
+  "combinedCases": [
+    {
+      "deferredBytes": 1862,
+      "markers": 0,
+      "population": "canonicalGuid",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 6446,
+          "mainRewardSubsetBytes": 4584
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 6446,
+          "mainRewardSubsetBytes": 4584,
+          "savingsBytesVsCurrent": 0,
+          "savingsPercentVsCurrent": 0.0
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 6480,
+          "mainRewardSubsetBytes": 4618,
+          "savingsBytesVsCurrent": -34,
+          "savingsPercentVsCurrent": -0.527
+        }
+      }
+    },
+    {
+      "deferredBytes": 1862,
+      "markers": 3476,
+      "population": "canonicalGuid",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 159392,
+          "mainRewardSubsetBytes": 157530
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 142012,
+          "mainRewardSubsetBytes": 140150,
+          "savingsBytesVsCurrent": 17380,
+          "savingsPercentVsCurrent": 10.904
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 110762,
+          "mainRewardSubsetBytes": 108900,
+          "savingsBytesVsCurrent": 48630,
+          "savingsPercentVsCurrent": 30.51
+        }
+      }
+    },
+    {
+      "deferredBytes": 1862,
+      "markers": 4096,
+      "population": "canonicalGuid",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 186672,
+          "mainRewardSubsetBytes": 184810
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 166192,
+          "mainRewardSubsetBytes": 164330,
+          "savingsBytesVsCurrent": 20480,
+          "savingsPercentVsCurrent": 10.971
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 129362,
+          "mainRewardSubsetBytes": 127500,
+          "savingsBytesVsCurrent": 57310,
+          "savingsPercentVsCurrent": 30.701
+        }
+      }
+    },
+    {
+      "deferredBytes": 1862,
+      "markers": 5120,
+      "population": "canonicalGuid",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 231728,
+          "mainRewardSubsetBytes": 229866
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 206128,
+          "mainRewardSubsetBytes": 204266,
+          "savingsBytesVsCurrent": 25600,
+          "savingsPercentVsCurrent": 11.047
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 160082,
+          "mainRewardSubsetBytes": 158220,
+          "savingsBytesVsCurrent": 71646,
+          "savingsPercentVsCurrent": 30.918
+        }
+      }
+    },
+    {
+      "deferredBytes": 1862,
+      "markers": 3476,
+      "population": "legacyV1",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 124632,
+          "mainRewardSubsetBytes": 122770
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 107252,
+          "mainRewardSubsetBytes": 105390,
+          "savingsBytesVsCurrent": 17380,
+          "savingsPercentVsCurrent": 13.945
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 124666,
+          "mainRewardSubsetBytes": 122804,
+          "savingsBytesVsCurrent": -34,
+          "savingsPercentVsCurrent": -0.027
+        }
+      }
+    },
+    {
+      "deferredBytes": 1862,
+      "markers": 4096,
+      "population": "legacyV1",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 145712,
+          "mainRewardSubsetBytes": 143850
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 125232,
+          "mainRewardSubsetBytes": 123370,
+          "savingsBytesVsCurrent": 20480,
+          "savingsPercentVsCurrent": 14.055
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 145746,
+          "mainRewardSubsetBytes": 143884,
+          "savingsBytesVsCurrent": -34,
+          "savingsPercentVsCurrent": -0.023
+        }
+      }
+    },
+    {
+      "deferredBytes": 1862,
+      "markers": 5120,
+      "population": "legacyV1",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 180528,
+          "mainRewardSubsetBytes": 178666
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 154928,
+          "mainRewardSubsetBytes": 153066,
+          "savingsBytesVsCurrent": 25600,
+          "savingsPercentVsCurrent": 14.181
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 180562,
+          "mainRewardSubsetBytes": 178700,
+          "savingsBytesVsCurrent": -34,
+          "savingsPercentVsCurrent": -0.019
+        }
+      }
+    },
+    {
+      "deferredBytes": 1862,
+      "markers": 4096,
+      "population": "mixed90Guid10Legacy",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 182572,
+          "mainRewardSubsetBytes": 180710
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 162092,
+          "mainRewardSubsetBytes": 160230,
+          "savingsBytesVsCurrent": 20480,
+          "savingsPercentVsCurrent": 11.217
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 131001,
+          "mainRewardSubsetBytes": 129139,
+          "savingsBytesVsCurrent": 51571,
+          "savingsPercentVsCurrent": 28.247
+        }
+      }
+    },
+    {
+      "deferredBytes": 1862,
+      "markers": 5120,
+      "population": "mixed90Guid10Legacy",
+      "representations": {
+        "current": {
+          "mainPlusSeparateDeferredBytes": 226608,
+          "mainRewardSubsetBytes": 224746
+        },
+        "fullUidArray": {
+          "mainPlusSeparateDeferredBytes": 201008,
+          "mainRewardSubsetBytes": 199146,
+          "savingsBytesVsCurrent": 25600,
+          "savingsPercentVsCurrent": 11.297
+        },
+        "r2": {
+          "mainPlusSeparateDeferredBytes": 162129,
+          "mainRewardSubsetBytes": 160267,
+          "savingsBytesVsCurrent": 64479,
+          "savingsPercentVsCurrent": 28.454
+        }
+      }
+    }
+  ],
+  "dataStoreVersion": 9,
+  "deferredVersion": 1,
+  "markerCases": [
+    {
+      "markers": 0,
+      "migrationRoundTrip": true,
+      "population": "canonicalGuid",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 48,
+          "roundTrip": true,
+          "sha256": "137a29b6c20bdbfb88d55482845e5de9999cf8c101eb8f69f5141a7c55a1e0a8"
+        },
+        "fullUidArray": {
+          "bytes": 48,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 0,
+          "savingsPercentVsCurrent": 0.0,
+          "sha256": "50d06318493e232d70289809c0079b7a1fbabe33a455ecccc625895c662a659b"
+        },
+        "r2": {
+          "bytes": 82,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": -34,
+          "savingsPercentVsCurrent": -70.833,
+          "sha256": "725da60a7c963659e6a91af6946c9d5b0416e7faeb204177cd95dcc4734f5291"
+        }
+      },
+      "rollbackRoundTrip": true
+    },
+    {
+      "markers": 3476,
+      "migrationRoundTrip": true,
+      "population": "canonicalGuid",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 152994,
+          "roundTrip": true,
+          "sha256": "e2717f2ec5efa8e9302c5f4e4a20b47f5ee0a8d2ac9192ab39f115a581642295"
+        },
+        "fullUidArray": {
+          "bytes": 135614,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 17380,
+          "savingsPercentVsCurrent": 11.36,
+          "sha256": "a63e988f255c3a67c8808809ef075c7b8d368ea7de2870de88de121e337e36cf"
+        },
+        "r2": {
+          "bytes": 104364,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 48630,
+          "savingsPercentVsCurrent": 31.786,
+          "sha256": "9c496d94dea133672126d0c0ba715c06910cb618df1ed299b87e3e5cf6ed7129"
+        }
+      },
+      "rollbackRoundTrip": true
+    },
+    {
+      "markers": 4096,
+      "migrationRoundTrip": true,
+      "population": "canonicalGuid",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 180274,
+          "roundTrip": true,
+          "sha256": "518fc293ad945f6f0f8a79dcef2e85ae2fb68ab4deaab8bff3a4fe8424f90622"
+        },
+        "fullUidArray": {
+          "bytes": 159794,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 20480,
+          "savingsPercentVsCurrent": 11.36,
+          "sha256": "1a5717e9e271c9ef8f687517ef0f04c77b2c87be37f917a18c8eefeeac36d518"
+        },
+        "r2": {
+          "bytes": 122964,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 57310,
+          "savingsPercentVsCurrent": 31.79,
+          "sha256": "2b1e57c112aa9ec03262b58249629f247bf908464efc1347b50049051f991c63"
+        }
+      },
+      "rollbackRoundTrip": true
+    },
+    {
+      "markers": 5120,
+      "migrationRoundTrip": true,
+      "population": "canonicalGuid",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 225330,
+          "roundTrip": true,
+          "sha256": "52c45314ed25715ec1d0c326d501f8b2de938184a6192ae89c601421a228be83"
+        },
+        "fullUidArray": {
+          "bytes": 199730,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 25600,
+          "savingsPercentVsCurrent": 11.361,
+          "sha256": "cea5ef1f635c6f2ee1d721295224c2bc19aeaa5ddfdd632b09000d0a81531d27"
+        },
+        "r2": {
+          "bytes": 153684,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 71646,
+          "savingsPercentVsCurrent": 31.796,
+          "sha256": "94e41ddda21eef7d7912bf4ebf86e7c2ff8b33dfca850c02c9ba1a4e064a18fc"
+        }
+      },
+      "rollbackRoundTrip": true
+    },
+    {
+      "markers": 3476,
+      "migrationRoundTrip": true,
+      "population": "legacyV1",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 118234,
+          "roundTrip": true,
+          "sha256": "01aba714c969df66730e2d80b9f45eb6eda56a4d230ad362b7fed3e12077b5ee"
+        },
+        "fullUidArray": {
+          "bytes": 100854,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 17380,
+          "savingsPercentVsCurrent": 14.7,
+          "sha256": "c76219a6c8c9f29f0e52fb87e22d9a3bee56f5d2145182c1dc572610c62f60a5"
+        },
+        "r2": {
+          "bytes": 118268,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": -34,
+          "savingsPercentVsCurrent": -0.029,
+          "sha256": "6f7ee7396bcf298484051c5c15b5127a7bbafd2531346868d390a1a9dc48324d"
+        }
+      },
+      "rollbackRoundTrip": true
+    },
+    {
+      "markers": 4096,
+      "migrationRoundTrip": true,
+      "population": "legacyV1",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 139314,
+          "roundTrip": true,
+          "sha256": "520eb7afe69e82fb7048227671135440422056ef7ec7c3434e8473bf81e33622"
+        },
+        "fullUidArray": {
+          "bytes": 118834,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 20480,
+          "savingsPercentVsCurrent": 14.701,
+          "sha256": "3d2073c884863dfd906da7373cc065f0bd6d1ebce8d3d1ef9818fe467db787cc"
+        },
+        "r2": {
+          "bytes": 139348,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": -34,
+          "savingsPercentVsCurrent": -0.024,
+          "sha256": "7ea533d84aea10cd3948ff5d41ef2579ce3369157ceae6865262110304ec3cb5"
+        }
+      },
+      "rollbackRoundTrip": true
+    },
+    {
+      "markers": 5120,
+      "migrationRoundTrip": true,
+      "population": "legacyV1",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 174130,
+          "roundTrip": true,
+          "sha256": "9a6e4a5678938ff0e806c7da026b291498d3595a0dc304e09b6156539f47a5b4"
+        },
+        "fullUidArray": {
+          "bytes": 148530,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 25600,
+          "savingsPercentVsCurrent": 14.702,
+          "sha256": "ea4670242af760e4c1c07b2fc96a4ec3e98b8e2bc082b173106fcec9b26a31af"
+        },
+        "r2": {
+          "bytes": 174164,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": -34,
+          "savingsPercentVsCurrent": -0.02,
+          "sha256": "c5edd9ee89bc765385d7f41ab07a3cd9283f7908623ad353b6cb13503f2e1404"
+        }
+      },
+      "rollbackRoundTrip": true
+    },
+    {
+      "markers": 4096,
+      "migrationRoundTrip": true,
+      "population": "mixed90Guid10Legacy",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 176174,
+          "roundTrip": true,
+          "sha256": "cf0505ddfe54d6fc13f637659d82bb43bbba06ca00cb17073af2bb8549dc33dd"
+        },
+        "fullUidArray": {
+          "bytes": 155694,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 20480,
+          "savingsPercentVsCurrent": 11.625,
+          "sha256": "67151ccafba1df634a82ae1c1b295a1ecdcec4c6cc18c8e5ba674cac1eaad5ff"
+        },
+        "r2": {
+          "bytes": 124603,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 51571,
+          "savingsPercentVsCurrent": 29.273,
+          "sha256": "8c1a7e9f8a055deb52b002ff27a69bcb082b506b6acb552600bc001a01e8450f"
+        }
+      },
+      "rollbackRoundTrip": true
+    },
+    {
+      "markers": 5120,
+      "migrationRoundTrip": true,
+      "population": "mixed90Guid10Legacy",
+      "r2MatchesDirectEncoding": true,
+      "representations": {
+        "current": {
+          "bytes": 220210,
+          "roundTrip": true,
+          "sha256": "792ad896c8f0dca1ba1185eccf4a1bc63f6335bb9dd10bb3de1d4a6648218042"
+        },
+        "fullUidArray": {
+          "bytes": 194610,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 25600,
+          "savingsPercentVsCurrent": 11.625,
+          "sha256": "94bb5aa3fa9dc1553694c536ae24ed6d8a129d0cd3fb160642c76766c4f89cfb"
+        },
+        "r2": {
+          "bytes": 155731,
+          "roundTrip": true,
+          "savingsBytesVsCurrent": 64479,
+          "savingsPercentVsCurrent": 29.281,
+          "sha256": "6d3594b000ec82e9600d129c08e6adad9fcd419d7844a6a46199d936b5a8cbd8"
+        }
+      },
+      "rollbackRoundTrip": true
+    }
+  ],
+  "maxProcessedRewards": 4096,
+  "measurementClass": "LOCAL_ESTIMATE_NOT_ROBLOX_MEASUREMENT",
+  "representativeStocks": {
+    "deferred": {
+      "bytes": 1862,
+      "count": 8,
+      "sha256": "c717ec01532386356dfca64144c347afe13892bf995c608b3d142ff4bd90385a"
+    },
+    "pendingRewards": {
+      "bytes": 2014,
+      "count": 8,
+      "sha256": "a12844e10c90a580e98946b9efa0ecf6b3e45ebb794c70cd359bed587c667e0a"
+    },
+    "pets": {
+      "bytes": 1111,
+      "count": 8,
+      "sha256": "b0f19b3852bcaa8d7c1dda62a1bdacd369b9799a6d6a59e35a225c8d37a7df9c",
+      "sharedPendingUids": 4
+    },
+    "quarantinedPets": {
+      "bytes": 694,
+      "count": 4,
+      "sha256": "2d9fb3999070df5a1856c9a3776d349def7fc0f586aba08bb54cff03ee881048"
+    },
+    "quarantinedRewards": {
+      "bytes": 637,
+      "count": 4,
+      "sha256": "a7e25570820676e453894ad1e01a438eb34b071f5ad41e368cd8f124be6bae7e"
+    }
+  },
+  "schema": "reward-retention-measurement-v1",
+  "scope": {
+    "eviction": false,
+    "legacyTruncation": false,
+    "newDataStoreKeys": false,
+    "productionCodeChanged": false,
+    "realDataStoreAccess": false,
+    "xpCap": false
+  },
+  "serialization": {
+    "ensureAscii": false,
+    "excluded": [
+      "DataStore key names",
+      "Roblox internal metadata",
+      "network overhead",
+      "full unrelated player-data fields"
+    ],
+    "format": "UTF-8 compact JSON",
+    "separators": [
+      ",",
+      ":"
+    ],
+    "sortKeys": true
+  },
+  "stockModel": "8 pending and 8 pets with 4 shared retry UIDs; 4 quarantined rewards; 4 quarantined pets; 8 deferred entitlements in the separate existing key"
+}

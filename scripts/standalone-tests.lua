@@ -5,6 +5,7 @@ local HatchMath = require("../src/shared/HatchMath")
 local HatchRewardMath = require("../src/shared/HatchRewardMath")
 local BossMath = require("../src/shared/BossMath")
 local ComboMath = require("../src/shared/ComboMath")
+local DamageMeterMath = require("../src/shared/DamageMeterMath")
 local WeakspotMath = require("../src/shared/WeakspotMath")
 local WeakspotVisualMath = require("../src/shared/WeakspotVisualMath")
 local MusicMath = require("../src/shared/MusicMath")
@@ -47,6 +48,7 @@ local TelemetryMath = require("../src/shared/TelemetryMath")
 local MonetizationConfig = require("../src/shared/MonetizationConfig")
 local MonetizationMath = require("../src/shared/MonetizationMath")
 local PlayerDataMath = require("../src/shared/PlayerDataMath")
+local SessionActionMath = require("../src/shared/SessionActionMath")
 local RemoteSchemas = require("../src/shared/RemoteSchemas")
 local SchemaValidate = require("../src/shared/SchemaValidate")
 local EggTiersSpec = require("../tests/EggTiers.spec")
@@ -55,6 +57,7 @@ local HatchMathSpec = require("../tests/HatchMath.spec")
 local HatchRewardMathSpec = require("../tests/HatchRewardMath.spec")
 local BossMathSpec = require("../tests/BossMath.spec")
 local ComboMathSpec = require("../tests/ComboMath.spec")
+local DamageMeterMathSpec = require("../tests/DamageMeterMath.spec")
 local WeakspotMathSpec = require("../tests/WeakspotMath.spec")
 local WeakspotVisualMathSpec = require("../tests/WeakspotVisualMath.spec")
 local MusicMathSpec = require("../tests/MusicMath.spec")
@@ -90,6 +93,8 @@ local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
 local PlayerDataMathSpec = require("../tests/PlayerDataMath.spec")
 local RemoteSchemasSpec = require("../tests/RemoteSchemas.spec")
 local RemoteWiringManifest = require("../tests/RemoteWiringManifest")
+local StabilityAuditSpec = require("../tests/StabilityAudit.spec")
+local SessionActionMathSpec = require("../tests/SessionActionMath.spec")
 
 local suites = {
 	{ name = "EggTiers", tests = EggTiersSpec.run(EggTiers, GameConfig) },
@@ -98,6 +103,7 @@ local suites = {
 	{ name = "HatchRewardMath", tests = HatchRewardMathSpec.run(HatchRewardMath) },
 	{ name = "BossMath", tests = BossMathSpec.run(BossMath, GameConfig) },
 	{ name = "ComboMath", tests = ComboMathSpec.run(ComboMath, GameConfig) },
+	{ name = "DamageMeterMath", tests = DamageMeterMathSpec.run(DamageMeterMath) },
 	{ name = "WeakspotMath", tests = WeakspotMathSpec.run(WeakspotMath, BossMath, GameConfig) },
 	{ name = "WeakspotVisualMath", tests = WeakspotVisualMathSpec.run(WeakspotVisualMath, GameConfig) },
 	{ name = "MusicMath", tests = MusicMathSpec.run(MusicMath, GameConfig) },
@@ -132,6 +138,26 @@ local suites = {
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
 	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig) },
 	{ name = "RemoteSchemas", tests = RemoteSchemasSpec.run(RemoteSchemas, SchemaValidate, RemoteWiringManifest) },
+	{ name = "SessionActionMath", tests = SessionActionMathSpec.run(SessionActionMath) },
+	{
+		name = "StabilityAudit",
+		tests = StabilityAuditSpec.run(
+			HatchRewardMath,
+			PetIndexMath,
+			PetIndexConfig,
+			EggTiers,
+			BossEggMath,
+			BossEggConfig,
+			QuestMath,
+			QuestConfig,
+			PetCombatMath,
+			PlayerDataMath,
+			RebirthMath,
+			RebirthConfig,
+			GameConfig,
+			BossMath
+		),
+	},
 }
 
 local total = 0

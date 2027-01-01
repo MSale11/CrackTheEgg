@@ -17,6 +17,13 @@ def require(errors, relative, snippets):
             errors.append(f"{relative}: missing {snippet}")
 
 
+def forbid(errors, relative, snippets):
+    text = read(relative)
+    for snippet in snippets:
+        if snippet in text:
+            errors.append(f"{relative}: forbidden {snippet}")
+
+
 def quoted_block(text, start, end):
     block = text.split(start, 1)[1].split(end, 1)[0]
     return set(re.findall(r'"([A-Za-z0-9]+)"', block))
@@ -240,7 +247,6 @@ def check_integrations(errors):
         [
             "navigation.IconHeightRatio",
             "navigation.LabelHeightRatio",
-            "BuyGems",
             "UIStyleClient.stylePill(questCurrencyPanel, \"ActionPurple\")",
             "UIStyleClient.stylePill(dpsPanel, \"ActionGreen\")",
         ],
@@ -250,13 +256,14 @@ def check_integrations(errors):
         "src/client/GameHudClient.lua",
         [
             "LayerPill",
-            "BuyCoins",
             "C.BossHP",
             "C.BossHPBottom",
             "✦ %s  ·  TIER %d ✦",
             "UIStyleClient.stylePanel(bossPanel, C.Cyan, false)",
         ],
     )
+    forbid(errors, "src/client/HudShellClient.lua", ["BuyGems", "gemPlus"])
+    forbid(errors, "src/client/GameHudClient.lua", ["BuyCoins", "coinPlus"])
     require(
         errors,
         "src/client/InventoryClient.lua",

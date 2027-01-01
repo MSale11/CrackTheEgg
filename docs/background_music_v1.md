@@ -18,7 +18,7 @@ Die Asset-IDs wurden nicht aus anderen Assets abgeleitet oder erfunden. Es wurde
 - Beide Sounds besitzen ausdrücklich `Looped = false`. Der erste Track startet bei `TimePosition = 0`; sein natürliches `Ended`-Event startet den zweiten. Dessen `Ended`-Event springt über `MusicMath.getNextIndex` wieder zu Track 1. Dadurch lautet die Sequenz **Street Celebrations → Sunshine → Street Celebrations → …**.
 - Vor jedem Trackwechsel werden die anderen Musik-Sounds gestoppt und die Position des nächsten Tracks auf 0 gesetzt. Die Prüfung `currentIndex ~= index` verwirft veraltete Events, sodass ein alter Track nicht unerwartet die Sequenz umschalten kann.
 - **Music ON/OFF** setzt ausschließlich die effektive Musik-Gruppenlautstärke auf 0 beziehungsweise den gespeicherten Sliderwert. Es stoppt oder pausiert keinen Track, löscht weder Sliderwert noch `TimePosition` und unterbricht die `Ended`-Sequenz nicht. Music und SFX sind unabhängig und wie die übrigen Options nur für die aktuelle Client-Session gespeichert.
-- Es gibt **kein neues Remote**, kein Server-Audio, keine Server-Autorität und keinen Timer, der Tracks abschneidet. Remote-Schemas, DataStore v8, Combo-Audio und Turret-Schusssound bleiben unverändert. Die Musik wird bei Menu-/State-Updates nicht neu gestartet.
+- Es gibt **kein neues Remote**, kein Server-Audio, keine Server-Autorität und keinen Timer, der Tracks abschneidet. Remote-Schemas, DataStore v9, Combo-Audio und Turret-Schusssound bleiben unverändert. Die Musik wird bei Menu-/State-Updates nicht neu gestartet.
 
 ## Tests und statische Verträge
 

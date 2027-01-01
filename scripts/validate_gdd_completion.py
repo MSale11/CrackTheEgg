@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED = {
     "src/shared/GameConfig.lua": [
-        "Version = 8",
+        "Version = 9",
         "RotationSpeed = math.rad(25)",
         "Combo = {",
         "DamagePerCombo = 0.125",
@@ -54,7 +54,7 @@ REQUIRED = {
     "src/shared/HatchRewardMath.lua": [
         "function HatchRewardMath.enqueue",
         "function HatchRewardMath.acknowledge",
-        "processed[reward.petUid] = nil",
+        "table.remove(data.pendingRewards, index)",
     ],
     "src/shared/PetIndexMath.lua": [
         "function PetIndexMath.getSnapshot",
@@ -78,7 +78,8 @@ REQUIRED = {
     ],
     "src/server/DataManager.lua": [
         "PetCombatMath.migrateSlotProgress(data, QuestConfig)",
-        "HatchRewardMath.enqueue(data.pendingRewards, reward)",
+        "HatchRewardMath.enqueue",
+        "data.petIndex and data.petIndex.processedRewards",
         "totalLayerBreaks = 0",
         "totalQuestClaims = 0",
         "local data = if type(oldData) ~= \"table\" then defaultData() else deepCopy(oldData)",
@@ -88,7 +89,8 @@ REQUIRED = {
         "local outgoing = deepCopy(session.data)",
     ],
     "src/server/HatchPoolService.lua": [
-        "HatchRewardMath.enqueue(data.pendingRewards, reward)",
+        "DataManager.queueReward(entry.userId, reward)",
+        "HatchRewardMath.migrateLegacyData(data, PetIndexConfig)",
         "HatchRewardMath.acknowledge(data, reward)",
         "reward.skipReveal = true",
         "data.totalLayerBreaks += 1",
@@ -174,7 +176,7 @@ REQUIRED = {
         "HatchRewardMathSpec.run(HatchRewardMath)",
     ],
     "contracts/remotes_and_schemas.md": [
-        "# Remotes und DataStore-Schema v8",
+        "# Remotes und DataStore-Schema v9",
         "totalLayerBreaks = number",
         "totalQuestClaims = number",
         "comboTimeRemaining = number",
@@ -374,7 +376,7 @@ def main() -> int:
             print(f"GDD_COMPLETION_ERROR {error}")
         return 1
     print(
-        "GDD_COMPLETION_OK version=8 level_system=true early_slots_coins_only=true slot_alternatives=true reward_outbox=true "
+        "GDD_COMPLETION_OK version=9 level_system=true early_slots_coins_only=true slot_alternatives=true reward_outbox=true "
         "history=removed legacy_raw_preserved=true rotation=true marketplace_guards=true group_configured=true recycle_layout=true marketplace_tabs=2 "
         f"built={str(built).lower()}"
     )

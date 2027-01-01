@@ -37,7 +37,7 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 - Der Periodenschlüssel für Daily ist das UTC-Datum `YYYY-MM-DD`.
 - Der Weekly-Schlüssel ist das UTC-Datum des Montags der aktuellen Woche.
 - Ein Periodenwechsel ersetzt nur die betroffene Daily- oder Weekly-Gruppe mit `progress = {}` und `claimed = {}`.
-- `quests` wurde in **v3** eingeführt; `GameConfig.Version` ist aktuell **7**. `DataManager` ergänzt alle Felder additiv und migriert auch den In-Memory-Fallback über `migrateData(nil)`.
+- `quests` wurde in **v3** eingeführt; `GameConfig.Version` ist aktuell **9**. `DataManager` ergänzt alle Felder additiv und migriert auch den In-Memory-Fallback über `migrateData(nil)`.
 - Beim ersten Anlegen der Normal-Gruppe werden vorhandene `totalHatches`, die Anzahl `petIndex.discovered` und `rebirths` als Startfortschritt übernommen.
 - Nicht rekonstruierbare historische Layer- und Fusionszahlen starten bei `0`. `totalLayerBreaks` übernimmt vorhandene Normal-Layerwerte soweit möglich; `totalQuestClaims` übernimmt vorhandene gültige Claims und wird bei jedem späteren erfolgreichen Claim genau einmal erhöht.
 - Daily und Weekly starten ohne rückwirkende Periode bei `0`.
@@ -68,6 +68,6 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 ## Offene Abnahme
 
 1. Visuelle Prüfung der Navigation, Quest-Tabs, Fortschrittsbalken, Claim-Zustände, Gems-Anzeige und vollständigen Fensterränder auf Desktop, Mobile und Gamepad; insbesondere Rahmenstabilität während Boss-Schaden und tatsächlicher Quest-Pushes.
-2. Echter DataStore-Test für die Migrationskette bis **v7 → v8**, Rejoin, UTC-Tages-/Wochenwechsel, erhaltene Normal-Claims, lebenslangen Claim-Zähler und genau einmalig vergebene Hatch-XP.
+2. Echter DataStore-Test für die Migrationskette bis **v9**, Rejoin, UTC-Tages-/Wochenwechsel, erhaltene Normal-Claims, lebenslangen Claim-Zähler und genau einmalig vergebene Hatch-XP.
 3. Doppelklick-/Remote-Spam-Test sowie gleichzeitige Claims und Belohnungsereignisse.
 4. Echte 1/2/4/8-Spieler-Läufe für Co-op-Hatches, Layer-Fortschritt, Fusion, Rebirth, Performance und Speicherverbrauch.

@@ -159,9 +159,6 @@ REQUIRED = {
         "GameConfig.Boss.ArmorPulseSpeed",
         "WeakspotVisualMath.getPulseScale",
     ],
-    "src/client/HudShellClient.lua": [
-        'makeButton(questCurrencyPanel, "BuyGems", "+", UDim2.new(1, -40, 0.5, 0), UDim2.new(0, 32, 0, 32), C.Green)',
-    ],
     "docs/armor_presentation_v1.md": [
         "0,36 × 0,475 × 0,008",
         "ArmorPresentationScale",

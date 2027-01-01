@@ -2217,7 +2217,8 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
   titleLabel.Position = UDim2.new(0, 0, 0.02, 0)
   titleLabel.Size = UDim2.new(1, 0, 0.12, 0)
   titleLabel.Font = Enum.Font.GothamBold
-  titleLabel.TextScaled = true
+  titleLabel.TextScaled = false
+  titleLabel.TextSize = 30
   titleLabel.TextColor3 = C.White
   titleLabel.TextStrokeColor3 = C.Navy
   titleLabel.TextStrokeTransparency = 0
@@ -2230,8 +2231,10 @@ local function createLeaderboardPanel(model, boardName, title, x, accent)
   listLabel.Position = UDim2.new(0.03, 0, 0.16, 0)
   listLabel.Size = UDim2.new(0.94, 0, 0.8, 0)
   listLabel.Font = Enum.Font.GothamBold
-  listLabel.TextScaled = true
+  listLabel.TextScaled = false
+  listLabel.TextSize = 28
   listLabel.TextWrapped = false
+  listLabel.ClipsDescendants = true
   listLabel.TextXAlignment = Enum.TextXAlignment.Left
   listLabel.TextYAlignment = Enum.TextYAlignment.Top
   listLabel.TextColor3 = C.White

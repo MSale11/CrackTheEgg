@@ -126,11 +126,28 @@ jobs:
       - name: Check GDD completion contracts
         run: python3 scripts/validate_gdd_completion.py
 
+      - name: Check stability audit contracts
+        run: python3 scripts/validate_stability_audit.py
+
+      - name: Check stability follow-up contracts
+        run: python3 scripts/validate_stability_followup.py
+
+      - name: Check reproducible balance baseline
+        run: python3 scripts/validate_balance_baseline.py --check-generated
+
+      - name: Check reward retention measurement
+        run: |
+          python3 scripts/validate_reward_retention.py --check-generated
+          python3 -m unittest tests/test_reward_retention_measurement.py -v
+
       - name: Check leaderboard size and single-line entries
         run: python3 scripts/validate_leaderboard_display.py
 
       - name: Run standalone tests
         run: luau scripts/standalone-tests.lua
+
+      - name: Run production server stability tests
+        run: python3 scripts/test_server_stability.py
 
       - name: Test release gate
         run: python3 -m unittest tests/test_release_gate.py -v
@@ -168,6 +185,12 @@ jobs:
       - name: Check GDD completion contracts
         run: python3 scripts/validate_gdd_completion.py --place /tmp/ColossusHatch.rbxlx
 
+      - name: Check stability audit in built place
+        run: python3 scripts/validate_stability_audit.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check stability follow-up in built place
+        run: python3 scripts/validate_stability_followup.py --place /tmp/ColossusHatch.rbxlx
+
       - name: Check combo rotation in built place
         run: python3 scripts/validate_combo_rotation.py --place /tmp/ColossusHatch.rbxlx
 
@@ -197,3 +220,11 @@ jobs:
 
       - name: Check animal template scaling in built place
         run: python3 scripts/validate_animal_scaling.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Upload playable place artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ColossusHatch-${{ github.event.pull_request.head.sha || github.sha }}
+          path: /tmp/ColossusHatch.rbxlx
+          if-no-files-found: error
+          retention-days: 14

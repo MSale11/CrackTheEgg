@@ -86,6 +86,46 @@ function PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig)
 		assertEqual(invalid.xp, 0)
 	end
 
+	function tests.atomicMutationRollsBackNestedEffectsAndPreservesLegacyFields()
+		local data = {
+			xp = 10,
+			pets = {},
+			petIndex = {
+				processedRewards = {},
+				history = { legacy = { unknownFutureField = "keep" } },
+			},
+		}
+		local ok, err = PlayerDataMath.updateAtomic(data, function(current)
+			current.xp = 999
+			current.petIndex.processedRewards["reward-1"] = true
+			table.insert(current.pets, { uid = "reward-1", petId = "Hamster" })
+			current.newPartialField = true
+			error("injected mutation failure")
+		end)
+		assertEqual(ok, false)
+		assertEqual(string.find(err, "injected mutation failure", 1, true) ~= nil, true)
+		assertEqual(data.xp, 10)
+		assertEqual(#data.pets, 0)
+		assertEqual(data.petIndex.processedRewards["reward-1"], nil)
+		assertEqual(data.newPartialField, nil)
+		assertEqual(data.petIndex.history.legacy.unknownFutureField, "keep")
+	end
+
+	function tests.atomicMutationCommitsSuccessAndValidatesInputs()
+		local data = { xp = 10, nested = { value = 1 } }
+		local ok, result = PlayerDataMath.updateAtomic(data, function(current)
+			current.xp = 20
+			current.nested.value = 2
+			return "committed"
+		end)
+		assertEqual(ok, true)
+		assertEqual(result, "committed")
+		assertEqual(data.xp, 20)
+		assertEqual(data.nested.value, 2)
+		assertEqual(PlayerDataMath.updateAtomic(nil, function() end), false)
+		assertEqual(PlayerDataMath.updateAtomic(data, nil), false)
+	end
+
 	function tests.invalidDataIsSafe()
 		assertEqual(PlayerDataMath.migrateV7(nil), nil)
 		assertEqual(PlayerDataMath.migrateV7("invalid"), "invalid")

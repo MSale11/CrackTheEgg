@@ -176,23 +176,25 @@ local function fire(player, payload, automatic)
   local baseDamage = if automaticStats then automaticStats.Damage else CannonConfig.getDamage(data.cannon.caliber)
   local shellBreaker = CannonConfig.getShellBreakerMultiplier(data.cannon.shellBreaker, target.layerIndex)
   local evolutionStage = CannonConfig.getEvolutionStage(data.cannon.caliber)
-  local tracerOk, tracerErr = pcall(spawnTracer, muzzle, payload.aimPosition, isWeakspot, evolutionStage)
-  if not tracerOk then
-    warn("[Cannon] Tracer presentation failed: " .. tostring(tracerErr))
-  end
   local shotAccepted = false
+  local acceptedWeakspot = false
   if armorHit then
     shotAccepted = HatchPoolService.recordArmorBlock(player, payload.aimPosition)
     if shotAccepted then
       reject("ArmorBlocked", "BLOCKED • Armor interrupted your combo")
     end
   else
-    local shotOk, dealt =
+    local shotOk, dealt, weakspotAccepted =
       HatchPoolService.recordShot(player, baseDamage, shellBreaker, isWeakspot, nil, payload.aimPosition, automatic)
     shotAccepted = shotOk
+    acceptedWeakspot = weakspotAccepted == true
     if shotOk then
-      TelemetryService.recordCannonShot(player, dealt, isWeakspot, automatic)
+      TelemetryService.recordCannonShot(player, dealt, acceptedWeakspot, automatic)
     end
+  end
+  local tracerOk, tracerErr = pcall(spawnTracer, muzzle, payload.aimPosition, acceptedWeakspot, evolutionStage)
+  if not tracerOk then
+    warn("[Cannon] Tracer presentation failed: " .. tostring(tracerErr))
   end
   if shotAccepted then
     local audioOk, audioErr = pcall(playShotSound, player)

@@ -37,4 +37,37 @@ function PlayerDataMath.migrateV8(data, config)
   return data
 end
 
+function PlayerDataMath.deepCopy(value)
+  if type(value) ~= "table" then
+    return value
+  end
+  local copy = {}
+  for key, child in pairs(value) do
+    copy[key] = PlayerDataMath.deepCopy(child)
+  end
+  return copy
+end
+
+local function restoreData(data, backup)
+  for key in pairs(data) do
+    data[key] = nil
+  end
+  for key, value in pairs(backup) do
+    data[key] = value
+  end
+end
+
+function PlayerDataMath.updateAtomic(data, mutator)
+  if type(data) ~= "table" or type(mutator) ~= "function" then
+    return false, "InvalidAtomicMutation"
+  end
+  local backup = PlayerDataMath.deepCopy(data)
+  local ok, result = pcall(mutator, data)
+  if not ok then
+    restoreData(data, backup)
+    return false, result
+  end
+  return true, result
+end
+
 return PlayerDataMath
