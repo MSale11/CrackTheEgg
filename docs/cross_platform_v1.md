@@ -31,6 +31,7 @@ Die Tasten **2–5** schließen ihr jeweils zugeordnetes offenes Menü auch bei 
 - Während eines gültigen Turret-Sitzes blendet `applyActionVisibility` Navigation, Auto-Status, Options und `CompactNavigation` aus. Coins, der deaktivierte Quest-Währungsplatzhalter, Boss-HP, Turret-HUD und modale Menüs bleiben unverändert.
 - Options liegt unten rechts; Auto-Status und Toasts sind vertikal davon getrennt. Die linke Navigation skaliert bei Höhen unter 700 beziehungsweise 500 Pixeln über `UIScale` und ein `ViewportSize`-Signal.
 - Der separate `InventoryToggle` bleibt ausgeblendet; das Inventar wird über **Backpack**, **I/Y** oder einen Pet-Sockel geöffnet. **Taste 1 ist frei.** `SliceDebugClient` ist standardmäßig unsichtbar und wird optional mit **F3** eingeblendet.
+- Der `TurretSeat` verhindert mit `CanTouch = false` nur das ungewollte Sitzen beim Überlaufen. Der vorhandene Sitz-Prompt bleibt der bewusste alternative Weg und ist mit `ClickablePrompt = true` für Maus und Touch ausdrücklich aktiv; **E**, Prompt-Klick/Tap und Debug-Button verwenden denselben serverseitig geprüften `ToggleTurretSeat`-/`Seat:Sit`-Pfad.
 - Es gibt keine Tool-Slots und keine Werkzeug-Belegung. Die Hotkeys **2 Markt, 3 Fusion, 4 Rebirth, 5 Index** bleiben unverändert; **1** löst keine Inventar-Aktion mehr aus.
 - Die Einstellung gilt nur für die aktuelle Client-Session.
 

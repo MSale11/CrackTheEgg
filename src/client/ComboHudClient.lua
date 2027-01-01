@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
 local ComboMath = require(Shared:WaitForChild("ComboMath"))
+local TweenLifecycle = require(Shared:WaitForChild("TweenLifecycle"))
 
 local comboConfig = GameConfig.Boss.Combo
 local comboGui
@@ -25,6 +26,7 @@ local comboDisplayProgress = 0
 local comboLastCombo = 0
 local comboCycleId
 local comboTween
+local comboTweens = {}
 local comboTweenVersion = 0
 local comboHiding = false
 local hudVisible = true
@@ -48,9 +50,10 @@ end
 
 local function cancelComboTween()
   comboTweenVersion += 1
-  if comboTween then
-    comboTween:Cancel()
-    comboTween = nil
+  local tween = comboTween
+  comboTween = nil
+  if tween then
+    TweenLifecycle.cancel(tween)
   end
 end
 
@@ -62,17 +65,14 @@ local function tweenScale(target, duration, style, direction, onComplete)
   local version = comboTweenVersion
   local tween = TweenService:Create(comboScale, TweenInfo.new(duration, style, direction), { Scale = target })
   comboTween = tween
-  tween.Completed:Connect(function()
-    if version ~= comboTweenVersion then
-      return
-    end
+  TweenLifecycle.track(comboTweens, tween, function()
     if comboTween == tween then
       comboTween = nil
     end
-    if onComplete then
+    if version == comboTweenVersion and onComplete then
       onComplete()
     end
-  end)
+  end, Enum.PlaybackState.Completed)
   tween:Play()
 end
 
@@ -215,30 +215,37 @@ local function createSparkles(parent)
     UDim2.new(1, 4, 1, -2),
   }
   local sizes = { 18, 14, 14, 18 }
+  local rays = {
+    { Size = UDim2.new(0.22, 0, 1, 0), Rotation = 0 },
+    { Size = UDim2.new(1, 0, 0.22, 0), Rotation = 0 },
+    { Size = UDim2.new(0.16, 0, 0.72, 0), Rotation = 45 },
+    { Size = UDim2.new(0.16, 0, 0.72, 0), Rotation = -45 },
+  }
   for index = 1, 4 do
-    local sparkle = Instance.new("ImageLabel")
+    local sparkle = Instance.new("Frame")
     sparkle.Name = "Sparkle_" .. index
     sparkle.AnchorPoint = Vector2.new(0.5, 0.5)
     sparkle.Position = positions[index]
     sparkle.Size = UDim2.new(0, sizes[index], 0, sizes[index])
     sparkle.BackgroundTransparency = 1
-    sparkle.Image = ""
-    sparkle.ImageTransparency = 0.15
-    sparkle.ImageColor3 = Color3.fromRGB(255, 243, 176)
     sparkle.ZIndex = 4
     sparkle.Parent = sparkles
-    local glyph = Instance.new("TextLabel")
-    glyph.Name = "SparkleGlyph"
-    glyph.Size = UDim2.fromScale(1, 1)
-    glyph.BackgroundTransparency = 1
-    glyph.Font = Enum.Font.GothamBlack
-    glyph.Text = "✦"
-    glyph.TextColor3 = Color3.fromRGB(255, 243, 176)
-    glyph.TextScaled = true
-    glyph.TextStrokeColor3 = Color3.fromRGB(27, 11, 46)
-    glyph.TextStrokeTransparency = 0.25
-    glyph.ZIndex = 5
-    glyph.Parent = sparkle
+    for rayIndex, ray in ipairs(rays) do
+      local shape = Instance.new("Frame")
+      shape.Name = "SparkleRay_" .. rayIndex
+      shape.AnchorPoint = Vector2.new(0.5, 0.5)
+      shape.Position = UDim2.fromScale(0.5, 0.5)
+      shape.Size = ray.Size
+      shape.Rotation = ray.Rotation
+      shape.BackgroundColor3 = Color3.fromRGB(255, 243, 176)
+      shape.BackgroundTransparency = 0.15
+      shape.BorderSizePixel = 0
+      shape.ZIndex = 5
+      shape.Parent = sparkle
+      local corner = Instance.new("UICorner")
+      corner.CornerRadius = UDim.new(0.5, 0)
+      corner.Parent = shape
+    end
   end
 end
 

@@ -94,6 +94,7 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		assertEqual(allowances.TopAllowance, 40)
 		assertEqual(allowances.BottomAllowance, 20)
 		assertEqual(allowances.CenterOffsetY, 10)
+		assertEqual(allowances.CloseButtonInset, 8)
 		assertEqual(allowances.CenterOffsetY, (allowances.TopAllowance - allowances.BottomAllowance) / 2)
 		local width, height = InterfaceShellMath.getPanelSize(1000, 700, 900, 680, 0.92, 0.88)
 		assertEqual(width, 900)
@@ -145,6 +146,57 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		width, height = InterfaceShellMath.getPanelSize(800, 600, -1, -1, -2, -2)
 		assertEqual(width, 0)
 		assertEqual(height, 0)
+	end
+
+	function tests.closeButtonStaysInsidePanelForReproducedBagGeometry()
+		local allowances = InterfaceShellMath.PanelViewport
+		local function verifyBounds(viewportHeight, screenY, expectedTop, expectedBottom)
+			local viewportWidth = 1067
+			local screenX = 0
+			local width, height = InterfaceShellMath.getPanelSize(viewportWidth, viewportHeight, 900, 680, 0.92, 0.88)
+			local offsetX, offsetY = InterfaceShellMath.getPanelCenterOffset(viewportWidth, viewportHeight, screenX, screenY)
+			local centerX = screenX + offsetX
+			local centerY = screenY + offsetY
+			local left = centerX - width / 2
+			local right = centerX + width / 2
+			local top = centerY - height / 2
+			local bottom = centerY + height / 2
+			assert(math.abs(left - (viewportWidth - width) / 2) < 0.0001)
+			assertEqual(top, expectedTop)
+			assertEqual(bottom, expectedBottom)
+			assert(left >= allowances.HorizontalAllowance)
+			assert(viewportWidth - right >= allowances.HorizontalAllowance)
+			assert(top >= allowances.TopAllowance)
+			assert(viewportHeight - bottom >= allowances.BottomAllowance)
+			assert(top - 18 >= 0)
+			local closeTop = top + allowances.CloseButtonInset
+			assert(closeTop >= 0)
+			assert(closeTop + 44 <= viewportHeight)
+		end
+		verifyBounds(812, -58, 76, 756)
+		verifyBounds(600, -58, 46, 574)
+		verifyBounds(300, -58, 40, 280)
+		local offsetX, offsetY = InterfaceShellMath.getPanelCenterOffset(800, 600, math.huge, 0 / 0)
+		assertEqual(offsetX, 400)
+		assertEqual(offsetY, 310)
+	end
+
+	function tests.inventorySummaryDistinguishesFreeUsableAndBaseSlots()
+		local inventory = {
+			pets = { { id = "pet-1" } },
+			equippedCount = 1,
+			inventoryCount = 0,
+			unlockedSlots = 1,
+			maxSlots = 10,
+		}
+		assertEqual(
+			InterfaceShellMath.formatInventorySummary(inventory, { 1 }),
+			"1 Pets | 1 equipped | 0 in Inventory | Slots free: 0/1 | base unlocked: 1/10"
+		)
+		assertEqual(
+			InterfaceShellMath.formatInventorySummary(inventory, { 1, 2, 3 }),
+			"1 Pets | 1 equipped | 0 in Inventory | Slots free: 2/3 | base unlocked: 1/10"
+		)
 	end
 
 	return tests

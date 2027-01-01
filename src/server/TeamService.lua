@@ -738,6 +738,7 @@ function TeamService.createStation(player)
   seat.Material = Enum.Material.Metal
   seat.Anchored = true
   seat.CanCollide = false
+  seat.CanTouch = false -- Automatic touch seating is disabled; ToggleTurretSeat uses Seat:Sit explicitly.
   seat.Disabled = false
   seat.Parent = model
   seat.CFrame = frameLookCFrame(seat.Position, frame)
@@ -754,6 +755,7 @@ function TeamService.createStation(player)
   prompt.ActionText = "Sit on Turret"
   prompt.ObjectText = "Cannon"
   prompt.KeyboardKeyCode = Enum.KeyCode.E
+  prompt.ClickablePrompt = true -- Intentional mouse/touch activation; walking over the seat still cannot sit.
   prompt.Enabled = true
   prompt.HoldDuration = 0
   prompt.MaxActivationDistance = GameConfig.Turret.SeatDistance

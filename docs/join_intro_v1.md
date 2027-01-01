@@ -40,11 +40,11 @@ Das Intro bricht sofort ab und löst seine Render-Bindung, sobald eine der folge
 - ein `CharacterAdded`-Respawn,
 - eine nicht mehr verfügbare Kamera.
 
-Nach einem Abbruch wird das Intro in derselben Client-Session nicht neu gestartet. Die bestehende Turret-/Menü-Logik besitzt weiterhin allein die Kamera-/Maus-Properties; das Intro liest diese nicht und überschreibt sie nicht. `JuiceClient.isEffectActive` meldet nur, ob Shake oder Zoom aktiv sind, und verändert deren Verhalten nicht.
+Der erste `CharacterAdded` nach der Client-Initialisierung wird über `characterPresent` als initialer Spawn erkannt und unterdrückt das Intro nicht; erst ein späterer Charakterwechsel gilt als Respawn und bricht ab. Nach einem Abbruch wird das Intro in derselben Client-Session nicht neu gestartet. Die bestehende Turret-/Menü-Logik besitzt weiterhin allein die Kamera-/Maus-Properties; das Intro liest diese nicht und überschreibt sie nicht. `JuiceClient.isEffectActive` meldet nur, ob Shake oder Zoom aktiv sind, und verändert deren Verhalten nicht.
 
 ## Performance und Verifikation
 
-Es existiert höchstens eine Render-Bindung namens `ColossusHatchJoinIntro`, und nur während des tatsächlichen 1,5-Sekunden-Intros. Vor dem Start und nach Abschluss oder Abbruch gibt es keine Intro-Frame-Schleife. Während der maximal drei Sekunden langen Anker-Suche läuft nur ein 0,05-Sekunden-Polling-Task.
+Es existiert höchstens eine Render-Bindung namens `ColossusHatchJoinIntro`, und nur während des tatsächlichen 1,5-Sekunden-Intros. Das explizite `renderBound`-Flag wird erst nach erfolgreichem `BindToRenderStep` gesetzt und vor jedem `UnbindFromRenderStep` zurückgesetzt; Abschluss und Abbruch sind damit idempotent und verwenden nicht die nicht vorhandene API `RunService:IsBound`. Vor dem Start und nach Abschluss oder Abbruch gibt es keine Intro-Frame-Schleife. Während der maximal drei Sekunden langen Anker-Suche läuft nur ein 0,05-Sekunden-Polling-Task.
 
 `tests/JoinIntroMath.spec.lua` enthält fünf Tests für Smoothstep und Clamping, Null-Gewichtung an beiden Enden, benutzerdefinierte/ungültige Konfigurationen, sämtliche Abbruchzustände sowie Maus-/Thumbstick-Schwellen. Statische Prüfungen kontrollieren Dauer, Kamera-Priorität, Additivität, Anker, Abbruchpfade, optionale Initialisierung und das Fehlen verbotener Kamera-/Maus-/TimeScale-Schreibzugriffe. Der aktuelle Stand umfasst **131 bestandene Standalone-Tests**, **81 fehlerfrei kompilierte Luau-Dateien**, **240 auflösbare Requires** und einen erfolgreichen Rojo-Build mit **645.968 Bytes**; alle bisherigen Regressionstests bestehen ebenfalls.
 

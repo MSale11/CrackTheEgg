@@ -355,6 +355,10 @@ def check_viewport_stability(errors):
             "CenterOffsetY = 10",
             "function InterfaceShellMath.getVisibleViewportDimension",
             "function InterfaceShellMath.getPanelSize",
+            "function InterfaceShellMath.getPanelCenterOffset",
+            "CloseButtonInset = 8",
+            "function InterfaceShellMath.formatInventorySummary",
+            "Slots free: %d/%d | base unlocked: %d/%d",
         ],
     )
     require(
@@ -363,10 +367,14 @@ def check_viewport_stability(errors):
         [
             'panel:FindFirstAncestorOfClass("ScreenGui")',
             "screen.AbsoluteSize",
+            "screen.AbsolutePosition",
             'screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)',
+            'screen:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)',
+            "InterfaceShellMath.getPanelCenterOffset(",
             'panel:GetPropertyChangedSignal("Visible")',
             "task.defer(fit)",
             "InterfaceShellMath.getVisibleViewportDimension",
+            "closeButton.Position = UDim2.new(1, -8, 0, InterfaceShellMath.PanelViewport.CloseButtonInset)",
             "local anchorPoint = Vector2.new(0.5, 0.5)",
             "panel.AnchorPoint = anchorPoint",
         ],
@@ -389,6 +397,7 @@ def check_viewport_stability(errors):
         [
             'title.Name = "Title"',
             'closeButton.Name = "Close"',
+            "InterfaceShellMath.formatInventorySummary(inventory, availableSlots)",
             "UIStyleClient.fitPanelToViewport(panel, 900, 680, 0.92, 0.88)",
         ],
     )
@@ -415,6 +424,8 @@ def check_viewport_stability(errors):
             "function tests.coloredButtonTextAlwaysUsesTheLightRole()",
             "function tests.collectionTabStateIsRemovedWithArchiveFeature()",
             "InterfaceShellMath.getPanelSize(866, 672, 850, 620, 0.94, 0.88)",
+            "function tests.closeButtonStaysInsidePanelForReproducedBagGeometry()",
+            "function tests.inventorySummaryDistinguishesFreeUsableAndBaseSlots()",
         ],
     )
     pet_index = read("src/client/PetIndexClient.lua")
@@ -574,7 +585,10 @@ def check_built(errors, place):
         "CreateEditableImage",
         "GlyphFallback",
         "getPanelSize",
+        "getPanelCenterOffset",
         "getVisibleViewportDimension",
+        "CloseButtonInset",
+        "formatInventorySummary",
         "fitPanelToViewport",
         "refreshTextContrast",
         "applyButtonTextContrast",

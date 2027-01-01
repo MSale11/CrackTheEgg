@@ -329,17 +329,7 @@ local function renderInventoryContent()
     return
   end
   local availableSlots = getAvailableSlots(inventory)
-  local freeSlots = math.max(0, #availableSlots - inventory.equippedCount)
-  summaryLabel.Text = string.format(
-    "%d Pets | %d equipped | %d in Inventory | %d free Slots | %d available | %d/%d free",
-    #inventory.pets,
-    inventory.equippedCount,
-    inventory.inventoryCount,
-    freeSlots,
-    #availableSlots,
-    inventory.unlockedSlots,
-    inventory.maxSlots
-  )
+  summaryLabel.Text = InterfaceShellMath.formatInventorySummary(inventory, availableSlots)
   updateUnlockButton()
   autoEquipButton.Visible = selectedSlotIndex ~= nil and #inventory.pets > 0 and #availableSlots > 0
   autoEquipButton.Active = autoEquipButton.Visible

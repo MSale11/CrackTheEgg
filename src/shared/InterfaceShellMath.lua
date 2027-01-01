@@ -18,6 +18,7 @@ local InterfaceShellMath = {
     TopAllowance = 40,
     BottomAllowance = 20,
     CenterOffsetY = 10,
+    CloseButtonInset = 8,
   },
   Navigation = {
     Width = 76,
@@ -55,6 +56,14 @@ local function finitePositive(value)
   return number
 end
 
+local function finiteOrZero(value)
+  local number = tonumber(value)
+  if not number or number ~= number or number == math.huge or number == -math.huge then
+    return 0
+  end
+  return number
+end
+
 function InterfaceShellMath.getVisibleViewportDimension(cameraValue, guiValue)
   local camera = finitePositive(cameraValue)
   local gui = finitePositive(guiValue)
@@ -81,6 +90,33 @@ function InterfaceShellMath.getPanelSize(viewportWidth, viewportHeight, maxWidth
   local availableHeight = math.max(0, height - allowances.TopAllowance - allowances.BottomAllowance)
   return math.max(0, math.min(maximumWidth, width * horizontalScale, availableWidth)),
     math.max(0, math.min(maximumHeight, height * verticalScale, availableHeight))
+end
+
+function InterfaceShellMath.getPanelCenterOffset(viewportWidth, viewportHeight, screenX, screenY)
+  local width = finiteNonnegative(viewportWidth) or 0
+  local height = finiteNonnegative(viewportHeight) or 0
+  return width / 2 - finiteOrZero(screenX),
+    height / 2 + InterfaceShellMath.PanelViewport.CenterOffsetY - finiteOrZero(screenY)
+end
+
+function InterfaceShellMath.formatInventorySummary(inventory, availableSlots)
+  local equipped = math.floor(finiteNonnegative(inventory.equippedCount) or 0)
+  local usable = type(availableSlots) == "table" and #availableSlots or 0
+  local free = math.max(0, usable - equipped)
+  local pets = type(inventory.pets) == "table" and #inventory.pets or 0
+  local stored = math.floor(finiteNonnegative(inventory.inventoryCount) or 0)
+  local unlocked = math.floor(finiteNonnegative(inventory.unlockedSlots) or 0)
+  local maximum = math.floor(finiteNonnegative(inventory.maxSlots) or 0)
+  return string.format(
+    "%d Pets | %d equipped | %d in Inventory | Slots free: %d/%d | base unlocked: %d/%d",
+    pets,
+    equipped,
+    stored,
+    free,
+    usable,
+    unlocked,
+    maximum
+  )
 end
 
 function InterfaceShellMath.getNavigationWidth(viewportWidth)

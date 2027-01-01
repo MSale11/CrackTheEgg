@@ -94,11 +94,12 @@ REQUIRED = {
         'sparkles.Name = "Sparkles"',
         "for index = 1, 4 do",
         'sparkle.Name = "Sparkle_" .. index',
-        'sparkle.Image = ""',
-        "sparkle.ImageTransparency = 0.15",
-        "sparkle.ImageColor3 = Color3.fromRGB(255, 243, 176)",
-        'glyph.Name = "SparkleGlyph"',
-        'glyph.Text = "✦"',
+        'local sparkle = Instance.new("Frame")',
+        'shape.Name = "SparkleRay_" .. rayIndex',
+        "shape.Rotation = ray.Rotation",
+        "shape.BackgroundColor3 = Color3.fromRGB(255, 243, 176)",
+        "shape.BackgroundTransparency = 0.15",
+        "TweenLifecycle.track(comboTweens",
         "tweenScale(1.08, 0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, function()",
         "tweenScale(1, 0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)",
         "tweenScale(1, 0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out)",
@@ -160,6 +161,9 @@ FORBIDDEN = {
         "ComboPanelBevel",
         "ComboTimerSegment_",
         'Image = "rbxassetid://',
+        "SparkleGlyph",
+        'glyph.Text = "✦"',
+        "tween.Completed:Connect",
     ],
 }
 
@@ -180,7 +184,8 @@ BUILT_REQUIRED = (
     "TimerTick_",
     "TimerLabel",
     "Sparkles",
-    "SparkleGlyph",
+    "SparkleRay_",
+    "TweenLifecycle",
     "formatComboRichText",
     "smoothFraction",
     "shouldShowHud",
@@ -192,6 +197,7 @@ BUILT_REQUIRED = (
 BUILT_FORBIDDEN = (
     "ComboPanelBevel",
     "ComboTimerSegment_",
+    "SparkleGlyph",
 )
 
 

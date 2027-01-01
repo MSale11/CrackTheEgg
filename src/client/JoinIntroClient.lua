@@ -19,6 +19,8 @@ local cancelled = false
 local completed = false
 local startedAt = nil
 local intro = nil
+local renderBound = false
+local characterPresent = false
 
 local function isSeated()
   local character = player.Character
@@ -27,9 +29,11 @@ local function isSeated()
 end
 
 local function unbindRender()
-  if RunService:IsBound(renderName) then
-    RunService:UnbindFromRenderStep(renderName)
+  if not renderBound then
+    return
   end
+  renderBound = false
+  RunService:UnbindFromRenderStep(renderName)
 end
 
 local function finish(reason)
@@ -157,6 +161,7 @@ local function startIntro()
     Enum.RenderPriority.Camera.Value + JoinIntroConfig.RenderPriorityOffset,
     renderIntro
   )
+  renderBound = true
   print("[ColossusHatch] JoinIntro started")
 end
 
@@ -179,6 +184,7 @@ function JoinIntroClient.init()
     return
   end
   initialized = true
+  characterPresent = player.Character ~= nil
   UserInputService.InputBegan:Connect(function(input)
     if input.UserInputType ~= Enum.UserInputType.MouseMovement then
       cancel("Input")
@@ -190,6 +196,11 @@ function JoinIntroClient.init()
     end
   end)
   player.CharacterAdded:Connect(function()
+    if not characterPresent then
+      -- The first spawn after client init is not a respawn and must not suppress the intro.
+      characterPresent = true
+      return
+    end
     cancel("CharacterChanged")
   end)
   task.spawn(startIntro)

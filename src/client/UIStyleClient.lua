@@ -631,7 +631,7 @@ local function styleFloatingHeader(panel)
   if closeButton then
     closeButton.Parent = panel
     closeButton.AnchorPoint = Vector2.new(1, 0)
-    closeButton.Position = UDim2.new(1, -8, 0, -22)
+    closeButton.Position = UDim2.new(1, -8, 0, InterfaceShellMath.PanelViewport.CloseButtonInset)
     closeButton.Size = UDim2.new(0, UIThemeConfig.Metrics.CloseButtonSize, 0, UIThemeConfig.Metrics.CloseButtonSize)
     closeButton.ZIndex = panel.ZIndex + 4
     closeButton.Text = ""
@@ -723,6 +723,7 @@ function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale
     local cameraViewport = camera and camera.ViewportSize or nil
     local screen = panel:FindFirstAncestorOfClass("ScreenGui")
     local guiViewport = screen and screen.AbsoluteSize or nil
+    local screenPosition = screen and screen.AbsolutePosition or Vector2.new(0, 0)
     local viewportWidth = InterfaceShellMath.getVisibleViewportDimension(
       cameraViewport and cameraViewport.X or nil,
       guiViewport and guiViewport.X or nil
@@ -741,7 +742,13 @@ function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale
     )
     local anchorPoint = Vector2.new(0.5, 0.5)
     local size = UDim2.new(0, width, 0, height)
-    local position = UDim2.new(0.5, 0, 0.5, InterfaceShellMath.PanelViewport.CenterOffsetY)
+    local offsetX, offsetY = InterfaceShellMath.getPanelCenterOffset(
+      viewportWidth,
+      viewportHeight,
+      screenPosition.X,
+      screenPosition.Y
+    )
+    local position = UDim2.new(0, offsetX, 0, offsetY)
     if panel.AnchorPoint ~= anchorPoint then
       panel.AnchorPoint = anchorPoint
     end
@@ -786,6 +793,7 @@ function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale
   local screen = panel:FindFirstAncestorOfClass("ScreenGui")
   if screen then
     screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+    screen:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
   end
   if panel.Visible and not layout.renderConnection then
     layout.renderConnection = RunService.RenderStepped:Connect(fit)
