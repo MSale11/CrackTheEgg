@@ -36,6 +36,7 @@ def check_source(errors):
             "if autoEquipInFlight or not selectedSlotIndex then",
             "PetCombatMath.evaluateInventorySlotUnlock(latestInventory, slotIndex, GameConfig)",
             "PetCombatMath.evaluateInventorySlotUnlock(inventory, slotIndex, GameConfig)",
+            "InterfaceShellMath.formatInventorySummary(inventory, availableSlots)",
         ],
     )
     inventory = read("src/client/InventoryClient.lua")
@@ -43,6 +44,8 @@ def check_source(errors):
         "local slotIndex = latestInventory.unlockedSlots + 1",
         "local slotIndex = inventory.unlockedSlots + 1",
         "isNearMarketplace",
+        "%d free Slots",
+        "%d/%d free",
     ):
         if forbidden in inventory:
             errors.append(f"InventoryClient: forbidden {forbidden!r}")
@@ -58,6 +61,9 @@ def check_source(errors):
             "GameConfig.Slots.InteractionDistance + 2",
             "not TeamService.isNearMarketplace(player) and not isNearPetSlot(player, payload.slotIndex)",
             "PetCombatMath.evaluateSlotUnlock(current, payload.slotIndex, GameConfig, groupContext)",
+            "seat.CanTouch = false",
+            "prompt.ClickablePrompt = true",
+            "station.seat:Sit(humanoid)",
         ],
     )
     require(
@@ -262,6 +268,10 @@ def check_built(errors, place):
         "AutoFireSpeed = \"autoFireSpeed\"",
         "current.cannon.autoFireSpeed = 1",
         "Included with Damage Level 1",
+        "formatInventorySummary",
+        "seat.CanTouch = false",
+        "prompt.ClickablePrompt = true",
+        "station.seat:Sit(humanoid)",
     ):
         if snippet not in text:
             errors.append(f"Built place: missing {snippet!r}")

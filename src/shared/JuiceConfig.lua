@@ -28,6 +28,29 @@ local JuiceConfig = {
   LayerLightBrightness = 2,
   LayerLightRange = 180,
   LayerLightFlashMultiplier = 2,
+  Audio = {
+    MaxDistance = 250,
+    Impact = {
+      SoundId = "rbxassetid://9118628948",
+      Volume = 0.35,
+      MaxActive = 6,
+    },
+    Crystal = {
+      SoundId = "rbxassetid://9126073011",
+      Volume = 0.45,
+      MaxActive = 4,
+    },
+    Weakspot = {
+      SoundId = "rbxassetid://9126072433",
+      Volume = 0.55,
+      MaxActive = 4,
+    },
+    Hatch = {
+      SoundId = "rbxassetid://1836370118",
+      Volume = 0.70,
+      MaxActive = 1,
+    },
+  },
   LayerStyles = {
     Neutral = { Color = { R = 1, G = 0.92, B = 0.78 }, Brightness = 0.75, Range = 160 },
     Cryo = { Color = { R = 0.25, G = 0.85, B = 1 }, Brightness = 2.2, Range = 190 },

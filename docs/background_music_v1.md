@@ -26,13 +26,15 @@ Die Asset-IDs wurden nicht aus anderen Assets abgeleitet oder erfunden. Es wurde
 
 `scripts/validate_music.py` prüft Source und optional den Built-Place auf beide IDs in der richtigen Reihenfolge, genau eine wiederverwendete Sound-Factory, nicht loopende Sounds, die `Ended`-Kette, Wrap-around, optionalen Client-Init, Dokumentation und das Fehlen von Remotes, Timern und Server-Events. CI führt den Validator vor und nach dem Rojo-Build aus. `scripts/validate_audio_settings.py` prüft zusätzlich beide SoundGroups, die Erfassung in `SoundService` und `Workspace`, spätere Descendants, die Init-Reihenfolge, die scrollbaren Options-Regler und das Fehlen von Remotes/DataStore; auch dieser Validator läuft in beiden CI-Phasen. `validate_remote_wiring.py` bleibt zusätzlich bei **40 Remotes: 24 incoming / 16 outgoing**.
 
-## Aktueller Verifikationsstand
+## Historischer Verifikationsstand
 
-Lokal verifiziert: **336 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.040 erlaubte Warnungen / 0 Parse Errors**, StyLua, **517 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24**, reproduzierbare statische Stationen und ein Rojo-Build mit **11.967.835 Bytes**. `MUSIC_OK tracks=129345637953330>86098854099019>129345637953330 client_only=true ended_sequenced=true looped=false volume=0.35 remotes=0 built=true` sowie alle vorhandenen Built-Place-Validatoren sind grün.
+> **Historischer Messstand vor dem Live-QA-Fix-Paket:** Die folgenden globalen Gesamtwerte bleiben unverändert als Verlauf erhalten. Aktuell verbindlich ist [`gdd_completion_v1.md`](gdd_completion_v1.md).
+
+Damals lokal verifiziert: **336 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.040 erlaubte Warnungen / 0 Parse Errors**, StyLua, **517 Requires ohne fehlende Referenz**, Remote-Wiring **40/24/24/16/24**, reproduzierbare statische Stationen und ein Rojo-Build mit **11.967.835 Bytes**. `MUSIC_OK tracks=129345637953330>86098854099019>129345637953330 client_only=true ended_sequenced=true looped=false volume=0.35 remotes=0 built=true` sowie alle vorhandenen Built-Place-Validatoren waren grün.
 
 ## Offene Abnahme
 
-Linux-Tests und der Rojo-Build können keine echte Audiowiedergabe bestätigen. In Roblox Studio und auf physischen Geräten sind insbesondere Asset-Ladefreigabe, tatsächlicher Start, Lautstärke **0,35**, hörbare Übergänge ohne ungewollte Pause oder Überschneidung, der wiederholte Wrap-around sowie der Mix mit Combo-, Turret- und übrigen Effektaudio zu prüfen. Zusätzlich sind **Music Volume** und **Sound Effects Volume** getrennt bei 0/50/100 %, ihre ±5-%-Buttons und ON/OFF zu testen: Beim Stummschalten muss die Musikposition unsichtbar weiterlaufen und beim Einschalten ohne Neustart wieder hörbar werden; die Einstellungen dürfen nach einem Rejoin erwartungsgemäß auf ihre Session-Standardwerte zurücksetzen. Ein von Roblox blockiertes oder nicht ladbares Audio-Asset kann in dieser Sandbox nicht erkannt werden.
+Gezielte Studio-QA über MCP ist teilweise erfolgt; statische Tests und der Rojo-Build ersetzen keine akustische Abnahme. Die vollständige Studio- und Geräteabnahme umfasst insbesondere Asset-Ladefreigabe, tatsächlichen Start, Lautstärke **0,35**, hörbare Übergänge ohne ungewollte Pause oder Überschneidung, den wiederholten Wrap-around sowie den Mix mit Combo-, Turret- und übrigen Effektaudio. Zusätzlich sind **Music Volume** und **Sound Effects Volume** getrennt bei 0/50/100 %, ihre ±5-%-Buttons und ON/OFF zu testen: Beim Stummschalten muss die Musikposition unsichtbar weiterlaufen und beim Einschalten ohne Neustart wieder hörbar werden; die Einstellungen dürfen nach einem Rejoin erwartungsgemäß auf ihre Session-Standardwerte zurücksetzen. Physische Geräte und die noch nicht durchgeführten Studio-/Multiplayer-Abnahmen bleiben offen. Ein von Roblox blockiertes oder nicht ladbares Audio-Asset kann durch statische Prüfungen nicht erkannt werden.
 
 ```bash
 luau scripts/standalone-tests.lua
@@ -40,3 +42,24 @@ python3 scripts/validate_music.py
 rojo build default.project.json -o ColossusHatch.rbxlx
 python3 scripts/validate_music.py --place ColossusHatch.rbxlx
 ```
+
+## Rechteprüfung 2027-01-01 – aktueller Rights-Hold
+
+Die obigen Abschnitte beschreiben die ursprüngliche Owner-Auswahl und das technische Sequenzverhalten. Für den aktuellen Stand gilt zusätzlich: Die öffentliche Metadatenabfrage nennt für `129345637953330` und `86098854099019` den Creator **DistrokidOfficial** (`7135127272`), `AssetTypeId = 3`, `IsPublicDomain = true` und leere Descriptions. Eine zugrunde liegende Lizenz- oder Upload-Rechtekette ist damit nicht bewiesen.
+
+Deshalb ist jetzt **`GameConfig.Music.Enabled = false`**. `MusicClient.init` kehrt vor `initialized = true` und vor der Sound-Erzeugung zurück, solange der Wert nicht ausdrücklich `true` ist. Beide Tracks und `Volume = 0.35` bleiben für eine spätere freigegebene Reaktivierung dokumentiert, werden aber nicht abgespielt. `tests/MusicMath.spec.lua` und `scripts/validate_music.py` erzwingen diesen Rights-Hold in Source und Built-Place.
+
+Vor einer Reaktivierung muss der Owner die Rechtekette für beide konkreten Assets schriftlich nachweisen oder rechteklare Original-Uploads mit neuen IDs liefern. Danach sind Code, Tests, diese Doku und die akustische Studio-/Geräte-QA erneut durchzuführen. Bis dahin bleibt Musik stumm; echte Roblox-Audiowiedergabe ist **UNVERIFIED**.
+
+## Aktueller Stand 2027-01-01 – APM-Ersatz und Reaktivierung
+
+Dieser Abschnitt ersetzt den oben dokumentierten Rights-Hold **nur für die Hintergrundmusik**. Die früheren Owner-Auswahl und der Hold bleiben als historischer Verlauf erhalten.
+
+1. [Simply Marimba](https://create.roblox.com/store/asset/1840485563/Simply-Marimba) — `rbxassetid://1840485563`, Creator `APMOfficial`.
+2. [Happy Song](https://create.roblox.com/store/asset/1843403987/Happy-Song) — `rbxassetid://1843403987`, Creator `APMOfficial`.
+
+`GameConfig.Music.Enabled = true` und `Volume = 0.35` sind jetzt konfiguriert. Die Sequenz lautet **Simply Marimba → Happy Song → Simply Marimba → …** über die vorhandenen natürlichen `Ended`-Events; `Looped = false`, genau ein Sound pro Track und kein neues Remote bleiben bestehen. Der Guard `GameConfig.Music.Enabled ~= true` bleibt als sicherer Default erhalten. Die alten DistroKid-IDs `129345637953330` und `86098854099019` sind aus der Konfiguration entfernt.
+
+Die Rechtegrundlage ist [Using Licensed Music on Roblox](https://en.help.roblox.com/hc/en-us/articles/360000927163-Using-Licensed-Music-on-Roblox): Der APM-Katalog ist **royalty-free für die Nutzung auf der Roblox-Plattform**, mit dort genannten Bedingungen und höchstens 250 gleichzeitig lizenzierten Tracks pro Experience. Das ist keine CC0-Erklärung und keine Lizenz für separate Musikdateien oder eine Nutzung außerhalb der erlaubten Roblox-Spielverwendung.
+
+`tests/MusicMath.spec.lua` und `scripts/validate_music.py` prüfen die neuen IDs, Reihenfolge, Aktivierung, Lautstärke und die unveränderte Client-Sequenz in Source und Built-Place. Reale Asset-Verfügbarkeit, tatsächliche Trackdauer, Start in Studio, hörbare Übergänge, Loop-Naht, Lautstärke und das Zusammenwirken mit den vier neuen Effekten sowie Combo-/Turret-Audio bleiben **UNVERIFIED** und sind Teil der Owner-QA unter Checkliste 3, 5 und 8.

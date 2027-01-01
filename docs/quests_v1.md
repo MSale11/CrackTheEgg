@@ -61,11 +61,15 @@ Die Werte stehen zentral in `src/shared/QuestConfig.lua`. Daily-/Weekly-Claims w
 
 ## Verifikation
 
-- **336 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims, lebenslangem `totalQuestClaims`, Viewport-Clamps und Combo-Rotation.
-- Luau-LSP Exit `0`, Selene **0 Errors** bei 3.040 erlaubten Warnungen, StyLua, Remote-Wiring **40/24/24/16/24**, **517 Requires ohne fehlende Referenz** und Rojo-Build mit **11.967.835 Bytes** sind grün. Reference-UI-, English-, GDD-Completion-, Combo-Rotation-, Boss-Visuals- und weitere Validatoren prüfen Source und Built-Place; der Reference-Validator sichert zusätzlich die Quest-Push-Verdrahtung ohne generisches State-Polling.
-- Aktuelle Gesamtwerte und externe Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
+> **Historischer Messstand vor dem Live-QA-Fix-Paket:** Die globalen Gesamtwerte in dieser Aufzählung bleiben unverändert als Verlauf erhalten. Aktuell verbindlich ist [`gdd_completion_v1.md`](gdd_completion_v1.md); themenspezifische Contract-Beschreibungen bleiben erhalten.
+
+- Damals: **336 Standalone-Tests** einschließlich Quest-Katalog, UTC-Grenzen, Migration, Fortschritte, Resets, Belohnungen, ungültige Eingaben, Doppelclaims, lebenslangem `totalQuestClaims`, Viewport-Clamps und Combo-Rotation.
+- Damals grün: Luau-LSP Exit `0`, Selene **0 Errors** bei 3.040 erlaubten Warnungen, StyLua, Remote-Wiring **40/24/24/16/24**, **517 Requires ohne fehlende Referenz** und Rojo-Build mit **11.967.835 Bytes**. Reference-UI-, English-, GDD-Completion-, Combo-Rotation-, Boss-Visuals- und weitere Validatoren prüfen Source und Built-Place; der Reference-Validator sichert zusätzlich die Quest-Push-Verdrahtung ohne generisches State-Polling.
+- Aktuell verbindliche Gesamtwerte und externe Release-Blocker stehen in [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
 ## Offene Abnahme
+
+Gezielte Studio-QA über MCP ist teilweise erfolgt; die vollständige Studio-Abnahme ist noch nicht abgeschlossen. Die folgenden Punkte beschreiben den Umfang dieser Gesamtabnahme. Statische Prüfungen ersetzen keine visuelle oder Performance-Abnahme. Physische Geräte, echte DataStore-Tests und echte 1/2/4/8-Spieler-Läufe bleiben offen.
 
 1. Visuelle Prüfung der Navigation, Quest-Tabs, Fortschrittsbalken, Claim-Zustände, Gems-Anzeige und vollständigen Fensterränder auf Desktop, Mobile und Gamepad; insbesondere Rahmenstabilität während Boss-Schaden und tatsächlicher Quest-Pushes.
 2. Echter DataStore-Test für die Migrationskette bis **v9**, Rejoin, UTC-Tages-/Wochenwechsel, erhaltene Normal-Claims, lebenslangen Claim-Zähler und genau einmalig vergebene Hatch-XP.

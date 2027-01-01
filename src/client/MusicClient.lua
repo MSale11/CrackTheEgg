@@ -45,7 +45,7 @@ local function createSound(track, index)
 end
 
 function MusicClient.init()
-  if initialized then
+  if initialized or GameConfig.Music.Enabled ~= true then
     return
   end
   initialized = true

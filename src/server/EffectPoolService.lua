@@ -2,20 +2,25 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EffectPoolMath = require(Shared.EffectPoolMath)
+local TweenLifecycle = require(Shared.TweenLifecycle)
 
 local EffectPoolService = {}
 local pools = {}
 
 local function cancelTweens(entry)
-  for _, tween in ipairs(entry.Tweens or {}) do
-    tween:Cancel()
-  end
+  local tweens = entry.Tweens or {}
   entry.Tweens = {}
+  TweenLifecycle.cancelAll(tweens)
 end
 
 local function resetEntry(entry)
   cancelTweens(entry)
   if entry.Instance then
+    for _, descendant in ipairs(entry.Instance:GetDescendants()) do
+      if descendant:IsA("Sound") then
+        descendant:Stop()
+      end
+    end
     entry.Instance.Parent = nil
   end
 end
@@ -65,7 +70,7 @@ function EffectPoolService.playTween(entry, tween)
   if not entry.Tweens then
     entry.Tweens = {}
   end
-  table.insert(entry.Tweens, tween)
+  TweenLifecycle.track(entry.Tweens, tween, nil, Enum.PlaybackState.Completed)
   tween:Play()
   return true
 end

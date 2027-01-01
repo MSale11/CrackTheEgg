@@ -31,7 +31,15 @@ function PlayerDataMath.migrateV8(data, config)
   local xpPerHatch = normalizeCount(playerLevel and playerLevel.XpPerHatch)
   local version = tonumber(data.version) or 0
   if version < 8 and data.xp == nil then
-    data.xp = normalizeCount(data.totalHatches) * xpPerHatch
+    local totalHatches = tonumber(data.totalHatches)
+    if totalHatches and (totalHatches ~= totalHatches or totalHatches == math.huge or totalHatches == -math.huge) then
+      error("InvalidLegacyXpOverflow", 2)
+    end
+    local derivedXp = normalizeCount(totalHatches) * xpPerHatch
+    if derivedXp ~= derivedXp or derivedXp == math.huge or derivedXp == -math.huge then
+      error("InvalidLegacyXpOverflow", 2)
+    end
+    data.xp = derivedXp
   end
   data.xp = normalizeCount(data.xp)
   return data

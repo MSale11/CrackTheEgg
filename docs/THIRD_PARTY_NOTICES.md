@@ -135,3 +135,45 @@ Die Nutzung erfolgt für den Owner in diesem Projekt. Vor einer öffentlichen Ve
 Beide Links und IDs stammen ausdrücklich vom Owner. **Die Rechte wurden nicht unabhängig verifiziert**; aus der Owner-Auswahl allein werden weder Public Domain noch kommerzielle Nutzungs- oder Weitergaberechte abgeleitet. Vor einer Veröffentlichung sind Asset-Seiten, Uploader und Rechte erneut zu prüfen. Es wurden keine Audiodateien heruntergeladen, umcodiert oder hochgeladen und keine Creator-Angaben erfunden.
 
 `GameConfig.Music` enthält beide URIs in der oben genannten Reihenfolge und `Volume = 0.35`. `MusicClient` spielt sie klientseitig unter `SoundService` mit `Looped = false` und verkettet ihre natürlichen `Ended`-Events zu **Track 1 → Track 2 → Track 1 → …**. Es gibt kein neues Remote und kein Server-Audio; Combo- und Turret-Sounds bleiben unverändert. Details und offene Audio-Abnahme stehen in [`background_music_v1.md`](background_music_v1.md).
+
+## Rechteprüfung 2027-01-01 – aktueller Hold
+
+Dieser neue Abschnitt präzisiert den aktuellen Stand, ohne die historische Herkunftsdokumentation umzuschreiben. Öffentliche Roblox-Metadaten und Quellen wurden geprüft; das ist keine Rechtsberatung und keine abschließende Rechtsfreigabe.
+
+- **Schalen-Aufprall `131554175554758`:** Uploader `daon2000`, Audio und `IsPublicDomain = true`. Die namensgleiche [ZapSplat-Quelle](https://www.zapsplat.com/music/bullet-impact-concrete-brick-3/) verwendet eine Standard License; Dateiidentität und Upload-Rechtekette sind nicht bewiesen. **Nicht freigegeben und nicht integriert.**
+- **Kristall-Ping `5226834046`:** Uploader `Unryzen`; die Description verweist ausdrücklich auf **Terraria** („20 robux wasted on another sound effect from Terraria…“). **Abgelehnt.**
+- **Weakspot-Chime `76843646912123`:** Uploader `gamerkudbu`; namensgleiche [Envato-Quelle](https://elements.envato.com/crystal-chime-whoosh-DFA59G4), aber keine bewiesene Lizenz-/Upload-Kette. **Nicht freigegeben und nicht integriert.**
+- **Hatch-Fanfare `79394794551747`:** Uploader `Azuritten`; Description ausdrücklich **„straight from the files“**. **Als unklarer Game-File-Rip abgelehnt.**
+- **Musik `129345637953330` und `86098854099019`:** Creator **DistrokidOfficial** (`7135127272`), `IsPublicDomain = true`, leere Descriptions. Die Rechtekette ist nicht bewiesen; `Music.Enabled = false` deaktiviert beide Tracks fail-closed bis zum Nachweis.
+
+Für Animals Pack `115938450122568` belegt `IsPublicDomain = true` ebenfalls nicht die Rechte des Uploaders oder die kommerzielle Nutzung abgeleiteter Templates. Schriftliche Klärung bleibt erforderlich. Als Ersatzweg sind die [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/) und die im [Release-Audit](audits/release_decisions_2027-01-01.md) verlinkten Kategorien dokumentiert. Der Owner muss Originaldateien selbst herunterladen, die Lizenz sichern, selbst bei Roblox hochladen und neue IDs plus Nachweise liefern. Details und Entscheidungen stehen in [`audits/release_decisions_2027-01-01.md`](audits/release_decisions_2027-01-01.md).
+
+## Audio-Aktualisierung 2027-01-01 – offizielle Roblox-Kataloge
+
+Dieser Nachtrag ersetzt den vorherigen Hold **nur für die neu konfigurierten Audio-Assets**. Die frühere Prüfung der abgelehnten IDs bleibt als Verlauf erhalten. Rechtsgrundlage ist nicht allein `IsPublicDomain = true`, sondern Roblox’ Dokumentation des offiziellen lizenzierten Katalogs:
+
+- [Action Needed – Upcoming Changes to Asset Privacy for Audio](https://devforum.roblox.com/t/action-needed-upcoming-changes-to-asset-privacy-for-audio/1701697): Roblox bezeichnet den offiziellen Katalog von Music und SFX einschließlich Pro Sound Effects als öffentlich und für Entwickler in ihren Experiences nutzbar.
+- [Update – Changes to Asset Privacy for Audio](https://devforum.roblox.com/t/update-changes-to-asset-privacy-for-audio/1715717): bestätigt den professionellen SFX-Katalog in Partnerschaft mit Pro Sound Effects.
+- [Using Licensed Music on Roblox](https://en.help.roblox.com/hc/en-us/articles/360000927163-Using-Licensed-Music-on-Roblox): APM-Musik ist **royalty-free für die Roblox-Plattform**, mit dort genannten Grenzen wie höchstens 250 gleichzeitig lizenzierten Tracks pro Experience. Separate Downloads oder eine Nutzung außerhalb der erlaubten Roblox-Spielverwendung sind nicht davon abgeleitet.
+
+| Verwendung | Konfiguriertes Asset | Creator / Nachweisstand |
+| --- | --- | --- |
+| Schalen-Impact | [Rock Impacts 13 (SFX)](https://create.roblox.com/store/asset/9118628948/Rock-Impacts-13-SFX), `9118628948` | `ProSoundEffects`; öffentliche Metadaten: Audio, 0,5 s, „Rock Impacts, Hit Granite with Wood“, Category `Rocks - Hits`, „Courtesy of Pro Sound Effects.“ |
+| Kristall-Ping | [Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)](https://create.roblox.com/store/asset/9126073011/Synth-Sparkle-Tone-High-Pitch-Bell-Tone-Ding-SFX), `9126073011` | Store-Such-Snippets: `ProSoundEffects`, Full Name `... Ding 3`, 2,5 s, Category `User Interface`, „Courtesy of Pro Sound Effects.“ Der direkte Economy-Abruf war technisch nicht lesbar; Metadaten daher nur Snippet-Nachweis. |
+| Weakspot-Chime | [Synth Sparkle Tone High Pitch Bell Tone Burst (SFX)](https://create.roblox.com/store/asset/9126072433/Synth-Sparkle-Tone-High-Pitch-Bell-Tone-Burst-SFX), `9126072433` | Store-Such-Snippets: `ProSoundEffects`, Full Name `... Burst 10`, 1,4 s, Category `User Interface`, echoey ring. Ebenfalls nur Snippet-Nachweis. |
+| Hatch-Fanfare | [Show Fanfare 3](https://create.roblox.com/store/asset/1836370118/Show-Fanfare-3), `1836370118` | `APMOfficial`; öffentliche Metadaten: Audio, `IsPublicDomain = true`; Store-Snippet: etwa 0:10, Sound Effect. |
+| Musik 1 | [Simply Marimba](https://create.roblox.com/store/asset/1840485563/Simply-Marimba), `1840485563` | `APMOfficial`; öffentliche Metadaten: Audio, `IsPublicDomain = true`; Suchkontext APM/Themes International. |
+| Musik 2 | [Happy Song](https://create.roblox.com/store/asset/1843403987/Happy-Song), `1843403987` | `APMOfficial`; öffentliche Metadaten: Audio, `IsPublicDomain = true`; Suchkontext APM/Themes International. |
+
+Die vier Effekte verwenden die Owner-Vorgaben **0,35/6**, **0,45/4**, **0,55/4** und **0,70/1** bei 250 Studs. Die Musik verwendet `1840485563 → 1843403987 → 1840485563` bei 0,35. Combo- und Turret-Audio bleiben unverändert. Diese Zusammenstellung ist eine plattformspezifische Lizenzdokumentation, **keine Behauptung weltweiter kommerzieller Freigabe und keine Rechtsberatung**. Reale Roblox-Verfügbarkeit, tatsächliche Dateidauer, Wiedergabe, Lautstärke und Geräte-Mix bleiben **UNVERIFIED**.
+
+## Animals-Ersatzrecherche 2027-01-01
+
+Der Owner hat einen **lizenzklaren visuellen Ersatz** für `115938450122568` gewählt. Bis zur konkreten Mapping- und Upload-Freigabe werden keine alten oder neuen Tierdateien verändert. Die Recherche findet geeignete Quellenarten, aber noch keine freigegebene endgültige 42-Art-Zuordnung:
+
+- [Quaternius – Ultimate Animated Animal Pack](https://quaternius.com/packs/ultimateanimatedanimals.html): offiziell **CC0**, zwölf animierte Tiere in FBX/OBJ/Blend/glTF, ausdrücklich auch kommerziell. [Poly Pizza – Animated Animal Pack](https://poly.pizza/bundle/Animated-Animal-Pack-ILAPXeUYiS) listet Cow, Donkey, Deer, Alpaca, Bull, Fox, Shiba Inu, Stag, Husky, Wolf, White Horse und Horse jeweils mit CC0.
+- [Poly Pizza – Farm Animal Pack](https://poly.pizza/bundle/Farm-Animal-Pack-1kUvRTPLzT): sieben Tiere einschließlich Llama, Horse, Cow und Zebra, jeweils CC0.
+- [Poly Pizza – Animals](https://poly.pizza/bundle/Animals-ULEaWm7bsY): 64 Modelle mit je einzeln ausgewiesener Lizenz. Quaternius-Einträge sind CC0; Poly by Google und jeremy sind **Creative Commons Attribution**, also CC-BY 3.0. Die Liste enthält unter anderem Hamster, Owl, Crab, Turtle, Koala, Capybara, Gorilla, Parrot, Jellyfish, Ostrich und Kangaroo.
+- [Offizielle Poly-Pizza-API-Dokumentation](https://poly.pizza/docs/api/v1.1): liefert pro Modell Download-Link und fertigen `Attribution`-Text; die API benötigt einen kostenlosen eigenen API-Key. Es wurde kein Key angefragt, kein Secret übermittelt und keine Cloudflare-Sperre umgangen.
+
+CC-BY erfordert eine sichtbare Credits-Liste mit Modeltitel, Creator, Quelllink, Lizenz und Änderungsvermerk. Eine pauschale Nennung „Poly Pizza“ allein genügt nicht. Vor der Umsetzung müssen die Original-GLB-ZIPs technisch auf Artidentität, Mesh-/Rig-Umfang, Dreiecke, Animationen und eingebettete Texturen geprüft werden. Erst danach werden die 42 bestehenden Pet-IDs, Stats und UIDs nach Möglichkeit auf Ersatzmodelle abgebildet; DataStore v9 und `MaxProcessedRewards = 4096` bleiben unverändert.

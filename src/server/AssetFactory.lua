@@ -8,10 +8,10 @@ local AnimalVariants = require(Shared.AnimalVariants)
 local FormationMath = require(Shared.FormationMath)
 local BossMath = require(Shared.BossMath)
 local GameConfig = require(Shared.GameConfig)
+local TweenLifecycle = require(Shared.TweenLifecycle)
 
 local AssetFactory = {}
 local meshPartCache = {}
-local surfaceAppearanceCache = {}
 local weakspotTweens = {}
 local armorTweens = {}
 
@@ -29,31 +29,6 @@ local function meshPartFromAsset(assetId)
     return nil
   end
   meshPartCache[assetId] = result
-  return result:Clone()
-end
-
-local function surfaceAppearanceFromAsset(cacheKey, content)
-  local cached = surfaceAppearanceCache[cacheKey]
-  if cached ~= nil then
-    return if cached then cached:Clone() else nil
-  end
-  local ok, result = pcall(function()
-    return AssetService:CreateSurfaceAppearanceAsync(content)
-  end)
-  if not ok and content.TexturePack then
-    ok, result = pcall(function()
-      return AssetService:CreateSurfaceAppearanceAsync({
-        ColorMap = content.ColorMap,
-        RoughnessMap = content.RoughnessMap,
-      })
-    end)
-  end
-  if not ok then
-    surfaceAppearanceCache[cacheKey] = false
-    warn("[AssetFactory] SurfaceAppearance fallback for " .. cacheKey .. ": " .. tostring(result))
-    return nil
-  end
-  surfaceAppearanceCache[cacheKey] = result
   return result:Clone()
 end
 
@@ -714,9 +689,7 @@ local function cancelWeakspotTweens(visual)
     return
   end
   weakspotTweens[visual] = nil
-  for _, tween in ipairs(tweens) do
-    tween:Cancel()
-  end
+  TweenLifecycle.cancelAll(tweens)
 end
 
 local function bumpWeakspotGeneration(visual)
@@ -725,13 +698,13 @@ local function bumpWeakspotGeneration(visual)
   return generation
 end
 
-local function trackWeakspotTween(visual, tween)
+local function trackWeakspotTween(visual, tween, onComplete)
   local tweens = weakspotTweens[visual]
   if not tweens then
     tweens = {}
     weakspotTweens[visual] = tweens
   end
-  table.insert(tweens, tween)
+  TweenLifecycle.track(tweens, tween, onComplete, Enum.PlaybackState.Completed)
   tween:Play()
   return tween
 end
@@ -792,7 +765,7 @@ function AssetFactory.playWeakspotHitAnimation(visual, willRespawn)
     TweenInfo.new(GameConfig.Boss.WeakspotHitDuration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
     { Size = baseSize * GameConfig.Boss.WeakspotHitScale }
   )
-  sizeTween.Completed:Connect(function()
+  local function onSizeTweenComplete()
     if not visual.Parent or visual:GetAttribute("WeakspotAnimationGeneration") ~= generation then
       return
     end
@@ -836,8 +809,8 @@ function AssetFactory.playWeakspotHitAnimation(visual, willRespawn)
       visual:SetAttribute("BaseCanQuery", true)
       visual.CanQuery = true
     end)
-  end)
-  trackWeakspotTween(visual, sizeTween)
+  end
+  trackWeakspotTween(visual, sizeTween, onSizeTweenComplete)
 end
 
 local function cancelArmorTweens(plate)
@@ -846,9 +819,7 @@ local function cancelArmorTweens(plate)
     return
   end
   armorTweens[plate] = nil
-  for _, tween in ipairs(tweens) do
-    tween:Cancel()
-  end
+  TweenLifecycle.cancelAll(tweens)
 end
 
 local function bumpArmorGeneration(plate)
@@ -857,13 +828,13 @@ local function bumpArmorGeneration(plate)
   return generation
 end
 
-local function trackArmorTween(plate, tween)
+local function trackArmorTween(plate, tween, onComplete)
   local tweens = armorTweens[plate]
   if not tweens then
     tweens = {}
     armorTweens[plate] = tweens
   end
-  table.insert(tweens, tween)
+  TweenLifecycle.track(tweens, tween, onComplete, Enum.PlaybackState.Completed)
   tween:Play()
   return tween
 end
@@ -935,7 +906,7 @@ function AssetFactory.playArmorHitAnimation(plate)
     TweenInfo.new(GameConfig.Boss.ArmorHitDuration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
     { Scale = baseScale * GameConfig.Boss.ArmorHitScale }
   )
-  scaleTween.Completed:Connect(function()
+  local function onScaleTweenComplete()
     if not plate.Parent or plate:GetAttribute("ArmorAnimationGeneration") ~= generation then
       return
     end
@@ -958,8 +929,8 @@ function AssetFactory.playArmorHitAnimation(plate)
       scale.Scale = baseScale
       plate:SetAttribute("ArmorHitAnimating", false)
     end)
-  end)
-  trackArmorTween(plate, scaleTween)
+  end
+  trackArmorTween(plate, scaleTween, onScaleTweenComplete)
 end
 
 local function raycastWeakspotSurface(shell, direction)
@@ -1408,26 +1379,16 @@ local function scaleImportedPet(model, mesh, definition, scale, sourceScale)
   return model
 end
 
-local function applyProceduralAppearance(petId, model, variantDefinition, variant)
+local function applyProceduralAppearance(model, variantDefinition, variant)
   local tint = colorFromArray(variantDefinition.Tint)
   local mesh = model:FindFirstChild("AnimalMesh", true)
-  local appearance = surfaceAppearanceFromAsset(petId .. ":" .. variant .. ":Procedural", {
-    ColorMap = Content.fromUri(variantDefinition.ColorMap),
-    RoughnessMap = Content.fromUri(variantDefinition.RoughnessMap),
-    TexturePack = Content.fromUri(variantDefinition.TexturePack),
-  })
-  if mesh and appearance then
+  if mesh then
     local previous = mesh:FindFirstChildOfClass("SurfaceAppearance")
     if previous then
       previous:Destroy()
     end
-    appearance.Color = tint
-    appearance.Parent = mesh
-  elseif mesh then
-    local existing = mesh:FindFirstChildOfClass("SurfaceAppearance")
-    if existing then
-      existing.Color = tint
-    end
+    mesh.TextureContent = Content.fromUri(variantDefinition.ColorMap)
+    mesh.Color = tint
   end
   local particleColor = ColorSequence.new(tint)
   if variant == "Rainbow" then
@@ -1468,7 +1429,7 @@ local function createTemplatePet(petId, definition, variant, variantDefinition, 
   model:PivotTo(CFrame.new())
   mesh.Size = Vector3.new(variantDefinition.Size[1], variantDefinition.Size[2], variantDefinition.Size[3])
   if variantDefinition.Procedural then
-    applyProceduralAppearance(petId, model, variantDefinition, variant)
+    applyProceduralAppearance(model, variantDefinition, variant)
   end
   model:SetAttribute("AssetStatus", if variantDefinition.Procedural then "ProceduralVariant" else "ImportedTemplate")
   model:SetAttribute("ModelVariant", variant)
@@ -1480,7 +1441,7 @@ local function createTemplatePet(petId, definition, variant, variantDefinition, 
   return scaleImportedPet(model, mesh, definition, scale, variantDefinition.SourceScale)
 end
 
-local function createImportedPet(petId, model, definition, variant, variantDefinition, scale)
+local function createImportedPet(model, definition, variant, variantDefinition, scale)
   local mesh = meshPartFromAsset(variantDefinition.MeshId)
   if not mesh then
     return nil
@@ -1495,19 +1456,9 @@ local function createImportedPet(petId, model, definition, variant, variantDefin
   mesh.CanQuery = true
   mesh.CanTouch = false
   mesh.Parent = model
-  local appearance = surfaceAppearanceFromAsset(petId .. ":" .. variant, {
-    ColorMap = Content.fromUri(variantDefinition.ColorMap),
-    RoughnessMap = Content.fromUri(variantDefinition.RoughnessMap),
-    TexturePack = Content.fromUri(variantDefinition.TexturePack),
-  })
   local tint = if variantDefinition.Procedural then colorFromArray(variantDefinition.Tint) else C.White
-  if appearance then
-    appearance.Color = tint
-    appearance.Parent = mesh
-  else
-    mesh.TextureContent = Content.fromUri(variantDefinition.ColorMap)
-    mesh.Color = tint
-  end
+  mesh.TextureContent = Content.fromUri(variantDefinition.ColorMap)
+  mesh.Color = tint
   model:SetAttribute("AssetStatus", "ImportedMeshFallback")
   model:SetAttribute("ModelVariant", variant)
   model:SetAttribute("ProceduralVariant", variantDefinition.Procedural == true)
@@ -1524,7 +1475,7 @@ function AssetFactory.createPet(petId, scale, requestedVariant)
   local variantDefinition = AnimalVariants.get(petId, variant)
   if definition and definition.MeshId and variantDefinition then
     local imported = createTemplatePet(petId, definition, variant, variantDefinition, scale)
-      or createImportedPet(petId, model, definition, variant, variantDefinition, scale)
+      or createImportedPet(model, definition, variant, variantDefinition, scale)
     if imported then
       return imported
     end

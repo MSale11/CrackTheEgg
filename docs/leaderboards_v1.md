@@ -39,6 +39,8 @@ Die Station überdeckt keine Spielerformation, andere Service-Station, Main Stru
 
 Die Session-Schadenstabelle liegt ausschließlich in `LeaderboardService` und erzeugt keine Schema-Erweiterung. `totalHatches` und `highestEggTier` verwenden die vorhandenen Felder des **DataStore-Schemas v9** und den vorhandenen Save-Prozess.
 
-Aktuell lokal verifiziert: **336 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 3.040 erlaubten Warnungen, StyLua und **517 Requires ohne fehlende Referenz**. Der Rojo-Build umfasst **11.967.835 Bytes**; `LEADERBOARD_DISPLAY_OK width=54 depth=38 panel=15x16 canvas=512 wrapped=false explicit_lines=true built=true` und `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=7 rotations=verified built=true` bestätigen den gebauten Stand.
+> **Historischer Messstand vor dem Live-QA-Fix-Paket:** Die folgenden globalen Gesamtwerte bleiben unverändert als Verlauf erhalten. Aktuell verbindlich ist [`gdd_completion_v1.md`](gdd_completion_v1.md).
 
-Offen bleiben der echte Roblox-Studio-Test für Lesbarkeit, Blickwinkel, lange DisplayNames, volle Acht-Einträge-Listen und Aktualisierungssichtbarkeit sowie 1/2/4/8-Spieler-Tests für Ranking, Disconnect/Rejoin, Remote-Spam und Gleichstände. Die Linux-Sandbox ersetzt diese visuelle Abnahme nicht.
+Damals lokal verifiziert: **336 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors** bei 3.040 erlaubten Warnungen, StyLua und **517 Requires ohne fehlende Referenz**. Der Rojo-Build umfasste **11.967.835 Bytes**; `LEADERBOARD_DISPLAY_OK width=54 depth=38 panel=15x16 canvas=512 wrapped=false explicit_lines=true built=true` und `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=7 rotations=verified built=true` bestätigten den gebauten Stand.
+
+Gezielte Studio-QA über MCP ist teilweise erfolgt; statische Prüfungen ersetzen die vollständige visuelle Abnahme nicht. Diese umfasst Lesbarkeit, Blickwinkel, lange DisplayNames, volle Acht-Einträge-Listen und Aktualisierungssichtbarkeit in Roblox Studio. Physische Geräte sowie echte 1/2/4/8-Spieler-Tests für Ranking, Disconnect/Rejoin, Remote-Spam und Gleichstände bleiben offen.

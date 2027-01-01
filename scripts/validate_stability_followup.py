@@ -385,7 +385,7 @@ REQUIRED = {
         "5120 Marker",
         "- [ ] **7d. Variante A",
         "2026-12-31T19:56:20Z",
-        "Implementierung und QA offen",
+        "Implementierung vorhanden, Owner-Abnahme und QA offen",
         "keine Freigabe für einen Merge oder eine produktive Migration",
         "DeferredPlayer_<userId>",
         "MaxProcessedRewards = 4096",

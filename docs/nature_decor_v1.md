@@ -96,12 +96,16 @@ Der Generator verwendet ausschließlich die Python-Standardbibliothek. Er prüft
 
 ## Verifikation
 
-- **336 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.040 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **517 Requires ohne fehlende Referenz** (`282` script-relative / `235` shared / `21` client-init).
+> **Historischer Messstand vor dem Live-QA-Fix-Paket:** Die globalen Gesamtwerte in dieser Aufzählung bleiben unverändert als Verlauf erhalten. Aktuell verbindlich ist [`gdd_completion_v1.md`](gdd_completion_v1.md); themenspezifische Contract-Beschreibungen bleiben erhalten.
+
+- Damals: **336 Standalone-Tests**, **143 Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.040 Warnungen / 0 Parse Errors**, StyLua Exit `0` und **517 Requires ohne fehlende Referenz** (`282` script-relative / `235` shared / `21` client-init).
 - Generator: `NATURE_DECOR_OK templates=19 placements=25 base_parts=43 tree_colliders=7 shared_strings=5 empty_net_asset_refs=0`. Hauptinsel, Stationen und Nature sind nach wiederholter Generierung byteidentisch.
-- Rojo 7.8.1: Build erfolgreich mit **11.967.835 Bytes**. Alle **17 Source-Validatoren** und **16 place-fähigen Validatoren** sind grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=7 rotations=verified built=true` und `GALLERY_ISLANDS_OK ... built=true`.
+- Rojo 7.8.1: Build damals erfolgreich mit **11.967.835 Bytes**. Alle **17 Source-Validatoren** und **16 place-fähigen Validatoren** waren grün, einschließlich `MAIN_LAYOUT_OK ... primary_parts=7 layout_version=7 rotations=verified built=true` und `GALLERY_ISLANDS_OK ... built=true`.
 - Die erzeugte XML wird statisch auf Referenzen, PrimaryParts und Kollisionsflags geprüft. Das tatsächliche Öffnen, die Union-Darstellung und das Laufzeitverhalten in Roblox Studio bleiben separate Abnahmenpunkte.
 
 ## Offene Abnahme
+
+Gezielte Studio-QA über MCP ist teilweise erfolgt; die vollständige Studio-Abnahme ist noch nicht abgeschlossen. Die folgenden Punkte beschreiben den Umfang dieser Gesamtabnahme. Statische Prüfungen ersetzen keine visuelle oder Performance-Abnahme; physische Geräte und echte Mehrspieler-Läufe bleiben offen.
 
 1. Die neu erzeugte Place in Roblox Studio öffnen und bestätigen, dass der frühere Fehler `Invalid type conversion from BinaryString to NetAsset` nicht mehr auftritt.
 2. Visuelle Prüfung aller Bäume, Unions, Texturen, Skalierungen und PrimaryParts in Roblox Studio vor und während Play.

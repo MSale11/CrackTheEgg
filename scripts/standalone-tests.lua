@@ -44,6 +44,7 @@ local JoinIntroConfig = require("../src/shared/JoinIntroConfig")
 local JoinIntroMath = require("../src/shared/JoinIntroMath")
 local CrossPlatformMath = require("../src/shared/CrossPlatformMath")
 local EffectPoolMath = require("../src/shared/EffectPoolMath")
+local TweenLifecycle = require("../src/shared/TweenLifecycle")
 local TelemetryMath = require("../src/shared/TelemetryMath")
 local MonetizationConfig = require("../src/shared/MonetizationConfig")
 local MonetizationMath = require("../src/shared/MonetizationMath")
@@ -88,6 +89,7 @@ local JuiceMathSpec = require("../tests/JuiceMath.spec")
 local JoinIntroMathSpec = require("../tests/JoinIntroMath.spec")
 local CrossPlatformMathSpec = require("../tests/CrossPlatformMath.spec")
 local EffectPoolMathSpec = require("../tests/EffectPoolMath.spec")
+local TweenLifecycleSpec = require("../tests/TweenLifecycle.spec")
 local TelemetryMathSpec = require("../tests/TelemetryMath.spec")
 local MonetizationMathSpec = require("../tests/MonetizationMath.spec")
 local PlayerDataMathSpec = require("../tests/PlayerDataMath.spec")
@@ -134,6 +136,7 @@ local suites = {
 	{ name = "JoinIntroMath", tests = JoinIntroMathSpec.run(JoinIntroMath, JoinIntroConfig) },
 	{ name = "CrossPlatformMath", tests = CrossPlatformMathSpec.run(CrossPlatformMath, GameConfig) },
 	{ name = "EffectPoolMath", tests = EffectPoolMathSpec.run(EffectPoolMath) },
+	{ name = "TweenLifecycle", tests = TweenLifecycleSpec.run(TweenLifecycle) },
 	{ name = "TelemetryMath", tests = TelemetryMathSpec.run(TelemetryMath) },
 	{ name = "MonetizationMath", tests = MonetizationMathSpec.run(MonetizationMath, MonetizationConfig, GameConfig, PetCombatMath) },
 	{ name = "PlayerDataMath", tests = PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig) },

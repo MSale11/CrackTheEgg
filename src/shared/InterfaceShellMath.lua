@@ -18,6 +18,7 @@ local InterfaceShellMath = {
     TopAllowance = 40,
     BottomAllowance = 20,
     CenterOffsetY = 10,
+    CloseButtonInset = 8,
   },
   Navigation = {
     Width = 76,
@@ -83,6 +84,34 @@ function InterfaceShellMath.getPanelSize(viewportWidth, viewportHeight, maxWidth
     math.max(0, math.min(maximumHeight, height * verticalScale, availableHeight))
 end
 
+function InterfaceShellMath.getPanelCenterOffset(viewportWidth, viewportHeight, _screenX, _screenY)
+  local width = finiteNonnegative(viewportWidth) or 0
+  local height = finiteNonnegative(viewportHeight) or 0
+  -- Play reports AbsolutePosition below the top bar. GuiInset cancels ScreenGui.AbsolutePosition
+  -- when bounds are compared with the viewport, so applying the origin here would shift panels twice.
+  return width / 2, height / 2 + InterfaceShellMath.PanelViewport.CenterOffsetY
+end
+
+function InterfaceShellMath.formatInventorySummary(inventory, availableSlots)
+  local equipped = math.floor(finiteNonnegative(inventory.equippedCount) or 0)
+  local usable = type(availableSlots) == "table" and #availableSlots or 0
+  local free = math.max(0, usable - equipped)
+  local pets = type(inventory.pets) == "table" and #inventory.pets or 0
+  local stored = math.floor(finiteNonnegative(inventory.inventoryCount) or 0)
+  local unlocked = math.floor(finiteNonnegative(inventory.unlockedSlots) or 0)
+  local maximum = math.floor(finiteNonnegative(inventory.maxSlots) or 0)
+  return string.format(
+    "%d Pets | %d equipped | %d in Inventory | Slots free: %d/%d | base unlocked: %d/%d",
+    pets,
+    equipped,
+    stored,
+    free,
+    usable,
+    unlocked,
+    maximum
+  )
+end
+
 function InterfaceShellMath.getNavigationWidth(viewportWidth)
   local navigation = InterfaceShellMath.Navigation
   local width = tonumber(viewportWidth)
@@ -90,6 +119,37 @@ function InterfaceShellMath.getNavigationWidth(viewportWidth)
     return navigation.Width
   end
   return math.max(0, math.min(navigation.Width, width - 2 * navigation.HorizontalMargin))
+end
+
+function InterfaceShellMath.getNavigationLayout(viewportWidth, viewportHeight)
+  local navigation = InterfaceShellMath.Navigation
+  local width = finiteNonnegative(viewportWidth)
+  local height = finiteNonnegative(viewportHeight)
+  if not width or not height then
+    return 0, 0, 0
+  end
+  local panelHeight = 4 * navigation.ButtonHeight + 3 * navigation.Padding
+  local scale, centerScale
+  if height < 500 then
+    scale, centerScale = 0.72, 0.35
+  elseif height < 700 then
+    scale, centerScale = 0.85, 0.40
+  else
+    scale, centerScale = 1, 0.43
+  end
+  local margin = navigation.HorizontalMargin
+  scale = math.max(0, math.min(scale, (height - 2 * margin) / panelHeight))
+  if scale == 0 then
+    return InterfaceShellMath.getNavigationWidth(width), 0, height / 2
+  end
+  local scaledHeight = panelHeight * scale
+  local minimumCenter = scaledHeight / 2 + margin
+  local maximumCenter = height - scaledHeight / 2 - margin
+  local centerY = height * centerScale
+  if centerY < minimumCenter or centerY > maximumCenter then
+    centerY = height / 2
+  end
+  return InterfaceShellMath.getNavigationWidth(width), scale, centerY
 end
 
 function InterfaceShellMath.getBackpackTab(tabId)
