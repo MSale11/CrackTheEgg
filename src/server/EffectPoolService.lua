@@ -16,6 +16,11 @@ end
 local function resetEntry(entry)
   cancelTweens(entry)
   if entry.Instance then
+    for _, descendant in ipairs(entry.Instance:GetDescendants()) do
+      if descendant:IsA("Sound") then
+        descendant:Stop()
+      end
+    end
     entry.Instance.Parent = nil
   end
 end

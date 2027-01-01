@@ -55,3 +55,13 @@ Debris-Bursts verwenden jetzt einen Pool aus maximal **8 Models à 10 Fragmenten
 ## Verifikation
 
 `tests/JuiceMath.spec.lua` enthält fünf Tests für Schicht-Styles und Fallback, deterministischen und abklingenden Shake, Zoom-Kurve, Debris-Vektoren sowie Modal-/Ablaufsperren. Der historische Gesamtstand vor dem Live-QA-Fix-Paket (aktuell verbindlich: [`gdd_completion_v1.md`](gdd_completion_v1.md)) umfasste 148 Tests einschließlich der drei `CannonConfig`-Evolutionstests, fünf `JoinIntroMath`-Tests, sechs `CrossPlatformMath`-Tests, drei `EffectPoolMath`-Tests, vier `TelemetryMath`-Tests und elf `MonetizationMath`-Tests. Statische Prüfungen kontrollieren Caps, Debris-vor-Schalen-Löschung, Online-/Offline-Trennung, Fail-Safe-Wrapper, Lighting-Generationen, additive Kamera-Arbeit und fehlende Kamera-/Maus-/TimeScale-Schreibzugriffe.
+
+## Audio-Nachtrag 2027-01-01 – integrierter Gameplay-Mix
+
+Dieser Nachtrag ersetzt den oben genannten offenen Audio-Punkt für die vier neuen Effekte. `JuiceConfig.Audio` konfiguriert Impact `9118628948` mit 0,35/maximal 6, Crystal `9126073011` mit 0,45/maximal 4, Weakspot `9126072433` mit 0,55/maximal 4 und Hatch `1836370118` mit 0,70/maximal 1 bei 250 Studs Reichweite.
+
+`HatchPoolService.presentHitEffect` spielt erst nach bestätigtem positivem `dealt`/`totalDealt` genau einen Sound. `JuiceMath.getHitSoundKind` gibt **Weakspot hat Vorrang** vor `Cryo`; normale Cannon-, Receipt- und Pet-Treffer verwenden Impact, Cryo-Treffer Crystal. Abgelehnte oder durch DataStore-Sperren blockierte Schüsse erreichen diesen Presentation-Pfad nicht. `presentHatchCelebration` spielt die Fanfare genau einmal pro abgeschlossenem Boss-Zyklus, nicht pro Reward. Ein eigener Audio-`pcall` verhindert Rückwirkungen auf Combat und Rewards.
+
+`AudioService` verwendet getrennte `EffectPoolService`-Pools und transparente, nicht kollidierende/nicht abfragbare/nicht berührbare Anker. `Ended` gibt Einträge frei; beim Recycle stoppt `EffectPoolService.resetEntry` alle descendant Sounds vor `Parent = nil`. Generation-Tokens verhindern veraltete Freigaben. Die Sounds heißen `GameplayAudio_…` und werden deshalb vom vorhandenen `AudioSettingsClient` dem SFX-Kanal zugeordnet. Es gibt keine neuen Remotes, DataStore-Felder oder Änderungen an Combo-/Turret-Audio.
+
+Die neuen Tests belegen auf unveränderter Baseline **4/384 rote Standalone-Tests** und **5/63 rote Produktionsfälle**; nach der Implementierung sind **384/384** beziehungsweise **63/63** grün. `scripts/validate_gameplay_audio.py` prüft IDs, Caps, Trigger-Exklusivität, genau eine Fanfare, Pool-Reset und Built-Place. Reale Hörbarkeit, Asset-Ladefreigabe, Clipping und Geräte-Mix bleiben **UNVERIFIED**.

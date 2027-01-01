@@ -643,6 +643,12 @@ mocks["Server/AssetFactory"] = setmetatable({}, noopMeta)
 mocks["Server/EffectPoolService"] = setmetatable({}, noopMeta)
 mocks["Server/LeaderboardService"] = setmetatable({}, noopMeta)
 mocks["Server/JuiceService"] = setmetatable({}, noopMeta)
+mocks["Server/AudioService"] = {
+  play = function(kind, position)
+    table.insert(harness.events, { name = "GameplayAudio", kind = kind, position = position })
+    return true
+  end,
+}
 mocks["Server/TelemetryService"] = setmetatable({
   recordReceipt = function(userId, productId, productName, decision, reason)
     table.insert(harness.events, {

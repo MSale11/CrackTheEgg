@@ -77,3 +77,18 @@ Die sechs vorhandenen Rarities und ihre Wurfwahrscheinlichkeiten bleiben unverä
 ## Sichtbare Skalierung
 
 Die sehr unterschiedlichen Exportgrößen werden für die Sockel normalisiert. Die größte native Achse wird auf `1.6 + 0.18 × (MinTier − 1)` vor dem vorhandenen Slot-Faktor skaliert. Dadurch bleiben kleine und große Tierarten erkennbar, ohne dass ein Triceratops die Formation überdeckt. Die Positionierung verwendet die tatsächliche Bounding-Box, damit das Modell auf dem Sockel steht.
+
+## Rechte- und Ersatzrecherche 2027-01-01 – noch keine Migration
+
+Die oben dokumentierten 42 Arten, 161 Modelle, Varianten, Stats und Skalierungswerte bleiben der unveränderte Ist-Bestand. Neu ist nur die Owner-Entscheidung für einen **lizenzklaren visuellen Ersatz** des Packs `115938450122568`. Dessen kommerzielle Rechtekette ist weiterhin nicht nachgewiesen; das ist weder eine Freigabe noch eine behauptete Urheberrechtsverletzung.
+
+Als Kandidaten sind [Quaternius](https://quaternius.com/packs/ultimateanimatedanimals.html) mit offiziell **CC0** und die einzeln lizenzierten Modelle auf [Poly Pizza](https://poly.pizza/bundle/Animals-ULEaWm7bsY) gefunden. Das Quaternius-Animated-Pack enthält zwölf Arten, das Farm-Pack sieben; die 64er-Animals-Liste enthält zusätzlich viele Poly-by-Google-/jeremy-Modelle unter **CC-BY 3.0**. Diese Quellen decken zusammen viele, aber nicht automatisch alle 42 aktuellen IDs in gleicher Stil-, Rig- und Animationsqualität ab.
+
+Vor einer Umsetzung sind noch erforderlich:
+
+1. Original-GLB-ZIPs der ausgewählten Pakete bereitstellen und je Modell Titel, Creator, Quell-URL, Lizenz, Dreiecke, Meshes, Bones/Rig, Animationen, Texturen und Dateihash erfassen.
+2. Eine vollständige 42-Zeilen-Zuordnung freigeben. Direkte Entsprechungen sind von Varianten oder eigenen Anpassungen zu unterscheiden; insbesondere Pony/PolarBear sowie Mammoth/Sphinx/Kitsune/GuineaPig dürfen nicht still durch andere Arten ersetzt werden.
+3. Für CC-BY eine sichtbare Credits-Liste mit Titel, Creator, Link, Lizenz und Änderungsvermerk einplanen. CC0 erfordert keine Nennung, wird aber zur Herkunftsdokumentation ebenfalls erfasst.
+4. Benötigte Roblox-Mesh-Uploads durch den Owner und anschließende visuelle/Performance-QA festlegen. Erst danach Generator, Runtime-Templates, Manifest und Validatoren ändern.
+
+Bis zu dieser konkreten Freigabe bleiben `SourceAssetId = 115938450122568`, alle vorhandenen Templates, **DataStore v9**, die 42 Pet-IDs/Stats/UIDs und `MaxProcessedRewards = 4096` unverändert. Es wurden keine produktiven DataStores verwendet und keine neue Tiermigration durchgeführt.

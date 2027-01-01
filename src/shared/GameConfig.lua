@@ -167,11 +167,11 @@ local GameConfig = {
   },
 
   Music = {
-    Enabled = false,
+    Enabled = true,
     Volume = 0.35,
     Tracks = {
-      { Name = "Marimba Street Celebrations", SoundId = "rbxassetid://129345637953330" },
-      { Name = "Marimba Sunshine", SoundId = "rbxassetid://86098854099019" },
+      { Name = "Simply Marimba", SoundId = "rbxassetid://1840485563" },
+      { Name = "Happy Song", SoundId = "rbxassetid://1843403987" },
     },
   },
 

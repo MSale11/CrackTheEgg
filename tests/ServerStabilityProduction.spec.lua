@@ -101,6 +101,17 @@ function ServerStabilityProductionSpec.run(M, H)
 		return count
 	end
 
+	local function assertSingleAudio(kind)
+		assertEqual(eventCount("GameplayAudio"), 1)
+		for _, event in ipairs(H.events) do
+			if event.name == "GameplayAudio" then
+				assertEqual(event.kind, kind)
+				return
+			end
+		end
+		error("Missing gameplay audio event", 2)
+	end
+
 	local function assertInventoryValid(player)
 		local snapshot = TeamService.getInventorySnapshot(player)
 		local ok, errs = SchemaValidate.validate(RemoteSchemas.Snapshots.Inventory, snapshot)
@@ -1662,6 +1673,74 @@ function ServerStabilityProductionSpec.run(M, H)
 		H.advance(1)
 		game:GetService("RunService").Heartbeat:Fire()
 		H.runSteps(50)
+	end
+
+	function tests.acceptedShellHitPlaysOneImpact()
+		local player = preparePlayer(2030)
+		local boss, entry = setupBoss(player, false)
+		local ok, dealt = HatchPoolService.recordShot(player, 100, 1, false, nil, Vector3.new(0, 0, 0), false)
+		assertTrue(ok)
+		assertTrue(dealt > 0)
+		assertTrue(boss.layers[1].hp < 1000)
+		assertTrue(entry.damage > 0)
+		assertSingleAudio("Impact")
+	end
+
+	function tests.cryoShellHitPlaysOneCrystalPing()
+		local player = preparePlayer(2031)
+		local boss = setupBoss(player, false)
+		boss.layers[1].element = "Cryo"
+		local ok, dealt = HatchPoolService.recordShot(player, 100, 1, false, nil, Vector3.new(0, 0, 0), false)
+		assertTrue(ok)
+		assertTrue(dealt > 0)
+		assertSingleAudio("Crystal")
+	end
+
+	function tests.acceptedWeakspotOnCryoPlaysOnlyChime()
+		local player = preparePlayer(2032)
+		local boss = setupBoss(player, false, true)
+		boss.layers[1].element = "Cryo"
+		local ok, dealt, weakspot = HatchPoolService.recordShot(
+			player,
+			100,
+			1,
+			true,
+			nil,
+			Vector3.new(0, 0, 0),
+			false
+		)
+		assertTrue(ok)
+		assertTrue(dealt > 0)
+		assertTrue(weakspot)
+		assertSingleAudio("Weakspot")
+	end
+
+	function tests.healthyPetHitPlaysOneImpact()
+		local player = preparePlayer(2033)
+		equipHamster(player, "pet-audio-healthy")
+		local boss, entry = setupBoss(player, false)
+		firePetHeartbeat(player)
+		assertTrue(boss.layers[1].hp < 1000)
+		assertTrue(entry.damage > 0)
+		assertSingleAudio("Impact")
+	end
+
+	function tests.finishHatchPlaysOneFanfare()
+		local player = preparePlayer(2034)
+		setupFinishBoss(player)
+		HatchPoolService.__testFinishHatch()
+		assertSingleAudio("Hatch")
+	end
+
+	function tests.rejectedShellHitPlaysNoAudio()
+		local player = preparePlayer(2035)
+		local boss, entry = setupBoss(player, false)
+		H.store.lockLostAll = true
+		assertEqual(DataManager.savePlayer(player), false)
+		pcall(HatchPoolService.recordShot, player, 100, 1, false, nil, Vector3.new(0, 0, 0), false)
+		assertEqual(boss.layers[1].hp, 1000)
+		assertEqual(entry.damage, 0)
+		assertEqual(eventCount("GameplayAudio"), 0)
 	end
 
 	function tests.petHeartbeatAfterSaveFailureDoesNotScheduleImpact()

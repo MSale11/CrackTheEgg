@@ -50,3 +50,16 @@ Die obigen Abschnitte beschreiben die ursprüngliche Owner-Auswahl und das techn
 Deshalb ist jetzt **`GameConfig.Music.Enabled = false`**. `MusicClient.init` kehrt vor `initialized = true` und vor der Sound-Erzeugung zurück, solange der Wert nicht ausdrücklich `true` ist. Beide Tracks und `Volume = 0.35` bleiben für eine spätere freigegebene Reaktivierung dokumentiert, werden aber nicht abgespielt. `tests/MusicMath.spec.lua` und `scripts/validate_music.py` erzwingen diesen Rights-Hold in Source und Built-Place.
 
 Vor einer Reaktivierung muss der Owner die Rechtekette für beide konkreten Assets schriftlich nachweisen oder rechteklare Original-Uploads mit neuen IDs liefern. Danach sind Code, Tests, diese Doku und die akustische Studio-/Geräte-QA erneut durchzuführen. Bis dahin bleibt Musik stumm; echte Roblox-Audiowiedergabe ist **UNVERIFIED**.
+
+## Aktueller Stand 2027-01-01 – APM-Ersatz und Reaktivierung
+
+Dieser Abschnitt ersetzt den oben dokumentierten Rights-Hold **nur für die Hintergrundmusik**. Die früheren Owner-Auswahl und der Hold bleiben als historischer Verlauf erhalten.
+
+1. [Simply Marimba](https://create.roblox.com/store/asset/1840485563/Simply-Marimba) — `rbxassetid://1840485563`, Creator `APMOfficial`.
+2. [Happy Song](https://create.roblox.com/store/asset/1843403987/Happy-Song) — `rbxassetid://1843403987`, Creator `APMOfficial`.
+
+`GameConfig.Music.Enabled = true` und `Volume = 0.35` sind jetzt konfiguriert. Die Sequenz lautet **Simply Marimba → Happy Song → Simply Marimba → …** über die vorhandenen natürlichen `Ended`-Events; `Looped = false`, genau ein Sound pro Track und kein neues Remote bleiben bestehen. Der Guard `GameConfig.Music.Enabled ~= true` bleibt als sicherer Default erhalten. Die alten DistroKid-IDs `129345637953330` und `86098854099019` sind aus der Konfiguration entfernt.
+
+Die Rechtegrundlage ist [Using Licensed Music on Roblox](https://en.help.roblox.com/hc/en-us/articles/360000927163-Using-Licensed-Music-on-Roblox): Der APM-Katalog ist **royalty-free für die Nutzung auf der Roblox-Plattform**, mit dort genannten Bedingungen und höchstens 250 gleichzeitig lizenzierten Tracks pro Experience. Das ist keine CC0-Erklärung und keine Lizenz für separate Musikdateien oder eine Nutzung außerhalb der erlaubten Roblox-Spielverwendung.
+
+`tests/MusicMath.spec.lua` und `scripts/validate_music.py` prüfen die neuen IDs, Reihenfolge, Aktivierung, Lautstärke und die unveränderte Client-Sequenz in Source und Built-Place. Reale Asset-Verfügbarkeit, tatsächliche Trackdauer, Start in Studio, hörbare Übergänge, Loop-Naht, Lautstärke und das Zusammenwirken mit den vier neuen Effekten sowie Combo-/Turret-Audio bleiben **UNVERIFIED** und sind Teil der Owner-QA unter Checkliste 3, 5 und 8.

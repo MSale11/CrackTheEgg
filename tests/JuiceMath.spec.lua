@@ -95,6 +95,30 @@ function JuiceMathSpec.run(JuiceMath, JuiceConfig)
 		assertEqual(JuiceMath.isEffectActive(false, 10, nil), false)
 	end
 
+	function tests.hitSoundKindsAreExclusiveAndElementAware()
+		assertEqual(JuiceMath.getHitSoundKind("Cannon", "Neutral"), "Impact")
+		assertEqual(JuiceMath.getHitSoundKind("Pet", "Cryo"), "Crystal")
+		assertEqual(JuiceMath.getHitSoundKind("Weakspot", "Cryo"), "Weakspot")
+		assertEqual(JuiceMath.getHitSoundKind("Receipt", "Void"), "Impact")
+	end
+
+	function tests.ownerAudioMixUsesOfficialAssetsAndCaps()
+		local audio = JuiceConfig.Audio
+		assertEqual(audio.MaxDistance, 250)
+		assertEqual(audio.Impact.SoundId, "rbxassetid://9118628948")
+		assertNear(audio.Impact.Volume, 0.35)
+		assertEqual(audio.Impact.MaxActive, 6)
+		assertEqual(audio.Crystal.SoundId, "rbxassetid://9126073011")
+		assertNear(audio.Crystal.Volume, 0.45)
+		assertEqual(audio.Crystal.MaxActive, 4)
+		assertEqual(audio.Weakspot.SoundId, "rbxassetid://9126072433")
+		assertNear(audio.Weakspot.Volume, 0.55)
+		assertEqual(audio.Weakspot.MaxActive, 4)
+		assertEqual(audio.Hatch.SoundId, "rbxassetid://1836370118")
+		assertNear(audio.Hatch.Volume, 0.70)
+		assertEqual(audio.Hatch.MaxActive, 1)
+	end
+
 	return tests
 end
 

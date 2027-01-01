@@ -101,4 +101,14 @@ function JuiceMath.isEffectActive(menuOpen, now, expiresAt)
   return menuOpen ~= true and finiteNumber(now) ~= nil and finiteNumber(expiresAt) ~= nil and now < expiresAt
 end
 
+function JuiceMath.getHitSoundKind(kind, element)
+  if kind == "Weakspot" then
+    return "Weakspot"
+  end
+  if element == "Cryo" then
+    return "Crystal"
+  end
+  return "Impact"
+end
+
 return JuiceMath

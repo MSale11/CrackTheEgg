@@ -23,6 +23,7 @@ local RebirthConfig = require(Shared.RebirthConfig)
 local RebirthMath = require(Shared.RebirthMath)
 local QuestConfig = require(Shared.QuestConfig)
 local QuestMath = require(Shared.QuestMath)
+local JuiceMath = require(Shared.JuiceMath)
 local Remotes = require(Shared.Remotes)
 local DataManager = require(script.Parent.DataManager)
 local RemoteValidation = require(script.Parent.RemoteValidation)
@@ -31,6 +32,7 @@ local PetIndexService = require(script.Parent.PetIndexService)
 local QuestService = require(script.Parent.QuestService)
 local LeaderboardService = require(script.Parent.LeaderboardService)
 local JuiceService = require(script.Parent.JuiceService)
+local AudioService = require(script.Parent.AudioService)
 local AssetFactory = require(script.Parent.AssetFactory)
 local TelemetryService = require(script.Parent.TelemetryService)
 local MonetizationService = require(script.Parent.MonetizationService)
@@ -88,9 +90,13 @@ local function presentHatchCelebration()
   if not ok then
     warn("[Juice] Hatch celebration presentation failed: " .. tostring(err))
   end
+  local audioOk, audioErr = pcall(AudioService.play, "Hatch", bossPosition())
+  if not audioOk then
+    warn("[Audio] Hatch fanfare failed: " .. tostring(audioErr))
+  end
 end
 
-local function presentHitEffect(position, dealt, kind)
+local function presentHitEffect(position, dealt, kind, element)
   if not position or (tonumber(dealt) or 0) <= 0 then
     return
   end
@@ -101,6 +107,10 @@ local function presentHitEffect(position, dealt, kind)
   local numberOk, numberErr = pcall(JuiceService.spawnDamageNumber, position, dealt, kind)
   if not numberOk then
     warn("[Juice] Damage number presentation failed: " .. tostring(numberErr))
+  end
+  local audioOk, audioErr = pcall(AudioService.play, JuiceMath.getHitSoundKind(kind, element), position)
+  if not audioOk then
+    warn("[Audio] Hit sound failed: " .. tostring(audioErr))
   end
 end
 
@@ -1101,7 +1111,7 @@ function HatchPoolService.recordShot(
     broadcastState()
   end
   local kind = if isWeakspot then "Weakspot" elseif applyTeamTraits == false then "Receipt" else "Cannon"
-  presentHitEffect(damagePosition, dealt, kind)
+  presentHitEffect(damagePosition, dealt, kind, layer.element)
   return true, dealt, isWeakspot == true
 end
 
@@ -1174,7 +1184,7 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
   LeaderboardService.recordDamage(player, dealt)
   if broken then
     handleLayerBreak(player)
-    presentHitEffect(damagePosition, totalDealt, "Pet")
+    presentHitEffect(damagePosition, totalDealt, "Pet", layer.element)
     return true, totalDealt
   end
   for _, bonus in ipairs(secondaryBonuses) do
@@ -1189,13 +1199,13 @@ function HatchPoolService.recordPetShot(player, petUid, slotIndex, cycleId, laye
       LeaderboardService.recordDamage(player, secondaryDealt)
       if secondaryBroken then
         bonus.target.onBreak()
-        presentHitEffect(damagePosition, totalDealt, "Pet")
+        presentHitEffect(damagePosition, totalDealt, "Pet", targetLayer.element)
         return true, totalDealt
       end
     end
   end
   queueBroadcast()
-  presentHitEffect(damagePosition, totalDealt, "Pet")
+  presentHitEffect(damagePosition, totalDealt, "Pet", layer.element)
   return true, totalDealt
 end
 

@@ -27,12 +27,12 @@ Die abgehakten Owner-Punkte sind eine Attestierung und ersetzen keine Belege. Zu
 
 | Bereich | Vorbereitet | Noch erforderlich |
 | --- | --- | --- |
-| Code und statische QA | 382 Standalone-Tests, 57/57 Production-Fälle in fünf Läufen, 7 Gate-/6 Retention-Unit-Tests, 154 Syntaxdateien, 23 Source-/20 Built-Validatoren; zwei byteidentische Rojo-Builds | CI für den neuen Head, echte Geräte-, verbleibende Studio-, DataStore- und Mehrspieler-Abnahme; PR #17 weiterhin Draft |
+| Code und statische QA | 384 Standalone-Tests und 63/63 Production-Fälle jeweils in fünf Läufen, 7 Gate-/6 Retention-Unit-Tests, 155 Syntaxdateien, 24 Source-/21 Built-Validatoren; zwei byteidentische Rojo-Builds | CI für den neuen Head, echte Geräte-, Hör-, verbleibende Studio-, DataStore- und Mehrspieler-Abnahme; PR #17 weiterhin Draft |
 | Store-Grafiken | Eigene reproduzierbare Icon-/Thumbnail-Drafts mit DRAFT-Markierung | Owner-Freigabe oder echte Screenshots, Upload und Store-Seitenprüfung |
 | Store-Texte | Englische Kurz-/Vollbeschreibung und Promo-Vorlagen | Freigabe erst nach bestätigtem Feature-Umfang |
 | Monetarisierung | Acht Offers, Server-Logik, Receipts und deaktivierte ID-0-Buttons | Echte IDs, Preise, Trial-/Refund-Regeln und Live-Käufe |
-| Audio | Combo- und Turret-Sounds sowie owner-akzeptierter Mix-Vorschlag; Musik durch `Music.Enabled = false` fail-closed deaktiviert | Vier rechteklare Original-Audio-Uploads, Rechte, Verdrahtung mit den akzeptierten Werten sowie Geräte-Test; die vier am 2027-01-01 gelieferten IDs sind nicht freigegeben |
-| Rechte | Herkunft, öffentliche Metadaten und vorhandene Lizenzhinweise dokumentiert | Schriftliche kommerzielle Freigabe insbesondere für Animals Pack, abgeleitete Templates und DistroKid-Musik; `IsPublicDomain = true` allein genügt nicht |
+| Audio | Vier ProSoundEffects-/APM-Effekte mit akzeptiertem Mix und serverseitig akzeptierten Triggern verdrahtet; zwei APM-Musiktracks mit `Music.Enabled = true` | Reale Asset-Verfügbarkeit, Hör-/Geräte-QA, Clipping, Caps und Trackwechsel; Combo-/Turret-Audio unverändert |
+| Rechte | Offizielle Roblox-ProSoundEffects-/APM-Quellen für neues Audio dokumentiert; Animals-Recherche und Owner-Wahl „lizenzklarer visueller Ersatz“ dokumentiert | Finale Animals-Quelldateien, CC-BY-Credits, Art-Mapping, Roblox-Uploads und visuelle Abnahme; übrige Pack-Rechte und Combo-/Turret-Risiko |
 | Daten und Co-op | Schema v9, atomare Reward-Mutationen, Legacy-UID-Reparatur/Quarantäne, 4096-Marker-Fail-closed, serielle Save-/Release-Queue, Level-Roll, Safety/Recovery und Guards | Echte DataStores, Migration mit Bestandsdaten, Save-/Release-Races, Rejoin, 1/2/4/8 Spieler, Level-Balance und Performance |
 | Launch | Release-Gate, QA-Plan, Store-Entwürfe, dokumentierter Verzicht auf Promo-Codes und entfernte Index-Archivfunktion bei erhaltenen Legacy-Rohdaten | Externe Nachweise, grüner Gate, Owner-Merge und Veröffentlichung |
 
@@ -42,7 +42,7 @@ Details stehen in der [Owner-Checkliste](owner_checklist_v1.md), der [GDD-Abdeck
 
 - **Graybox-Inseln akzeptiert:** Die acht äußeren Inseln bleiben optionale Erkundungspunkte mit Brücken, aber ohne Ownership, Galerien oder Pet-Showcases. Diese nicht vorhandenen Features werden nicht im Store versprochen; spätere Galerien sind ein separater Post-Launch-Scope.
 - **Prozedurales Animal-Idle akzeptiert:** Der Export enthält weiterhin keine Animation-Tracks. Der prozedurale Idle-Stand wird nach visueller und Performance-QA für den Launch verwendet; echte Tracks sind optional für später.
-- **Audio-Mix akzeptiert:** Impact 0,35/maximal 6, Kristall 0,45/maximal 4, Weakspot 0,55/maximal 4 und Hatch 0,70/maximal 1 sind verbindliche Vorgaben. Assets, Rechte, Verdrahtung und Geräte-Abnahme bleiben offen.
+- **Audio-Mix integriert, Abnahme offen:** Impact 0,35/maximal 6, Kristall 0,45/maximal 4, Weakspot 0,55/maximal 4 und Hatch 0,70/maximal 1 sind mit den offiziellen Katalog-Assets verdrahtet. Weakspot hat Vorrang, `Cryo` ersetzt den normalen Impact durch den Kristall-Ping und die Fanfare läuft einmal pro Boss-Zyklus. Reale Hör- und Geräte-Abnahme bleibt offen.
 - **Promo-Verzicht entschieden:** Der Launch startet ohne `HATCH100`, `TEAM250` oder andere Codes.
 - **Archivfunktion entfernt:** R1–R10-Tabs, History-Darstellung, Snapshot-`history`, Archiv-Callbacks und neue Rebirth-Archive sind entfernt. Vorhandene `petIndex.history`-Rohdaten bleiben wertgleich stored-only erhalten und werden nicht repliziert oder angezeigt. Fein-Balancing, FTUE und Store-Preise benötigen weiterhin echte Playtests beziehungsweise Owner-Entscheidungen.
 - **Lighting:** `Voxel` ist ausdrücklich in `default.project.json` gesetzt; die visuelle Studio-/Geräte-QA bleibt offen.
@@ -52,7 +52,7 @@ Details stehen in der [Owner-Checkliste](owner_checklist_v1.md), der [GDD-Abdeck
 
 ## Release-Reihenfolge
 
-1. Fehlende rechteklare Audio-Originale, Animals-/Musik-Rechte und weitere Scope-Nachweise liefern. Die am 2027-01-01 geprüften unsicheren IDs werden nicht verwendet; Musik bleibt bis dahin deaktiviert.
+1. Animals-Ersatz konkret freigeben: Original-GLB-Pakete und finale Art-Zuordnung prüfen, CC0-/CC-BY-Nachweise und Credits sichern sowie benötigte Roblox-Mesh-Uploads durchführen. Die vier abgelehnten Audio-IDs und die alten DistroKid-Tracks werden nicht wiederverwendet; neue Audio-Hör-QA bleibt dennoch offen.
 2. Daraus resultierende Code-, Config-, Test- und Doku-Änderungen über normale Branches/PRs umsetzen. Retention bleibt bei 4096, bis echte Testkopien und eine konkrete Kapazitätsentscheidung vorliegen.
 3. Vollständige CI und finalen Rojo-Build für den exakten Head ausführen.
 4. Minimale kritische Smoke-Tests bestehen: Voxel-Visualcheck, Precision-Migration auf ausdrücklicher Testkopie, DataStore-Save/Load/Rejoin und Zwei-Spieler-Reward-Test. Shop bleibt deaktiviert, keine echten Käufe.

@@ -18,15 +18,15 @@ function MusicMathSpec.run(MusicMath, GameConfig)
 	function tests.ownerSelectedTracksHaveStableOrderAndConservativeVolume()
 		local tracks = GameConfig.Music.Tracks
 		assertEqual(#tracks, 2)
-		assertEqual(tracks[1].Name, "Marimba Street Celebrations")
-		assertEqual(tracks[1].SoundId, "rbxassetid://129345637953330")
-		assertEqual(tracks[2].Name, "Marimba Sunshine")
-		assertEqual(tracks[2].SoundId, "rbxassetid://86098854099019")
+		assertEqual(tracks[1].Name, "Simply Marimba")
+		assertEqual(tracks[1].SoundId, "rbxassetid://1840485563")
+		assertEqual(tracks[2].Name, "Happy Song")
+		assertEqual(tracks[2].SoundId, "rbxassetid://1843403987")
 		assertNear(GameConfig.Music.Volume, 0.35)
 	end
 
-	function tests.unverifiedMusicIsDisabledPendingRightsProof()
-		assertEqual(GameConfig.Music.Enabled, false)
+	function tests.officialApmMusicIsEnabledWithDocumentedLicense()
+		assertEqual(GameConfig.Music.Enabled, true)
 	end
 
 	function tests.sequenceAlternatesAndWraps()

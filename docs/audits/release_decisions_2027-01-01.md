@@ -97,3 +97,32 @@ Der geschlossene Test ist ein **zusätzlicher** Schritt vor dem öffentlichen Re
 - `scripts/release_gate.py --place /tmp/ColossusHatch.rbxlx` endet erwartungsgemäß mit Exit `1` und **`RELEASE_GATE_SUMMARY ready=false blocked=7`**: `store_ids_unconfigured`, `live_group_test`, `store_products_and_prices`, `audio_assets_and_mix`, `asset_rights`, `studio_and_device_qa`, `store_presence_upload`.
 
 CI und das hochgeladene Artefakt werden erst nach Push für den exakten neuen Commit geprüft. Reale Roblox-, Lighting-, Audio-, DataStore-, Migrations-, Lock-, Rejoin-, Multiplayer- und Geräteprüfungen bleiben **UNVERIFIED**.
+
+## 7. Nachtrag – offizieller Audio-Ersatz und Animals-Ersatzrecherche
+
+### 7.1 Audio-Rot/Grün und Umsetzung
+
+Auf unverändertem Production-Stand `7957458028e07a6854e11c6d86aa0482923135c4` wurden zunächst nur Tests und der Audio-Mock geändert. `/tmp/audio-baseline-standalone.log` zeigt **4/384 rot**: die beiden erwarteten APM-Musikfälle, die fehlende Hit-Sound-Zuordnung und die fehlende Audio-Konfiguration. `/tmp/audio-baseline-production.log` zeigt **5/63 rot**: Impact, Cryo, Weakspot-Exklusivität, Pet-Impact und Hatch-Fanfare; der neue Negativfall für einen abgelehnten Schuss blieb grün.
+
+Nach der Implementierung melden `/tmp/audio-green-standalone-1.log` **384 tests passed** und `/tmp/audio-green-production-1.log` **SERVER_STABILITY_TESTS total=63 failures=0**. `AudioService` bündelt vier getrennte Pools mit Caps 6/4/4/1 und 250 Studs. Bestätigter positiver Shell-Schaden löst genau einen Hit-Sound aus; Weakspot hat Vorrang, Cryo wählt Crystal, und `finishHatch` löst über die einmalige Celebration genau eine Fanfare aus. Combo- und Turret-Pfade wurden nicht geändert.
+
+Die Musik verwendet jetzt `Music.Enabled = true` mit APMOfficial `1840485563` und `1843403987`. Die vier Effekte verwenden ProSoundEffects `9118628948`, `9126073011`, `9126072433` und APMOfficial `1836370118`. Die offiziellen Roblox-Katalogquellen und die plattformspezifische APM-Lizenz sind in `THIRD_PARTY_NOTICES.md` verlinkt. Keine weltweite Freigabe wird behauptet; zwei ProSoundEffects-Metadatensätze beruhen nur auf Store-Such-Snippets. Reale Wiedergabe bleibt UNVERIFIED.
+
+### 7.2 Animals: Owner-Wahl und noch offene konkrete Freigabe
+
+Der Owner wählte am **2027-01-01** einen **lizenzklaren visuellen Ersatz** für `115938450122568`. Die Recherche kann keine Rechtekette des alten Uploaders bestätigen und behauptet umgekehrt keine Urheberrechtsverletzung. Ähnlichkeiten mit Baseplate, WildMesh, Fab oder BuiltByBit sind kein Identitätsbeweis.
+
+Geeignete Kandidatenquellen sind offizielles Quaternius-CC0 und einzeln lizenzierte Poly-Pizza-Modelle. Die [64er-Animals-Liste](https://poly.pizza/bundle/Animals-ULEaWm7bsY) enthält CC0- und CC-BY-3.0-Einträge; letztere erfordern titelgenaue Credits, Quelllinks und Änderungsvermerke. Die offizielle [Poly-Pizza-API](https://poly.pizza/docs/api/v1.1) kann Download- und Attribution-Texte liefern, benötigt aber einen eigenen kostenlosen API-Key. Es wurde kein Secret angefragt und keine Zugriffssperre umgangen.
+
+Noch nicht freigegeben sind die endgültige 42-Art-Zuordnung, Original-GLB-Prüfung, eigene Anpassungen, Roblox-Uploads und eine Migration. Ziel bleibt der Erhalt der 42 Pet-IDs, Stats, UIDs und DataStore v9. Bis dahin bleiben alte Templates, `MaxProcessedRewards = 4096` und `DeferredPlayer_` unverändert. Die lokalen Messwerte stehen in Abschnitt 7.3. CI und der Artefaktvergleich werden erst für den tatsächlichen Push-Head ausgewiesen und nicht vorab als grün dargestellt.
+
+### 7.3 Finaler lokaler Verifikationsstand des Audio-Nachtrags
+
+- **384 Standalone-Tests** und **63/63 Server-Stability-Fälle**, jeweils fünf aufeinanderfolgende Läufe grün; **7 Release-Gate-Unit-Tests** und **6 Retention-Unit-Tests** bestanden.
+- **155 Luau-Syntaxdateien**, Luau-LSP Exit `0`, Selene **0 Errors / 3.068 Warnungen / 0 Parse Errors**, StyLua Exit `0`.
+- **24/24 Source-Validatoren** und **21/21 Built-Validatoren** bestanden. Require-Scan **567 Aufrufe, 0 fehlend**; Remote-Wiring unverändert **40 Registry / 24 incoming / 24 Guards / 16 outgoing / 24 Client**.
+- `BALANCE_BASELINE_OK scenarios=192 mixed=4 joinLeave=20 reproducible=True`; `REWARD_RETENTION_OK selfTests=OK markerCases=9 combinedCases=9 maxProcessedRewards=4096 proposed=5120 reproducible=True`. Der Generator-Diff für `assets/runtime` und die beiden Store-PNGs ist leer.
+- Zwei Rojo-Builds sind byteidentisch: **12.152.706 Bytes**, SHA-256 **`4e2de388f40e6bbdc0fb68c9f4fcefbe6ed99c28d7900431693dea5214460c68`**. Alle sechs neuen Audio-IDs sind enthalten; die vier abgelehnten Effekt-IDs und beide alten DistroKid-IDs fehlen im Place.
+- `scripts/release_gate.py --place /tmp/ColossusHatch.rbxlx` endet erwartungsgemäß mit Exit `1` und **`RELEASE_GATE_SUMMARY ready=false blocked=7`**: `store_ids_unconfigured`, `live_group_test`, `store_products_and_prices`, `audio_assets_and_mix`, `asset_rights`, `studio_and_device_qa`, `store_presence_upload`.
+
+CI und der hochgeladene Artefaktvergleich werden erst nach Push für den exakten neuen Commit geprüft. Reale Roblox-, Audio-, Lighting-, DataStore-, Migrations-, Lock-, Rejoin-, Multiplayer-, Animals- und Geräteprüfungen bleiben **UNVERIFIED**.

@@ -1221,3 +1221,23 @@ Der Owner wählt **„Geschlossener Test zuerst“**. Erst nach geklärten Recht
 ### 63.3 Rot-/Grün-Nachweis und Verifikationsgrenzen
 
 Auf unveränderter Produktionsbaseline `d7ee80de90be66bc57102888a57420697527398f` schlugen nach Hinzufügen der Regressionen genau zwei von 382 Standalone-Tests fehl: Music-Rights-Hold und Legacy-XP-Overflow. Der final gültige Production-Baseline-Lauf hatte **57 Fälle mit genau einem roten neuen Overflow-Test**; die 56 bisherigen Fälle blieben grün. Nach den Fixes sind lokal **382 Standalone-Tests**, **57/57 Server-Stability-Fälle in fünf Läufen**, **7 Release-Gate- und 6 Retention-Unit-Tests**, **154 Syntaxdateien**, **23/23 Source- und 20/20 Built-Validatoren** grün; Luau-LSP, Selene (0 Errors) und StyLua bestehen ebenfalls. Zwei Rojo-Builds sind byteidentisch bei **12.146.048 Bytes**, SHA-256 `94be848ca2419fcc0ed0ac9078344340805f2c164d07e8aebd75fc8a6b3304b0`, und enthalten Voxel als `Technology = 1`. Das Release-Gate bleibt erwartungsgemäß bei Exit `1` und **`ready=false blocked=7`**. CI wird erst für den tatsächlich ausgelieferten neuen Head ausgewiesen. Reale Roblox-, Lighting-, Audio-, DataStore-, Migrations-, Lock-, Rejoin-, Multiplayer- und Geräteprüfungen bleiben **UNVERIFIED**.
+
+## 64. Offizieller Audio-Ersatz und lizenzklarer Animals-Ersatzweg
+
+### 64.1 Gameplay-Audio und APM-Musik
+
+Auf Baseline `7957458028e07a6854e11c6d86aa0482923135c4` waren nach alleinigem Hinzufügen der Regressionen **4/384 Standalone-Tests** und **5/63 Produktionsfälle** rot. Nach dem Fix sind **384/384** und **63/63** grün. `AudioService` und `JuiceConfig.Audio` implementieren Impact `9118628948` (0,35/6), Crystal `9126073011` (0,45/4), Weakspot `9126072433` (0,55/4) und Hatch `1836370118` (0,70/1) bei 250 Studs. Nur bestätigter positiver Schaden löst einen Hit-Sound aus; **Weakspot hat Vorrang**, `Cryo` wählt Crystal, und die Fanfare ertönt genau einmal pro abgeschlossenem Boss-Zyklus. Abgelehnte Schüsse bleiben stumm. Combo- und Turret-Audio sind unverändert.
+
+Die Musik ist mit `Music.Enabled = true` auf APMOfficial **Simply Marimba `1840485563` → Happy Song `1843403987`** umgestellt. Die offiziellen Roblox-ProSoundEffects-/APM-Katalogquellen und Lizenzgrenzen sind in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) dokumentiert. Die APM-Nutzung ist royalty-free auf der **Roblox-Plattform**, nicht weltweit oder für separate Downloads. Reale Asset-Verfügbarkeit, Hör-QA und Geräte-Mix bleiben **UNVERIFIED**.
+
+### 64.2 Animals-Entscheidung ohne stille Migration
+
+Der Owner hat am **2027-01-01** einen **lizenzklaren visuellen Ersatz** für `115938450122568` gewählt. Der alte Upload erbringt keinen ausreichenden Nachweis der kommerziellen Rechte; Ähnlichkeit zu anderen Packs beweist weder Identität noch eine Verletzung. Kandidaten sind offizielles Quaternius-CC0 und einzeln lizenzierte Poly-Pizza-Modelle unter CC0 oder CC-BY 3.0. CC-BY erfordert titelgenaue Credits, Links und Änderungsvermerke.
+
+Vor der Umsetzung müssen Original-GLB-ZIPs, eine vollständige 42-Art-Zuordnung, Rig-/Mesh-/Texturprüfungen, eigene Anpassungen und erforderliche Roblox-Uploads konkret freigegeben werden. Ziel ist der Erhalt der 42 Pet-IDs, Stats, UIDs und **DataStore v9**. Bis dahin bleiben alte Templates, `MaxProcessedRewards = 4096` und `DeferredPlayer_` unverändert. Die lokalen Messwerte stehen in Abschnitt 64.3; CI und Artefaktvergleich werden erst für den tatsächlichen Head ausgewiesen. PR #17 bleibt Draft und wird nicht gemergt.
+
+### 64.3 Lokaler Verifikationsstand des Audio-Nachtrags
+
+Lokal grün sind **384 Standalone-Tests** und **63/63 Server-Stability-Fälle** in jeweils fünf Läufen, **7 Gate-/6 Retention-Unit-Tests**, **155 Syntaxdateien**, **24 Source-/21 Built-Validatoren**, Luau-LSP Exit 0, Selene **0 Errors / 3.068 Warnungen / 0 Parse Errors** und StyLua Exit 0. Der Require-Scan meldet **567 Aufrufe ohne fehlendes Ziel**; Remote-Wiring bleibt **40/24/24/16/24**. Balance **192/4/20** und Retention sind reproduzierbar, der Generator-Diff für Runtime und Store-PNGs ist leer.
+
+Zwei Rojo-Builds sind byteidentisch mit **12.152.706 Bytes** und SHA-256 **`4e2de388f40e6bbdc0fb68c9f4fcefbe6ed99c28d7900431693dea5214460c68`**. Das Release-Gate bleibt erwartungsgemäß bei Exit 1 und **`ready=false blocked=7`**. CI und Artefaktvergleich werden erst für den tatsächlichen Push-Head ausgewiesen. Reale Roblox-, Audio-, DataStore-, Migrations-, Lock-, Rejoin-, Multiplayer-, Animals- und Geräteprüfungen bleiben **UNVERIFIED**; PR #17 bleibt Draft.

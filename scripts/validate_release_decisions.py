@@ -42,11 +42,17 @@ def check_source():
     music_start = config.find("  Music = {")
     music_end = config.find("  Marketplace = {", music_start)
     music = config[music_start:music_end] if music_start >= 0 and music_end >= 0 else ""
-    if "Enabled = false" not in music:
-        errors.append("GameConfig.Music must be disabled pending rights proof")
+    if "Enabled = true" not in music:
+        errors.append("GameConfig.Music must enable the documented APM tracks")
+    for asset_id in ("1840485563", "1843403987"):
+        if asset_id not in music:
+            errors.append(f"GameConfig.Music is missing APM track {asset_id}")
+    for retired_id in ("129345637953330", "86098854099019"):
+        if retired_id in music:
+            errors.append(f"GameConfig.Music retains retired track {retired_id}")
     client = read("src/client/MusicClient.lua")
     if "GameConfig.Music.Enabled ~= true" not in client:
-        errors.append("MusicClient must refuse to initialize while music is disabled")
+        errors.append("MusicClient must retain the explicit Enabled guard")
 
     retention = read("src/shared/PetIndexConfig.lua")
     if "MaxProcessedRewards = 4096" not in retention:
@@ -62,7 +68,7 @@ def check_source():
     required = {
         "tests/PlayerDataMath.spec.lua": ["function tests.v8RejectsXpOverflowWithoutMutatingLegacyData()"],
         "tests/ServerStabilityProduction.spec.lua": ["function tests.actualLoadRejectsXpOverflowWithoutOverwritingLegacyData()"],
-        "tests/MusicMath.spec.lua": ["function tests.unverifiedMusicIsDisabledPendingRightsProof()"],
+        "tests/MusicMath.spec.lua": ["function tests.officialApmMusicIsEnabledWithDocumentedLicense()"],
         "docs/audits/release_decisions_2027-01-01.md": [
             "Voxel",
             "InvalidLegacyXpOverflow",
@@ -72,6 +78,9 @@ def check_source():
             *UNSAFE_AUDIO_IDS,
             "129345637953330",
             "86098854099019",
+            "1840485563",
+            "1843403987",
+            "APMOfficial",
         ],
         "docs/owner_checklist_v1.md": [
             "7e. Precision-Policy",
@@ -83,11 +92,13 @@ def check_source():
         "docs/THIRD_PARTY_NOTICES.md": [
             "Rechteprüfung 2027-01-01",
             "DistrokidOfficial",
+            "APMOfficial",
+            "ProSoundEffects",
             "Terraria",
             "straight from the files",
             *UNSAFE_AUDIO_IDS,
         ],
-        "contracts/remotes_and_schemas.md": ["InvalidLegacyXpOverflow", "Music.Enabled = false"],
+        "contracts/remotes_and_schemas.md": ["InvalidLegacyXpOverflow", "Music.Enabled = true"],
     }
     for relative, snippets in required.items():
         path = ROOT / relative
@@ -141,7 +152,7 @@ def main():
         return 1
     print(
         "RELEASE_DECISIONS_OK "
-        f"lighting=Voxel precision=fail-safe music=disabled retention=4096 built={str(args.place is not None).lower()}"
+        f"lighting=Voxel precision=fail-safe music=APM-enabled retention=4096 built={str(args.place is not None).lower()}"
     )
     return 0
 
