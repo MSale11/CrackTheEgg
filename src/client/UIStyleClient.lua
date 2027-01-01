@@ -742,12 +742,8 @@ function UIStyleClient.fitPanelToViewport(panel, maxWidth, maxHeight, widthScale
     )
     local anchorPoint = Vector2.new(0.5, 0.5)
     local size = UDim2.new(0, width, 0, height)
-    local offsetX, offsetY = InterfaceShellMath.getPanelCenterOffset(
-      viewportWidth,
-      viewportHeight,
-      screenPosition.X,
-      screenPosition.Y
-    )
+    local offsetX, offsetY =
+      InterfaceShellMath.getPanelCenterOffset(viewportWidth, viewportHeight, screenPosition.X, screenPosition.Y)
     local position = UDim2.new(0, offsetX, 0, offsetY)
     if panel.AnchorPoint ~= anchorPoint then
       panel.AnchorPoint = anchorPoint
