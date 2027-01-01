@@ -12,6 +12,7 @@ SECOND_URL = f"https://create.roblox.com/store/asset/{SECOND_ID}/Marimba-Sunshin
 REQUIRED = {
     "src/client/MusicClient.lua": [
         'local SoundService = game:GetService("SoundService")',
+        "if initialized or GameConfig.Music.Enabled ~= true then",
         'Instance.new("Sound")',
         'sound.Name = "BackgroundMusic_"',
         "sound.SoundId = track.SoundId",
@@ -38,6 +39,7 @@ REQUIRED = {
     ],
     "tests/MusicMath.spec.lua": [
         "function tests.ownerSelectedTracksHaveStableOrderAndConservativeVolume()",
+        "function tests.unverifiedMusicIsDisabledPendingRightsProof()",
         "function tests.sequenceAlternatesAndWraps()",
         "function tests.invalidIndicesAndTrackCountsReturnNil()",
         FIRST_URI,
@@ -55,11 +57,15 @@ REQUIRED = {
         "Ended",
         "0,35",
         "kein neues Remote",
+        "Enabled = false",
+        "Rechteprüfung 2027-01-01",
     ],
     "docs/THIRD_PARTY_NOTICES.md": [
         FIRST_URL,
         SECOND_URL,
         "Rechte wurden nicht unabhängig verifiziert",
+        "Rechteprüfung 2027-01-01",
+        "DistrokidOfficial",
     ],
 }
 
@@ -108,7 +114,7 @@ def check_config_and_client() -> list[str]:
     if start < 0 or end < 0:
         return ["GameConfig.Music block missing"]
     block = config[start:end]
-    for snippet in ("Volume = 0.35", f'SoundId = "{FIRST_URI}"', f'SoundId = "{SECOND_URI}"'):
+    for snippet in ("Enabled = false", "Volume = 0.35", f'SoundId = "{FIRST_URI}"', f'SoundId = "{SECOND_URI}"'):
         if snippet not in block:
             errors.append(f"GameConfig.Music missing {snippet!r}")
     first = block.find(FIRST_URI)
@@ -116,6 +122,8 @@ def check_config_and_client() -> list[str]:
     if first < 0 or second < 0 or first >= second:
         errors.append("owner-selected track order must be Street Celebrations then Sunshine")
     client = read("src/client/MusicClient.lua")
+    if "if initialized or GameConfig.Music.Enabled ~= true then" not in client:
+        errors.append("MusicClient must remain disabled until rights are proven")
     if client.count('Instance.new("Sound")') != 1:
         errors.append("MusicClient must use one reusable Sound factory for the configured tracks")
     if client.count("sound.Ended:Connect(function()") != 1:
@@ -141,6 +149,8 @@ def main() -> int:
                 SECOND_URI,
                 "BackgroundMusic_",
                 "MusicClient",
+                "Enabled = false",
+                "GameConfig.Music.Enabled ~= true",
                 "MusicMath",
                 "getNextIndex",
                 "sound.Ended:Connect",
@@ -154,7 +164,7 @@ def main() -> int:
             print(f"MUSIC_ERROR {error}")
         return 1
     print(
-        f"MUSIC_OK tracks={FIRST_ID}>{SECOND_ID}>{FIRST_ID} "
+        f"MUSIC_OK enabled=false rightsHold=true tracks={FIRST_ID}>{SECOND_ID}>{FIRST_ID} "
         "client_only=true ended_sequenced=true looped=false volume=0.35 "
         f"remotes=0 built={str(built).lower()}"
     )

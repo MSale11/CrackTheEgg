@@ -167,6 +167,7 @@ local GameConfig = {
   },
 
   Music = {
+    Enabled = false,
     Volume = 0.35,
     Tracks = {
       { Name = "Marimba Street Celebrations", SoundId = "rbxassetid://129345637953330" },

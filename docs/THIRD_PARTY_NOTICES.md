@@ -135,3 +135,15 @@ Die Nutzung erfolgt für den Owner in diesem Projekt. Vor einer öffentlichen Ve
 Beide Links und IDs stammen ausdrücklich vom Owner. **Die Rechte wurden nicht unabhängig verifiziert**; aus der Owner-Auswahl allein werden weder Public Domain noch kommerzielle Nutzungs- oder Weitergaberechte abgeleitet. Vor einer Veröffentlichung sind Asset-Seiten, Uploader und Rechte erneut zu prüfen. Es wurden keine Audiodateien heruntergeladen, umcodiert oder hochgeladen und keine Creator-Angaben erfunden.
 
 `GameConfig.Music` enthält beide URIs in der oben genannten Reihenfolge und `Volume = 0.35`. `MusicClient` spielt sie klientseitig unter `SoundService` mit `Looped = false` und verkettet ihre natürlichen `Ended`-Events zu **Track 1 → Track 2 → Track 1 → …**. Es gibt kein neues Remote und kein Server-Audio; Combo- und Turret-Sounds bleiben unverändert. Details und offene Audio-Abnahme stehen in [`background_music_v1.md`](background_music_v1.md).
+
+## Rechteprüfung 2027-01-01 – aktueller Hold
+
+Dieser neue Abschnitt präzisiert den aktuellen Stand, ohne die historische Herkunftsdokumentation umzuschreiben. Öffentliche Roblox-Metadaten und Quellen wurden geprüft; das ist keine Rechtsberatung und keine abschließende Rechtsfreigabe.
+
+- **Schalen-Aufprall `131554175554758`:** Uploader `daon2000`, Audio und `IsPublicDomain = true`. Die namensgleiche [ZapSplat-Quelle](https://www.zapsplat.com/music/bullet-impact-concrete-brick-3/) verwendet eine Standard License; Dateiidentität und Upload-Rechtekette sind nicht bewiesen. **Nicht freigegeben und nicht integriert.**
+- **Kristall-Ping `5226834046`:** Uploader `Unryzen`; die Description verweist ausdrücklich auf **Terraria** („20 robux wasted on another sound effect from Terraria…“). **Abgelehnt.**
+- **Weakspot-Chime `76843646912123`:** Uploader `gamerkudbu`; namensgleiche [Envato-Quelle](https://elements.envato.com/crystal-chime-whoosh-DFA59G4), aber keine bewiesene Lizenz-/Upload-Kette. **Nicht freigegeben und nicht integriert.**
+- **Hatch-Fanfare `79394794551747`:** Uploader `Azuritten`; Description ausdrücklich **„straight from the files“**. **Als unklarer Game-File-Rip abgelehnt.**
+- **Musik `129345637953330` und `86098854099019`:** Creator **DistrokidOfficial** (`7135127272`), `IsPublicDomain = true`, leere Descriptions. Die Rechtekette ist nicht bewiesen; `Music.Enabled = false` deaktiviert beide Tracks fail-closed bis zum Nachweis.
+
+Für Animals Pack `115938450122568` belegt `IsPublicDomain = true` ebenfalls nicht die Rechte des Uploaders oder die kommerzielle Nutzung abgeleiteter Templates. Schriftliche Klärung bleibt erforderlich. Als Ersatzweg sind die [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/) und die im [Release-Audit](audits/release_decisions_2027-01-01.md) verlinkten Kategorien dokumentiert. Der Owner muss Originaldateien selbst herunterladen, die Lizenz sichern, selbst bei Roblox hochladen und neue IDs plus Nachweise liefern. Details und Entscheidungen stehen in [`audits/release_decisions_2027-01-01.md`](audits/release_decisions_2027-01-01.md).

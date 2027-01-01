@@ -1313,6 +1313,31 @@ function ServerStabilityProductionSpec.run(M, H)
 		assertEqual(existing.petIndex.history.legacy.unknownFutureField.keep, true)
 	end
 
+	function tests.actualLoadRejectsXpOverflowWithoutOverwritingLegacyData()
+		local player = H.player(9005)
+		local key = GameConfig.DataStore.KeyPrefix .. tostring(player.UserId)
+		H.store.data[key] = {
+			version = 7,
+			totalHatches = 1e308,
+			coins = 123,
+			pets = {},
+			pendingRewards = {},
+			petIndex = { history = { legacy = { keep = true } } },
+		}
+		local loaded = DataManager.loadPlayer(player)
+		assertTrue(loaded ~= nil)
+		local session = DataManager.__testGetSession(player.UserId)
+		assertTrue(session ~= nil)
+		assertEqual(session.readOnly, true)
+		assertEqual(DataManager.savePlayer(player), false)
+		assertEqual(H.store.data[key].version, 7)
+		assertEqual(H.store.data[key].totalHatches, 1e308)
+		assertEqual(H.store.data[key].xp, nil)
+		assertEqual(H.store.data[key].coins, 123)
+		assertEqual(H.store.data[key].session, nil)
+		assertEqual(H.store.data[key].petIndex.history.legacy.keep, true)
+	end
+
 	function tests.rewardAndReleaseRemainFifoAfterRelease()
 		local player = preparePlayer(1013)
 		local store = H.store

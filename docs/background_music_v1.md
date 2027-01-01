@@ -42,3 +42,11 @@ python3 scripts/validate_music.py
 rojo build default.project.json -o ColossusHatch.rbxlx
 python3 scripts/validate_music.py --place ColossusHatch.rbxlx
 ```
+
+## Rechteprüfung 2027-01-01 – aktueller Rights-Hold
+
+Die obigen Abschnitte beschreiben die ursprüngliche Owner-Auswahl und das technische Sequenzverhalten. Für den aktuellen Stand gilt zusätzlich: Die öffentliche Metadatenabfrage nennt für `129345637953330` und `86098854099019` den Creator **DistrokidOfficial** (`7135127272`), `AssetTypeId = 3`, `IsPublicDomain = true` und leere Descriptions. Eine zugrunde liegende Lizenz- oder Upload-Rechtekette ist damit nicht bewiesen.
+
+Deshalb ist jetzt **`GameConfig.Music.Enabled = false`**. `MusicClient.init` kehrt vor `initialized = true` und vor der Sound-Erzeugung zurück, solange der Wert nicht ausdrücklich `true` ist. Beide Tracks und `Volume = 0.35` bleiben für eine spätere freigegebene Reaktivierung dokumentiert, werden aber nicht abgespielt. `tests/MusicMath.spec.lua` und `scripts/validate_music.py` erzwingen diesen Rights-Hold in Source und Built-Place.
+
+Vor einer Reaktivierung muss der Owner die Rechtekette für beide konkreten Assets schriftlich nachweisen oder rechteklare Original-Uploads mit neuen IDs liefern. Danach sind Code, Tests, diese Doku und die akustische Studio-/Geräte-QA erneut durchzuführen. Bis dahin bleibt Musik stumm; echte Roblox-Audiowiedergabe ist **UNVERIFIED**.

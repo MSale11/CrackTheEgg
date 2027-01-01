@@ -25,6 +25,10 @@ function MusicMathSpec.run(MusicMath, GameConfig)
 		assertNear(GameConfig.Music.Volume, 0.35)
 	end
 
+	function tests.unverifiedMusicIsDisabledPendingRightsProof()
+		assertEqual(GameConfig.Music.Enabled, false)
+	end
+
 	function tests.sequenceAlternatesAndWraps()
 		local trackCount = #GameConfig.Music.Tracks
 		assertEqual(MusicMath.getNextIndex(1, trackCount), 2)

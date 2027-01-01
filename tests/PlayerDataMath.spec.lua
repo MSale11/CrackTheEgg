@@ -86,6 +86,32 @@ function PlayerDataMathSpec.run(PlayerDataMath, BossEggConfig)
 		assertEqual(invalid.xp, 0)
 	end
 
+	function tests.v8RejectsXpOverflowWithoutMutatingLegacyData()
+		local data = {
+			version = 7,
+			totalHatches = 1e308,
+			coins = 91,
+			petIndex = { history = { legacy = { keep = true } } },
+		}
+		local ok, err = pcall(PlayerDataMath.migrateV8, data, BossEggConfig)
+		assertEqual(ok, false)
+		assertEqual(string.find(err, "InvalidLegacyXpOverflow", 1, true) ~= nil, true)
+		assertEqual(data.xp, nil)
+		assertEqual(data.totalHatches, 1e308)
+		assertEqual(data.coins, 91)
+		assertEqual(data.petIndex.history.legacy.keep, true)
+
+		for _, totalHatches in ipairs({ math.huge, -math.huge }) do
+			local nonFinite = { version = 7, totalHatches = totalHatches, coins = 17 }
+			local nonFiniteOk, nonFiniteErr = pcall(PlayerDataMath.migrateV8, nonFinite, BossEggConfig)
+			assertEqual(nonFiniteOk, false)
+			assertEqual(string.find(nonFiniteErr, "InvalidLegacyXpOverflow", 1, true) ~= nil, true)
+			assertEqual(nonFinite.xp, nil)
+			assertEqual(nonFinite.totalHatches, totalHatches)
+			assertEqual(nonFinite.coins, 17)
+		end
+	end
+
 	function tests.atomicMutationRollsBackNestedEffectsAndPreservesLegacyFields()
 		local data = {
 			xp = 10,

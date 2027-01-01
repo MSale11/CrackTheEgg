@@ -135,6 +135,9 @@ jobs:
       - name: Check live QA fix contracts
         run: python3 scripts/validate_live_qa_fixes.py
 
+      - name: Check release decision contracts
+        run: python3 scripts/validate_release_decisions.py
+
       - name: Check reproducible balance baseline
         run: python3 scripts/validate_balance_baseline.py --check-generated
 
@@ -196,6 +199,9 @@ jobs:
 
       - name: Check live QA fixes in built place
         run: python3 scripts/validate_live_qa_fixes.py --place /tmp/ColossusHatch.rbxlx
+
+      - name: Check release decisions in built place
+        run: python3 scripts/validate_release_decisions.py --place /tmp/ColossusHatch.rbxlx
 
       - name: Check combo rotation in built place
         run: python3 scripts/validate_combo_rotation.py --place /tmp/ColossusHatch.rbxlx

@@ -279,6 +279,12 @@ def main():
         "data.submittedEggId = nil",
         "data.autoRefill = nil",
         "function PlayerDataMath.migrateV8",
+        "local totalHatches = tonumber(data.totalHatches)",
+        "local derivedXp = normalizeCount(totalHatches) * xpPerHatch",
+        "InvalidLegacyXpOverflow",
+        "data.xp = derivedXp",
+    ])
+    forbid(errors, "src/shared/PlayerDataMath.lua", [
         "data.xp = normalizeCount(data.totalHatches) * xpPerHatch",
     ])
     require(errors, "src/server/PetIndexService.lua", [
