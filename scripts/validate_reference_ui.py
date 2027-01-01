@@ -247,6 +247,9 @@ def check_integrations(errors):
         [
             "navigation.IconHeightRatio",
             "navigation.LabelHeightRatio",
+            "InterfaceShellMath.getNavigationLayout(",
+            "navigationPanel.AnchorPoint = Vector2.new(0, 0.5)",
+            "navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0, centerY)",
             "UIStyleClient.stylePill(questCurrencyPanel, \"ActionPurple\")",
             "UIStyleClient.stylePill(dpsPanel, \"ActionGreen\")",
         ],
@@ -356,6 +359,7 @@ def check_viewport_stability(errors):
             "function InterfaceShellMath.getVisibleViewportDimension",
             "function InterfaceShellMath.getPanelSize",
             "function InterfaceShellMath.getPanelCenterOffset",
+            "function InterfaceShellMath.getNavigationLayout",
             "CloseButtonInset = 8",
             "function InterfaceShellMath.formatInventorySummary",
             "Slots free: %d/%d | base unlocked: %d/%d",
@@ -586,6 +590,10 @@ def check_built(errors, place):
         "GlyphFallback",
         "getPanelSize",
         "getPanelCenterOffset",
+        "return width / 2, height / 2 + InterfaceShellMath.PanelViewport.CenterOffsetY",
+        "getNavigationLayout",
+        "navigationPanel.AnchorPoint = Vector2.new(0, 0.5)",
+        "navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0, centerY)",
         "getVisibleViewportDimension",
         "CloseButtonInset",
         "formatInventorySummary",
@@ -619,7 +627,12 @@ def check_built(errors, place):
     ]:
         if snippet not in text:
             errors.append(f"Built place: missing {snippet}")
-    for forbidden in ("viewport.LightEnergy", "sourceMesh.TextureId"):
+    for forbidden in (
+        "viewport.LightEnergy",
+        "sourceMesh.TextureId",
+        "width / 2 - finiteOrZero(screenX)",
+        "CenterOffsetY - finiteOrZero(screenY)",
+    ):
         if forbidden in text:
             errors.append(f"Built place: invalid runtime property remains: {forbidden}")
 

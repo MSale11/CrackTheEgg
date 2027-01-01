@@ -41,6 +41,10 @@ REQUIRED = {
         'shape.Name = "SparkleRay_" .. rayIndex',
         "shape.BackgroundTransparency = 0.15",
     ],
+    "src/client/HudShellClient.lua": [
+        "navigationPanel.AnchorPoint = Vector2.new(0, 0.5)",
+        "navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0, centerY)",
+    ],
     "src/client/UIStyleClient.lua": [
         "closeButton.Position = UDim2.new(1, -8, 0, InterfaceShellMath.PanelViewport.CloseButtonInset)",
         "InterfaceShellMath.getPanelCenterOffset(",
@@ -52,6 +56,8 @@ REQUIRED = {
     "src/shared/InterfaceShellMath.lua": [
         "CloseButtonInset = 8",
         "function InterfaceShellMath.getPanelCenterOffset",
+        "return width / 2, height / 2 + InterfaceShellMath.PanelViewport.CenterOffsetY",
+        "function InterfaceShellMath.getNavigationLayout",
         "function InterfaceShellMath.formatInventorySummary",
         "Slots free: %d/%d | base unlocked: %d/%d",
     ],
@@ -73,6 +79,12 @@ REQUIRED = {
     ],
     "tests/InterfaceShellMath.spec.lua": [
         "function tests.closeButtonStaysInsidePanelForReproducedBagGeometry()",
+        "local centerY = screenY + offsetY + guiInsetY",
+        "verifyBounds(300, -58, 58, 40, 280)",
+        "assertNavigationBounds(899, 299)",
+        "assertEqual(centerY, 350 / 2)",
+        "assertEqual(centerY, 599 * 0.40)",
+        "assertEqual(centerY, 768 * 0.43)",
         "function tests.inventorySummaryDistinguishesFreeUsableAndBaseSlots()",
     ],
     "tests/init.server.lua": ["TweenLifecycleSpec.run(TweenLifecycle)"],
@@ -94,6 +106,10 @@ FORBIDDEN = {
         "tween.Completed:Connect",
     ],
     "src/client/UIStyleClient.lua": ["closeButton.Position = UDim2.new(1, -8, 0, -22)"],
+    "src/shared/InterfaceShellMath.lua": [
+        "width / 2 - finiteOrZero(screenX)",
+        "CenterOffsetY - finiteOrZero(screenY)",
+    ],
     "src/client/InventoryClient.lua": ["%d free Slots", "%d/%d free"],
 }
 
@@ -112,6 +128,10 @@ BUILT_REQUIRED = (
     "SparkleRay_",
     "CloseButtonInset = 8",
     "function InterfaceShellMath.getPanelCenterOffset",
+    "return width / 2, height / 2 + InterfaceShellMath.PanelViewport.CenterOffsetY",
+    "function InterfaceShellMath.getNavigationLayout",
+    "navigationPanel.AnchorPoint = Vector2.new(0, 0.5)",
+    "navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0, centerY)",
     "function InterfaceShellMath.formatInventorySummary",
     "TweenLifecycleSpec.run(TweenLifecycle)",
 )
@@ -123,6 +143,8 @@ BUILT_FORBIDDEN = (
     "SparkleGlyph",
     "sizeTween.Completed:Connect",
     "scaleTween.Completed:Connect",
+    "width / 2 - finiteOrZero(screenX)",
+    "CenterOffsetY - finiteOrZero(screenY)",
 )
 
 

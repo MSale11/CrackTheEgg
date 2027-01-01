@@ -53,6 +53,35 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 		assertEqual(InterfaceShellMath.getNavigationWidth(20), 0)
 		assertEqual(InterfaceShellMath.getNavigationWidth(nil), 76)
 		assertEqual(InterfaceShellMath.getNavigationWidth(math.huge), 76)
+		local function assertNavigationBounds(viewportWidth, viewportHeight)
+			local width, scale, centerY = InterfaceShellMath.getNavigationLayout(viewportWidth, viewportHeight)
+			local scaledHeight = (4 * navigation.ButtonHeight + 3 * navigation.Padding) * scale
+			local top = centerY - scaledHeight / 2
+			local bottom = centerY + scaledHeight / 2
+			assert(width >= 0)
+			assert(top >= navigation.HorizontalMargin)
+			assert(viewportHeight - bottom >= navigation.HorizontalMargin)
+		end
+		assertNavigationBounds(899, 299)
+		assertNavigationBounds(899, 350)
+		assertNavigationBounds(899, 599)
+		assertNavigationBounds(1365, 768)
+		local width, scale, centerY = InterfaceShellMath.getNavigationLayout(899, 299)
+		assertEqual(width, 76)
+		assertEqual(scale, 0.72)
+		assertEqual(centerY, 299 / 2)
+		width, scale, centerY = InterfaceShellMath.getNavigationLayout(899, 350)
+		assertEqual(width, 76)
+		assertEqual(scale, 0.72)
+		assertEqual(centerY, 350 / 2)
+		width, scale, centerY = InterfaceShellMath.getNavigationLayout(899, 599)
+		assertEqual(width, 76)
+		assertEqual(scale, 0.85)
+		assertEqual(centerY, 599 * 0.40)
+		width, scale, centerY = InterfaceShellMath.getNavigationLayout(1365, 768)
+		assertEqual(width, 76)
+		assertEqual(scale, 1)
+		assertEqual(centerY, 768 * 0.43)
 	end
 
 	function tests.marketplaceContainsOnlyUpgradeTabs()
@@ -150,13 +179,14 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 
 	function tests.closeButtonStaysInsidePanelForReproducedBagGeometry()
 		local allowances = InterfaceShellMath.PanelViewport
-		local function verifyBounds(viewportHeight, screenY, expectedTop, expectedBottom)
+		local function verifyBounds(viewportHeight, screenY, guiInsetY, expectedTop, expectedBottom)
 			local viewportWidth = 1067
-			local screenX = 0
+			local screenX = -11
+			local guiInsetX = 11
 			local width, height = InterfaceShellMath.getPanelSize(viewportWidth, viewportHeight, 900, 680, 0.92, 0.88)
 			local offsetX, offsetY = InterfaceShellMath.getPanelCenterOffset(viewportWidth, viewportHeight, screenX, screenY)
-			local centerX = screenX + offsetX
-			local centerY = screenY + offsetY
+			local centerX = screenX + offsetX + guiInsetX
+			local centerY = screenY + offsetY + guiInsetY
 			local left = centerX - width / 2
 			local right = centerX + width / 2
 			local top = centerY - height / 2
@@ -173,9 +203,9 @@ function InterfaceShellMathSpec.run(InterfaceShellMath)
 			assert(closeTop >= 0)
 			assert(closeTop + 44 <= viewportHeight)
 		end
-		verifyBounds(812, -58, 76, 756)
-		verifyBounds(600, -58, 46, 574)
-		verifyBounds(300, -58, 40, 280)
+		verifyBounds(812, -58, 58, 76, 756)
+		verifyBounds(600, -58, 58, 46, 574)
+		verifyBounds(300, -58, 58, 40, 280)
 		local offsetX, offsetY = InterfaceShellMath.getPanelCenterOffset(800, 600, math.huge, 0 / 0)
 		assertEqual(offsetX, 400)
 		assertEqual(offsetY, 310)

@@ -196,24 +196,11 @@ local function updateNavigationScale()
   end
   local camera = workspace.CurrentCamera
   local viewportSize = camera and camera.ViewportSize or Vector2.new(1920, 768)
-  local height = viewportSize.Y
   local navigation = InterfaceShellMath.Navigation
-  navigationPanel.Size = UDim2.new(
-    0,
-    InterfaceShellMath.getNavigationWidth(viewportSize.X),
-    0,
-    4 * navigation.ButtonHeight + 3 * navigation.Padding
-  )
-  if height < 500 then
-    navigationScale.Scale = 0.72
-    navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0.35, 0)
-  elseif height < 700 then
-    navigationScale.Scale = 0.85
-    navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0.40, 0)
-  else
-    navigationScale.Scale = 1
-    navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0.43, 0)
-  end
+  local width, scale, centerY = InterfaceShellMath.getNavigationLayout(viewportSize.X, viewportSize.Y)
+  navigationPanel.Size = UDim2.new(0, width, 0, 4 * navigation.ButtonHeight + 3 * navigation.Padding)
+  navigationScale.Scale = scale
+  navigationPanel.Position = UDim2.new(0, navigation.HorizontalMargin, 0, centerY)
 end
 
 local function createNavigationInterface()
